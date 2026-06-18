@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/theme/app_colors.dart';
+import '../theme/app_colors.dart';
 
-class LoginInputField extends StatelessWidget {
-  const LoginInputField({
+class AuthTextField extends StatelessWidget {
+  const AuthTextField({
     super.key,
     required this.label,
     required this.controller,

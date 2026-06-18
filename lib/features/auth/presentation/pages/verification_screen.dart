@@ -2,11 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/auth_top_banner.dart';
 import '../../../../core/widgets/primary_action_button.dart';
+import '../../../../core/widgets/screen_home_indicator.dart';
 import '../widgets/verification_code_row.dart';
 import '../widgets/verification_paste_code_chip.dart';
 import '../widgets/verification_resend_section.dart';
-import '../widgets/verification_top_banner.dart';
 
 class VerificationScreen extends StatefulWidget {
   const VerificationScreen({super.key});
@@ -99,7 +100,7 @@ class _VerificationScreenState extends State<VerificationScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            VerificationTopBanner(
+            AuthTopBanner(
               onBackPressed: () => Navigator.of(context).maybePop(),
             ),
             Expanded(
@@ -172,14 +173,7 @@ class _VerificationScreenState extends State<VerificationScreen> {
                       borderRadius: 8,
                     ),
                     const SizedBox(height: 18),
-                    Container(
-                      width: 108,
-                      height: 4,
-                      decoration: BoxDecoration(
-                        color: AppColors.black,
-                        borderRadius: BorderRadius.circular(99),
-                      ),
-                    ),
+                    const ScreenHomeIndicator(),
                   ],
                 ),
               ),

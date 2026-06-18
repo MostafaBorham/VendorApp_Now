@@ -28,7 +28,7 @@ class PrimaryActionButton extends StatelessWidget {
         style: ElevatedButton.styleFrom(
           elevation: 0,
           backgroundColor: Colors.transparent,
-          disabledBackgroundColor: const Color.fromARGB(255, 39, 20, 20),
+          disabledBackgroundColor: AppColors.buttonDisabled,
           foregroundColor: AppColors.white,
           shadowColor: Colors.transparent,
           padding: EdgeInsets.zero,

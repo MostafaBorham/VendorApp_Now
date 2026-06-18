@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/theme/app_colors.dart';
+import '../theme/app_colors.dart';
 
-class VerificationTopBanner extends StatelessWidget {
-  const VerificationTopBanner({super.key, required this.onBackPressed});
+class AuthTopBanner extends StatelessWidget {
+  const AuthTopBanner({super.key, required this.onBackPressed});
 
   final VoidCallback onBackPressed;
 

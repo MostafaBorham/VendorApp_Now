@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/auth_text_field.dart';
 import '../../../../core/widgets/primary_action_button.dart';
+import 'forgot_password_screen.dart';
 import 'verification_screen.dart';
 import '../widgets/login_form_card.dart';
 import '../widgets/login_header.dart';
-import '../widgets/login_input_field.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -58,7 +59,7 @@ class _LoginScreenState extends State<LoginScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  LoginInputField(
+                  AuthTextField(
                     label: 'Email Address',
                     controller: _emailController,
                     hintText: 'Enter Your Email Address Here',
@@ -66,7 +67,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     prefixIcon: Icons.email_outlined,
                   ),
                   const SizedBox(height: 20),
-                  LoginInputField(
+                  AuthTextField(
                     label: 'Password',
                     controller: _passwordController,
                     hintText: 'Enter Your Password Here',
@@ -86,7 +87,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   Align(
                     alignment: Alignment.centerRight,
                     child: TextButton(
-                      onPressed: () {},
+                      onPressed: _onForgotPasswordPressed,
                       style: TextButton.styleFrom(
                         padding: EdgeInsets.zero,
                         minimumSize: Size.zero,
@@ -124,6 +125,14 @@ class _LoginScreenState extends State<LoginScreen> {
     setState(() {
       _obscurePassword = !_obscurePassword;
     });
+  }
+
+  void _onForgotPasswordPressed() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => const ForgotPasswordScreen(),
+      ),
+    );
   }
 
   void _onLoginPressed() {
