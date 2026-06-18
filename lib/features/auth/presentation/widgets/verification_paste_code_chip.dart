@@ -27,15 +27,15 @@ class VerificationPasteCodeChip extends StatelessWidget {
             Icon(
               Icons.content_paste_rounded,
               size: 15,
-              color: AppColors.success,
+              color: AppColors.green,
             ),
             SizedBox(width: 6),
             Text(
               'Paste Code',
               style: TextStyle(
-                color: AppColors.success,
+                color: AppColors.green,
                 fontSize: 13,
-                fontWeight: FontWeight.w500,
+                fontWeight: FontWeight.w700,
               ),
             ),
           ],

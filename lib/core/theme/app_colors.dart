@@ -6,6 +6,7 @@ class AppColors {
   static const Color primaryGreen = Color(0xFF229360);
   static const Color secondaryLime = Color(0xFFFDEE17);
   static const Color headerText = Color(0xFFFCFCFC);
+  static const Color error = Colors.red;
   static const Color surface = Color(0xFFF4F4F4);
   static const Color white = Colors.white;
   static const Color black = Color(0xFF030303);
@@ -22,6 +23,7 @@ class AppColors {
   static const Color buttonDisabledForeground = Color(0xFFF5F5F5);
   static const Color buttonEnabled = Color(0xFF229360);
   static const Color buttonGradientStart = Color(0xFFA5CF27);
+  static const Color green = Color(0xFF114F35);
   static const Color buttonGradientEnd = Color(0xFF57BB46);
   static const Color otpActiveFill = Color(0xFFF1F8EB);
 }

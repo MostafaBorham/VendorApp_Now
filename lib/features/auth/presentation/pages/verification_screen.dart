@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:nowdelivery_vendor_app/core/theme/text_styles.dart';
+import 'package:nowdelivery_vendor_app/core/widgets/app_auth_scaffold.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/auth_top_banner.dart';
@@ -94,100 +96,74 @@ class _VerificationScreenState extends State<VerificationScreen> {
 
   void _onConfirmPressed() {
     Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => const CreateNewPasswordScreen(),
-      ),
+      MaterialPageRoute<void>(builder: (_) => const CreateNewPasswordScreen()),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.white,
-      body: SafeArea(
-        child: Column(
-          children: [
-            AuthTopBanner(
-              onBackPressed: () => Navigator.of(context).maybePop(),
-            ),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(18, 34, 18, 14),
-                child: Column(
-                  children: [
-                    const Text(
-                      'Verification Code',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: AppColors.black,
-                        fontSize: 20,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    const SizedBox(height: 15),
-                    SizedBox(
-                      width: 255,
-                      child: RichText(
-                        textAlign: TextAlign.center,
-                        text: const TextSpan(
-                          style: TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w500,
-                            height: 1.45,
-                            color: AppColors.mutedText,
-                          ),
-                          children: [
-                            TextSpan(
-                              text:
-                                  'A 5-Digit Code Has Been Sent To Your Email\n'
-                                  '(Ahmed.Hossam@Now-Delivery.Com), ',
-                            ),
-                            TextSpan(
-                              text: 'Change\nYour Email',
-                              style: TextStyle(
-                                color: AppColors.success,
-                                fontWeight: FontWeight.w700,
-                                decoration: TextDecoration.underline,
-                                decorationColor: AppColors.success,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 22),
-                    VerificationCodeRow(
-                      controllers: _controllers,
-                      focusNodes: _focusNodes,
-                      onCodeChanged: _onCodeChanged,
-                    ),
-                    const SizedBox(height: 10),
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: VerificationResendSection(onResendPressed: () {}),
-                    ),
-                    const SizedBox(height: 12),
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: VerificationPasteCodeChip(onPressed: _pasteCode),
-                    ),
-                    const Spacer(),
-                    PrimaryActionButton(
-                      label: 'Confirm',
-                      isEnabled: _isCodeComplete,
-                      onPressed: _onConfirmPressed,
-                      height: 40,
-                      borderRadius: 8,
-                    ),
-                    const SizedBox(height: 18),
-                    const ScreenHomeIndicator(),
-                  ],
-                ),
+    return AppAuthScaffold(body: Padding(
+      padding: const EdgeInsets.fromLTRB(18, 34, 18, 14),
+      child: Column(
+        children: [
+          Text(
+            'Verification Code',
+            textAlign: TextAlign.center,
+            style: AppTextStyles.style28Bold,
+          ),
+          const SizedBox(height: 15),
+          RichText(
+            textAlign: TextAlign.center,
+            text: TextSpan(
+              style: AppTextStyles.style16Medium.copyWith(
+                color: AppColors.buttonDisabled,
               ),
+              children: [
+                TextSpan(
+                  text:
+                  'A 5-Digit Code Has Been Sent To Your Email\n'
+                      '(Ahmed.Hossam@Now-Delivery.Com), ',
+                ),
+                TextSpan(
+                  text: 'Change\nYour Email',
+                  style: TextStyle(
+                    color: AppColors.buttonGradientEnd,
+                    fontWeight: FontWeight.w700,
+                    decoration: TextDecoration.underline,
+                    decorationColor: AppColors.success,
+                  ),
+                ),
+              ],
             ),
-          ],
-        ),
+          ),
+          const SizedBox(height: 22),
+          VerificationCodeRow(
+            controllers: _controllers,
+            focusNodes: _focusNodes,
+            onCodeChanged: _onCodeChanged,
+          ),
+          const SizedBox(height: 10),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: VerificationResendSection(onResendPressed: () {}),
+          ),
+          const SizedBox(height: 12),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: VerificationPasteCodeChip(onPressed: _pasteCode),
+          ),
+          const Spacer(),
+          PrimaryActionButton(
+            label: 'Confirm',
+            isEnabled: _isCodeComplete,
+            onPressed: _onConfirmPressed,
+            height: 55,
+            borderRadius: 8,
+          ),
+          const SizedBox(height: 18),
+          const ScreenHomeIndicator(),
+        ],
       ),
-    );
+    ));
   }
 }

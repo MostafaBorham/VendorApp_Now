@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:nowdelivery_vendor_app/core/theme/text_styles.dart';
 
 import '../../../../core/theme/app_colors.dart';
 
@@ -11,17 +12,29 @@ class VerificationResendSection extends StatelessWidget {
   Widget build(BuildContext context) {
     return RichText(
       text: TextSpan(
-        style: const TextStyle(
-          color: AppColors.black,
-          fontSize: 12,
-          fontWeight: FontWeight.w500,
+        style: AppTextStyles.style14Medium.copyWith(
+          color: AppColors.black
         ),
         children: [
           const TextSpan(text: "Didn't receive the code? "),
           const TextSpan(
-            text: '( 30:00 ) ',
+            text: '( ',
+            style: TextStyle(
+              color: AppColors.black,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const TextSpan(
+            text: '30:00',
             style: TextStyle(
               color: AppColors.success,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const TextSpan(
+            text: ' )',
+            style: TextStyle(
+              color: AppColors.black,
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -29,13 +42,12 @@ class VerificationResendSection extends StatelessWidget {
             alignment: PlaceholderAlignment.middle,
             child: GestureDetector(
               onTap: onResendPressed,
-              child: const Text(
-                'Resend in',
-                style: TextStyle(
-                  color: AppColors.neutral600,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w500,
+              child:  Text(
+                ' Resend in',
+                style: AppTextStyles.style14Medium.copyWith(
+                  color: AppColors.buttonDisabled,
                   decoration: TextDecoration.underline,
+                  decorationColor: AppColors.buttonDisabled,
                 ),
               ),
             ),

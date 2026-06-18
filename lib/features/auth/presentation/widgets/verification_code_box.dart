@@ -21,14 +21,13 @@ class VerificationCodeBox extends StatelessWidget {
 
     return SizedBox(
       width: 46,
-      height: 42,
+      height: 46,
       child: TextField(
         controller: controller,
         focusNode: focusNode,
         onChanged: onChanged,
         keyboardType: TextInputType.number,
         textAlign: TextAlign.center,
-        textAlignVertical: TextAlignVertical.center,
         style: const TextStyle(
           color: AppColors.black,
           fontSize: 17,

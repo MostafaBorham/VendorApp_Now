@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:nowdelivery_vendor_app/core/assets/app_icons.dart';
+import 'package:svg_flutter/svg_flutter.dart';
 
 import '../theme/app_colors.dart';
 
@@ -10,8 +12,7 @@ class AuthTopBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 86,
-      padding: const EdgeInsets.symmetric(horizontal: 16),
+      height: MediaQuery.sizeOf(context).width*0.3,
       decoration: const BoxDecoration(
         color: AppColors.buttonGradientEnd,
         borderRadius: BorderRadius.only(
@@ -21,41 +22,25 @@ class AuthTopBanner extends StatelessWidget {
       ),
       child: Stack(
         children: [
-          const Positioned(
-            left: 34,
-            bottom: -4,
-            child: Text(
-              'W',
-              style: TextStyle(
-                fontSize: 56,
-                fontWeight: FontWeight.w800,
-                color: Color(0x20FFFFFF),
-              ),
-            ),
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8.0),
+            child: Align(
+                alignment: AlignmentDirectional.bottomStart,
+                child: SvgPicture.asset(AppSvgIcons.clippedLogoIcon,width: 150,)),
           ),
-          Align(
-            alignment: Alignment.centerLeft,
+          PositionedDirectional(
+            bottom: 12,
+            start: 20,
             child: Container(
-              margin: const EdgeInsets.only(top: 8),
-              width: 33,
-              height: 33,
+              padding: EdgeInsets.all(10),
               decoration: const BoxDecoration(
                 color: AppColors.white,
                 shape: BoxShape.circle,
                 border: Border.fromBorderSide(
-                  BorderSide(color: AppColors.neutral200),
+                  BorderSide(color: AppColors.buttonEnabled,width: 1),
                 ),
               ),
-              child: IconButton(
-                onPressed: onBackPressed,
-                icon: const Icon(
-                  Icons.arrow_back_ios_new_rounded,
-                  size: 14,
-                  color: AppColors.success,
-                ),
-                padding: EdgeInsets.zero,
-                splashRadius: 18,
-              ),
+              child: SvgPicture.asset(AppSvgIcons.brokenArrowIcon,),
             ),
           ),
         ],

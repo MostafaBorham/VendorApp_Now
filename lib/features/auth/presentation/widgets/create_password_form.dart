@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:nowdelivery_vendor_app/core/assets/app_icons.dart';
+import 'package:svg_flutter/svg.dart';
 
 import '../../../../core/widgets/auth_text_field.dart';
 import 'password_requirement_chip.dart';
@@ -39,7 +41,7 @@ class CreatePasswordForm extends StatelessWidget {
           controller: passwordController,
           hintText: 'Enter Your Password Here',
           obscureText: obscurePassword,
-          prefixIcon: Icons.lock_outline,
+          prefixIcon: SvgPicture.asset(AppSvgIcons.eyeOffPasswordIcon),
           suffixIcon: IconButton(
             onPressed: onTogglePasswordVisibility,
             icon: Icon(
@@ -56,7 +58,7 @@ class CreatePasswordForm extends StatelessWidget {
           controller: confirmPasswordController,
           hintText: 'Enter Your Confirm Password Here',
           obscureText: obscureConfirmPassword,
-          prefixIcon: Icons.lock_outline,
+          prefixIcon: SvgPicture.asset(AppSvgIcons.lockIcon),
           suffixIcon: IconButton(
             onPressed: onToggleConfirmPasswordVisibility,
             icon: Icon(

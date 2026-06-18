@@ -12,15 +12,18 @@ class AuthTextField extends StatelessWidget {
     this.keyboardType,
     this.obscureText = false,
     this.suffixIcon,
+    this.onValidate,
   });
 
   final String label;
   final TextEditingController controller;
   final String hintText;
-  final IconData prefixIcon;
+  final Widget prefixIcon;
   final TextInputType? keyboardType;
   final bool obscureText;
   final Widget? suffixIcon;
+
+  final FormFieldValidator<String>? onValidate;
 
   @override
   Widget build(BuildContext context) {
@@ -36,25 +39,32 @@ class AuthTextField extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 10),
-        TextField(
+        TextFormField(
+          validator: onValidate,
+          autovalidateMode: AutovalidateMode.always,
           controller: controller,
           obscureText: obscureText,
           keyboardType: keyboardType,
           decoration: InputDecoration(
             hintText: hintText,
+            contentPadding: EdgeInsets.all(10),
             hintStyle: const TextStyle(
               color: AppColors.neutral300,
               fontSize: 14,
               fontWeight: FontWeight.w400,
             ),
-            prefixIcon: Icon(prefixIcon, size: 20, color: Colors.black45),
-            suffixIcon: suffixIcon,
-            filled: true,
-            fillColor: AppColors.white,
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: 14,
-              vertical: 16,
+            prefixIcon: Padding(
+              padding: const EdgeInsetsDirectional.symmetric(horizontal: 8.0),
+              child: prefixIcon,
             ),
+            prefixIconConstraints: BoxConstraints(
+              maxWidth: 50,
+              minHeight: 25,
+              minWidth: 25,
+              maxHeight: 50,
+            ),
+            suffixIcon: suffixIcon,
+            fillColor: AppColors.white,
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(8),
               borderSide: const BorderSide(color: AppColors.neutral400),
@@ -65,6 +75,14 @@ class AuthTextField extends StatelessWidget {
                 color: AppColors.primaryGreen,
                 width: 1.2,
               ),
+            ),
+            errorBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(8),
+              borderSide: const BorderSide(color: AppColors.error, width: 1.2),
+            ),
+            focusedErrorBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(8),
+              borderSide: const BorderSide(color: AppColors.error, width: 1.2),
             ),
           ),
         ),
