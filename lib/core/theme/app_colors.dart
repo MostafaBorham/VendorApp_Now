@@ -1,0 +1,27 @@
+import 'package:flutter/material.dart';
+
+class AppColors {
+  const AppColors._();
+
+  static const Color primaryGreen = Color(0xFF229360);
+  static const Color secondaryLime = Color(0xFFFDEE17);
+  static const Color headerText = Color(0xFFFCFCFC);
+  static const Color surface = Color(0xFFF4F4F4);
+  static const Color white = Colors.white;
+  static const Color black = Color(0xFF030303);
+  static const Color neutral400 = Color(0xFFB8B8B8);
+  static const Color neutral300 = Color(0xFFCFCFCF);
+  static const Color neutral500 = Color(0xFFA3A3A3);
+  static const Color neutral600 = Color(0xFF8F8F8F);
+  static const Color neutral200 = Color(0xFFE7E7E7);
+  static const Color neutral100 = Color(0xFFF3F3F3);
+  static const Color mutedText = Color(0xFFC9C9C9);
+  static const Color warning = Color(0xFFF0B316);
+  static const Color success = Color(0xFF41A03F);
+  static const Color buttonDisabled = Color(0xFFCFCFCF);
+  static const Color buttonDisabledForeground = Color(0xFFF5F5F5);
+  static const Color buttonEnabled = Color(0xFF229360);
+  static const Color buttonGradientStart = Color(0xFFA5CF27);
+  static const Color buttonGradientEnd = Color(0xFF57BB46);
+  static const Color otpActiveFill = Color(0xFFF1F8EB);
+}
