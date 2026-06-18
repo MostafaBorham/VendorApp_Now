@@ -5,6 +5,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/auth_top_banner.dart';
 import '../../../../core/widgets/primary_action_button.dart';
 import '../../../../core/widgets/screen_home_indicator.dart';
+import 'create_new_password_screen.dart';
 import '../widgets/verification_code_row.dart';
 import '../widgets/verification_paste_code_chip.dart';
 import '../widgets/verification_resend_section.dart';
@@ -91,7 +92,13 @@ class _VerificationScreenState extends State<VerificationScreen> {
     setState(() {});
   }
 
-  void _onConfirmPressed() {}
+  void _onConfirmPressed() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => const CreateNewPasswordScreen(),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
