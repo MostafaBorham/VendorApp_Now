@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:nowdelivery_vendor_app/core/assets/app_icons.dart';
+import 'package:nowdelivery_vendor_app/core/constants/app_keys.dart';
+import 'package:nowdelivery_vendor_app/core/route/app_routes.dart';
 import 'package:svg_flutter/svg.dart';
 
 import '../../../../core/theme/app_colors.dart';
@@ -263,6 +265,8 @@ class _LoginScreenState extends State<LoginScreen> {
   void _onLoginPressed() {
     Navigator.of(
       context,
-    ).push(MaterialPageRoute<void>(builder: (_) => const VerificationScreen()));
+    ).pushNamed(AppRoutes.verificationScreen,arguments: {
+      AppKeys.verifyLoginKey : true
+    });
   }
 }

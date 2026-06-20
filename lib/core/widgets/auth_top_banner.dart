@@ -31,16 +31,19 @@ class AuthTopBanner extends StatelessWidget {
           PositionedDirectional(
             bottom: 12,
             start: 20,
-            child: Container(
-              padding: EdgeInsets.all(10),
-              decoration: const BoxDecoration(
-                color: AppColors.white,
-                shape: BoxShape.circle,
-                border: Border.fromBorderSide(
-                  BorderSide(color: AppColors.buttonEnabled,width: 1),
+            child: InkWell(
+              onTap: onBackPressed,
+              child: Container(
+                padding: EdgeInsets.all(10),
+                decoration: const BoxDecoration(
+                  color: AppColors.white,
+                  shape: BoxShape.circle,
+                  border: Border.fromBorderSide(
+                    BorderSide(color: AppColors.buttonEnabled,width: 1),
+                  ),
                 ),
+                child: SvgPicture.asset(AppSvgIcons.brokenArrowIcon,),
               ),
-              child: SvgPicture.asset(AppSvgIcons.brokenArrowIcon,),
             ),
           ),
         ],

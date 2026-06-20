@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:nowdelivery_vendor_app/core/route/app_routes.dart';
+import 'package:nowdelivery_vendor_app/core/route/router.dart';
+import 'package:nowdelivery_vendor_app/features/auth/presentation/pages/create_new_password_screen.dart';
 import 'package:nowdelivery_vendor_app/features/auth/presentation/pages/forgot_password_screen.dart';
 import 'package:nowdelivery_vendor_app/features/auth/presentation/pages/verification_screen.dart';
 
@@ -20,7 +23,8 @@ class NowDeliveryVendorApp extends StatelessWidget {
         colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF229360)),
         useMaterial3: true,
       ),
-      home: const ForgotPasswordScreen(),
+      onGenerateRoute: AppRouter.onGenerate,
+      initialRoute: AppRoutes.splashScreen,
     );
   }
 }

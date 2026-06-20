@@ -7,4 +7,5 @@ sealed class AppSvgIcons {
   static const String  emailIcon= '${basePath}email.svg';
   static const String  clippedLogoIcon= '${basePath}clipped-logo.svg';
   static const String  brokenArrowIcon= '${basePath}broken_arrow.svg';
+  static const String  splashLogoIcon= '${basePath}splash_logo.svg';
 }

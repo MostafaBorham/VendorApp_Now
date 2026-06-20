@@ -26,10 +26,10 @@ class CreatePasswordForm extends StatelessWidget {
   final bool obscureConfirmPassword;
   final VoidCallback onTogglePasswordVisibility;
   final VoidCallback onToggleConfirmPasswordVisibility;
-  final bool hasMinLength;
-  final bool hasNumber;
-  final bool hasUpperAndLower;
-  final bool passwordsMatch;
+  final bool? hasMinLength;
+  final bool? hasNumber;
+  final bool? hasUpperAndLower;
+  final bool? passwordsMatch;
 
   @override
   Widget build(BuildContext context) {
@@ -38,34 +38,61 @@ class CreatePasswordForm extends StatelessWidget {
       children: [
         AuthTextField(
           label: 'Password',
+/*          onValidate: (value) {
+            if (value == null || value.isEmpty) {
+              return 'Password is required';
+            } else if (value.length < 6) {
+              return 'Password must be at least 6 length';
+            }
+
+            return null;
+          },*/
           controller: passwordController,
           hintText: 'Enter Your Password Here',
           obscureText: obscurePassword,
-          prefixIcon: SvgPicture.asset(AppSvgIcons.eyeOffPasswordIcon),
+          prefixIcon: SvgPicture.asset(
+            AppSvgIcons.lockIcon,
+          ),
           suffixIcon: IconButton(
             onPressed: onTogglePasswordVisibility,
-            icon: Icon(
-              obscurePassword
-                  ? Icons.visibility_off_outlined
-                  : Icons.visibility_outlined,
-              color: Colors.black45,
+            icon: obscurePassword
+                ? SvgPicture.asset(
+              AppSvgIcons.eyeOffPasswordIcon,
+            )
+                : SvgPicture.asset(
+              AppSvgIcons.eyePasswordIcon,
             ),
           ),
         ),
         const SizedBox(height: 12),
         AuthTextField(
           label: 'Confirm Password',
+/*          onValidate: (value) {
+            if (value == null || value.isEmpty) {
+              return 'Password is required';
+            } else if (value.length < 6) {
+              return 'Password must be at least 6 length';
+            }
+            else if (value.toString()!= passwordController.text) {
+              return 'confirm Password is not match password';
+            }
+
+            return null;
+          },*/
           controller: confirmPasswordController,
           hintText: 'Enter Your Confirm Password Here',
           obscureText: obscureConfirmPassword,
-          prefixIcon: SvgPicture.asset(AppSvgIcons.lockIcon),
+          prefixIcon: SvgPicture.asset(
+            AppSvgIcons.lockIcon,
+          ),
           suffixIcon: IconButton(
             onPressed: onToggleConfirmPasswordVisibility,
-            icon: Icon(
-              obscureConfirmPassword
-                  ? Icons.visibility_off_outlined
-                  : Icons.visibility_outlined,
-              color: Colors.black45,
+            icon: obscureConfirmPassword
+                ? SvgPicture.asset(
+              AppSvgIcons.eyeOffPasswordIcon,
+            )
+                : SvgPicture.asset(
+              AppSvgIcons.eyePasswordIcon,
             ),
           ),
         ),

@@ -1,5 +1,7 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:nowdelivery_vendor_app/core/constants/app_keys.dart';
 import 'package:nowdelivery_vendor_app/core/theme/text_styles.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/app_auth_scaffold.dart';
 
@@ -22,6 +24,7 @@ class VerificationScreen extends StatefulWidget {
 class _VerificationScreenState extends State<VerificationScreen> {
   static const int _codeLength = 5;
 
+  late final bool verifyLogin;
   late final List<TextEditingController> _controllers;
   late final List<FocusNode> _focusNodes;
 
@@ -43,6 +46,13 @@ class _VerificationScreenState extends State<VerificationScreen> {
         _focusNodes.first.requestFocus();
       }
     });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final args = ModalRoute.of(context)!.settings.arguments as Map<String, dynamic>;
+    verifyLogin = args[AppKeys.verifyLoginKey];
   }
 
   @override
@@ -95,9 +105,11 @@ class _VerificationScreenState extends State<VerificationScreen> {
   }
 
   void _onConfirmPressed() {
-    Navigator.of(context).push(
+    if(!verifyLogin) {
+      Navigator.of(context).push(
       MaterialPageRoute<void>(builder: (_) => const CreateNewPasswordScreen()),
     );
+    }
   }
 
   @override
@@ -112,6 +124,20 @@ class _VerificationScreenState extends State<VerificationScreen> {
             style: AppTextStyles.style28Bold,
           ),
           const SizedBox(height: 15),
+          /*Row(
+            spacing: 5,
+            children: [
+              Text('A 5-Digit Code Has Been Sent To Your Email\n'
+                  '(Ahmed.Hossam@Now-Delivery.Com),',style: AppTextStyles.style16Medium.copyWith(
+                color: AppColors.buttonDisabled,
+              )),
+              Text('Change\nYour Email',style: AppTextStyles.style16Medium.copyWith(
+                color: AppColors.buttonGradientEnd,
+                decoration: TextDecoration.underline,
+                decorationColor: AppColors.success,
+              )),
+            ],
+          ),*/
           RichText(
             textAlign: TextAlign.center,
             text: TextSpan(
@@ -126,12 +152,15 @@ class _VerificationScreenState extends State<VerificationScreen> {
                 ),
                 TextSpan(
                   text: 'Change\nYour Email',
-                  style: TextStyle(
+                  style: AppTextStyles.style16Medium.copyWith(
                     color: AppColors.buttonGradientEnd,
-                    fontWeight: FontWeight.w700,
                     decoration: TextDecoration.underline,
                     decorationColor: AppColors.success,
                   ),
+                  recognizer: TapGestureRecognizer()
+                    ..onTap = () {
+                     Navigator.pop(context);
+                    },
                 ),
               ],
             ),

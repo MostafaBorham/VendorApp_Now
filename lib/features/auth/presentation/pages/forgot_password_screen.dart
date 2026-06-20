@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:nowdelivery_vendor_app/core/constants/app_keys.dart';
+import 'package:nowdelivery_vendor_app/core/route/app_routes.dart';
 import 'package:nowdelivery_vendor_app/core/theme/text_styles.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/app_auth_scaffold.dart';
 
@@ -44,7 +46,9 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   void _onRequestOtpPressed() {
     Navigator.of(
       context,
-    ).push(MaterialPageRoute<void>(builder: (_) => const VerificationScreen()));
+    ).pushNamed(AppRoutes.verificationScreen,arguments: {
+      AppKeys.verifyLoginKey : false
+    });
   }
 
   @override

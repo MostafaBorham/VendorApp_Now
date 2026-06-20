@@ -19,6 +19,7 @@ class AppColors {
   static const Color mutedText = Color(0xFFC9C9C9);
   static const Color warning = Color(0xFFF0B316);
   static const Color success = Color(0xFF41A03F);
+  static const Color color_1ED29C = Color(0xFF1ED29C);
   static const Color buttonDisabled = Color(0xFFCFCFCF);
   static const Color buttonDisabledForeground = Color(0xFFF5F5F5);
   static const Color buttonEnabled = Color(0xFF229360);
