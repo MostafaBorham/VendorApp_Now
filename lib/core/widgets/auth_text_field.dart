@@ -41,7 +41,8 @@ class AuthTextField extends StatelessWidget {
         const SizedBox(height: 10),
         TextFormField(
           validator: onValidate,
-          autovalidateMode: AutovalidateMode.always,
+          autovalidateMode: AutovalidateMode.onUserInteraction,
+          onTapOutside: (event) => FocusScope.of(context).unfocus(),
           controller: controller,
           obscureText: obscureText,
           keyboardType: keyboardType,

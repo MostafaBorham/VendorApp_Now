@@ -9,11 +9,7 @@ class LoginHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        Image.asset(
-          'assets/icons/logo1.png',
-          width: 150,
-          fit: BoxFit.contain,
-        ),
+        Image.asset('assets/icons/logo1.png', width: 150, fit: BoxFit.contain),
         const SizedBox(height: 18),
         const Text(
           'Log In',
@@ -26,7 +22,7 @@ class LoginHeader extends StatelessWidget {
         ),
         const SizedBox(height: 10),
         const Padding(
-          padding: EdgeInsets.symmetric(horizontal: 16),
+          padding: EdgeInsets.symmetric(horizontal: 24),
           child: Text(
             'Please Log In To Activate Your Connection '
             'Status And Start Receiving Orders.',

@@ -7,10 +7,9 @@ import 'package:svg_flutter/svg.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/auth_text_field.dart';
 import '../../../../core/widgets/primary_action_button.dart';
-import 'forgot_password_screen.dart';
-import 'verification_screen.dart';
 import '../widgets/login_form_card.dart';
 import '../widgets/login_header.dart';
+import 'forgot_password_screen.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -112,10 +111,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                 onValidate: (value) {
                                   if (value == null || value.isEmpty) {
                                     return 'Password is required';
-                                  } else if (value.length < 6) {
-                                    return 'Password must be at least 6 length';
                                   }
-
                                   return null;
                                 },
                                 controller: _passwordController,
@@ -178,76 +174,6 @@ class _LoginScreenState extends State<LoginScreen> {
         ),
       ),
     );
-    /*return Scaffold(
-      resizeToAvoidBottomInset: true,
-      body: SafeArea(
-        child: Column(
-          children: [
-            const LoginHeader(),
-            LoginFormCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  AuthTextField(
-                    label: 'Email Address',
-                    controller: _emailController,
-                    hintText: 'Enter Your Email Address Here',
-                    keyboardType: TextInputType.emailAddress,
-                    prefixIcon: Icons.email_outlined,
-                  ),
-                  const SizedBox(height: 20),
-                  AuthTextField(
-                    label: 'Password',
-                    controller: _passwordController,
-                    hintText: 'Enter Your Password Here',
-                    obscureText: _obscurePassword,
-                    prefixIcon: Icons.lock_outline,
-                    suffixIcon: IconButton(
-                      onPressed: _togglePasswordVisibility,
-                      icon: Icon(
-                        _obscurePassword
-                            ? Icons.visibility_off_outlined
-                            : Icons.visibility_outlined,
-                        color: Colors.black45,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: TextButton(
-                      onPressed: _onForgotPasswordPressed,
-                      style: TextButton.styleFrom(
-                        padding: EdgeInsets.zero,
-                        minimumSize: Size.zero,
-                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      ),
-                      child: const Text(
-                        'Forgot Password?',
-                        style: TextStyle(
-                          color: AppColors.success,
-                          fontSize: 14,
-                          fontWeight: FontWeight.w500,
-                          decoration: TextDecoration.underline,
-                          decorationColor: AppColors.success,
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 220),
-                  PrimaryActionButton(
-                    label: 'Log in',
-                    isEnabled: _isFormValid,
-                    onPressed: _onLoginPressed,
-                    borderRadius: 8,
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );*/
   }
 
   void _togglePasswordVisibility() {
@@ -263,10 +189,9 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   void _onLoginPressed() {
-    Navigator.of(
-      context,
-    ).pushNamed(AppRoutes.verificationScreen,arguments: {
-      AppKeys.verifyLoginKey : true
-    });
+    Navigator.of(context).pushNamed(
+      AppRoutes.verificationScreen,
+      arguments: {AppKeys.verifyLoginKey: true},
+    );
   }
 }
