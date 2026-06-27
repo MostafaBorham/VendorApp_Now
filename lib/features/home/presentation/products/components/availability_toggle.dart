@@ -1,0 +1,86 @@
+import 'package:flutter/material.dart';
+import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
+import 'package:nowdelivery_vendor_app/core/widgets/common_text.dart';
+
+/// Section: the availability control shown beneath each product.
+///
+/// Lays out a "Not Available" label, a pill switch and an "Available" label.
+/// The active side is emphasised with colour while the inactive side is muted:
+///  - off → "Not Available" is red, pink track, red thumb on the left.
+///  - on  → "Available" is green, green track, white thumb on the right.
+class AvailabilityToggle extends StatelessWidget {
+  const AvailabilityToggle({
+    super.key,
+    required this.isAvailable,
+    required this.onChanged,
+  });
+
+  final bool isAvailable;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        CommonText(
+          'Not Available',
+          fontSize: 13,
+          weight: FontWeight.w500,
+          color: isAvailable ? AppColors.neutral400 : AppColors.error,
+        ),
+        const SizedBox(width: 10),
+        _PillSwitch(value: isAvailable, onChanged: onChanged),
+        const SizedBox(width: 10),
+        CommonText(
+          'Available',
+          fontSize: 13,
+          weight: FontWeight.w500,
+          color: isAvailable ? AppColors.primary500Main : AppColors.neutral400,
+        ),
+      ],
+    );
+  }
+}
+
+/// A compact iOS-style pill switch with explicit colours per state so it
+/// matches the design exactly (44x24 track, 18px thumb).
+class _PillSwitch extends StatelessWidget {
+  const _PillSwitch({required this.value, required this.onChanged});
+
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  static const Duration _duration = Duration(milliseconds: 200);
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () => onChanged(!value),
+      child: AnimatedContainer(
+        duration: _duration,
+        curve: Curves.easeInOut,
+        width: 44,
+        height: 24,
+        padding: const EdgeInsets.all(3),
+        decoration: BoxDecoration(
+          color: value ? AppColors.primary500Main : AppColors.errorLight,
+          borderRadius: BorderRadius.circular(24),
+        ),
+        child: AnimatedAlign(
+          duration: _duration,
+          curve: Curves.easeInOut,
+          alignment: value ? Alignment.centerRight : Alignment.centerLeft,
+          child: Container(
+            width: 18,
+            height: 18,
+            decoration: BoxDecoration(
+              color: value ? AppColors.white : AppColors.error,
+              shape: BoxShape.circle,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

@@ -111,6 +111,12 @@ class _VerificationScreenState extends State<VerificationScreen> {
           builder: (_) => const CreateNewPasswordScreen(),
         ),
       );
+    } else {
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => const CreateNewPasswordScreen(),
+        ),
+      );
     }
   }
 
@@ -145,7 +151,7 @@ class _VerificationScreenState extends State<VerificationScreen> {
                     style: AppTextStyles.style16Medium.copyWith(
                       color: AppColors.buttonGradientEnd,
                       decoration: TextDecoration.underline,
-                      decorationColor: AppColors.success,
+                      decorationColor: AppColors.primary500Main,
                     ),
                     recognizer: TapGestureRecognizer()
                       ..onTap = () {

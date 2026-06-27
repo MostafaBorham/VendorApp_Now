@@ -3,7 +3,9 @@ import 'package:nowdelivery_vendor_app/features/auth/presentation/pages/create_n
 import 'package:nowdelivery_vendor_app/features/auth/presentation/pages/forgot_password_screen.dart';
 import 'package:nowdelivery_vendor_app/features/auth/presentation/pages/login_screen.dart';
 import 'package:nowdelivery_vendor_app/features/auth/presentation/pages/verification_screen.dart';
+import 'package:nowdelivery_vendor_app/features/home/presentation/main_screen.dart';
 import 'package:nowdelivery_vendor_app/features/welcome/presentation/pages/splash_screen.dart';
+
 import 'app_routes.dart';
 
 abstract class AppRouter {
@@ -11,27 +13,45 @@ abstract class AppRouter {
     switch (settings.name) {
       case AppRoutes.splashScreen:
         return MaterialPageRoute(
-            settings: settings, builder: (_) => const SplashScreen());
-    ////////////////////////////////////////////////////////////////
+          settings: settings,
+          builder: (_) => const SplashScreen(),
+        );
+      ////////////////////////////////////////////////////////////////
       case AppRoutes.loginScreen:
         return MaterialPageRoute(
-            settings: settings, builder: (_) =>  const LoginScreen());
-    ////////////////////////////////////////////////////////////////
+          settings: settings,
+          builder: (_) => const LoginScreen(),
+        );
+      ////////////////////////////////////////////////////////////////
       case AppRoutes.createNewPasswordScreen:
         return MaterialPageRoute(
-            settings: settings, builder: (_) =>  const CreateNewPasswordScreen());
-    ////////////////////////////////////////////////////////////////
+          settings: settings,
+          builder: (_) => const CreateNewPasswordScreen(),
+        );
+      ////////////////////////////////////////////////////////////////
       case AppRoutes.forgotPasswordScreen:
         return MaterialPageRoute(
-            settings: settings, builder: (_) =>  const ForgotPasswordScreen());
-    ////////////////////////////////////////////////////////////////
+          settings: settings,
+          builder: (_) => const ForgotPasswordScreen(),
+        );
+      ////////////////////////////////////////////////////////////////
       case AppRoutes.verificationScreen:
         return MaterialPageRoute(
-            settings: settings, builder: (_) => const VerificationScreen());
-    ////////////////////////////////////////////////////////////////
+          settings: settings,
+          builder: (_) => const VerificationScreen(),
+        );
+      ////////////////////////////////////////////////////////////////
+      case AppRoutes.main:
+        return MaterialPageRoute(
+          settings: settings,
+          builder: (_) => const MainScreen(),
+        );
+      ////////////////////////////////////////////////////////////////
       default:
         return MaterialPageRoute(
-            settings: settings, builder: (_) => const SizedBox.shrink());
+          settings: settings,
+          builder: (_) => const SizedBox.shrink(),
+        );
     }
   }
 }

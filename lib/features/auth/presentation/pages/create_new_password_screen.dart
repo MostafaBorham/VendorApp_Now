@@ -2,11 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:nowdelivery_vendor_app/core/route/app_routes.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/app_auth_scaffold.dart';
 
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/auth_intro_text.dart';
-import '../../../../core/widgets/auth_top_banner.dart';
 import '../../../../core/widgets/primary_action_button.dart';
-import '../../../../core/widgets/screen_home_indicator.dart';
 import '../widgets/create_password_form.dart';
 
 class CreateNewPasswordScreen extends StatefulWidget {
@@ -81,45 +78,46 @@ class _CreateNewPasswordScreenState extends State<CreateNewPasswordScreen> {
   void _onConfirmPressed() {
     Navigator.of(
       context,
-    ).pushNamedAndRemoveUntil(AppRoutes.loginScreen,(route) => false,);
+    ).pushNamedAndRemoveUntil(AppRoutes.main, (route) => false);
   }
 
   @override
   Widget build(BuildContext context) {
     print('rebuild ==== pass');
-    return AppAuthScaffold(body: Padding(
-      padding: const EdgeInsets.symmetric(vertical: 48,horizontal: 16),
-      child: Column(
-        children: [
-          const AuthIntroText(
-            title: 'Create A New Password',
-            description:
-            'Please Add A Strong Password To Protect Your\nData',
-            bottomSpacing: 18,
-          ),
-          CreatePasswordForm(
-            passwordController: _passwordController,
-            confirmPasswordController: _confirmPasswordController,
-            obscurePassword: _obscurePassword,
-            obscureConfirmPassword: _obscureConfirmPassword,
-            onTogglePasswordVisibility: _togglePasswordVisibility,
-            onToggleConfirmPasswordVisibility:
-            _toggleConfirmPasswordVisibility,
-            hasMinLength: _hasPassword?_hasMinLength : null,
-            hasNumber: _hasPassword? _hasNumber : null,
-            hasUpperAndLower: _hasPassword? _hasUpperAndLower : null,
-            passwordsMatch: _hasPassword? _passwordsMatch : null,
-          ),
-          const Spacer(),
-          PrimaryActionButton(
-            label: 'Confirm',
-            isEnabled: _isFormValid,
-            onPressed: _onConfirmPressed,
-            height: 55,
-            borderRadius: 8,
-          ),
-        ],
+    return AppAuthScaffold(
+      body: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 48, horizontal: 16),
+        child: Column(
+          children: [
+            const AuthIntroText(
+              title: 'Create A New Password',
+              description: 'Please Add A Strong Password To Protect Your\nData',
+              bottomSpacing: 18,
+            ),
+            CreatePasswordForm(
+              passwordController: _passwordController,
+              confirmPasswordController: _confirmPasswordController,
+              obscurePassword: _obscurePassword,
+              obscureConfirmPassword: _obscureConfirmPassword,
+              onTogglePasswordVisibility: _togglePasswordVisibility,
+              onToggleConfirmPasswordVisibility:
+                  _toggleConfirmPasswordVisibility,
+              hasMinLength: _hasPassword ? _hasMinLength : null,
+              hasNumber: _hasPassword ? _hasNumber : null,
+              hasUpperAndLower: _hasPassword ? _hasUpperAndLower : null,
+              passwordsMatch: _hasPassword ? _passwordsMatch : null,
+            ),
+            const Spacer(),
+            PrimaryActionButton(
+              label: 'Confirm',
+              isEnabled: _isFormValid,
+              onPressed: _onConfirmPressed,
+              height: 55,
+              borderRadius: 8,
+            ),
+          ],
+        ),
       ),
-    ));
+    );
   }
 }

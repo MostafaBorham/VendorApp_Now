@@ -12,9 +12,7 @@ class VerificationResendSection extends StatelessWidget {
   Widget build(BuildContext context) {
     return RichText(
       text: TextSpan(
-        style: AppTextStyles.style14Medium.copyWith(
-          color: AppColors.black
-        ),
+        style: AppTextStyles.style14Medium.copyWith(color: AppColors.black),
         children: [
           const TextSpan(text: "Didn't receive the code? "),
           const TextSpan(
@@ -27,7 +25,7 @@ class VerificationResendSection extends StatelessWidget {
           const TextSpan(
             text: '30:00',
             style: TextStyle(
-              color: AppColors.success,
+              color: AppColors.primary500Main,
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -42,7 +40,7 @@ class VerificationResendSection extends StatelessWidget {
             alignment: PlaceholderAlignment.middle,
             child: GestureDetector(
               onTap: onResendPressed,
-              child:  Text(
+              child: Text(
                 ' Resend in',
                 style: AppTextStyles.style14Medium.copyWith(
                   color: AppColors.buttonDisabled,

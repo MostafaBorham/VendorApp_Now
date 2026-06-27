@@ -139,11 +139,11 @@ class _LoginScreenState extends State<LoginScreen> {
                             child: const Text(
                               'Forgot Password?',
                               style: TextStyle(
-                                color: AppColors.success,
+                                color: AppColors.primary500Main,
                                 fontSize: 14,
                                 fontWeight: FontWeight.w500,
                                 decoration: TextDecoration.underline,
-                                decorationColor: AppColors.success,
+                                decorationColor: AppColors.primary500Main,
                               ),
                             ),
                           ),

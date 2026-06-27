@@ -52,13 +52,16 @@ class VerificationCodeBox extends StatelessWidget {
           enabledBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(6),
             borderSide: BorderSide(
-              color: isActive ? AppColors.success : AppColors.neutral200,
+              color: isActive ? AppColors.primary500Main : AppColors.neutral200,
               width: isActive ? 1.4 : 1,
             ),
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(6),
-            borderSide: const BorderSide(color: AppColors.success, width: 1.4),
+            borderSide: const BorderSide(
+              color: AppColors.primary500Main,
+              width: 1.4,
+            ),
           ),
         ),
       ),
