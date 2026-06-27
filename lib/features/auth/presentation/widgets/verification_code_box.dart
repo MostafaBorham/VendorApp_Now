@@ -20,8 +20,8 @@ class VerificationCodeBox extends StatelessWidget {
     final isActive = focusNode.hasFocus || controller.text.isNotEmpty;
 
     return SizedBox(
-      width: 46,
-      height: 46,
+      width: 60,
+      height: 61,
       child: TextField(
         controller: controller,
         focusNode: focusNode,
@@ -32,6 +32,7 @@ class VerificationCodeBox extends StatelessWidget {
           color: AppColors.black,
           fontSize: 17,
           fontWeight: FontWeight.w700,
+          decoration: TextDecoration.underline,
         ),
         maxLength: 1,
         inputFormatters: [
@@ -40,7 +41,6 @@ class VerificationCodeBox extends StatelessWidget {
         ],
         decoration: InputDecoration(
           counterText: '',
-          hintText: '-',
           hintStyle: const TextStyle(
             color: AppColors.neutral300,
             fontSize: 24,

@@ -7,7 +7,6 @@ import 'package:svg_flutter/svg.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/auth_text_field.dart';
 import '../../../../core/widgets/primary_action_button.dart';
-import '../widgets/login_form_card.dart';
 import '../widgets/login_header.dart';
 import 'forgot_password_screen.dart';
 
@@ -51,9 +50,10 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      resizeToAvoidBottomInset: true,
+      resizeToAvoidBottomInset: false,
       body: Container(
-        padding: EdgeInsets.only(top: 30),
+        // padding: EdgeInsets.only(top: 30),
+        height: double.maxFinite,
         decoration: BoxDecoration(
           gradient: LinearGradient(
             colors: [AppColors.primaryGreen, AppColors.secondaryLime],
@@ -66,9 +66,14 @@ class _LoginScreenState extends State<LoginScreen> {
           child: Column(
             spacing: 15,
             children: [
-              LoginHeader(),
+              Expanded(child: LoginHeader()),
               Expanded(
+                flex: 2,
                 child: Container(
+                  padding: const EdgeInsetsDirectional.symmetric(
+                    horizontal: 18,
+                    vertical: 24,
+                  ),
                   decoration: BoxDecoration(
                     color: AppColors.white,
                     borderRadius: BorderRadius.only(
@@ -78,93 +83,82 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                   child: Form(
                     key: _loginFormKey,
-                    child: LoginFormCard(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Column(
-                            children: [
-                              AuthTextField(
-                                label: 'Email Address',
-                                controller: _emailController,
-                                hintText: 'Enter Your Email Address Here',
-                                keyboardType: TextInputType.emailAddress,
-                                onValidate: (value) {
-                                  if (value == null || value.isEmpty) {
-                                    return 'Email is required';
-                                  } else if (!RegExp(
-                                    r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$',
-                                  ).hasMatch(value)) {
-                                    return 'Please enter a valid email';
-                                  }
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        AuthTextField(
+                          label: 'Email Address',
+                          controller: _emailController,
+                          hintText: 'Enter Your Email Address Here',
+                          keyboardType: TextInputType.emailAddress,
+                          onValidate: (value) {
+                            if (value == null || value.isEmpty) {
+                              return 'Email is required';
+                            } else if (!RegExp(
+                              r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$',
+                            ).hasMatch(value)) {
+                              return 'Please enter a valid email';
+                            }
 
-                                  return null;
-                                },
-                                prefixIcon: SvgPicture.asset(
-                                  AppSvgIcons.emailIcon,
-                                ),
-                              ),
-                              const SizedBox(height: 20),
-                              AuthTextField(
-                                label: 'Password',
-                                onValidate: (value) {
-                                  if (value == null || value.isEmpty) {
-                                    return 'Password is required';
-                                  }
-                                  return null;
-                                },
-                                controller: _passwordController,
-                                hintText: 'Enter Your Password Here',
-                                obscureText: _obscurePassword,
-                                prefixIcon: SvgPicture.asset(
-                                  AppSvgIcons.lockIcon,
-                                ),
-                                suffixIcon: IconButton(
-                                  onPressed: _togglePasswordVisibility,
-                                  icon: _obscurePassword
-                                      ? SvgPicture.asset(
-                                          AppSvgIcons.eyeOffPasswordIcon,
-                                        )
-                                      : SvgPicture.asset(
-                                          AppSvgIcons.eyePasswordIcon,
-                                        ),
-                                ),
-                              ),
-                              const SizedBox(height: 12),
-                              Align(
-                                alignment: Alignment.centerRight,
-                                child: TextButton(
-                                  onPressed: _onForgotPasswordPressed,
-                                  style: TextButton.styleFrom(
-                                    padding: EdgeInsets.zero,
-                                    minimumSize: Size.zero,
-                                    tapTargetSize:
-                                        MaterialTapTargetSize.shrinkWrap,
-                                  ),
-                                  child: const Text(
-                                    'Forgot Password?',
-                                    style: TextStyle(
-                                      color: AppColors.success,
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w500,
-                                      decoration: TextDecoration.underline,
-                                      decorationColor: AppColors.success,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ],
+                            return null;
+                          },
+                          prefixIcon: SvgPicture.asset(AppSvgIcons.emailIcon),
+                        ),
+                        const SizedBox(height: 20),
+                        AuthTextField(
+                          label: 'Password',
+                          onValidate: (value) {
+                            if (value == null || value.isEmpty) {
+                              return 'Password is required';
+                            }
+                            return null;
+                          },
+                          controller: _passwordController,
+                          hintText: 'Enter Your Password Here',
+                          obscureText: _obscurePassword,
+                          prefixIcon: SvgPicture.asset(AppSvgIcons.lockIcon),
+                          suffixIcon: IconButton(
+                            onPressed: _togglePasswordVisibility,
+                            icon: _obscurePassword
+                                ? SvgPicture.asset(
+                                    AppSvgIcons.eyeOffPasswordIcon,
+                                  )
+                                : SvgPicture.asset(AppSvgIcons.eyePasswordIcon),
                           ),
-                          PrimaryActionButton(
-                            label: 'Log in',
-                            isEnabled: _isFormValid,
-                            onPressed: _onLoginPressed,
-                            height: 55,
-                            borderRadius: 8,
+                        ),
+                        const SizedBox(height: 12),
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: TextButton(
+                            onPressed: _onForgotPasswordPressed,
+                            style: TextButton.styleFrom(
+                              padding: EdgeInsets.zero,
+                              minimumSize: Size.zero,
+                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                            ),
+                            child: const Text(
+                              'Forgot Password?',
+                              style: TextStyle(
+                                color: AppColors.success,
+                                fontSize: 14,
+                                fontWeight: FontWeight.w500,
+                                decoration: TextDecoration.underline,
+                                decorationColor: AppColors.success,
+                              ),
+                            ),
                           ),
-                        ],
-                      ),
+                        ),
+                        const SizedBox(height: 12),
+                        Spacer(),
+                        PrimaryActionButton(
+                          label: 'Log in',
+                          isEnabled: _isFormValid,
+                          onPressed: _onLoginPressed,
+                          height: 55,
+                          borderRadius: 8,
+                        ),
+                        const SizedBox(height: 12),
+                      ],
                     ),
                   ),
                 ),

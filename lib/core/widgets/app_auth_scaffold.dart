@@ -10,12 +10,11 @@ class AppAuthScaffold extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.white,
+      resizeToAvoidBottomInset: false,
       body: Column(
         children: [
           AuthTopBanner(onBackPressed: () => Navigator.of(context).maybePop()),
-          Expanded(
-            child: body,
-          ),
+          Expanded(child: body),
         ],
       ),
     );

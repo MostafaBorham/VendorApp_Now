@@ -23,7 +23,7 @@ class VerificationScreen extends StatefulWidget {
 class _VerificationScreenState extends State<VerificationScreen> {
   static const int _codeLength = 5;
 
-  late final bool verifyLogin;
+  bool? verifyLogin;
   late final List<TextEditingController> _controllers;
   late final List<FocusNode> _focusNodes;
 
@@ -105,7 +105,7 @@ class _VerificationScreenState extends State<VerificationScreen> {
   }
 
   void _onConfirmPressed() {
-    if (!verifyLogin) {
+    if (!verifyLogin!) {
       Navigator.of(context).push(
         MaterialPageRoute<void>(
           builder: (_) => const CreateNewPasswordScreen(),
@@ -127,20 +127,7 @@ class _VerificationScreenState extends State<VerificationScreen> {
               style: AppTextStyles.style28Bold,
             ),
             const SizedBox(height: 15),
-            /*Row(
-            spacing: 5,
-            children: [
-              Text('A 5-Digit Code Has Been Sent To Your Email\n'
-                  '(Ahmed.Hossam@Now-Delivery.Com),',style: AppTextStyles.style16Medium.copyWith(
-                color: AppColors.buttonDisabled,
-              )),
-              Text('Change\nYour Email',style: AppTextStyles.style16Medium.copyWith(
-                color: AppColors.buttonGradientEnd,
-                decoration: TextDecoration.underline,
-                decorationColor: AppColors.success,
-              )),
-            ],
-          ),*/
+
             RichText(
               textAlign: TextAlign.center,
               text: TextSpan(
