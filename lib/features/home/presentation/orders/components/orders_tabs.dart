@@ -1,0 +1,179 @@
+import 'package:flutter/material.dart';
+import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
+import 'package:nowdelivery_vendor_app/core/widgets/common_text.dart';
+
+import 'in_preparation_tab.dart';
+import 'new_orders_tab.dart';
+import 'orders_log.dart';
+import 'store_closed_view.dart';
+
+/// Section: the orders tab bar.
+///
+/// A thin wrapper around Flutter's built-in [TabBar]: three equal-width tabs —
+/// "New Orders", "In Preparation" (with a count badge) and "Orders Log". The
+/// selected tab is green with a green underline indicator while the others are
+/// muted, and a thin baseline runs full width beneath them.
+///
+/// The widget is controlled by the parent: [selectedIndex] drives the active
+/// tab and [onSelected] reports taps, so the surrounding screen can decide
+/// which content to show.
+class OrdersTabs extends StatefulWidget {
+  const OrdersTabs({
+    super.key,
+    required this.selectedIndex,
+    required this.onSelected,
+    required this.isStoreActive,
+    this.inPreparationCount = 0,
+  });
+
+  final int selectedIndex;
+  final ValueChanged<int> onSelected;
+  final int inPreparationCount;
+  final bool isStoreActive;
+
+  @override
+  State<OrdersTabs> createState() => _OrdersTabsState();
+}
+
+class _OrdersTabsState extends State<OrdersTabs>
+    with SingleTickerProviderStateMixin {
+  late final TabController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TabController(
+      length: 3,
+      vsync: this,
+      initialIndex: widget.selectedIndex,
+    );
+  }
+
+  @override
+  void didUpdateWidget(OrdersTabs oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // Mirror an externally driven selection back onto the controller.
+    if (widget.selectedIndex != _controller.index) {
+      _controller.index = widget.selectedIndex;
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    const labelStyle = TextStyle(fontSize: 14, fontWeight: FontWeight.w500);
+
+    return Column(
+      children: [
+        TabBar(
+          controller: _controller,
+          onTap: widget.onSelected,
+          labelColor: AppColors.primary500Main,
+          unselectedLabelColor: AppColors.neutral200,
+          labelStyle: labelStyle,
+          unselectedLabelStyle: labelStyle,
+          labelPadding: EdgeInsetsDirectional.zero,
+          indicatorColor: AppColors.primary500Main,
+          indicatorWeight: 1,
+          indicatorSize: TabBarIndicatorSize.tab,
+          // indicatorPadding: EdgeInsetsDirectional.zero,
+          // Thin full-width baseline beneath the tabs.
+          dividerColor: AppColors.neutral200,
+          dividerHeight: 1,
+          // Flat look to match the design — no ink ripple.
+          overlayColor: const WidgetStatePropertyAll(Colors.transparent),
+          tabs: [
+            TapWithCount(
+              tabLabel: "New Orders",
+              isTabSelected: ifTapSelected(0),
+            ),
+            TapWithCount(
+              tabLabel: "In Preparation",
+              isTabSelected: ifTapSelected(1),
+              count: 8,
+            ),
+            TapWithCount(
+              tabLabel: "Orders Log",
+              isTabSelected: ifTapSelected(2),
+            ),
+          ],
+        ),
+
+        Expanded(child: _buildContent()),
+      ],
+    );
+  }
+
+  Widget _buildContent() {
+    // While the store is closed no orders can arrive, so the closed-state view
+    // takes over the whole content area for every tab.
+    if (!widget.isStoreActive) {
+      return const StoreClosedView();
+    }
+    return TabBarView(
+      controller: _controller,
+      children: const [NewOrdersTab(), InPreparationTab(), OrdersLogTab()],
+    );
+  }
+
+  bool ifTapSelected(int index) {
+    return _controller.index == index;
+  }
+}
+
+class TapWithCount extends StatelessWidget {
+  const TapWithCount({
+    super.key,
+    this.count,
+    required this.isTabSelected,
+    required this.tabLabel,
+  });
+  final int? count;
+  final String tabLabel;
+  final bool isTabSelected;
+  @override
+  Widget build(BuildContext context) {
+    return Tab(
+      child: Row(
+        spacing: 6,
+        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: .start,
+        children: [
+          Expanded(flex: 5, child: Text(tabLabel, textAlign: TextAlign.center)),
+          if (count != null)
+            Expanded(
+              child: _CountBadge(count: count!, isSelectd: isTabSelected),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Small grey circular badge showing the number of orders in preparation.
+class _CountBadge extends StatelessWidget {
+  const _CountBadge({required this.count, required this.isSelectd});
+
+  final int count;
+  final bool isSelectd;
+
+  @override
+  Widget build(BuildContext context) {
+    return CircleAvatar(
+      backgroundColor: isSelectd
+          ? AppColors.primary500Main
+          : AppColors.neutral200,
+      child: CommonText(
+        '$count',
+        fontSize: 12,
+        weight: FontWeight.w700,
+        color: AppColors.white,
+      ),
+    );
+  }
+}

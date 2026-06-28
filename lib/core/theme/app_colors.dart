@@ -8,15 +8,21 @@ class AppColors {
   static const Color secondaryLime = Color(0xFFFDEE17);
   static const Color headerText = Color(0xFFFCFCFC);
   static const Color error = Colors.red;
+  static const Color notAvailColor = Color(0xffB91828);
+
+  /// Vivid rose-red for destructive confirmations (e.g. the "Denial" button
+  /// and warning text on the request-denied sheet).
+  static const Color danger = Color(0xFFE12E48);
   static const Color surface = Color(0xFFF4F4F4);
   static const Color white = Colors.white;
   static const Color black = Color(0xFF030303);
+  static const Color neutral1000 = Color(0xFF303030);
   static const Color neutral1200 = Color(0xFF030303);
   static const Color neutral400 = Color(0xFFB8B8B8);
   static const Color neutral300 = Color(0xFFCFCFCF);
   static const Color neutral500 = Color(0xFFA3A3A3);
-  static const Color neutral600 = Color(0xFF8F8F8F);
-  static const Color neutral200 = Color(0xFFE7E7E7);
+  static const Color neutral600 = Color(0xFF8B8B8B);
+  static const Color neutral200 = Color(0xFFE5E5E5);
   static const Color neutral100 = Color(0xFFFCFCFC);
   static const Color mutedText = Color(0xFFC9C9C9);
   static const Color warning = Color(0xFFF0B316);
@@ -32,4 +38,13 @@ class AppColors {
   /// Light pink track shown behind the availability switch when a product
   /// is marked as "Not Available".
   static const Color errorLight = Color(0xFFFCE4E6);
+
+  /// Pale green surface used to highlight cards on a white background,
+  /// such as the store status card on the orders screen.
+  static const Color surfaceGreenLight = Color(0xFFF1F8EB);
+
+  /// Subtle left→right gradient used behind the secondary "Order Details"
+  /// button on the order cards.
+  static const Color orderDetailsStart = Color(0xFFF4FAEC);
+  static const Color orderDetailsEnd = Color(0xFFE7F2DA);
 }

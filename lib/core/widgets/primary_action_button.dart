@@ -10,6 +10,7 @@ class PrimaryActionButton extends StatelessWidget {
     required this.onPressed,
     this.height = 40,
     this.borderRadius = 7,
+    this.fontWeight = FontWeight.w500,
   });
 
   final String label;
@@ -17,6 +18,7 @@ class PrimaryActionButton extends StatelessWidget {
   final VoidCallback onPressed;
   final double height;
   final double borderRadius;
+  final FontWeight fontWeight;
 
   @override
   Widget build(BuildContext context) {
@@ -56,7 +58,7 @@ class PrimaryActionButton extends StatelessWidget {
               label,
               style: TextStyle(
                 fontSize: 16,
-                fontWeight: FontWeight.w500,
+                fontWeight: fontWeight,
                 color: isEnabled
                     ? AppColors.white
                     : AppColors.buttonDisabledForeground,

@@ -9,8 +9,8 @@ import 'products/products_screen.dart';
 class MainScreen extends ConsumerWidget {
   const MainScreen({super.key});
   static const List<Widget> _screens = [
-    ProductsScreen(),
     OrdersScreen(),
+    ProductsScreen(),
     MoreScreen(),
   ];
   @override

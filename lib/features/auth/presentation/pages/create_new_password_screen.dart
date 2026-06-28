@@ -15,9 +15,11 @@ class CreateNewPasswordScreen extends StatefulWidget {
 }
 
 class _CreateNewPasswordScreenState extends State<CreateNewPasswordScreen> {
-  final TextEditingController _passwordController = TextEditingController();
+  final TextEditingController _passwordController = TextEditingController(
+    text: "Basem!11",
+  );
   final TextEditingController _confirmPasswordController =
-      TextEditingController();
+      TextEditingController(text: "Basem!11");
 
   bool _obscurePassword = true;
   bool _obscureConfirmPassword = true;

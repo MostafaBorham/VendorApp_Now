@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:gap/gap.dart';
 import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/common_text.dart';
 
@@ -24,16 +25,16 @@ class AvailabilityToggle extends StatelessWidget {
       children: [
         CommonText(
           'Not Available',
-          fontSize: 13,
+          fontSize: 14,
           weight: FontWeight.w500,
-          color: isAvailable ? AppColors.neutral400 : AppColors.error,
+          color: isAvailable ? AppColors.neutral400 : AppColors.notAvailColor,
         ),
-        const SizedBox(width: 10),
+        const Gap(10),
         _PillSwitch(value: isAvailable, onChanged: onChanged),
-        const SizedBox(width: 10),
+        const Gap(10),
         CommonText(
           'Available',
-          fontSize: 13,
+          fontSize: 14,
           weight: FontWeight.w500,
           color: isAvailable ? AppColors.primary500Main : AppColors.neutral400,
         ),
@@ -75,7 +76,7 @@ class _PillSwitch extends StatelessWidget {
             width: 18,
             height: 18,
             decoration: BoxDecoration(
-              color: value ? AppColors.white : AppColors.error,
+              color: value ? AppColors.white : AppColors.notAvailColor,
               shape: BoxShape.circle,
             ),
           ),
