@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:nowdelivery_vendor_app/core/assets/app_icons.dart';
+import 'package:nowdelivery_vendor_app/core/extentions.dart';
 import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
 import 'package:svg_flutter/svg.dart';
 
@@ -98,7 +99,7 @@ class _ProductSearchFieldState extends State<ProductSearchField> {
         color: AppColors.neutral1200,
       ),
       decoration: InputDecoration(
-        hintText: 'Searching For A Product..',
+        hintText: context.translate.productsSearchHint,
         hintStyle: const TextStyle(
           fontSize: 14,
           fontWeight: FontWeight.w400,

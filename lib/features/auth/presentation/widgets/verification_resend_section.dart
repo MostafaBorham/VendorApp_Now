@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:nowdelivery_vendor_app/core/extentions.dart';
 import 'package:nowdelivery_vendor_app/core/theme/text_styles.dart';
 
 import '../../../../core/theme/app_colors.dart';
@@ -14,7 +15,7 @@ class VerificationResendSection extends StatelessWidget {
       text: TextSpan(
         style: AppTextStyles.style14Medium.copyWith(color: AppColors.black),
         children: [
-          const TextSpan(text: "Didn't receive the code? "),
+          TextSpan(text: context.translate.verificationResendQuestion),
           const TextSpan(
             text: '( ',
             style: TextStyle(
@@ -41,7 +42,7 @@ class VerificationResendSection extends StatelessWidget {
             child: GestureDetector(
               onTap: onResendPressed,
               child: Text(
-                ' Resend in',
+                context.translate.verificationResendIn,
                 style: AppTextStyles.style14Medium.copyWith(
                   color: AppColors.buttonDisabled,
                   decoration: TextDecoration.underline,

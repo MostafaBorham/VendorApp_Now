@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
+import 'package:nowdelivery_vendor_app/core/extentions.dart';
 import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/primary_action_button.dart';
 
@@ -36,8 +37,8 @@ class ActionBar extends StatelessWidget {
                   if (waitingForCourier) OrderDetailsIsReadyNotify(),
                   PrimaryActionButton(
                     label: waitingForCourier
-                        ? "Waiting for the courier to arrive..."
-                        : 'Ready for delivery',
+                        ? context.translate.orderWaitingCourier
+                        : context.translate.orderReadyForDeliveryAction,
                     isEnabled: !waitingForCourier,
                     onPressed: onApprove!,
                     height: 54,
@@ -50,7 +51,7 @@ class ActionBar extends StatelessWidget {
                 children: [
                   Expanded(
                     child: PrimaryActionButton(
-                      label: 'Approval',
+                      label: context.translate.orderApproval,
                       isEnabled: true,
                       onPressed: onApprove!,
                       height: 54,
@@ -61,7 +62,7 @@ class ActionBar extends StatelessWidget {
                   const Gap(12),
                   Expanded(
                     child: RejectButton(
-                      label: 'Rejection',
+                      label: context.translate.orderRejection,
                       onPressed: onReject!,
                       borderRadius: 8,
                     ),

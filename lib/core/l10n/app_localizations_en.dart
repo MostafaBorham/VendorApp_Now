@@ -1,0 +1,376 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class AppLocalizationsEn extends AppLocalizations {
+  AppLocalizationsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get commonConfirm => 'Confirm';
+
+  @override
+  String get commonEmailAddressLabel => 'Email Address';
+
+  @override
+  String get commonEmailRequired => 'Email is required';
+
+  @override
+  String get commonEnterEmailHint => 'Enter Your Email Address Here';
+
+  @override
+  String get commonEnterPasswordHint => 'Enter Your Password Here';
+
+  @override
+  String get commonInvalidEmail => 'Please enter a valid email';
+
+  @override
+  String get commonMore => 'More';
+
+  @override
+  String get commonOrderDetails => 'Order Details';
+
+  @override
+  String get commonPasswordLabel => 'Password';
+
+  @override
+  String get commonPasswordMinLength => 'Password must be at least 6 length';
+
+  @override
+  String get commonPasswordRequired => 'Password is required';
+
+  @override
+  String get createPasswordSubtitle =>
+      'Please Add A Strong Password To Protect Your\nData';
+
+  @override
+  String get createPasswordTitle => 'Create A New Password';
+
+  @override
+  String get forgotPasswordRequestOtp => 'Request OTP';
+
+  @override
+  String get forgotPasswordSubtitle =>
+      'The activation verification will be sent to your email';
+
+  @override
+  String get forgotPasswordTitle => 'Forgot password';
+
+  @override
+  String get helpCenterTitle => 'Help Center';
+
+  @override
+  String get helpHeroSubtitle =>
+      'Didn\'t Find The Answer You Were Looking For? Contact Our Support Center!';
+
+  @override
+  String get helpHeroTitle => 'How Can We Help?';
+
+  @override
+  String get helpSupportTicketsDesc =>
+      'A Chat Opened By The User To Report A Problem From The Support Team';
+
+  @override
+  String get helpSupportTicketsTitle => 'Support Tickets';
+
+  @override
+  String get helpWriteMessageHint => 'Write Your Message Here..';
+
+  @override
+  String get languageTitle => 'Language';
+
+  @override
+  String get loginButton => 'Log in';
+
+  @override
+  String get loginForgotPassword => 'Forgot Password?';
+
+  @override
+  String get loginSubtitle =>
+      'Please Log In To Activate Your Connection Status And Start Receiving Orders.';
+
+  @override
+  String get loginTitle => 'Log In';
+
+  @override
+  String get moreLanguageSubtitle => 'Control The App Language';
+
+  @override
+  String get moreLogout => 'Log Out';
+
+  @override
+  String get moreLogoutSubtitle =>
+      'You Will Be Required To Enter Your Login Information Ag...';
+
+  @override
+  String get morePrivacySubtitle => 'Privacy Policy - Terms And Conditions';
+
+  @override
+  String get moreProfileSubtitle => 'Edit Data - Login And Password';
+
+  @override
+  String get moreProfileTitle => 'Profile';
+
+  @override
+  String get moreSuggestionsSubtitle =>
+      'Share Your Ideas & Help Develop The Now Delivery Com...';
+
+  @override
+  String get navOrders => 'Orders';
+
+  @override
+  String get navProducts => 'Products';
+
+  @override
+  String get orderApproval => 'Approval';
+
+  @override
+  String get orderApprove => 'Approve';
+
+  @override
+  String get orderCountdownLabel => 'Time Remaining To Confirm The Order';
+
+  @override
+  String get orderCustomerComment => 'Customer Comment';
+
+  @override
+  String get orderIsReady =>
+      'The order is ready, the courier is on the way to pick it up';
+
+  @override
+  String get orderLocationLabel => 'Location: ';
+
+  @override
+  String get orderNumberLabel => 'Order Number : ';
+
+  @override
+  String orderQuantityLabel(Object count) {
+    return 'Quantity: $count';
+  }
+
+  @override
+  String get orderReadyForDelivery => 'Ready For Delivery';
+
+  @override
+  String get orderReadyForDeliveryAction => 'Ready for delivery';
+
+  @override
+  String get orderReject => 'Reject';
+
+  @override
+  String get orderRejection => 'Rejection';
+
+  @override
+  String get orderStatusCompleted => 'Completed';
+
+  @override
+  String get orderStatusDelivery => 'Delivery';
+
+  @override
+  String get orderStatusRejected => 'Rejected';
+
+  @override
+  String get orderStatusReturned => 'Returned';
+
+  @override
+  String get orderSummaryDelivery => 'Delivery';
+
+  @override
+  String get orderSummarySubtotal => 'Subtotal';
+
+  @override
+  String get orderSummaryTitle => 'Order Summary';
+
+  @override
+  String get orderSummaryTotal => 'Total Order';
+
+  @override
+  String get orderSummaryVat => 'Total VAT.';
+
+  @override
+  String get orderTotalLabel => 'Total Order:';
+
+  @override
+  String get orderTracking => 'Order Tracking';
+
+  @override
+  String get orderWaitingCourier => 'Waiting for the courier to arrive...';
+
+  @override
+  String get ordersEmptyInPreparation => 'No orders in preparation.';
+
+  @override
+  String get ordersEmptyLog => 'No orders logged yet.';
+
+  @override
+  String get ordersEmptyNew => 'No new orders right now.';
+
+  @override
+  String get ordersTabInPreparation => 'In Preparation';
+
+  @override
+  String get ordersTabLog => 'Orders Log';
+
+  @override
+  String get ordersTabNew => 'New Orders';
+
+  @override
+  String get passwordHintConfirm => 'Enter Your Confirm Password Here';
+
+  @override
+  String get passwordLabelConfirm => 'Confirm Password';
+
+  @override
+  String get passwordMismatch => 'confirm Password is not match password';
+
+  @override
+  String get passwordRuleCase =>
+      'Must Contain Both Uppercase & Lowercase Letters';
+
+  @override
+  String get passwordRuleMatch => 'The Passwords Must Match';
+
+  @override
+  String get passwordRuleMinChars => 'At Least 8 Characters';
+
+  @override
+  String get passwordRuleNumber => 'Must Contain At Least One Number';
+
+  @override
+  String get privacyPolicyDesc =>
+      'The Privacy Of The Information We Collect And The Reasons For Collecting It';
+
+  @override
+  String get privacyPolicyTitle => 'Privacy Policy';
+
+  @override
+  String get productAvailable => 'Available';
+
+  @override
+  String get productNotAvailable => 'Not Available';
+
+  @override
+  String get productsEmptyMessage =>
+      'Sorry, the word you entered was not found. Please check again or search using a different keyword.';
+
+  @override
+  String get productsEmptyTitle => 'No Product Found';
+
+  @override
+  String get productsManagementTitle => 'Products Management';
+
+  @override
+  String get productsSearchHint => 'Searching For A Product..';
+
+  @override
+  String get requestDeniedConfirm => 'Denial';
+
+  @override
+  String get requestDeniedReasonHint =>
+      'Please Enter Your Reason For Denial Here In Detail..';
+
+  @override
+  String get requestDeniedReasonTitle => 'Reason for denial';
+
+  @override
+  String get requestDeniedReversal => 'Reversal';
+
+  @override
+  String get requestDeniedTitle => 'Request Denied';
+
+  @override
+  String get requestDeniedWarningBody =>
+      'Denying Requests Without A Significant Reason Violates The Terms Of Use, And Repeatedly Denying Purchase Requests May Lead To Account Suspension As Well As A Decrease In Store Rating.';
+
+  @override
+  String get requestDeniedWarningPrefix => 'Warning: ';
+
+  @override
+  String get searchResultsFound => 'Found';
+
+  @override
+  String get searchResultsOf => 'Results Of ';
+
+  @override
+  String get storeClosedBody =>
+      'You Will Not Be Able To Receive Any New Customer Orders While The Store Status Is \"Closed.\" Please Activate The \"Store Status\" Button At The Top To Start Receiving Orders Immediately.';
+
+  @override
+  String get storeClosedTitle => 'Your Store Is Currently Closed.';
+
+  @override
+  String storeCodeLabel(String code) {
+    return 'Store Code: $code';
+  }
+
+  @override
+  String get storeStatusActive => 'Active';
+
+  @override
+  String get storeStatusClosed => 'Closed';
+
+  @override
+  String get storeStatusTitle => 'Store Status';
+
+  @override
+  String get suggestionsMessageHint =>
+      'Write Your Suggestion Or Your Comments Here';
+
+  @override
+  String get suggestionsMobileHint => 'Enter Your Mobile Number Here';
+
+  @override
+  String get suggestionsMobileLabel => 'Mobile Number';
+
+  @override
+  String get suggestionsNameHint => 'Enter Your Full Name Here';
+
+  @override
+  String get suggestionsNameLabel => 'Name';
+
+  @override
+  String get suggestionsSubmit => 'Submitting The Proposal';
+
+  @override
+  String get suggestionsTitle => 'Suggestions & Complaints';
+
+  @override
+  String get termsConditionsDesc =>
+      'Protecting The Rights Of Parties And Providing A Legal Framework';
+
+  @override
+  String get termsConditionsTitle => 'Terms & Conditions';
+
+  @override
+  String get ticketCreateNew => 'Create New Ticket';
+
+  @override
+  String get ticketNew => 'New Ticket';
+
+  @override
+  String ticketNumber(Object number) {
+    return 'Ticket Number $number#';
+  }
+
+  @override
+  String get verificationChangeEmail => 'Change\nYour Email';
+
+  @override
+  String verificationCodeSentTo(String email) {
+    return 'A 5-Digit Code Has Been Sent To Your Email\n($email), ';
+  }
+
+  @override
+  String get verificationPasteCode => 'Paste Code';
+
+  @override
+  String get verificationResendIn => ' Resend in';
+
+  @override
+  String get verificationResendQuestion => 'Didn\'t receive the code? ';
+
+  @override
+  String get verificationTitle => 'Verification Code';
+}

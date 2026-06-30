@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:nowdelivery_vendor_app/core/extentions.dart';
 import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/common_text.dart';
 
@@ -15,7 +16,7 @@ class OrderDetailsIsReadyNotify extends StatelessWidget {
         borderRadius: BorderRadiusDirectional.circular(6),
       ),
       child: CommonText(
-        "The order is ready, the courier is on the way to pick it up",
+        context.translate.orderIsReady,
         fontSize: 12,
         weight: FontWeight.w500,
         color: AppColors.primary500Main,

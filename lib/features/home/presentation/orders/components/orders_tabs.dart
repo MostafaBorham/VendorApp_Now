@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:nowdelivery_vendor_app/core/extentions.dart';
 import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/common_text.dart';
 
@@ -89,16 +90,16 @@ class _OrdersTabsState extends State<OrdersTabs>
           overlayColor: const WidgetStatePropertyAll(Colors.transparent),
           tabs: [
             TapWithCount(
-              tabLabel: "New Orders",
+              tabLabel: context.translate.ordersTabNew,
               isTabSelected: ifTapSelected(0),
             ),
             TapWithCount(
-              tabLabel: "In Preparation",
+              tabLabel: context.translate.ordersTabInPreparation,
               isTabSelected: ifTapSelected(1),
               count: 8,
             ),
             TapWithCount(
-              tabLabel: "Orders Log",
+              tabLabel: context.translate.ordersTabLog,
               isTabSelected: ifTapSelected(2),
             ),
           ],

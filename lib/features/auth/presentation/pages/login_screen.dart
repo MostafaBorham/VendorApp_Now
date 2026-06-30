@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:nowdelivery_vendor_app/core/assets/app_icons.dart';
 import 'package:nowdelivery_vendor_app/core/constants/app_keys.dart';
+import 'package:nowdelivery_vendor_app/core/extentions.dart';
 import 'package:nowdelivery_vendor_app/core/route/app_routes.dart';
 import 'package:svg_flutter/svg.dart';
 
@@ -91,17 +92,17 @@ class _LoginScreenState extends State<LoginScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         AuthTextField(
-                          label: 'Email Address',
+                          label: context.translate.commonEmailAddressLabel,
                           controller: _emailController,
-                          hintText: 'Enter Your Email Address Here',
+                          hintText: context.translate.commonEnterEmailHint,
                           keyboardType: TextInputType.emailAddress,
                           onValidate: (value) {
                             if (value == null || value.isEmpty) {
-                              return 'Email is required';
+                              return context.translate.commonEmailRequired;
                             } else if (!RegExp(
                               r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$',
                             ).hasMatch(value)) {
-                              return 'Please enter a valid email';
+                              return context.translate.commonInvalidEmail;
                             }
 
                             return null;
@@ -110,15 +111,15 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                         const SizedBox(height: 20),
                         AuthTextField(
-                          label: 'Password',
+                          label: context.translate.commonPasswordLabel,
                           onValidate: (value) {
                             if (value == null || value.isEmpty) {
-                              return 'Password is required';
+                              return context.translate.commonPasswordRequired;
                             }
                             return null;
                           },
                           controller: _passwordController,
-                          hintText: 'Enter Your Password Here',
+                          hintText: context.translate.commonEnterPasswordHint,
                           obscureText: _obscurePassword,
                           prefixIcon: SvgPicture.asset(AppSvgIcons.lockIcon),
                           suffixIcon: IconButton(
@@ -140,9 +141,9 @@ class _LoginScreenState extends State<LoginScreen> {
                               minimumSize: Size.zero,
                               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                             ),
-                            child: const Text(
-                              'Forgot Password?',
-                              style: TextStyle(
+                            child: Text(
+                              context.translate.loginForgotPassword,
+                              style: const TextStyle(
                                 color: AppColors.primary500Main,
                                 fontSize: 14,
                                 fontWeight: FontWeight.w500,
@@ -155,7 +156,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         const SizedBox(height: 12),
                         Spacer(),
                         PrimaryActionButton(
-                          label: 'Log in',
+                          label: context.translate.loginButton,
                           isEnabled: _isFormValid,
                           onPressed: _onLoginPressed,
                           height: 55,

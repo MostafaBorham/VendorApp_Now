@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
+import 'package:nowdelivery_vendor_app/core/extentions.dart';
 import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/common_text.dart';
 
@@ -24,7 +25,7 @@ class OrderInfoSection extends StatelessWidget {
           children: [
             Expanded(
               child: _DetailLine(
-                label: 'Order Number : ',
+                label: context.translate.orderNumberLabel,
                 value: order.orderNumber,
               ),
             ),
@@ -32,12 +33,12 @@ class OrderInfoSection extends StatelessWidget {
           ],
         ),
         const Gap(12),
-        _DetailLine(label: 'Location: ', value: order.location),
+        _DetailLine(label: context.translate.orderLocationLabel, value: order.location),
         const Gap(12),
         Row(
           children: [
-            const CommonText(
-              'Total Order:',
+            CommonText(
+              context.translate.orderTotalLabel,
               fontSize: 16,
               weight: FontWeight.w500,
               color: AppColors.neutral500,
@@ -109,8 +110,8 @@ class CompletedBadge extends StatelessWidget {
             ),
           ),
           const Gap(6),
-          const CommonText(
-            'Completed',
+          CommonText(
+            context.translate.orderStatusCompleted,
             fontSize: 13,
             weight: FontWeight.w600,
             color: AppColors.primaryGreen,

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:nowdelivery_vendor_app/core/extentions.dart';
 
 import '../order_details_screen.dart';
 import 'new_order_card.dart';
@@ -47,7 +48,7 @@ class _NewOrdersTabState extends State<NewOrdersTab>
   Widget build(BuildContext context) {
     super.build(context);
     if (_orders.isEmpty) {
-      return const EmptyTab(message: 'No new orders right now.');
+      return EmptyTab(message: context.translate.ordersEmptyNew);
     }
     return OrdersList(
       itemCount: _orders.length,

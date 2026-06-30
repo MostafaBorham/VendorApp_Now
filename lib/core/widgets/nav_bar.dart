@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
+import 'package:nowdelivery_vendor_app/core/extentions.dart';
 import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
 import 'package:svg_flutter/svg.dart';
 
@@ -33,17 +34,17 @@ class HomeBottomNavigationBar extends ConsumerWidget {
         BottomNavigationBarItem(
           icon: SvgPicture.asset("assets/icons/orders_unselected.svg"),
           activeIcon: SvgPicture.asset("assets/icons/orders_selected.svg"),
-          label: "Orders",
+          label: context.translate.navOrders,
         ),
         BottomNavigationBarItem(
           icon: SvgPicture.asset("assets/icons/products_unselected.svg"),
           activeIcon: SvgPicture.asset("assets/icons/products_selected.svg"),
-          label: "Products",
+          label: context.translate.navProducts,
         ),
         BottomNavigationBarItem(
           icon: SvgPicture.asset("assets/icons/more_unselected.svg"),
           activeIcon: SvgPicture.asset("assets/icons/more_selected.svg"),
-          label: "More",
+          label: context.translate.commonMore,
         ),
       ],
     );

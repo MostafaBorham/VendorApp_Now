@@ -1,0 +1,372 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Arabic (`ar`).
+class AppLocalizationsAr extends AppLocalizations {
+  AppLocalizationsAr([String locale = 'ar']) : super(locale);
+
+  @override
+  String get commonConfirm => 'تأكيد';
+
+  @override
+  String get commonEmailAddressLabel => 'البريد الالكتروني';
+
+  @override
+  String get commonEmailRequired => 'البريد مطلوب';
+
+  @override
+  String get commonEnterEmailHint => 'أدخل البريد الالكتروني الخاص بك هنا';
+
+  @override
+  String get commonEnterPasswordHint => 'أدخل كلمة المرور ألخاصه بك  هنا';
+
+  @override
+  String get commonInvalidEmail => 'من فضلك ضع بريد صالح';
+
+  @override
+  String get commonMore => 'المزيد';
+
+  @override
+  String get commonOrderDetails => 'تفاصيل الطلب';
+
+  @override
+  String get commonPasswordLabel => 'كلمة المرور';
+
+  @override
+  String get commonPasswordMinLength => 'يجب ألا يقل طول كلمة المرور عن 6 أحرف';
+
+  @override
+  String get commonPasswordRequired => 'كلمه السر مطلوبة';
+
+  @override
+  String get createPasswordSubtitle =>
+      'يرجي إضافة كلمة مرور قوية للحفاظ علي بياناتك';
+
+  @override
+  String get createPasswordTitle => 'انشاء كلمة مرور جديدة';
+
+  @override
+  String get forgotPasswordRequestOtp => 'طلب OTP';
+
+  @override
+  String get forgotPasswordSubtitle =>
+      'سوف يتم ارسال التحقق التفعيل على بريدك الالكتروني';
+
+  @override
+  String get forgotPasswordTitle => 'نسيت كلمة المرور';
+
+  @override
+  String get helpCenterTitle => 'مركز المساعدة';
+
+  @override
+  String get helpHeroSubtitle =>
+      'لم تجد الإجابة التي كنت تبحث عنها؟ اتصل بمركز الدعم لدينا!';
+
+  @override
+  String get helpHeroTitle => 'كيف يمكننا المساعدة؟';
+
+  @override
+  String get helpSupportTicketsDesc =>
+      'محادثة يفتحها المستخدم  التاجر مع الإدارة لحل مشكلة أو تقديم شكوى داخل التطبيق';
+
+  @override
+  String get helpSupportTicketsTitle => 'تذكرة الدعم الفني';
+
+  @override
+  String get helpWriteMessageHint => 'اكتب رسالتك هنا..';
+
+  @override
+  String get languageTitle => 'اللغة';
+
+  @override
+  String get loginButton => 'تسجيل الدخول';
+
+  @override
+  String get loginForgotPassword => 'نسيت كلمة السر؟';
+
+  @override
+  String get loginSubtitle =>
+      'يرجى تسجيل الدخول لتفعيل حالة الاتصال، وبدء استقبال الطلبات';
+
+  @override
+  String get loginTitle => 'تسجيل الدخول';
+
+  @override
+  String get moreLanguageSubtitle => 'التحكم في لغه التطبيق';
+
+  @override
+  String get moreLogout => 'تسجيل الخروج ';
+
+  @override
+  String get moreLogoutSubtitle =>
+      'سوف يتطلب منك تسجيل معلومات الدخول مرة أخري';
+
+  @override
+  String get morePrivacySubtitle => 'سياسة الخصوصية - الشروط والأحكام';
+
+  @override
+  String get moreProfileSubtitle => 'تعديل البيانات - الدخول وكلمة السر';
+
+  @override
+  String get moreProfileTitle => 'الملف الشخصي';
+
+  @override
+  String get moreSuggestionsSubtitle =>
+      ' شاركنا أفكارك وساعد في تطوير مجتمع ناو دليفري';
+
+  @override
+  String get navOrders => 'الطلبات';
+
+  @override
+  String get navProducts => 'المنتجات';
+
+  @override
+  String get orderApproval => 'الموافقة';
+
+  @override
+  String get orderApprove => 'موافقة';
+
+  @override
+  String get orderCountdownLabel => 'الوقت المتبقي لتاكيد الطلب';
+
+  @override
+  String get orderCustomerComment => 'تعليق العميل';
+
+  @override
+  String get orderIsReady =>
+      'الطلب جاهز، المندوب في الطريق إليك الاستلام الطلب';
+
+  @override
+  String get orderLocationLabel => 'الموقع :';
+
+  @override
+  String get orderNumberLabel => 'رقم الطلب :';
+
+  @override
+  String orderQuantityLabel(Object count) {
+    return 'الكمية: $count';
+  }
+
+  @override
+  String get orderReadyForDelivery => 'جاهز للتسليم';
+
+  @override
+  String get orderReadyForDeliveryAction => 'جاهز للتسليم';
+
+  @override
+  String get orderReject => 'رفض';
+
+  @override
+  String get orderRejection => 'الرفض';
+
+  @override
+  String get orderStatusCompleted => 'مكتمل';
+
+  @override
+  String get orderStatusDelivery => 'جاري التوصيل';
+
+  @override
+  String get orderStatusRejected => 'مرفوض';
+
+  @override
+  String get orderStatusReturned => 'مرتجع';
+
+  @override
+  String get orderSummaryDelivery => 'التوصيل';
+
+  @override
+  String get orderSummarySubtotal => 'المجموع الفرعي';
+
+  @override
+  String get orderSummaryTitle => 'ملخص الطلب';
+
+  @override
+  String get orderSummaryTotal => 'إجمالي الطلب :';
+
+  @override
+  String get orderSummaryVat => 'إجمالي ضريبة القيمة المضافة.';
+
+  @override
+  String get orderTotalLabel => 'إجمالي الطلب :';
+
+  @override
+  String get orderTracking => 'متابعة الطلب';
+
+  @override
+  String get orderWaitingCourier => 'بانتظار وصول المندوب...';
+
+  @override
+  String get ordersEmptyInPreparation => 'لا يوجد طلبات قيد التجهيز';
+
+  @override
+  String get ordersEmptyLog => 'لا يوجد طلبات في السجل';
+
+  @override
+  String get ordersEmptyNew => 'لا يوجد طلبات حاليا';
+
+  @override
+  String get ordersTabInPreparation => 'قيد التجهيز';
+
+  @override
+  String get ordersTabLog => 'سجل الطلبات';
+
+  @override
+  String get ordersTabNew => 'الطلبات الجديدة';
+
+  @override
+  String get passwordHintConfirm => 'ادخل تاكيد كلمه المرور هنا';
+
+  @override
+  String get passwordLabelConfirm => 'تاكيد كلمة المرور';
+
+  @override
+  String get passwordMismatch => 'تاكيد كلمة المرور غير متطابقة مع كلمة المرور';
+
+  @override
+  String get passwordRuleCase => 'تحتوي على حرف كبير و صغير';
+
+  @override
+  String get passwordRuleMatch => 'كلمتي المرور متطابقتين';
+
+  @override
+  String get passwordRuleMinChars => '8 حروف علي الاقل';
+
+  @override
+  String get passwordRuleNumber => 'تحتوي على رقم واحد على الأقل';
+
+  @override
+  String get privacyPolicyDesc => 'خصوصية المعلومات التي نجمعها وسبب جمعها';
+
+  @override
+  String get privacyPolicyTitle => 'سياسة الخصوصية';
+
+  @override
+  String get productAvailable => 'متوفر';
+
+  @override
+  String get productNotAvailable => 'غير متوفر';
+
+  @override
+  String get productsEmptyMessage =>
+      'عذراً، لم يتم العثور على الكلمة التي أدخلتها، يرجى التحقق مرة أخرى أو البحث باستخدام كلمة رئيسية أخرى.';
+
+  @override
+  String get productsEmptyTitle => 'لم يتم العثور على اي منتج';
+
+  @override
+  String get productsManagementTitle => 'أدارة المنتجات';
+
+  @override
+  String get productsSearchHint => 'البحث عن منتج..';
+
+  @override
+  String get requestDeniedConfirm => 'رفض';
+
+  @override
+  String get requestDeniedReasonHint =>
+      'أدخل سبب الفرفض الخاص بك هنا بالتفصيل..';
+
+  @override
+  String get requestDeniedReasonTitle => 'سبب الرفض';
+
+  @override
+  String get requestDeniedReversal => 'تراجع';
+
+  @override
+  String get requestDeniedTitle => 'رفض الطلب';
+
+  @override
+  String get requestDeniedWarningBody =>
+      ' رفض الطلبات دون سبب هام جداً يخالف شروط الاستخدام و رفض طلبات الشراء المتكررة تعرض حسابك للحظر بالاضافة لخفض تقييم المتجر.';
+
+  @override
+  String get requestDeniedWarningPrefix => 'تنبيه: ';
+
+  @override
+  String get searchResultsFound => ' تم العثور ';
+
+  @override
+  String get searchResultsOf => 'نتائج';
+
+  @override
+  String get storeClosedBody =>
+      'لن تتمكن من استقبال أي طلبات جديدة من العملاء طالما أن حالة المتجر \"مغلق\". يرجى تفعيل زر \"حالة المتجر\" في الأعلى لتبدأ في استقبال الطلبات فوراً.';
+
+  @override
+  String get storeClosedTitle => 'متجرك مغلق حالياً ';
+
+  @override
+  String storeCodeLabel(String code) {
+    return 'كود المتجر : $code';
+  }
+
+  @override
+  String get storeStatusActive => 'فعال';
+
+  @override
+  String get storeStatusClosed => 'مغلق';
+
+  @override
+  String get storeStatusTitle => 'حالة المتجر';
+
+  @override
+  String get suggestionsMessageHint => 'اكتب مقترحك أو مرئياتك الخاص بك هنا';
+
+  @override
+  String get suggestionsMobileHint => 'أدخل رقم الجوال الخاص بك هنا';
+
+  @override
+  String get suggestionsMobileLabel => 'رقم الجوال';
+
+  @override
+  String get suggestionsNameHint => 'أدخل الاسم الكريم الخاص بك هنا';
+
+  @override
+  String get suggestionsNameLabel => 'الاسم';
+
+  @override
+  String get suggestionsSubmit => 'تقديم الاقتراح';
+
+  @override
+  String get suggestionsTitle => 'المقترحات والشكاوى';
+
+  @override
+  String get termsConditionsDesc => 'حماية حقوق الأطراف وتوفير إطار قانوني';
+
+  @override
+  String get termsConditionsTitle => 'الشروط والأحكام';
+
+  @override
+  String get ticketCreateNew => 'فتح تذكرة جديده';
+
+  @override
+  String get ticketNew => 'تذكرة جديده';
+
+  @override
+  String ticketNumber(Object number) {
+    return 'تذكرة رقم $number#';
+  }
+
+  @override
+  String get verificationChangeEmail => 'تغير بريدك الالكتروني';
+
+  @override
+  String verificationCodeSentTo(String email) {
+    return 'تم ارسال رمز  مكون من 5 أرقام على بريدك الالكتروني\n($email)، ';
+  }
+
+  @override
+  String get verificationPasteCode => 'لصق الرمز';
+
+  @override
+  String get verificationResendIn => ' اعادة الارسال';
+
+  @override
+  String get verificationResendQuestion => 'لم أتلق الرمز';
+
+  @override
+  String get verificationTitle => 'رمز التحقق';
+}

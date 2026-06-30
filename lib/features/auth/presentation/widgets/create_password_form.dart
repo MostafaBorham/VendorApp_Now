@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:nowdelivery_vendor_app/core/assets/app_icons.dart';
+import 'package:nowdelivery_vendor_app/core/extentions.dart';
 import 'package:svg_flutter/svg.dart';
 
 import '../../../../core/widgets/auth_text_field.dart';
@@ -37,7 +38,7 @@ class CreatePasswordForm extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         AuthTextField(
-          label: 'Password',
+          label: context.translate.commonPasswordLabel,
 /*          onValidate: (value) {
             if (value == null || value.isEmpty) {
               return 'Password is required';
@@ -48,7 +49,7 @@ class CreatePasswordForm extends StatelessWidget {
             return null;
           },*/
           controller: passwordController,
-          hintText: 'Enter Your Password Here',
+          hintText: context.translate.commonEnterPasswordHint,
           obscureText: obscurePassword,
           prefixIcon: SvgPicture.asset(
             AppSvgIcons.lockIcon,
@@ -66,7 +67,7 @@ class CreatePasswordForm extends StatelessWidget {
         ),
         const SizedBox(height: 12),
         AuthTextField(
-          label: 'Confirm Password',
+          label: context.translate.passwordLabelConfirm,
 /*          onValidate: (value) {
             if (value == null || value.isEmpty) {
               return 'Password is required';
@@ -80,7 +81,7 @@ class CreatePasswordForm extends StatelessWidget {
             return null;
           },*/
           controller: confirmPasswordController,
-          hintText: 'Enter Your Confirm Password Here',
+          hintText: context.translate.passwordHintConfirm,
           obscureText: obscureConfirmPassword,
           prefixIcon: SvgPicture.asset(
             AppSvgIcons.lockIcon,
@@ -102,19 +103,19 @@ class CreatePasswordForm extends StatelessWidget {
           runSpacing: 8,
           children: [
             PasswordRequirementChip(
-              label: 'Must Contain At Least One Number',
+              label: context.translate.passwordRuleNumber,
               isSatisfied: hasNumber,
             ),
             PasswordRequirementChip(
-              label: 'At Least 8 Characters',
+              label: context.translate.passwordRuleMinChars,
               isSatisfied: hasMinLength,
             ),
             PasswordRequirementChip(
-              label: 'The Passwords Must Match',
+              label: context.translate.passwordRuleMatch,
               isSatisfied: passwordsMatch,
             ),
             PasswordRequirementChip(
-              label: 'Must Contain Both Uppercase & Lowercase Letters',
+              label: context.translate.passwordRuleCase,
               isSatisfied: hasUpperAndLower,
             ),
           ],

@@ -1,0 +1,818 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations_ar.dart';
+import 'app_localizations_en.dart';
+
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of AppLocalizations
+/// returned by `AppLocalizations.of(context)`.
+///
+/// Applications need to include `AppLocalizations.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'l10n/app_localizations.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: AppLocalizations.localizationsDelegates,
+///   supportedLocales: AppLocalizations.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the AppLocalizations.supportedLocales
+/// property.
+abstract class AppLocalizations {
+  AppLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
+
+  static AppLocalizations? of(BuildContext context) {
+    return Localizations.of<AppLocalizations>(context, AppLocalizations);
+  }
+
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('ar'),
+    Locale('en'),
+  ];
+
+  /// No description provided for @commonConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد'**
+  String get commonConfirm;
+
+  /// No description provided for @commonEmailAddressLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'البريد الالكتروني'**
+  String get commonEmailAddressLabel;
+
+  /// No description provided for @commonEmailRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'البريد مطلوب'**
+  String get commonEmailRequired;
+
+  /// No description provided for @commonEnterEmailHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل البريد الالكتروني الخاص بك هنا'**
+  String get commonEnterEmailHint;
+
+  /// No description provided for @commonEnterPasswordHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل كلمة المرور ألخاصه بك  هنا'**
+  String get commonEnterPasswordHint;
+
+  /// No description provided for @commonInvalidEmail.
+  ///
+  /// In ar, this message translates to:
+  /// **'من فضلك ضع بريد صالح'**
+  String get commonInvalidEmail;
+
+  /// No description provided for @commonMore.
+  ///
+  /// In ar, this message translates to:
+  /// **'المزيد'**
+  String get commonMore;
+
+  /// No description provided for @commonOrderDetails.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفاصيل الطلب'**
+  String get commonOrderDetails;
+
+  /// No description provided for @commonPasswordLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة المرور'**
+  String get commonPasswordLabel;
+
+  /// No description provided for @commonPasswordMinLength.
+  ///
+  /// In ar, this message translates to:
+  /// **'يجب ألا يقل طول كلمة المرور عن 6 أحرف'**
+  String get commonPasswordMinLength;
+
+  /// No description provided for @commonPasswordRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمه السر مطلوبة'**
+  String get commonPasswordRequired;
+
+  /// No description provided for @createPasswordSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'يرجي إضافة كلمة مرور قوية للحفاظ علي بياناتك'**
+  String get createPasswordSubtitle;
+
+  /// No description provided for @createPasswordTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'انشاء كلمة مرور جديدة'**
+  String get createPasswordTitle;
+
+  /// No description provided for @forgotPasswordRequestOtp.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلب OTP'**
+  String get forgotPasswordRequestOtp;
+
+  /// No description provided for @forgotPasswordSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'سوف يتم ارسال التحقق التفعيل على بريدك الالكتروني'**
+  String get forgotPasswordSubtitle;
+
+  /// No description provided for @forgotPasswordTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسيت كلمة المرور'**
+  String get forgotPasswordTitle;
+
+  /// No description provided for @helpCenterTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مركز المساعدة'**
+  String get helpCenterTitle;
+
+  /// No description provided for @helpHeroSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم تجد الإجابة التي كنت تبحث عنها؟ اتصل بمركز الدعم لدينا!'**
+  String get helpHeroSubtitle;
+
+  /// No description provided for @helpHeroTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'كيف يمكننا المساعدة؟'**
+  String get helpHeroTitle;
+
+  /// No description provided for @helpSupportTicketsDesc.
+  ///
+  /// In ar, this message translates to:
+  /// **'محادثة يفتحها المستخدم  التاجر مع الإدارة لحل مشكلة أو تقديم شكوى داخل التطبيق'**
+  String get helpSupportTicketsDesc;
+
+  /// No description provided for @helpSupportTicketsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تذكرة الدعم الفني'**
+  String get helpSupportTicketsTitle;
+
+  /// No description provided for @helpWriteMessageHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب رسالتك هنا..'**
+  String get helpWriteMessageHint;
+
+  /// No description provided for @languageTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اللغة'**
+  String get languageTitle;
+
+  /// No description provided for @loginButton.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيل الدخول'**
+  String get loginButton;
+
+  /// No description provided for @loginForgotPassword.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسيت كلمة السر؟'**
+  String get loginForgotPassword;
+
+  /// No description provided for @loginSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'يرجى تسجيل الدخول لتفعيل حالة الاتصال، وبدء استقبال الطلبات'**
+  String get loginSubtitle;
+
+  /// No description provided for @loginTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيل الدخول'**
+  String get loginTitle;
+
+  /// No description provided for @moreLanguageSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'التحكم في لغه التطبيق'**
+  String get moreLanguageSubtitle;
+
+  /// No description provided for @moreLogout.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيل الخروج '**
+  String get moreLogout;
+
+  /// No description provided for @moreLogoutSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'سوف يتطلب منك تسجيل معلومات الدخول مرة أخري'**
+  String get moreLogoutSubtitle;
+
+  /// No description provided for @morePrivacySubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'سياسة الخصوصية - الشروط والأحكام'**
+  String get morePrivacySubtitle;
+
+  /// No description provided for @moreProfileSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل البيانات - الدخول وكلمة السر'**
+  String get moreProfileSubtitle;
+
+  /// No description provided for @moreProfileTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الملف الشخصي'**
+  String get moreProfileTitle;
+
+  /// No description provided for @moreSuggestionsSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **' شاركنا أفكارك وساعد في تطوير مجتمع ناو دليفري'**
+  String get moreSuggestionsSubtitle;
+
+  /// No description provided for @navOrders.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطلبات'**
+  String get navOrders;
+
+  /// No description provided for @navProducts.
+  ///
+  /// In ar, this message translates to:
+  /// **'المنتجات'**
+  String get navProducts;
+
+  /// No description provided for @orderApproval.
+  ///
+  /// In ar, this message translates to:
+  /// **'الموافقة'**
+  String get orderApproval;
+
+  /// No description provided for @orderApprove.
+  ///
+  /// In ar, this message translates to:
+  /// **'موافقة'**
+  String get orderApprove;
+
+  /// No description provided for @orderCountdownLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوقت المتبقي لتاكيد الطلب'**
+  String get orderCountdownLabel;
+
+  /// No description provided for @orderCustomerComment.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعليق العميل'**
+  String get orderCustomerComment;
+
+  /// No description provided for @orderIsReady.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطلب جاهز، المندوب في الطريق إليك الاستلام الطلب'**
+  String get orderIsReady;
+
+  /// No description provided for @orderLocationLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الموقع :'**
+  String get orderLocationLabel;
+
+  /// No description provided for @orderNumberLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم الطلب :'**
+  String get orderNumberLabel;
+
+  /// No description provided for @orderQuantityLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكمية: {count}'**
+  String orderQuantityLabel(Object count);
+
+  /// No description provided for @orderReadyForDelivery.
+  ///
+  /// In ar, this message translates to:
+  /// **'جاهز للتسليم'**
+  String get orderReadyForDelivery;
+
+  /// No description provided for @orderReadyForDeliveryAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'جاهز للتسليم'**
+  String get orderReadyForDeliveryAction;
+
+  /// No description provided for @orderReject.
+  ///
+  /// In ar, this message translates to:
+  /// **'رفض'**
+  String get orderReject;
+
+  /// No description provided for @orderRejection.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرفض'**
+  String get orderRejection;
+
+  /// No description provided for @orderStatusCompleted.
+  ///
+  /// In ar, this message translates to:
+  /// **'مكتمل'**
+  String get orderStatusCompleted;
+
+  /// No description provided for @orderStatusDelivery.
+  ///
+  /// In ar, this message translates to:
+  /// **'جاري التوصيل'**
+  String get orderStatusDelivery;
+
+  /// No description provided for @orderStatusRejected.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرفوض'**
+  String get orderStatusRejected;
+
+  /// No description provided for @orderStatusReturned.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرتجع'**
+  String get orderStatusReturned;
+
+  /// No description provided for @orderSummaryDelivery.
+  ///
+  /// In ar, this message translates to:
+  /// **'التوصيل'**
+  String get orderSummaryDelivery;
+
+  /// No description provided for @orderSummarySubtotal.
+  ///
+  /// In ar, this message translates to:
+  /// **'المجموع الفرعي'**
+  String get orderSummarySubtotal;
+
+  /// No description provided for @orderSummaryTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملخص الطلب'**
+  String get orderSummaryTitle;
+
+  /// No description provided for @orderSummaryTotal.
+  ///
+  /// In ar, this message translates to:
+  /// **'إجمالي الطلب :'**
+  String get orderSummaryTotal;
+
+  /// No description provided for @orderSummaryVat.
+  ///
+  /// In ar, this message translates to:
+  /// **'إجمالي ضريبة القيمة المضافة.'**
+  String get orderSummaryVat;
+
+  /// No description provided for @orderTotalLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'إجمالي الطلب :'**
+  String get orderTotalLabel;
+
+  /// No description provided for @orderTracking.
+  ///
+  /// In ar, this message translates to:
+  /// **'متابعة الطلب'**
+  String get orderTracking;
+
+  /// No description provided for @orderWaitingCourier.
+  ///
+  /// In ar, this message translates to:
+  /// **'بانتظار وصول المندوب...'**
+  String get orderWaitingCourier;
+
+  /// No description provided for @ordersEmptyInPreparation.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد طلبات قيد التجهيز'**
+  String get ordersEmptyInPreparation;
+
+  /// No description provided for @ordersEmptyLog.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد طلبات في السجل'**
+  String get ordersEmptyLog;
+
+  /// No description provided for @ordersEmptyNew.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد طلبات حاليا'**
+  String get ordersEmptyNew;
+
+  /// No description provided for @ordersTabInPreparation.
+  ///
+  /// In ar, this message translates to:
+  /// **'قيد التجهيز'**
+  String get ordersTabInPreparation;
+
+  /// No description provided for @ordersTabLog.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجل الطلبات'**
+  String get ordersTabLog;
+
+  /// No description provided for @ordersTabNew.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطلبات الجديدة'**
+  String get ordersTabNew;
+
+  /// No description provided for @passwordHintConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'ادخل تاكيد كلمه المرور هنا'**
+  String get passwordHintConfirm;
+
+  /// No description provided for @passwordLabelConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'تاكيد كلمة المرور'**
+  String get passwordLabelConfirm;
+
+  /// No description provided for @passwordMismatch.
+  ///
+  /// In ar, this message translates to:
+  /// **'تاكيد كلمة المرور غير متطابقة مع كلمة المرور'**
+  String get passwordMismatch;
+
+  /// No description provided for @passwordRuleCase.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحتوي على حرف كبير و صغير'**
+  String get passwordRuleCase;
+
+  /// No description provided for @passwordRuleMatch.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمتي المرور متطابقتين'**
+  String get passwordRuleMatch;
+
+  /// No description provided for @passwordRuleMinChars.
+  ///
+  /// In ar, this message translates to:
+  /// **'8 حروف علي الاقل'**
+  String get passwordRuleMinChars;
+
+  /// No description provided for @passwordRuleNumber.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحتوي على رقم واحد على الأقل'**
+  String get passwordRuleNumber;
+
+  /// No description provided for @privacyPolicyDesc.
+  ///
+  /// In ar, this message translates to:
+  /// **'خصوصية المعلومات التي نجمعها وسبب جمعها'**
+  String get privacyPolicyDesc;
+
+  /// No description provided for @privacyPolicyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'سياسة الخصوصية'**
+  String get privacyPolicyTitle;
+
+  /// No description provided for @productAvailable.
+  ///
+  /// In ar, this message translates to:
+  /// **'متوفر'**
+  String get productAvailable;
+
+  /// No description provided for @productNotAvailable.
+  ///
+  /// In ar, this message translates to:
+  /// **'غير متوفر'**
+  String get productNotAvailable;
+
+  /// No description provided for @productsEmptyMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'عذراً، لم يتم العثور على الكلمة التي أدخلتها، يرجى التحقق مرة أخرى أو البحث باستخدام كلمة رئيسية أخرى.'**
+  String get productsEmptyMessage;
+
+  /// No description provided for @productsEmptyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يتم العثور على اي منتج'**
+  String get productsEmptyTitle;
+
+  /// No description provided for @productsManagementTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدارة المنتجات'**
+  String get productsManagementTitle;
+
+  /// No description provided for @productsSearchHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'البحث عن منتج..'**
+  String get productsSearchHint;
+
+  /// No description provided for @requestDeniedConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'رفض'**
+  String get requestDeniedConfirm;
+
+  /// No description provided for @requestDeniedReasonHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل سبب الفرفض الخاص بك هنا بالتفصيل..'**
+  String get requestDeniedReasonHint;
+
+  /// No description provided for @requestDeniedReasonTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'سبب الرفض'**
+  String get requestDeniedReasonTitle;
+
+  /// No description provided for @requestDeniedReversal.
+  ///
+  /// In ar, this message translates to:
+  /// **'تراجع'**
+  String get requestDeniedReversal;
+
+  /// No description provided for @requestDeniedTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'رفض الطلب'**
+  String get requestDeniedTitle;
+
+  /// No description provided for @requestDeniedWarningBody.
+  ///
+  /// In ar, this message translates to:
+  /// **' رفض الطلبات دون سبب هام جداً يخالف شروط الاستخدام و رفض طلبات الشراء المتكررة تعرض حسابك للحظر بالاضافة لخفض تقييم المتجر.'**
+  String get requestDeniedWarningBody;
+
+  /// No description provided for @requestDeniedWarningPrefix.
+  ///
+  /// In ar, this message translates to:
+  /// **'تنبيه: '**
+  String get requestDeniedWarningPrefix;
+
+  /// No description provided for @searchResultsFound.
+  ///
+  /// In ar, this message translates to:
+  /// **' تم العثور '**
+  String get searchResultsFound;
+
+  /// No description provided for @searchResultsOf.
+  ///
+  /// In ar, this message translates to:
+  /// **'نتائج'**
+  String get searchResultsOf;
+
+  /// No description provided for @storeClosedBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'لن تتمكن من استقبال أي طلبات جديدة من العملاء طالما أن حالة المتجر \"مغلق\". يرجى تفعيل زر \"حالة المتجر\" في الأعلى لتبدأ في استقبال الطلبات فوراً.'**
+  String get storeClosedBody;
+
+  /// No description provided for @storeClosedTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'متجرك مغلق حالياً '**
+  String get storeClosedTitle;
+
+  /// No description provided for @storeCodeLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'كود المتجر : {code}'**
+  String storeCodeLabel(String code);
+
+  /// No description provided for @storeStatusActive.
+  ///
+  /// In ar, this message translates to:
+  /// **'فعال'**
+  String get storeStatusActive;
+
+  /// No description provided for @storeStatusClosed.
+  ///
+  /// In ar, this message translates to:
+  /// **'مغلق'**
+  String get storeStatusClosed;
+
+  /// No description provided for @storeStatusTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حالة المتجر'**
+  String get storeStatusTitle;
+
+  /// No description provided for @suggestionsMessageHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب مقترحك أو مرئياتك الخاص بك هنا'**
+  String get suggestionsMessageHint;
+
+  /// No description provided for @suggestionsMobileHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل رقم الجوال الخاص بك هنا'**
+  String get suggestionsMobileHint;
+
+  /// No description provided for @suggestionsMobileLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم الجوال'**
+  String get suggestionsMobileLabel;
+
+  /// No description provided for @suggestionsNameHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل الاسم الكريم الخاص بك هنا'**
+  String get suggestionsNameHint;
+
+  /// No description provided for @suggestionsNameLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم'**
+  String get suggestionsNameLabel;
+
+  /// No description provided for @suggestionsSubmit.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقديم الاقتراح'**
+  String get suggestionsSubmit;
+
+  /// No description provided for @suggestionsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'المقترحات والشكاوى'**
+  String get suggestionsTitle;
+
+  /// No description provided for @termsConditionsDesc.
+  ///
+  /// In ar, this message translates to:
+  /// **'حماية حقوق الأطراف وتوفير إطار قانوني'**
+  String get termsConditionsDesc;
+
+  /// No description provided for @termsConditionsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشروط والأحكام'**
+  String get termsConditionsTitle;
+
+  /// No description provided for @ticketCreateNew.
+  ///
+  /// In ar, this message translates to:
+  /// **'فتح تذكرة جديده'**
+  String get ticketCreateNew;
+
+  /// No description provided for @ticketNew.
+  ///
+  /// In ar, this message translates to:
+  /// **'تذكرة جديده'**
+  String get ticketNew;
+
+  /// No description provided for @ticketNumber.
+  ///
+  /// In ar, this message translates to:
+  /// **'تذكرة رقم {number}#'**
+  String ticketNumber(Object number);
+
+  /// No description provided for @verificationChangeEmail.
+  ///
+  /// In ar, this message translates to:
+  /// **'تغير بريدك الالكتروني'**
+  String get verificationChangeEmail;
+
+  /// No description provided for @verificationCodeSentTo.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم ارسال رمز  مكون من 5 أرقام على بريدك الالكتروني\n({email})، '**
+  String verificationCodeSentTo(String email);
+
+  /// No description provided for @verificationPasteCode.
+  ///
+  /// In ar, this message translates to:
+  /// **'لصق الرمز'**
+  String get verificationPasteCode;
+
+  /// No description provided for @verificationResendIn.
+  ///
+  /// In ar, this message translates to:
+  /// **' اعادة الارسال'**
+  String get verificationResendIn;
+
+  /// No description provided for @verificationResendQuestion.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم أتلق الرمز'**
+  String get verificationResendQuestion;
+
+  /// No description provided for @verificationTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'رمز التحقق'**
+  String get verificationTitle;
+}
+
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
+  const _AppLocalizationsDelegate();
+
+  @override
+  Future<AppLocalizations> load(Locale locale) {
+    return SynchronousFuture<AppLocalizations>(lookupAppLocalizations(locale));
+  }
+
+  @override
+  bool isSupported(Locale locale) =>
+      <String>['ar', 'en'].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_AppLocalizationsDelegate old) => false;
+}
+
+AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'ar':
+      return AppLocalizationsAr();
+    case 'en':
+      return AppLocalizationsEn();
+  }
+
+  throw FlutterError(
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
+}

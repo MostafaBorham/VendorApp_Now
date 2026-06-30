@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 import 'package:nowdelivery_vendor_app/core/assets/app_icons.dart';
+import 'package:nowdelivery_vendor_app/core/extentions.dart';
 import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/common_text.dart';
 import 'package:svg_flutter/svg.dart';
@@ -23,17 +24,15 @@ class StoreClosedView extends StatelessWidget {
             // Illustration placeholder only — not redesigned per spec.
             SvgPicture.asset(AppSvgIcons.storeClosedIcon),
             const Gap(28),
-            const CommonText(
-              'Your Store Is Currently Closed.',
+            CommonText(
+              context.translate.storeClosedTitle,
               fontSize: 24,
               weight: FontWeight.w600,
               color: AppColors.neutral1200,
             ),
             const Gap(16),
-            const CommonText(
-              'You Will Not Be Able To Receive Any New Customer Orders While '
-              'The Store Status Is "Closed." Please Activate The "Store Status" '
-              'Button At The Top To Start Receiving Orders Immediately.',
+            CommonText(
+              context.translate.storeClosedBody,
               fontSize: 16,
               weight: FontWeight.w500,
               color: AppColors.neutral600,

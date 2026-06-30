@@ -4,6 +4,8 @@ import 'package:nowdelivery_vendor_app/features/auth/presentation/pages/forgot_p
 import 'package:nowdelivery_vendor_app/features/auth/presentation/pages/login_screen.dart';
 import 'package:nowdelivery_vendor_app/features/auth/presentation/pages/verification_screen.dart';
 import 'package:nowdelivery_vendor_app/features/home/presentation/main_screen.dart';
+import 'package:nowdelivery_vendor_app/features/home/presentation/more/help/help_center_screen.dart';
+import 'package:nowdelivery_vendor_app/features/home/presentation/more/suggestions/suggestions_screen.dart';
 import 'package:nowdelivery_vendor_app/features/welcome/presentation/pages/splash_screen.dart';
 
 import 'app_routes.dart';
@@ -45,6 +47,18 @@ abstract class AppRouter {
         return MaterialPageRoute(
           settings: settings,
           builder: (_) => const MainScreen(),
+        );
+      ////////////////////////////////////////////////////////////////
+      case AppRoutes.suggestionsScreen:
+        return MaterialPageRoute(
+          settings: settings,
+          builder: (_) => const SuggestionsScreen(),
+        );
+      ////////////////////////////////////////////////////////////////
+      case AppRoutes.helpCenterScreen:
+        return MaterialPageRoute(
+          settings: settings,
+          builder: (_) => const HelpCenterScreen(),
         );
       ////////////////////////////////////////////////////////////////
       default:

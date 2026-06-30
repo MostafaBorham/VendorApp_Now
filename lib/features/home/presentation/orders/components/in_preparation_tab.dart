@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:nowdelivery_vendor_app/core/extentions.dart';
 
 import '../order_details_screen.dart';
 import 'in_preparation_order_card.dart';
@@ -44,7 +45,7 @@ class _InPreparationTabState extends State<InPreparationTab>
   Widget build(BuildContext context) {
     super.build(context);
     if (_orders.isEmpty) {
-      return const EmptyTab(message: 'No orders in preparation.');
+      return EmptyTab(message: context.translate.ordersEmptyInPreparation);
     }
     return OrdersList(
       itemCount: _orders.length,

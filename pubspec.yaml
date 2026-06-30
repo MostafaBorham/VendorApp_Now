@@ -36,9 +36,10 @@ dependencies:
   cupertino_icons: ^1.0.8
   svg_flutter:
   flutter_screenutil: ^5.9.3
-  flutter_riverpod: ^3.3.1
+  flutter_riverpod: ^3.3.2
   flutter_svg: ^2.3.0
   gap: ^3.0.1
+  intl: ^0.20.2
   
 
 dev_dependencies:
@@ -62,8 +63,11 @@ flutter:
   # included with your application, so that you can use the icons in
   # the material Icons class.
   uses-material-design: true
+  generate: true
+
   assets:
     - assets/icons/
+    - assets/icons/suggestions/
     
 
   # An image asset can refer to one or more resolution-specific "variants", see

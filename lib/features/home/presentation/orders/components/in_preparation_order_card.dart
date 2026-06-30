@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
+import 'package:nowdelivery_vendor_app/core/extentions.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/primary_action_button.dart';
 
 import 'order_card.dart';
@@ -40,8 +41,8 @@ class InPreparationOrderCard extends StatelessWidget {
           const Gap(12),
           PrimaryActionButton(
             label: waitingForCourier
-                ? "Waiting for the courier to arrive..."
-                : 'Ready For Delivery',
+                ? context.translate.orderWaitingCourier
+                : context.translate.orderReadyForDelivery,
             isEnabled: !waitingForCourier,
             onPressed: onReadyForDelivery ?? () {},
             height: 54,

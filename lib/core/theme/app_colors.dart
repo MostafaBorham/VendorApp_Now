@@ -18,6 +18,7 @@ class AppColors {
   static const Color black = Color(0xFF030303);
   static const Color neutral1000 = Color(0xFF303030);
   static const Color neutral1200 = Color(0xFF030303);
+  static const Color neutral1300 = Color(0xFF272727);
   static const Color neutral400 = Color(0xFFB8B8B8);
   static const Color neutral300 = Color(0xFFCFCFCF);
   static const Color neutral500 = Color(0xFFA3A3A3);

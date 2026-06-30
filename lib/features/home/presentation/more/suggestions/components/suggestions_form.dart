@@ -1,0 +1,71 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:gap/gap.dart';
+import 'package:nowdelivery_vendor_app/core/assets/app_icons.dart';
+import 'package:nowdelivery_vendor_app/core/extentions.dart';
+
+import 'suggestion_field.dart';
+import 'suggestion_form_provider.dart';
+
+/// Section: the scrollable list of form fields.
+///
+/// Watches [suggestionFormProvider] so each field's empty/filled styling stays
+/// in sync with the value the user has typed.
+class SuggestionsForm extends ConsumerWidget {
+  const SuggestionsForm({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final form = ref.watch(suggestionFormProvider);
+    final notifier = ref.read(suggestionFormProvider.notifier);
+
+    return SingleChildScrollView(
+      padding: const EdgeInsets.symmetric(horizontal: 18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SuggestionField(
+            label: context.translate.suggestionsNameLabel,
+            hint: context.translate.suggestionsNameHint,
+            focusedIcon: AppSvgIcons.nameFieldFocusedIcon,
+            unfocusedIcon: AppSvgIcons.nameFieldUnfocusedIcon,
+            isFilled: form.name.isNotEmpty,
+            keyboardType: TextInputType.name,
+            onChanged: notifier.setName,
+          ),
+          const Gap(20),
+          SuggestionField(
+            label: context.translate.suggestionsMobileLabel,
+            hint: context.translate.suggestionsMobileHint,
+            focusedIcon: AppSvgIcons.phoneFieldFocusedIcon,
+            unfocusedIcon: AppSvgIcons.phoneFieldUnfocusedIcon,
+            isFilled: form.mobile.isNotEmpty,
+            keyboardType: TextInputType.phone,
+            onChanged: notifier.setMobile,
+          ),
+          const Gap(20),
+          SuggestionField(
+            label: context.translate.commonEmailAddressLabel,
+            hint: context.translate.commonEnterEmailHint,
+            focusedIcon: AppSvgIcons.emailFieldFocusedIcon,
+            unfocusedIcon: AppSvgIcons.emailFieldUnfocusedIcon,
+            isFilled: form.email.isNotEmpty,
+            keyboardType: TextInputType.emailAddress,
+            onChanged: notifier.setEmail,
+          ),
+          const Gap(20),
+          SuggestionField(
+            label: context.translate.suggestionsTitle,
+            hint: context.translate.suggestionsMessageHint,
+            focusedIcon: AppSvgIcons.suggestionsFieldFocusedIcon,
+            unfocusedIcon: AppSvgIcons.suggestionsFieldUnfocusedIcon,
+            isFilled: form.message.isNotEmpty,
+            multiline: true,
+            onChanged: notifier.setMessage,
+          ),
+          Gap(10),
+        ],
+      ),
+    );
+  }
+}

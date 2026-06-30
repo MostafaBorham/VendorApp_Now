@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
+import 'package:nowdelivery_vendor_app/core/extentions.dart';
 import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
+import 'package:nowdelivery_vendor_app/core/widgets/common_appbar_with_back.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/common_text.dart';
 
 import 'components/action_bar.dart';
 import 'components/order_activity_section.dart';
 import 'components/order_detail_line_item.dart';
-import 'components/order_details_app_bar.dart';
 import 'components/order_model.dart';
 import 'components/order_summary_card.dart';
 
@@ -46,7 +47,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.neutral100,
-      appBar: const OrderDetailsAppBar(),
+      appBar: const CommonAppBarWithBackButton(),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(18, 0, 18, 16),
         children: [
@@ -70,8 +71,8 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
           ],
           if (summary != null) ...[
             const Gap(8),
-            const CommonText(
-              'Order Summary',
+            CommonText(
+              context.translate.orderSummaryTitle,
               fontSize: 20,
               weight: FontWeight.w500,
               color: AppColors.neutral1200,

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:nowdelivery_vendor_app/core/extentions.dart';
 import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/common_text.dart';
 
@@ -28,15 +29,15 @@ class StoreStatusCard extends StatelessWidget {
       ),
       child: Row(
         children: [
-          const CommonText(
-            'Store Status',
+          CommonText(
+            context.translate.storeStatusTitle,
             fontSize: 18,
             weight: FontWeight.w700,
             color: AppColors.neutral1200,
           ),
           const Spacer(),
           CommonText(
-            'Closed',
+            context.translate.storeStatusClosed,
             fontSize: 15,
             weight: FontWeight.w700,
             color: isActive ? AppColors.neutral400 : AppColors.error,
@@ -45,7 +46,7 @@ class StoreStatusCard extends StatelessWidget {
           _StatusSwitch(value: isActive, onChanged: onChanged),
           const SizedBox(width: 10),
           CommonText(
-            'Active',
+            context.translate.storeStatusActive,
             fontSize: 15,
             weight: FontWeight.w700,
             color: isActive ? AppColors.primary500Main : AppColors.neutral400,

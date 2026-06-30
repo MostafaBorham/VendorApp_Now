@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
+import 'package:nowdelivery_vendor_app/core/extentions.dart';
 import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/common_text.dart';
 
@@ -57,9 +58,9 @@ class _RequestDeniedSheetState extends State<RequestDeniedSheet> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Center(
+              Center(
                 child: CommonText(
-                  'Request Denied',
+                  context.translate.requestDeniedTitle,
                   fontSize: 18,
                   weight: FontWeight.w700,
                   color: AppColors.neutral1200,
@@ -70,8 +71,8 @@ class _RequestDeniedSheetState extends State<RequestDeniedSheet> {
               const Gap(18),
               const _WarningBanner(),
               const Gap(20),
-              const CommonText(
-                'Reason for denial',
+              CommonText(
+                context.translate.requestDeniedReasonTitle,
                 fontSize: 16,
                 weight: FontWeight.w700,
                 color: AppColors.neutral1200,
@@ -108,24 +109,20 @@ class _WarningBanner extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
       ),
       child: RichText(
-        text: const TextSpan(
-          style: TextStyle(
+        text: TextSpan(
+          style: const TextStyle(
             fontSize: 15,
             height: 1.45,
             color: AppColors.danger,
           ),
           children: [
             TextSpan(
-              text: 'Warning: ',
-              style: TextStyle(fontWeight: FontWeight.w700),
+              text: context.translate.requestDeniedWarningPrefix,
+              style: const TextStyle(fontWeight: FontWeight.w700),
             ),
             TextSpan(
-              text:
-                  'Denying Requests Without A Significant Reason Violates The '
-                  'Terms Of Use, And Repeatedly Denying Purchase Requests May '
-                  'Lead To Account Suspension As Well As A Decrease In Store '
-                  'Rating.',
-              style: TextStyle(fontWeight: FontWeight.w500),
+              text: context.translate.requestDeniedWarningBody,
+              style: const TextStyle(fontWeight: FontWeight.w500),
             ),
           ],
         ),
@@ -169,11 +166,11 @@ class _ReasonField extends StatelessWidget {
                 fontSize: 15,
                 color: AppColors.neutral1200,
               ),
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 isCollapsed: true,
                 border: InputBorder.none,
-                hintText: 'Please Enter Your Reason For Denial Here In Detail..',
-                hintStyle: TextStyle(
+                hintText: context.translate.requestDeniedReasonHint,
+                hintStyle: const TextStyle(
                   fontSize: 15,
                   color: AppColors.neutral400,
                 ),
@@ -205,8 +202,8 @@ class _ReversalButton extends StatelessWidget {
             borderRadius: BorderRadius.circular(10),
           ),
         ),
-        child: const CommonText(
-          'Reversal',
+        child: CommonText(
+          context.translate.requestDeniedReversal,
           fontSize: 16,
           weight: FontWeight.w700,
           color: AppColors.primary500Main,
@@ -236,8 +233,8 @@ class _DenialButton extends StatelessWidget {
             borderRadius: BorderRadius.circular(10),
           ),
         ),
-        child: const CommonText(
-          'Denial',
+        child: CommonText(
+          context.translate.requestDeniedConfirm,
           fontSize: 16,
           weight: FontWeight.w700,
           color: AppColors.white,

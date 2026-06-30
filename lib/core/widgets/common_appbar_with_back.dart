@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:nowdelivery_vendor_app/core/assets/app_icons.dart';
+import 'package:nowdelivery_vendor_app/core/extentions.dart';
 import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/common_text.dart';
 import 'package:svg_flutter/svg.dart';
@@ -7,11 +8,12 @@ import 'package:svg_flutter/svg.dart';
 /// App bar for the order-details screen: a centred title over the branded green
 /// header, with a white circular back button. The background and chevron are
 /// placeholder assets, not redesigned.
-class OrderDetailsAppBar extends StatelessWidget
+class CommonAppBarWithBackButton extends StatelessWidget
     implements PreferredSizeWidget {
-  const OrderDetailsAppBar({super.key, this.title = 'Order Details'});
+  const CommonAppBarWithBackButton({super.key, this.title});
 
-  final String title;
+  /// When null, falls back to the localized "Order Details" title.
+  final String? title;
 
   @override
   Widget build(BuildContext context) {
@@ -22,7 +24,7 @@ class OrderDetailsAppBar extends StatelessWidget
       elevation: 0,
       centerTitle: true,
       title: CommonText(
-        title,
+        title ?? context.translate.commonOrderDetails,
         fontSize: 18,
         weight: FontWeight.w500,
         color: AppColors.neutral100,

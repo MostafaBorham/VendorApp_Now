@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
+import 'package:nowdelivery_vendor_app/core/extentions.dart';
 import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/common_text.dart';
 
@@ -51,8 +52,8 @@ class _OrderCountdownState extends State<OrderCountdown> {
 
     return Column(
       children: [
-        const CommonText(
-          'Time Remaining To Confirm The Order',
+        CommonText(
+          context.translate.orderCountdownLabel,
           fontSize: 15,
           weight: FontWeight.w500,
           color: AppColors.neutral500,

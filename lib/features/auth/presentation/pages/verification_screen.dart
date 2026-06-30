@@ -2,6 +2,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:nowdelivery_vendor_app/core/constants/app_keys.dart';
+import 'package:nowdelivery_vendor_app/core/extentions.dart';
 import 'package:nowdelivery_vendor_app/core/theme/text_styles.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/app_auth_scaffold.dart';
 
@@ -128,7 +129,7 @@ class _VerificationScreenState extends State<VerificationScreen> {
         child: Column(
           children: [
             Text(
-              'Verification Code',
+              context.translate.verificationTitle,
               textAlign: TextAlign.center,
               style: AppTextStyles.style28Bold,
             ),
@@ -142,12 +143,12 @@ class _VerificationScreenState extends State<VerificationScreen> {
                 ),
                 children: [
                   TextSpan(
-                    text:
-                        'A 5-Digit Code Has Been Sent To Your Email\n'
-                        '(Ahmed.Hossam@Now-Delivery.Com), ',
+                    text: context.translate.verificationCodeSentTo(
+                      'Ahmed.Hossam@Now-Delivery.Com',
+                    ),
                   ),
                   TextSpan(
-                    text: 'Change\nYour Email',
+                    text: context.translate.verificationChangeEmail,
                     style: AppTextStyles.style16Medium.copyWith(
                       color: AppColors.buttonGradientEnd,
                       decoration: TextDecoration.underline,
@@ -179,7 +180,7 @@ class _VerificationScreenState extends State<VerificationScreen> {
             ),
             const Spacer(),
             PrimaryActionButton(
-              label: 'Confirm',
+              label: context.translate.commonConfirm,
               isEnabled: _isCodeComplete,
               onPressed: _onConfirmPressed,
               height: 55,

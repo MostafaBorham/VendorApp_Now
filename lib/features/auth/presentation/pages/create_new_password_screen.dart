@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:nowdelivery_vendor_app/core/extentions.dart';
 import 'package:nowdelivery_vendor_app/core/route/app_routes.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/app_auth_scaffold.dart';
 
@@ -91,9 +92,9 @@ class _CreateNewPasswordScreenState extends State<CreateNewPasswordScreen> {
         padding: const EdgeInsets.symmetric(vertical: 48, horizontal: 16),
         child: Column(
           children: [
-            const AuthIntroText(
-              title: 'Create A New Password',
-              description: 'Please Add A Strong Password To Protect Your\nData',
+            AuthIntroText(
+              title: context.translate.createPasswordTitle,
+              description: context.translate.createPasswordSubtitle,
               bottomSpacing: 18,
             ),
             CreatePasswordForm(
@@ -111,7 +112,7 @@ class _CreateNewPasswordScreenState extends State<CreateNewPasswordScreen> {
             ),
             const Spacer(),
             PrimaryActionButton(
-              label: 'Confirm',
+              label: context.translate.commonConfirm,
               isEnabled: _isFormValid,
               onPressed: _onConfirmPressed,
               height: 55,

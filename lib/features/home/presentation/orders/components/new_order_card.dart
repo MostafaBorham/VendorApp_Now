@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
+import 'package:nowdelivery_vendor_app/core/extentions.dart';
 import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/primary_action_button.dart';
 
@@ -46,7 +47,7 @@ class NewOrderCard extends StatelessWidget {
             children: [
               Expanded(
                 child: PrimaryActionButton(
-                  label: 'Approve',
+                  label: context.translate.orderApprove,
                   isEnabled: true,
                   onPressed: onApprove ?? () {},
                   height: 54,
@@ -57,7 +58,7 @@ class NewOrderCard extends StatelessWidget {
               const Gap(12),
               Expanded(
                 child: RejectButton(
-                  label: 'Reject',
+                  label: context.translate.orderReject,
                   onPressed: onReject,
                   borderRadius: 8,
                 ),

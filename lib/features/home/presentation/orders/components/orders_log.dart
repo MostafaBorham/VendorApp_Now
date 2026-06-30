@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:nowdelivery_vendor_app/core/extentions.dart';
 
 import 'order_log_card.dart';
 import 'order_model.dart';
@@ -11,7 +12,7 @@ class OrdersLogTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (sampleNewOrders.isEmpty) {
-      return const EmptyTab(message: 'No orders logged yet.');
+      return EmptyTab(message: context.translate.ordersEmptyLog);
     }
     return OrdersList(
       itemCount: sampleNewOrders.length,

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:nowdelivery_vendor_app/core/extentions.dart';
 
 import '../../../../core/theme/app_colors.dart';
 
@@ -21,18 +22,18 @@ class VerificationPasteCodeChip extends StatelessWidget {
           color: const Color(0xFFE3E8E4),
           borderRadius: BorderRadius.circular(8),
         ),
-        child: const Row(
+        child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
+            const Icon(
               Icons.content_paste_rounded,
               size: 15,
               color: AppColors.green,
             ),
-            SizedBox(width: 6),
+            const SizedBox(width: 6),
             Text(
-              'Paste Code',
-              style: TextStyle(
+              context.translate.verificationPasteCode,
+              style: const TextStyle(
                 color: AppColors.green,
                 fontSize: 13,
                 fontWeight: FontWeight.w700,

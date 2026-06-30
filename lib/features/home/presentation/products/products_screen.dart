@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:nowdelivery_vendor_app/core/extentions.dart';
 import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/nav_bar.dart';
 import 'package:nowdelivery_vendor_app/features/home/components/common_appbar.dart';
@@ -11,7 +12,7 @@ class ProductsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: CommonAppBar(title: "Products Management"),
+      appBar: CommonAppBar(title: context.translate.productsManagementTitle),
       backgroundColor: AppColors.neutral100,
       bottomNavigationBar: HomeBottomNavigationBar(),
       body: const Padding(

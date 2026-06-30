@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
+import 'package:nowdelivery_vendor_app/core/extentions.dart';
 import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/common_text.dart';
 
@@ -24,7 +25,7 @@ class AvailabilityToggle extends StatelessWidget {
     return Row(
       children: [
         CommonText(
-          'Not Available',
+          context.translate.productNotAvailable,
           fontSize: 14,
           weight: FontWeight.w500,
           color: isAvailable ? AppColors.neutral400 : AppColors.notAvailColor,
@@ -33,7 +34,7 @@ class AvailabilityToggle extends StatelessWidget {
         _PillSwitch(value: isAvailable, onChanged: onChanged),
         const Gap(10),
         CommonText(
-          'Available',
+          context.translate.productAvailable,
           fontSize: 14,
           weight: FontWeight.w500,
           color: isAvailable ? AppColors.primary500Main : AppColors.neutral400,

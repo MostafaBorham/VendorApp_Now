@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:nowdelivery_vendor_app/core/assets/app_icons.dart';
+import 'package:nowdelivery_vendor_app/core/extentions.dart';
 import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/common_text.dart';
 import 'package:svg_flutter/svg.dart';
@@ -110,14 +111,14 @@ class _EmptyState extends StatelessWidget {
         children: [
           SvgPicture.asset(AppSvgIcons.notFoundIcon),
           const SizedBox(height: 16),
-          const CommonText(
-            'No Product Found',
+          CommonText(
+            context.translate.productsEmptyTitle,
             fontSize: 24,
             weight: FontWeight.w600,
             color: AppColors.neutral1200,
           ),
-          const CommonText(
-            "Sorry, the word you entered was not found. Please check again or search using a different keyword.",
+          CommonText(
+            context.translate.productsEmptyMessage,
             fontSize: 18,
             weight: FontWeight.w500,
             color: AppColors.neutral600,

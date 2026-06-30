@@ -17,4 +17,45 @@ sealed class AppSvgIcons {
   static const String notificationsIcon = '${basePath}notifications.svg';
   static const String storeClosedIcon = '${basePath}store_closed.svg';
   static const String arrowBack = '${basePath}arrow_back.svg';
+
+  // ── "More" screen icons ──────────────────────────────────────────────
+  /// Round store-logo placeholder used in the More screen header.
+  static const String brandIcon = '${basePath}brand.svg';
+
+  /// Rating star shown inside the rating badge.
+  static const String starIcon = '${basePath}star.svg';
+
+  /// Trailing chevron for the More menu rows.
+  static const String arrowRightIcon = '${basePath}arrow-right.svg';
+
+  /// Leading icons for the More menu rows (each bakes in its own tinted
+  /// circular background).
+  static const String profileIcon = '${basePath}profile.svg';
+  static const String suggestionsIcon =
+      '${basePath}Suggestions & complaints.svg';
+  static const String helpIcon = '${basePath}help.svg';
+  static const String languageIcon = '${basePath}language.svg';
+  static const String logoutIcon = '${basePath}logout.svg';
+
+  // ── Suggestions & Complaints form field icons ────────────────────────
+  // Each field has a pair: `*Focused` is the dark "filled" variant and
+  // `*Unfocused` is the grey "empty" variant. The field swaps between them
+  // based on whether it currently holds text.
+  static const String _suggestionsPath = '${basePath}suggestions/';
+  static const String nameFieldFocusedIcon =
+      '${_suggestionsPath}name_focused.svg';
+  static const String nameFieldUnfocusedIcon =
+      '${_suggestionsPath}name_unfocused.svg';
+  static const String phoneFieldFocusedIcon =
+      '${_suggestionsPath}phone_focused.svg';
+  static const String phoneFieldUnfocusedIcon =
+      '${_suggestionsPath}phone_unfocused.svg';
+  static const String emailFieldFocusedIcon =
+      '${_suggestionsPath}email_focused.svg';
+  static const String emailFieldUnfocusedIcon =
+      '${_suggestionsPath}email_unfocused.svg';
+  static const String suggestionsFieldFocusedIcon =
+      '${_suggestionsPath}suggestions_complaints_focused.svg';
+  static const String suggestionsFieldUnfocusedIcon =
+      '${_suggestionsPath}suggestions_complaints_unfocused.svg';
 }

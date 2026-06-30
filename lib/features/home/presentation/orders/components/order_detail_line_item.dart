@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 import 'package:nowdelivery_vendor_app/core/assets/app_icons.dart';
+import 'package:nowdelivery_vendor_app/core/extentions.dart';
 import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/common_text.dart';
 import 'package:nowdelivery_vendor_app/features/home/presentation/products/components/availability_toggle.dart';
@@ -60,7 +61,7 @@ class OrderDetailLineItem extends StatelessWidget {
               Row(
                 children: [
                   CommonText(
-                    'Quantity: ${item.quantity}',
+                    context.translate.orderQuantityLabel(item.quantity),
                     fontSize: 15,
                     weight: FontWeight.w500,
                     color: AppColors.neutral1000,

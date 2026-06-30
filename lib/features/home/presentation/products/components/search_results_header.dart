@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:nowdelivery_vendor_app/core/extentions.dart';
 import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
 
 /// Section: the search results summary shown above the products list while a
@@ -34,7 +35,7 @@ class SearchResultsHeader extends StatelessWidget {
                 color: AppColors.neutral1200,
               ),
               children: [
-                const TextSpan(text: 'Results Of '),
+                TextSpan(text: context.translate.searchResultsOf),
                 TextSpan(
                   text: '"$query"',
                   style: const TextStyle(
@@ -62,9 +63,9 @@ class SearchResultsHeader extends StatelessWidget {
                       : AppColors.neutral1200,
                 ),
               ),
-              const TextSpan(
-                text: 'Found',
-                style: TextStyle(color: AppColors.primary500Main),
+              TextSpan(
+                text: context.translate.searchResultsFound,
+                style: const TextStyle(color: AppColors.primary500Main),
               ),
             ],
           ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:nowdelivery_vendor_app/core/extentions.dart';
 import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/common_text.dart';
 
@@ -28,8 +29,8 @@ class OrderDetailsButton extends StatelessWidget {
         ),
         child: Row(
           children: [
-            const CommonText(
-              'Order Details',
+            CommonText(
+              context.translate.commonOrderDetails,
               fontSize: 16,
               weight: FontWeight.w600,
               color: AppColors.primary500Main,

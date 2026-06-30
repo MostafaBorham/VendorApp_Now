@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
+import 'package:nowdelivery_vendor_app/core/extentions.dart';
 import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/common_text.dart';
 
@@ -21,16 +22,25 @@ class OrderSummaryCard extends StatelessWidget {
     return OrderCard(
       child: Column(
         children: [
-          _SummaryRow(label: 'Subtotal', amount: summary.subtotal),
+          _SummaryRow(
+            label: context.translate.orderSummarySubtotal,
+            amount: summary.subtotal,
+          ),
           const Gap(16),
-          _SummaryRow(label: 'Delivery', amount: summary.delivery),
+          _SummaryRow(
+            label: context.translate.orderSummaryDelivery,
+            amount: summary.delivery,
+          ),
           const Gap(16),
-          _SummaryRow(label: 'Total VAT.', amount: summary.vat),
+          _SummaryRow(
+            label: context.translate.orderSummaryVat,
+            amount: summary.vat,
+          ),
           const Gap(16),
           const Divider(height: 1, thickness: 1, color: AppColors.neutral200),
           const Gap(16),
           _SummaryRow(
-            label: 'Total Order',
+            label: context.translate.orderSummaryTotal,
             amount: summary.total,
             isTotal: true,
           ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
+import 'package:nowdelivery_vendor_app/core/extentions.dart';
 import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/common_text.dart';
 
@@ -101,12 +102,14 @@ class CustomerCommentSection extends StatelessWidget {
   const CustomerCommentSection({
     super.key,
     required this.comment,
-    this.title = 'Customer Comment',
+    this.title,
     this.maxLines = 3,
   });
 
   final CustomerComment comment;
-  final String title;
+
+  /// When null, falls back to the localized "Customer Comment" title.
+  final String? title;
   final int maxLines;
 
   @override
@@ -115,7 +118,7 @@ class CustomerCommentSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         CommonText(
-          title,
+          title ?? context.translate.orderCustomerComment,
           fontSize: 20,
           weight: FontWeight.w600,
           color: AppColors.neutral1200,
@@ -201,11 +204,13 @@ class OrderTrackingSection extends StatelessWidget {
   const OrderTrackingSection({
     super.key,
     required this.steps,
-    this.title = 'Order Tracking',
+    this.title,
   });
 
   final List<OrderTrackingStep> steps;
-  final String title;
+
+  /// When null, falls back to the localized "Order Tracking" title.
+  final String? title;
 
   @override
   Widget build(BuildContext context) {
@@ -213,7 +218,7 @@ class OrderTrackingSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         CommonText(
-          title,
+          title ?? context.translate.orderTracking,
           fontSize: 20,
           weight: FontWeight.w600,
           color: AppColors.neutral1200,
