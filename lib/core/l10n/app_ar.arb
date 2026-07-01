@@ -1,5 +1,33 @@
 {
   "@@locale": "ar",
+  "@orderQuantityLabel": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "@storeCodeLabel": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "@ticketNumber": {
+    "placeholders": {
+      "number": {
+        "type": "Object"
+      }
+    }
+  },
+  "@verificationCodeSentTo": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
   "commonConfirm": "تأكيد",
   "commonEmailAddressLabel": "البريد الالكتروني",
   "commonEmailRequired": "البريد مطلوب",
@@ -44,11 +72,6 @@
   "orderLocationLabel": "الموقع :",
   "orderNumberLabel": "رقم الطلب :",
   "orderQuantityLabel": "الكمية: {count}",
-  "@orderQuantityLabel": {
-    "placeholders": {
-      "count": { "type": "Object" }
-    }
-  },
   "orderReadyForDelivery": "جاهز للتسليم",
   "orderReadyForDeliveryAction": "جاهز للتسليم",
   "orderReject": "رفض",
@@ -95,14 +118,11 @@
   "requestDeniedWarningPrefix": "تنبيه: ",
   "searchResultsFound": " تم العثور ",
   "searchResultsOf": "نتائج",
+  "settingsLanguageArabic": "العربية",
+  "settingsLanguageEnglish": "English",
   "storeClosedBody": "لن تتمكن من استقبال أي طلبات جديدة من العملاء طالما أن حالة المتجر \"مغلق\". يرجى تفعيل زر \"حالة المتجر\" في الأعلى لتبدأ في استقبال الطلبات فوراً.",
   "storeClosedTitle": "متجرك مغلق حالياً ",
   "storeCodeLabel": "كود المتجر : {code}",
-  "@storeCodeLabel": {
-    "placeholders": {
-      "code": { "type": "String" }
-    }
-  },
   "storeStatusActive": "فعال",
   "storeStatusClosed": "مغلق",
   "storeStatusTitle": "حالة المتجر",
@@ -118,18 +138,8 @@
   "ticketCreateNew": "فتح تذكرة جديده",
   "ticketNew": "تذكرة جديده",
   "ticketNumber": "تذكرة رقم {number}#",
-  "@ticketNumber": {
-    "placeholders": {
-      "number": { "type": "Object" }
-    }
-  },
   "verificationChangeEmail": "تغير بريدك الالكتروني",
   "verificationCodeSentTo": "تم ارسال رمز  مكون من 5 أرقام على بريدك الالكتروني\n({email})، ",
-  "@verificationCodeSentTo": {
-    "placeholders": {
-      "email": { "type": "String" }
-    }
-  },
   "verificationPasteCode": "لصق الرمز",
   "verificationResendIn": " اعادة الارسال",
   "verificationResendQuestion": "لم أتلق الرمز",

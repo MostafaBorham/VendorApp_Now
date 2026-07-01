@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nowdelivery_vendor_app/core/assets/app_icons.dart';
 import 'package:nowdelivery_vendor_app/core/extentions.dart';
+import 'package:nowdelivery_vendor_app/core/l10n/local.dart';
 import 'package:nowdelivery_vendor_app/core/route/app_routes.dart';
 import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
 
 import 'language_bottom_sheet.dart';
-import 'language_provider.dart';
 import 'more_menu_tile.dart';
 
 /// Section: the settings/menu list on the More screen.
@@ -19,7 +19,6 @@ class MoreMenuList extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final language = ref.watch(languageProvider);
     final tiles = <Widget>[
       MoreMenuTile(
         iconAsset: AppSvgIcons.profileIcon,
@@ -45,7 +44,13 @@ class MoreMenuList extends ConsumerWidget {
         iconAsset: AppSvgIcons.languageIcon,
         title: context.translate.languageTitle,
         subtitle: context.translate.moreLanguageSubtitle,
-        trailingValue: language.label,
+        trailingValue:
+            ref
+                .watch(appLocalizationProvider)
+                .requireValue
+                .isEnglishLangSelected
+            ? context.translate.settingsLanguageEnglish
+            : context.translate.settingsLanguageArabic,
         onTap: () => showLanguageBottomSheet(context),
       ),
       MoreMenuTile(

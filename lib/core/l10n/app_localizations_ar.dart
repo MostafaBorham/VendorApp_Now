@@ -292,6 +292,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get searchResultsOf => 'نتائج';
 
   @override
+  String get settingsLanguageArabic => 'العربية';
+
+  @override
+  String get settingsLanguageEnglish => 'English';
+
+  @override
   String get storeClosedBody =>
       'لن تتمكن من استقبال أي طلبات جديدة من العملاء طالما أن حالة المتجر \"مغلق\". يرجى تفعيل زر \"حالة المتجر\" في الأعلى لتبدأ في استقبال الطلبات فوراً.';
 

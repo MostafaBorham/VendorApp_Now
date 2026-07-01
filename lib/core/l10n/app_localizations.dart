@@ -638,6 +638,18 @@ abstract class AppLocalizations {
   /// **'نتائج'**
   String get searchResultsOf;
 
+  /// No description provided for @settingsLanguageArabic.
+  ///
+  /// In ar, this message translates to:
+  /// **'العربية'**
+  String get settingsLanguageArabic;
+
+  /// No description provided for @settingsLanguageEnglish.
+  ///
+  /// In ar, this message translates to:
+  /// **'English'**
+  String get settingsLanguageEnglish;
+
   /// No description provided for @storeClosedBody.
   ///
   /// In ar, this message translates to:
