@@ -21,12 +21,8 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
-  final TextEditingController _emailController = TextEditingController(
-    text: "bbb@f.com",
-  );
-  final TextEditingController _passwordController = TextEditingController(
-    text: "55555",
-  );
+  final TextEditingController _emailController = TextEditingController();
+  final TextEditingController _passwordController = TextEditingController();
   final _loginFormKey = GlobalKey<FormState>();
   final LoginController _loginController = LoginController();
   bool _obscurePassword = true;
@@ -261,6 +257,10 @@ class _LoginScreenState extends State<LoginScreen> {
         return context.translate.loginInvalidCredentials;
       case VendorAuthException.vendorOnlyCode:
         return context.translate.loginVendorOnlyError;
+      case VendorAuthException.suspendedCode:
+        return context.translate.loginSuspendedError;
+      case VendorAuthException.rateLimitedCode:
+        return context.translate.authTooManyAttemptsError;
       case VendorAuthException.networkCode:
         return context.translate.loginNetworkError;
       default:

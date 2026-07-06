@@ -159,8 +159,12 @@ class StoreData {
     return await LocalStorageService().getDeviceId();
   }
 
-  Future<void> deletaAllData() async {
+  Future<void> deleteAllData() async {
     resetRunTimeData();
     await LocalStorageService().deleteAllData();
+  }
+
+  Future<void> deletaAllData() async {
+    await deleteAllData();
   }
 }

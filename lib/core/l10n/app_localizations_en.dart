@@ -52,6 +52,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get forgotPasswordRequestOtp => 'Request OTP';
 
   @override
+  String get forgotPasswordRequestError =>
+      'Unable to send the reset code with the provided email.';
+
+  @override
+  String get authPasswordPolicyError =>
+      'Password must be at least 8 characters and include both letters and numbers.';
+
+  @override
   String get forgotPasswordSubtitle =>
       'The activation verification will be sent to your email';
 
@@ -96,6 +104,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Unable to reach the server. Please try again.';
 
   @override
+  String get authTooManyAttemptsError =>
+      'Too many attempts. Please wait a moment and try again.';
+
+  @override
+  String get loginSuspendedError => 'This vendor account has been suspended.';
+
+  @override
   String get loginSubtitle =>
       'Please Log In To Activate Your Connection Status And Start Receiving Orders.';
 
@@ -109,6 +124,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get loginVendorOnlyError =>
       'Only vendor accounts are allowed to sign in to this app.';
+
+  @override
+  String get invalidVerificationCode =>
+      'The verification code is invalid or has expired.';
 
   @override
   String get moreLanguageSubtitle => 'Control The App Language';
@@ -242,8 +261,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get passwordMismatch => 'confirm Password is not match password';
 
   @override
-  String get passwordRuleCase =>
-      'Must Contain Both Uppercase & Lowercase Letters';
+  String get passwordRuleCase => 'Must Contain At Least One Letter';
 
   @override
   String get passwordRuleMatch => 'The Passwords Must Match';

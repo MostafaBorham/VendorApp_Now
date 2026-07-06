@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 
-import '../../data/models/vendor_login_result.dart';
+import '../../data/models/vendor_session.dart';
 import '../../data/repositories/vendor_auth_repository.dart';
 import '../../domain/exceptions/vendor_auth_exception.dart';
 
@@ -16,7 +16,7 @@ class LoginController extends ChangeNotifier {
   bool get isSubmitting => _isSubmitting;
   VendorAuthException? get error => _error;
 
-  Future<VendorLoginResult?> login({
+  Future<VendorSession?> login({
     required String email,
     required String password,
   }) async {

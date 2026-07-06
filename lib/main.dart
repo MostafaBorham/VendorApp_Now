@@ -1,4 +1,5 @@
 import 'package:device_preview_plus/device_preview_plus.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nowdelivery_vendor_app/core/l10n/app_localizations.dart';
@@ -9,7 +10,12 @@ import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
 import 'core/l10n/local.dart';
 
 void main() {
-  runApp(DevicePreview(builder: (context) => NowDeliveryVendorApp()));
+  runApp(
+    DevicePreview(
+      enabled: !kReleaseMode,
+      builder: (context) => const NowDeliveryVendorApp(),
+    ),
+  );
 }
 
 class NowDeliveryVendorApp extends StatelessWidget {

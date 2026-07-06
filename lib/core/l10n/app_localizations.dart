@@ -182,6 +182,18 @@ abstract class AppLocalizations {
   /// **'طلب OTP'**
   String get forgotPasswordRequestOtp;
 
+  /// No description provided for @forgotPasswordRequestError.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر إرسال رمز إعادة التعيين باستخدام البريد الإلكتروني المدخل.'**
+  String get forgotPasswordRequestError;
+
+  /// No description provided for @authPasswordPolicyError.
+  ///
+  /// In ar, this message translates to:
+  /// **'يجب أن تتكون كلمة المرور من 8 أحرف على الأقل وأن تحتوي على حروف وأرقام.'**
+  String get authPasswordPolicyError;
+
   /// No description provided for @forgotPasswordSubtitle.
   ///
   /// In ar, this message translates to:
@@ -260,6 +272,18 @@ abstract class AppLocalizations {
   /// **'تعذر الاتصال بالخادم. حاول مرة أخرى.'**
   String get loginNetworkError;
 
+  /// No description provided for @authTooManyAttemptsError.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تجاوز عدد المحاولات المسموح. يرجى الانتظار قليلًا ثم المحاولة مرة أخرى.'**
+  String get authTooManyAttemptsError;
+
+  /// No description provided for @loginSuspendedError.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إيقاف حساب المورد هذا.'**
+  String get loginSuspendedError;
+
   /// No description provided for @loginSubtitle.
   ///
   /// In ar, this message translates to:
@@ -283,6 +307,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'يسمح هذا التطبيق بتسجيل دخول الموردين فقط.'**
   String get loginVendorOnlyError;
+
+  /// No description provided for @invalidVerificationCode.
+  ///
+  /// In ar, this message translates to:
+  /// **'رمز التحقق غير صحيح أو انتهت صلاحيته.'**
+  String get invalidVerificationCode;
 
   /// No description provided for @moreLanguageSubtitle.
   ///
@@ -539,7 +569,7 @@ abstract class AppLocalizations {
   /// No description provided for @passwordRuleCase.
   ///
   /// In ar, this message translates to:
-  /// **'تحتوي على حرف كبير و صغير'**
+  /// **'تحتوي على حرف واحد على الأقل'**
   String get passwordRuleCase;
 
   /// No description provided for @passwordRuleMatch.

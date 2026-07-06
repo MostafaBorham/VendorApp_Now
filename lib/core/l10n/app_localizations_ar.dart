@@ -52,6 +52,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String get forgotPasswordRequestOtp => 'طلب OTP';
 
   @override
+  String get forgotPasswordRequestError =>
+      'تعذر إرسال رمز إعادة التعيين باستخدام البريد الإلكتروني المدخل.';
+
+  @override
+  String get authPasswordPolicyError =>
+      'يجب أن تتكون كلمة المرور من 8 أحرف على الأقل وأن تحتوي على حروف وأرقام.';
+
+  @override
   String get forgotPasswordSubtitle =>
       'سوف يتم ارسال التحقق التفعيل على بريدك الالكتروني';
 
@@ -95,6 +103,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get loginNetworkError => 'تعذر الاتصال بالخادم. حاول مرة أخرى.';
 
   @override
+  String get authTooManyAttemptsError =>
+      'تم تجاوز عدد المحاولات المسموح. يرجى الانتظار قليلًا ثم المحاولة مرة أخرى.';
+
+  @override
+  String get loginSuspendedError => 'تم إيقاف حساب المورد هذا.';
+
+  @override
   String get loginSubtitle =>
       'يرجى تسجيل الدخول لتفعيل حالة الاتصال، وبدء استقبال الطلبات';
 
@@ -108,6 +123,9 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get loginVendorOnlyError =>
       'يسمح هذا التطبيق بتسجيل دخول الموردين فقط.';
+
+  @override
+  String get invalidVerificationCode => 'رمز التحقق غير صحيح أو انتهت صلاحيته.';
 
   @override
   String get moreLanguageSubtitle => 'التحكم في لغه التطبيق';
@@ -241,7 +259,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get passwordMismatch => 'تاكيد كلمة المرور غير متطابقة مع كلمة المرور';
 
   @override
-  String get passwordRuleCase => 'تحتوي على حرف كبير و صغير';
+  String get passwordRuleCase => 'تحتوي على حرف واحد على الأقل';
 
   @override
   String get passwordRuleMatch => 'كلمتي المرور متطابقتين';

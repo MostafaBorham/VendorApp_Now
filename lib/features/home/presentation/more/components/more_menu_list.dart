@@ -5,6 +5,7 @@ import 'package:nowdelivery_vendor_app/core/extentions.dart';
 import 'package:nowdelivery_vendor_app/core/l10n/local.dart';
 import 'package:nowdelivery_vendor_app/core/route/app_routes.dart';
 import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
+import 'package:nowdelivery_vendor_app/features/auth/data/repositories/vendor_auth_repository.dart';
 
 import 'language_bottom_sheet.dart';
 import 'more_menu_tile.dart';
@@ -58,7 +59,7 @@ class MoreMenuList extends ConsumerWidget {
         title: context.translate.moreLogout,
         subtitle: context.translate.moreLogoutSubtitle,
         isDestructive: true,
-        onTap: () {},
+        onTap: () => _handleLogout(context),
       ),
     ];
 
@@ -78,5 +79,23 @@ class MoreMenuList extends ConsumerWidget {
         ],
       ),
     );
+  }
+
+  Future<void> _handleLogout(BuildContext context) async {
+    final repository = VendorAuthRepository();
+
+    try {
+      await repository.logout();
+
+      if (!context.mounted) {
+        return;
+      }
+
+      Navigator.of(
+        context,
+      ).pushNamedAndRemoveUntil(AppRoutes.loginScreen, (route) => false);
+    } finally {
+      repository.dispose();
+    }
   }
 }
