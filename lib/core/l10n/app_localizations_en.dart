@@ -88,11 +88,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loginForgotPassword => 'Forgot Password?';
 
   @override
+  String get loginInvalidCredentials =>
+      'Invalid login details or this account is not a vendor account.';
+
+  @override
+  String get loginNetworkError =>
+      'Unable to reach the server. Please try again.';
+
+  @override
   String get loginSubtitle =>
       'Please Log In To Activate Your Connection Status And Start Receiving Orders.';
 
   @override
   String get loginTitle => 'Log In';
+
+  @override
+  String get loginUnexpectedError =>
+      'Something went wrong while signing in. Please try again.';
+
+  @override
+  String get loginVendorOnlyError =>
+      'Only vendor accounts are allowed to sign in to this app.';
 
   @override
   String get moreLanguageSubtitle => 'Control The App Language';

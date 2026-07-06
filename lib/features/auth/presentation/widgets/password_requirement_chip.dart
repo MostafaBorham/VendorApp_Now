@@ -17,16 +17,26 @@ class PasswordRequirementChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        color: isSatisfied!=null ? (isSatisfied!? AppColors.color_1ED29C.withValues(alpha: 0.2) : AppColors.error.withValues(alpha: 0.2)) : AppColors.neutral600.withValues(alpha: 0.2),
+        color: isSatisfied != null
+            ? (isSatisfied!
+                  ? AppColors.color_1ED29C.withValues(alpha: 0.2)
+                  : AppColors.error.withValues(alpha: 0.2))
+            : AppColors.neutral600.withValues(alpha: 0.2),
         borderRadius: BorderRadius.circular(4),
         border: Border.all(
-          color: isSatisfied!=null ? (isSatisfied!? AppColors.color_1ED29C.withValues(alpha: 0.2) : AppColors.error.withValues(alpha: 0.2)) : AppColors.neutral600.withValues(alpha: 0.2),
-        )
+          color: isSatisfied != null
+              ? (isSatisfied!
+                    ? AppColors.color_1ED29C.withValues(alpha: 0.2)
+                    : AppColors.error.withValues(alpha: 0.2))
+              : AppColors.neutral600.withValues(alpha: 0.2),
+        ),
       ),
       child: Text(
         label,
         style: TextStyle(
-          color: isSatisfied!=null ? (isSatisfied!? AppColors.color_1ED29C : AppColors.error) : AppColors.neutral600,
+          color: isSatisfied != null
+              ? (isSatisfied! ? AppColors.color_1ED29C : AppColors.error)
+              : AppColors.neutral600,
           fontSize: 9,
           fontWeight: FontWeight.w500,
         ),

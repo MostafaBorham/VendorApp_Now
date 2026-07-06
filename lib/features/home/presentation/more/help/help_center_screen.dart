@@ -21,7 +21,9 @@ class HelpCenterScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: CommonAppBarWithBackButton(title: context.translate.helpCenterTitle),
+      appBar: CommonAppBarWithBackButton(
+        title: context.translate.helpCenterTitle,
+      ),
       backgroundColor: AppColors.white,
       body: SingleChildScrollView(
         child: Column(
@@ -35,8 +37,7 @@ class HelpCenterScreen extends StatelessWidget {
                   HelpListTile(
                     title: context.translate.helpSupportTicketsTitle,
                     subtitle: context.translate.helpSupportTicketsDesc,
-                    onTap: () =>
-                        _push(context, const SupportTicketsScreen()),
+                    onTap: () => _push(context, const SupportTicketsScreen()),
                   ),
                   const Divider(
                     height: 1,

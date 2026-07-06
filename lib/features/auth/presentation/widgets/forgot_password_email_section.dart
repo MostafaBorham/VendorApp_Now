@@ -8,7 +8,8 @@ import '../../../../core/widgets/auth_text_field.dart';
 class ForgotPasswordEmailSection extends StatelessWidget {
   const ForgotPasswordEmailSection({
     super.key,
-    required this.controller, this.onValidate,
+    required this.controller,
+    this.onValidate,
   });
 
   final TextEditingController controller;
@@ -23,7 +24,7 @@ class ForgotPasswordEmailSection extends StatelessWidget {
       controller: controller,
       hintText: context.translate.commonEnterEmailHint,
       keyboardType: TextInputType.emailAddress,
-      prefixIcon: SvgPicture.asset(AppSvgIcons.emailIcon)
+      prefixIcon: SvgPicture.asset(AppSvgIcons.emailIcon),
     );
   }
 }

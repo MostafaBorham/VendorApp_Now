@@ -13,9 +13,9 @@ class SupportTicketsScreen extends StatelessWidget {
   const SupportTicketsScreen({super.key});
 
   void _openTicket(BuildContext context, String title) {
-    Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => TicketChatScreen(title: title)),
-    );
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute(builder: (_) => TicketChatScreen(title: title)));
   }
 
   @override
@@ -50,8 +50,7 @@ class SupportTicketsScreen extends StatelessWidget {
             height: 56,
             borderRadius: 12,
             fontWeight: FontWeight.w700,
-            onPressed: () =>
-                _openTicket(context, context.translate.ticketNew),
+            onPressed: () => _openTicket(context, context.translate.ticketNew),
           ),
         ),
       ],

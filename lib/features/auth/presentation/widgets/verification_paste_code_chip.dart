@@ -4,10 +4,7 @@ import 'package:nowdelivery_vendor_app/core/extentions.dart';
 import '../../../../core/theme/app_colors.dart';
 
 class VerificationPasteCodeChip extends StatelessWidget {
-  const VerificationPasteCodeChip({
-    super.key,
-    required this.onPressed,
-  });
+  const VerificationPasteCodeChip({super.key, required this.onPressed});
 
   final VoidCallback onPressed;
 

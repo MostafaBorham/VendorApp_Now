@@ -12,9 +12,9 @@ class AuthTopBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: MediaQuery.sizeOf(context).width*0.3,
+      height: MediaQuery.sizeOf(context).width * 0.3,
       decoration: const BoxDecoration(
-        color: AppColors.buttonGradientEnd,
+        color: AppColors.primaryGreen,
         borderRadius: BorderRadius.only(
           bottomLeft: Radius.circular(10),
           bottomRight: Radius.circular(10),
@@ -25,8 +25,9 @@ class AuthTopBanner extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(bottom: 8.0),
             child: Align(
-                alignment: AlignmentDirectional.bottomStart,
-                child: SvgPicture.asset(AppSvgIcons.clippedLogoIcon,width: 150,)),
+              alignment: AlignmentDirectional.bottomStart,
+              child: SvgPicture.asset(AppSvgIcons.clippedLogoIcon, width: 150),
+            ),
           ),
           PositionedDirectional(
             bottom: 12,
@@ -39,10 +40,10 @@ class AuthTopBanner extends StatelessWidget {
                   color: AppColors.white,
                   shape: BoxShape.circle,
                   border: Border.fromBorderSide(
-                    BorderSide(color: AppColors.buttonEnabled,width: 1),
+                    BorderSide(color: AppColors.buttonEnabled, width: 1),
                   ),
                 ),
-                child: SvgPicture.asset(AppSvgIcons.brokenArrowIcon,),
+                child: SvgPicture.asset(AppSvgIcons.brokenArrowIcon),
               ),
             ),
           ),

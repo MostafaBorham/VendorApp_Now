@@ -8,6 +8,7 @@ class PrimaryActionButton extends StatelessWidget {
     required this.label,
     required this.isEnabled,
     required this.onPressed,
+    this.isLoading = false,
     this.height = 40,
     this.borderRadius = 7,
     this.fontWeight = FontWeight.w500,
@@ -16,6 +17,7 @@ class PrimaryActionButton extends StatelessWidget {
   final String label;
   final bool isEnabled;
   final VoidCallback onPressed;
+  final bool isLoading;
   final double height;
   final double borderRadius;
   final FontWeight fontWeight;
@@ -26,7 +28,7 @@ class PrimaryActionButton extends StatelessWidget {
       width: double.infinity,
       height: height,
       child: ElevatedButton(
-        onPressed: isEnabled ? onPressed : null,
+        onPressed: isEnabled && !isLoading ? onPressed : null,
         style: ElevatedButton.styleFrom(
           elevation: 0,
           backgroundColor: Colors.transparent,
@@ -40,8 +42,8 @@ class PrimaryActionButton extends StatelessWidget {
         ),
         child: Ink(
           decoration: BoxDecoration(
-            color: isEnabled ? null : AppColors.buttonDisabled,
-            gradient: isEnabled
+            color: isEnabled && !isLoading ? null : AppColors.buttonDisabled,
+            gradient: isEnabled && !isLoading
                 ? const LinearGradient(
                     begin: Alignment.centerLeft,
                     end: Alignment.centerRight,
@@ -54,16 +56,27 @@ class PrimaryActionButton extends StatelessWidget {
             borderRadius: BorderRadius.circular(borderRadius),
           ),
           child: Center(
-            child: Text(
-              label,
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: fontWeight,
-                color: isEnabled
-                    ? AppColors.white
-                    : AppColors.buttonDisabledForeground,
-              ),
-            ),
+            child: isLoading
+                ? const SizedBox(
+                    width: 22,
+                    height: 22,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2.4,
+                      valueColor: AlwaysStoppedAnimation<Color>(
+                        AppColors.white,
+                      ),
+                    ),
+                  )
+                : Text(
+                    label,
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: fontWeight,
+                      color: isEnabled
+                          ? AppColors.white
+                          : AppColors.buttonDisabledForeground,
+                    ),
+                  ),
           ),
         ),
       ),

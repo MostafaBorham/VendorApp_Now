@@ -248,6 +248,18 @@ abstract class AppLocalizations {
   /// **'نسيت كلمة السر؟'**
   String get loginForgotPassword;
 
+  /// No description provided for @loginInvalidCredentials.
+  ///
+  /// In ar, this message translates to:
+  /// **'بيانات الدخول غير صحيحة أو أن هذا الحساب ليس حساب مورد.'**
+  String get loginInvalidCredentials;
+
+  /// No description provided for @loginNetworkError.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر الاتصال بالخادم. حاول مرة أخرى.'**
+  String get loginNetworkError;
+
   /// No description provided for @loginSubtitle.
   ///
   /// In ar, this message translates to:
@@ -259,6 +271,18 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تسجيل الدخول'**
   String get loginTitle;
+
+  /// No description provided for @loginUnexpectedError.
+  ///
+  /// In ar, this message translates to:
+  /// **'حدث خطأ أثناء تسجيل الدخول. حاول مرة أخرى.'**
+  String get loginUnexpectedError;
+
+  /// No description provided for @loginVendorOnlyError.
+  ///
+  /// In ar, this message translates to:
+  /// **'يسمح هذا التطبيق بتسجيل دخول الموردين فقط.'**
+  String get loginVendorOnlyError;
 
   /// No description provided for @moreLanguageSubtitle.
   ///

@@ -6,7 +6,7 @@ import 'package:nowdelivery_vendor_app/features/auth/presentation/pages/verifica
 import 'package:nowdelivery_vendor_app/features/home/presentation/main_screen.dart';
 import 'package:nowdelivery_vendor_app/features/home/presentation/more/help/help_center_screen.dart';
 import 'package:nowdelivery_vendor_app/features/home/presentation/more/suggestions/suggestions_screen.dart';
-import 'package:nowdelivery_vendor_app/features/welcome/presentation/pages/splash_screen.dart';
+import 'package:nowdelivery_vendor_app/features/splash/presentation/pages/splash_screen.dart';
 
 import 'app_routes.dart';
 

@@ -88,11 +88,26 @@ class AppLocalizationsAr extends AppLocalizations {
   String get loginForgotPassword => 'نسيت كلمة السر؟';
 
   @override
+  String get loginInvalidCredentials =>
+      'بيانات الدخول غير صحيحة أو أن هذا الحساب ليس حساب مورد.';
+
+  @override
+  String get loginNetworkError => 'تعذر الاتصال بالخادم. حاول مرة أخرى.';
+
+  @override
   String get loginSubtitle =>
       'يرجى تسجيل الدخول لتفعيل حالة الاتصال، وبدء استقبال الطلبات';
 
   @override
   String get loginTitle => 'تسجيل الدخول';
+
+  @override
+  String get loginUnexpectedError =>
+      'حدث خطأ أثناء تسجيل الدخول. حاول مرة أخرى.';
+
+  @override
+  String get loginVendorOnlyError =>
+      'يسمح هذا التطبيق بتسجيل دخول الموردين فقط.';
 
   @override
   String get moreLanguageSubtitle => 'التحكم في لغه التطبيق';

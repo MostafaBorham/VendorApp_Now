@@ -39,7 +39,7 @@ class CreatePasswordForm extends StatelessWidget {
       children: [
         AuthTextField(
           label: context.translate.commonPasswordLabel,
-/*          onValidate: (value) {
+          /*          onValidate: (value) {
             if (value == null || value.isEmpty) {
               return 'Password is required';
             } else if (value.length < 6) {
@@ -51,24 +51,18 @@ class CreatePasswordForm extends StatelessWidget {
           controller: passwordController,
           hintText: context.translate.commonEnterPasswordHint,
           obscureText: obscurePassword,
-          prefixIcon: SvgPicture.asset(
-            AppSvgIcons.lockIcon,
-          ),
+          prefixIcon: SvgPicture.asset(AppSvgIcons.lockIcon),
           suffixIcon: IconButton(
             onPressed: onTogglePasswordVisibility,
             icon: obscurePassword
-                ? SvgPicture.asset(
-              AppSvgIcons.eyeOffPasswordIcon,
-            )
-                : SvgPicture.asset(
-              AppSvgIcons.eyePasswordIcon,
-            ),
+                ? SvgPicture.asset(AppSvgIcons.eyeOffPasswordIcon)
+                : SvgPicture.asset(AppSvgIcons.eyePasswordIcon),
           ),
         ),
         const SizedBox(height: 12),
         AuthTextField(
           label: context.translate.passwordLabelConfirm,
-/*          onValidate: (value) {
+          /*          onValidate: (value) {
             if (value == null || value.isEmpty) {
               return 'Password is required';
             } else if (value.length < 6) {
@@ -83,18 +77,12 @@ class CreatePasswordForm extends StatelessWidget {
           controller: confirmPasswordController,
           hintText: context.translate.passwordHintConfirm,
           obscureText: obscureConfirmPassword,
-          prefixIcon: SvgPicture.asset(
-            AppSvgIcons.lockIcon,
-          ),
+          prefixIcon: SvgPicture.asset(AppSvgIcons.lockIcon),
           suffixIcon: IconButton(
             onPressed: onToggleConfirmPasswordVisibility,
             icon: obscureConfirmPassword
-                ? SvgPicture.asset(
-              AppSvgIcons.eyeOffPasswordIcon,
-            )
-                : SvgPicture.asset(
-              AppSvgIcons.eyePasswordIcon,
-            ),
+                ? SvgPicture.asset(AppSvgIcons.eyeOffPasswordIcon)
+                : SvgPicture.asset(AppSvgIcons.eyePasswordIcon),
           ),
         ),
         const SizedBox(height: 10),

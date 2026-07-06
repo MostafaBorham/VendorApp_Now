@@ -2,6 +2,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 class LocalStorageService {
   static const String _clientTokenKey = 'client_token';
+  static const String _dashboardActorTypeKey = 'vendor_dashboard_actor_type';
   static const String _termsAndConditionsApproval = 'termsAndConditions';
   static const String _deviceId = 'device_id';
   static const String _isMember = 'isMember';
@@ -19,6 +20,14 @@ class LocalStorageService {
   Future<bool> hasCachedToken() async {
     final SharedPreferences pref = await SharedPreferences.getInstance();
     return pref.containsKey(_clientTokenKey);
+  }
+
+  Future<bool> hasVendorDashboardSession() async {
+    final SharedPreferences pref = await SharedPreferences.getInstance();
+    final token = pref.getString(_clientTokenKey);
+    final actorType = pref.getString(_dashboardActorTypeKey);
+
+    return token != null && token.isNotEmpty && actorType == 'vendor';
   }
 
   Future<bool> hasIsMember() async {
@@ -78,6 +87,28 @@ class LocalStorageService {
     return pref.getString(_clientTokenKey);
   }
 
+  Future<void> storeDashboardActorType(String actorType) async {
+    try {
+      final SharedPreferences pref = await SharedPreferences.getInstance();
+      await pref.setString(_dashboardActorTypeKey, actorType);
+    } on Exception {
+      rethrow;
+    }
+  }
+
+  Future<String?> getDashboardActorType() async {
+    final SharedPreferences pref = await SharedPreferences.getInstance();
+    return pref.getString(_dashboardActorTypeKey);
+  }
+
+  Future<void> storeDashboardSession({
+    required String token,
+    required String actorType,
+  }) async {
+    await storeClientToken(token);
+    await storeDashboardActorType(actorType);
+  }
+
   Future<void> storeDeviceId(String deviceId) async {
     try {
       final SharedPreferences pref = await SharedPreferences.getInstance();
@@ -109,6 +140,7 @@ class LocalStorageService {
   Future<void> deleteAllData() async {
     final SharedPreferences pref = await SharedPreferences.getInstance();
     await pref.remove(_clientTokenKey);
+    await pref.remove(_dashboardActorTypeKey);
     await pref.remove(_deviceId);
     await pref.remove(_isMember);
   }

@@ -52,10 +52,7 @@ class _LegalItem extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Padding(
-          padding: EdgeInsets.only(top: 7),
-          child: _BulletDot(),
-        ),
+        const Padding(padding: EdgeInsets.only(top: 7), child: _BulletDot()),
         const Gap(10),
         Expanded(child: text),
       ],

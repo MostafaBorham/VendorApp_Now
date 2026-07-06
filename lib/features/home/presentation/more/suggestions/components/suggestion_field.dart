@@ -43,9 +43,7 @@ class SuggestionField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color borderColor = isFilled
-        ? AppColors.black
-        : AppColors.neutral300;
+    final Color borderColor = isFilled ? AppColors.black : AppColors.neutral300;
     final String iconAsset = isFilled ? focusedIcon : unfocusedIcon;
 
     return Column(

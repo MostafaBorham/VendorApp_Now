@@ -35,6 +35,10 @@ class StoreData {
     return await LocalStorageService().hasCachedToken();
   }
 
+  Future<bool> hasVendorDashboardSession() async {
+    return await LocalStorageService().hasVendorDashboardSession();
+  }
+
   Future<bool> hasIsMember() async {
     return await LocalStorageService().hasIsMember();
   }
@@ -127,6 +131,20 @@ class StoreData {
 
   Future<String?> _getClientToken() async {
     return await LocalStorageService().getClientToken();
+  }
+
+  Future<String?> get dashboardActorType async =>
+      await LocalStorageService().getDashboardActorType();
+
+  Future<void> storeDashboardSession({
+    required String token,
+    required String actorType,
+  }) async {
+    _clientToken = token;
+    await LocalStorageService().storeDashboardSession(
+      token: token,
+      actorType: actorType,
+    );
   }
 
   Future<void> storeDeviceId(String deviceId) async {
