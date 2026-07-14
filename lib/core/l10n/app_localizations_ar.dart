@@ -259,7 +259,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get passwordMismatch => 'تاكيد كلمة المرور غير متطابقة مع كلمة المرور';
 
   @override
-  String get passwordRuleCase => 'تحتوي على حرف واحد على الأقل';
+  String get passwordRuleCase => 'تحتوي على حروف كبيرة وصغيرة';
 
   @override
   String get passwordRuleMatch => 'كلمتي المرور متطابقتين';

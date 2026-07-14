@@ -106,7 +106,7 @@
   "passwordHintConfirm": "ادخل تاكيد كلمه المرور هنا",
   "passwordLabelConfirm": "تاكيد كلمة المرور",
   "passwordMismatch": "تاكيد كلمة المرور غير متطابقة مع كلمة المرور",
-  "passwordRuleCase": "تحتوي على حرف واحد على الأقل",
+  "passwordRuleCase": "تحتوي على حروف كبيرة وصغيرة",
   "passwordRuleMatch": "كلمتي المرور متطابقتين",
   "passwordRuleMinChars": "8 حروف علي الاقل",
   "passwordRuleNumber": "تحتوي على رقم واحد على الأقل",

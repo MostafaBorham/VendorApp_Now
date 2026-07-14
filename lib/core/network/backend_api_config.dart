@@ -1,6 +1,5 @@
-import 'package:flutter/foundation.dart';
-
 abstract final class BackendApiConfig {
+  static const String _defaultBaseUrl = 'https://www.now-delivery.com';
   static const String _baseUrlOverride = String.fromEnvironment(
     'VENDOR_API_BASE_URL',
   );
@@ -10,12 +9,7 @@ abstract final class BackendApiConfig {
       return _baseUrlOverride;
     }
 
-    switch (defaultTargetPlatform) {
-      case TargetPlatform.android:
-        return 'http://10.0.2.2:8000';
-      default:
-        return 'http://127.0.0.1:8000';
-    }
+    return _defaultBaseUrl;
   }
 
   static Uri buildUri(String path) {

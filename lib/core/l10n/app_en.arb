@@ -106,7 +106,7 @@
   "passwordHintConfirm": "Enter Your Confirm Password Here",
   "passwordLabelConfirm": "Confirm Password",
   "passwordMismatch": "confirm Password is not match password",
-  "passwordRuleCase": "Must Contain At Least One Letter",
+  "passwordRuleCase": "Must Contain Upper And Lower Case Letters",
   "passwordRuleMatch": "The Passwords Must Match",
   "passwordRuleMinChars": "At Least 8 Characters",
   "passwordRuleNumber": "Must Contain At Least One Number",

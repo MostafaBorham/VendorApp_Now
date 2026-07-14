@@ -15,7 +15,21 @@ class AppLocalizationViewModel extends AsyncNotifier<AppLocalizationState> {
   }
 
   Future<AppLocalizationState> fetchLocale() async {
-    final String? currentLocal = await StoreData().currentLocal;
+    String? currentLocal;
+
+    // Reading local storage can fail (corrupt store, platform channel error).
+    // Never let that block app boot — fall back to the default locale instead.
+    try {
+      currentLocal = await StoreData().currentLocal;
+    } catch (_) {
+      currentLocal = null;
+    }
+
+    // Only accept a stored value we actually support; anything else falls back.
+    const supportedCodes = {'en', 'ar'};
+    if (currentLocal == null || !supportedCodes.contains(currentLocal)) {
+      currentLocal = null;
+    }
 
     Locale? appLocale;
     AppLanguages? lang;
@@ -68,8 +82,14 @@ class AppLocalizationViewModel extends AsyncNotifier<AppLocalizationState> {
     }
 
     // حفظ البيانات في الـ Storage
+    // Persisting is best-effort: if it fails we still switch the live locale
+    // so the user sees the change; it just won't survive a restart.
     StoreData().setRunTimeCurrentLocal = targetLang.name;
-    await StoreData().storeCurrentLocal();
+    try {
+      await StoreData().storeCurrentLocal();
+    } catch (_) {
+      // Ignore persistence failures — the in-memory switch below still applies.
+    }
 
     // تحديث الـ state الخاص بـ Riverpod بالقيم الجديدة (هذا سيحدث الـ UI تلقائياً فوراً!)
     state = AsyncData(

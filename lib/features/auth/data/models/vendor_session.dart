@@ -5,6 +5,9 @@ class VendorSession {
     required this.vendorId,
     required this.email,
     required this.mustChangePassword,
+    this.storeName,
+    this.logoUrl,
+    this.ownerName,
   });
 
   final String token;
@@ -12,4 +15,7 @@ class VendorSession {
   final int vendorId;
   final String email;
   final bool mustChangePassword;
+  final String? storeName;
+  final String? logoUrl;
+  final String? ownerName;
 }

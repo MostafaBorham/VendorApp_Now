@@ -77,21 +77,34 @@ class OrdersHeader extends StatelessWidget {
   }
 }
 
-/// Square avatar placeholder — the real vendor photo is not redesigned here.
+/// Square avatar showing the vendor's logo, or a placeholder icon when no
+/// logo is set yet.
 class _AvatarPlaceholder extends StatelessWidget {
-  const _AvatarPlaceholder();
+  const _AvatarPlaceholder({this.imageUrl});
+
+  final String? imageUrl;
 
   @override
   Widget build(BuildContext context) {
+    final url = imageUrl;
+
     return Container(
       width: 52,
       height: 52,
+      clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         color: AppColors.neutral300,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: AppColors.white, width: 2),
       ),
-      child: const Icon(Icons.person, size: 28, color: AppColors.neutral100),
+      child: url == null || url.isEmpty
+          ? const Icon(Icons.person, size: 28, color: AppColors.neutral100)
+          : Image.network(
+              url,
+              fit: BoxFit.cover,
+              errorBuilder: (_, _, _) =>
+                  const Icon(Icons.person, size: 28, color: AppColors.neutral100),
+            ),
     );
   }
 }
@@ -116,9 +129,15 @@ class _NotificationButton extends StatelessWidget {
 }
 
 class CommonAppBar2 extends StatelessWidget implements PreferredSizeWidget {
-  const CommonAppBar2({super.key, required this.name, required this.storeName});
+  const CommonAppBar2({
+    super.key,
+    required this.name,
+    required this.storeName,
+    this.logoUrl,
+  });
   final String storeName;
   final String name;
+  final String? logoUrl;
   @override
   Widget build(BuildContext context) {
     return AppBar(
@@ -126,7 +145,7 @@ class CommonAppBar2 extends StatelessWidget implements PreferredSizeWidget {
       title: Row(
         crossAxisAlignment: .start,
         children: [
-          _AvatarPlaceholder(),
+          _AvatarPlaceholder(imageUrl: logoUrl),
           Gap(12),
           Column(
             mainAxisSize: .min,

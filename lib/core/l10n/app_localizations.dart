@@ -569,7 +569,7 @@ abstract class AppLocalizations {
   /// No description provided for @passwordRuleCase.
   ///
   /// In ar, this message translates to:
-  /// **'تحتوي على حرف واحد على الأقل'**
+  /// **'تحتوي على حروف كبيرة وصغيرة'**
   String get passwordRuleCase;
 
   /// No description provided for @passwordRuleMatch.

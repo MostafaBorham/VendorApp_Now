@@ -178,7 +178,7 @@ void main() {
           () => repository.changePassword(
             password: 'weakpass',
             email: 'owner@vendor.test',
-            code: '12345',
+            resetToken: 'reset-token',
           ),
           throwsA(
             isA<VendorAuthException>().having(
@@ -209,7 +209,7 @@ void main() {
           () => repository.changePassword(
             password: 'VendorPass123',
             email: 'owner@vendor.test',
-            code: '99999',
+            resetToken: 'reset-token',
           ),
           throwsA(
             isA<VendorAuthException>().having(
@@ -221,5 +221,186 @@ void main() {
         );
       },
     );
+
+    test(
+      'changePassword (authenticated flow) stores the fresh token issued by '
+      'the backend instead of reusing the now-revoked one',
+      () async {
+        final store = InMemoryVendorSessionStore()
+          ..token = 'old-revoked-token'
+          ..actorType = 'vendor';
+        final repository = VendorAuthRepository(
+          localStorage: store,
+          client: MockClient((request) async {
+            expect(request.url.path, '/api/v1/auth/vendor/password/change');
+            expect(request.headers['Authorization'], 'Bearer old-revoked-token');
+
+            return http.Response(
+              jsonEncode({
+                'data': {
+                  'vendor': {
+                    'id': 12,
+                    'email': 'owner@vendor.test',
+                    'must_change_password': false,
+                  },
+                },
+              }),
+              200,
+              headers: {
+                'set-cookie':
+                    'vendor_dashboard_token=fresh-token; Path=/; HttpOnly',
+              },
+            );
+          }),
+        );
+
+        await repository.changePassword(password: 'NewVendorPass123');
+
+        expect(store.token, 'fresh-token');
+        expect(store.actorType, 'vendor');
+      },
+    );
+
+    test(
+      'verifyPasswordResetOtp posts the code and returns the reset token',
+      () async {
+        late String requestBody;
+        final repository = VendorAuthRepository(
+          localStorage: InMemoryVendorSessionStore(),
+          client: MockClient((request) async {
+            expect(
+              request.url.path,
+              '/api/v1/auth/vendor/password/reset/verify-otp',
+            );
+            requestBody = request.body;
+
+            return http.Response(
+              jsonEncode({
+                'data': {'reset_token': 'the-reset-token'},
+              }),
+              200,
+            );
+          }),
+        );
+
+        final token = await repository.verifyPasswordResetOtp(
+          email: 'owner@vendor.test',
+          code: '12345',
+        );
+
+        expect(token, 'the-reset-token');
+        expect(requestBody, contains('12345'));
+        expect(requestBody, contains('owner@vendor.test'));
+      },
+    );
+
+    test(
+      'verifyPasswordResetOtp maps an invalid code (422) to an auth exception',
+      () async {
+        final repository = VendorAuthRepository(
+          localStorage: InMemoryVendorSessionStore(),
+          client: MockClient((request) async {
+            return http.Response(
+              jsonEncode({'message': 'The provided OTP code is invalid.'}),
+              422,
+            );
+          }),
+        );
+
+        expect(
+          () => repository.verifyPasswordResetOtp(
+            email: 'owner@vendor.test',
+            code: '00000',
+          ),
+          throwsA(isA<VendorAuthException>()),
+        );
+      },
+    );
+
+    test(
+      'verifyPasswordResetOtp throws a server error when no token is returned',
+      () async {
+        final repository = VendorAuthRepository(
+          localStorage: InMemoryVendorSessionStore(),
+          client: MockClient((request) async {
+            return http.Response(jsonEncode({'data': {}}), 200);
+          }),
+        );
+
+        expect(
+          () => repository.verifyPasswordResetOtp(
+            email: 'owner@vendor.test',
+            code: '12345',
+          ),
+          throwsA(
+            isA<VendorAuthException>().having(
+              (error) => error.code,
+              'code',
+              VendorAuthException.serverCode,
+            ),
+          ),
+        );
+      },
+    );
+
+    test(
+      'changePassword (reset flow) sends reset_token — never the raw code',
+      () async {
+        late String requestBody;
+        late String requestPath;
+        final repository = VendorAuthRepository(
+          localStorage: InMemoryVendorSessionStore(),
+          client: MockClient((request) async {
+            requestPath = request.url.path;
+            requestBody = request.body;
+            return http.Response(jsonEncode({'success': true}), 200);
+          }),
+        );
+
+        await repository.changePassword(
+          password: 'NewVendorPass123',
+          email: 'owner@vendor.test',
+          resetToken: 'the-reset-token',
+        );
+
+        expect(requestPath, '/api/v1/auth/vendor/password/reset');
+        expect(requestBody, contains('reset_token'));
+        expect(requestBody, contains('the-reset-token'));
+        expect(requestBody, isNot(contains('"code"')));
+      },
+    );
+
+    test('login forwards the remember flag to the backend', () async {
+      late String requestBody;
+      final repository = VendorAuthRepository(
+        localStorage: InMemoryVendorSessionStore(),
+        client: MockClient((request) async {
+          requestBody = request.body;
+          return http.Response(
+            jsonEncode({
+              'data': {
+                'vendor': {
+                  'id': 1,
+                  'email': 'owner@vendor.test',
+                  'must_change_password': false,
+                },
+              },
+            }),
+            200,
+            headers: {
+              'set-cookie': 'vendor_dashboard_token=tok; Path=/; HttpOnly',
+            },
+          );
+        }),
+      );
+
+      await repository.login(
+        email: 'owner@vendor.test',
+        password: 'password',
+        remember: true,
+      );
+
+      expect(requestBody, contains('"remember":true'));
+    });
   });
 }

@@ -10,7 +10,7 @@ import 'package:nowdelivery_vendor_app/features/auth/presentation/support/vendor
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/primary_action_button.dart';
-import '../../../../core/widgets/screen_home_indicator.dart';
+import '../widgets/auth_error_banner.dart';
 import '../widgets/forgot_password_email_section.dart';
 
 class ForgotPasswordScreen extends StatefulWidget {
@@ -24,7 +24,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   final TextEditingController _emailController = TextEditingController();
   final VendorAuthRepository _authRepository = VendorAuthRepository();
 
-  bool get _isFormValid => _emailFormKey.currentState?.validate() ?? false;
+  bool get _isFormValid => _emailController.text.trim().isNotEmpty;
   final _emailFormKey = GlobalKey<FormState>();
   bool _isSubmitting = false;
   String? _errorMessage;
@@ -81,6 +81,14 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
       setState(() {
         _errorMessage = _mapErrorMessage(error);
       });
+    } catch (_) {
+      if (!mounted) {
+        return;
+      }
+
+      setState(() {
+        _errorMessage = _mapErrorMessage(VendorAuthException.server());
+      });
     } finally {
       if (mounted) {
         setState(() {
@@ -133,27 +141,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                 },
               ),
             ),
-            if (_errorMessage != null)
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 10,
-                ),
-                decoration: BoxDecoration(
-                  color: AppColors.errorLight,
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: AppColors.danger),
-                ),
-                child: Text(
-                  _errorMessage!,
-                  style: const TextStyle(
-                    color: AppColors.danger,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
+            AuthErrorBanner(message: _errorMessage),
             const Spacer(),
             PrimaryActionButton(
               label: context.translate.forgotPasswordRequestOtp,
@@ -163,8 +151,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
               height: 55,
               borderRadius: 12,
             ),
-            const SizedBox(height: 24),
-            const ScreenHomeIndicator(),
+            const SizedBox(height: 50),
           ],
         ),
       ),

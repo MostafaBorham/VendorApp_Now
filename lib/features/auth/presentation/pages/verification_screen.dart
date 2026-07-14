@@ -1,19 +1,20 @@
-import 'package:flutter/gestures.dart';
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:nowdelivery_vendor_app/core/constants/app_keys.dart';
 import 'package:nowdelivery_vendor_app/core/extentions.dart';
 import 'package:nowdelivery_vendor_app/core/route/app_routes.dart';
-import 'package:nowdelivery_vendor_app/core/theme/text_styles.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/app_auth_scaffold.dart';
 import 'package:nowdelivery_vendor_app/features/auth/data/repositories/vendor_auth_repository.dart';
 import 'package:nowdelivery_vendor_app/features/auth/domain/exceptions/vendor_auth_exception.dart';
 import 'package:nowdelivery_vendor_app/features/auth/presentation/support/vendor_auth_message_mapper.dart';
 
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/primary_action_button.dart';
 import '../../../../core/widgets/screen_home_indicator.dart';
+import '../widgets/auth_error_banner.dart';
 import '../widgets/verification_code_row.dart';
+import '../widgets/verification_header.dart';
 import '../widgets/verification_paste_code_chip.dart';
 import '../widgets/verification_resend_section.dart';
 
@@ -27,16 +28,27 @@ class VerificationScreen extends StatefulWidget {
 class _VerificationScreenState extends State<VerificationScreen> {
   static const int _codeLength = 5;
 
+  /// Matches the backend `otp.resend_after` cooldown (seconds) before a new
+  /// code may be requested.
+  static const int _resendCooldownSeconds = 60;
+
+  static final RegExp _singleDigit = RegExp(r'^[0-9]$');
+
   String _email = '';
   bool _isPasswordResetFlow = false;
   bool _isSubmitting = false;
   String? _errorMessage;
+  int _resendRemaining = 0;
+  Timer? _resendTimer;
   final VendorAuthRepository _authRepository = VendorAuthRepository();
   late final List<TextEditingController> _controllers;
   late final List<FocusNode> _focusNodes;
 
-  bool get _isCodeComplete =>
-      _controllers.every((controller) => controller.text.trim().isNotEmpty);
+  /// Every box must hold exactly one digit — guards against whitespace or
+  /// stray non-numeric input slipping through as "complete".
+  bool get _isCodeComplete => _controllers.every(
+    (controller) => _singleDigit.hasMatch(controller.text.trim()),
+  );
 
   @override
   void initState() {
@@ -48,9 +60,30 @@ class _VerificationScreenState extends State<VerificationScreen> {
       focusNode.addListener(_onFocusChanged);
     }
 
+    // A code was just dispatched before this screen opened, so start the
+    // resend cooldown immediately.
+    _startResendCooldown();
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
         _focusNodes.first.requestFocus();
+      }
+    });
+  }
+
+  void _startResendCooldown() {
+    _resendTimer?.cancel();
+    setState(() => _resendRemaining = _resendCooldownSeconds);
+    _resendTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (!mounted) {
+        timer.cancel();
+        return;
+      }
+      if (_resendRemaining <= 1) {
+        timer.cancel();
+        setState(() => _resendRemaining = 0);
+      } else {
+        setState(() => _resendRemaining--);
       }
     });
   }
@@ -98,7 +131,9 @@ class _VerificationScreenState extends State<VerificationScreen> {
         ? _codeLength - 1
         : digits.length;
     _focusNodes[nextIndex].requestFocus();
-    setState(() {});
+    setState(() {
+      _errorMessage = null;
+    });
   }
 
   Future<void> _onConfirmPressed() async {
@@ -110,22 +145,64 @@ class _VerificationScreenState extends State<VerificationScreen> {
         .map((controller) => controller.text.trim())
         .join();
 
-    if (_isPasswordResetFlow && _email.isNotEmpty) {
-      Navigator.of(context).pushNamed(
+    // Without a reset flow there is no code to verify against the backend;
+    // preserve the legacy navigation for that (currently unused) path.
+    if (!_isPasswordResetFlow || _email.isEmpty) {
+      Navigator.of(context).pushNamedAndRemoveUntil(
         AppRoutes.createNewPasswordScreen,
-        arguments: {
-          AppKeys.authEmailKey: _email,
-          AppKeys.authResetCodeKey: code,
-          AppKeys.passwordResetFlowKey: true,
-        },
+        (route) => false,
       );
       return;
     }
 
-    Navigator.of(context).pushNamedAndRemoveUntil(
-      AppRoutes.createNewPasswordScreen,
-      (route) => false,
-    );
+    setState(() {
+      _isSubmitting = true;
+      _errorMessage = null;
+    });
+
+    try {
+      // Exchange the OTP for a single-use reset token; the reset endpoint
+      // requires the token, not the raw code.
+      final resetToken = await _authRepository.verifyPasswordResetOtp(
+        email: _email,
+        code: code,
+      );
+
+      if (!mounted) {
+        return;
+      }
+
+      Navigator.of(context).pushNamed(
+        AppRoutes.createNewPasswordScreen,
+        arguments: {
+          AppKeys.authEmailKey: _email,
+          AppKeys.authResetTokenKey: resetToken,
+          AppKeys.passwordResetFlowKey: true,
+        },
+      );
+    } on VendorAuthException catch (error) {
+      if (!mounted) {
+        return;
+      }
+
+      setState(() {
+        _errorMessage = _mapErrorMessage(error);
+      });
+    } catch (_) {
+      if (!mounted) {
+        return;
+      }
+
+      setState(() {
+        _errorMessage = _mapErrorMessage(VendorAuthException.server());
+      });
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isSubmitting = false;
+        });
+      }
+    }
   }
 
   @override
@@ -135,39 +212,9 @@ class _VerificationScreenState extends State<VerificationScreen> {
         padding: const EdgeInsets.fromLTRB(18, 34, 18, 14),
         child: Column(
           children: [
-            Text(
-              context.translate.verificationTitle,
-              textAlign: TextAlign.center,
-              style: AppTextStyles.style28Bold,
-            ),
-            const SizedBox(height: 15),
-
-            RichText(
-              textAlign: TextAlign.center,
-              text: TextSpan(
-                style: AppTextStyles.style16Medium.copyWith(
-                  color: AppColors.buttonDisabled,
-                ),
-                children: [
-                  TextSpan(
-                    text: context.translate.verificationCodeSentTo(
-                      _email.isEmpty ? 'vendor@example.com' : _email,
-                    ),
-                  ),
-                  TextSpan(
-                    text: context.translate.verificationChangeEmail,
-                    style: AppTextStyles.style16Medium.copyWith(
-                      color: AppColors.buttonGradientEnd,
-                      decoration: TextDecoration.underline,
-                      decorationColor: AppColors.primary500Main,
-                    ),
-                    recognizer: TapGestureRecognizer()
-                      ..onTap = () {
-                        Navigator.pop(context);
-                      },
-                  ),
-                ],
-              ),
+            VerificationHeader(
+              email: _email,
+              onChangeEmail: () => Navigator.pop(context),
             ),
             const SizedBox(height: 22),
             VerificationCodeRow(
@@ -180,6 +227,7 @@ class _VerificationScreenState extends State<VerificationScreen> {
               alignment: Alignment.centerLeft,
               child: VerificationResendSection(
                 onResendPressed: _onResendPressed,
+                remainingSeconds: _resendRemaining,
               ),
             ),
             const SizedBox(height: 12),
@@ -189,26 +237,7 @@ class _VerificationScreenState extends State<VerificationScreen> {
             ),
             const Spacer(),
             if (_errorMessage != null) ...[
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 10,
-                ),
-                decoration: BoxDecoration(
-                  color: AppColors.errorLight,
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: AppColors.danger),
-                ),
-                child: Text(
-                  _errorMessage!,
-                  style: const TextStyle(
-                    color: AppColors.danger,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
+              AuthErrorBanner(message: _errorMessage),
               const SizedBox(height: 12),
             ],
             PrimaryActionButton(
@@ -228,7 +257,10 @@ class _VerificationScreenState extends State<VerificationScreen> {
   }
 
   Future<void> _onResendPressed() async {
-    if (!_isPasswordResetFlow || _email.isEmpty || _isSubmitting) {
+    if (!_isPasswordResetFlow ||
+        _email.isEmpty ||
+        _isSubmitting ||
+        _resendRemaining > 0) {
       return;
     }
 
@@ -239,6 +271,12 @@ class _VerificationScreenState extends State<VerificationScreen> {
 
     try {
       await _authRepository.requestPasswordResetOtp(email: _email);
+
+      if (!mounted) {
+        return;
+      }
+
+      _startResendCooldown();
     } on VendorAuthException catch (error) {
       if (!mounted) {
         return;
@@ -246,6 +284,14 @@ class _VerificationScreenState extends State<VerificationScreen> {
 
       setState(() {
         _errorMessage = _mapErrorMessage(error);
+      });
+    } catch (_) {
+      if (!mounted) {
+        return;
+      }
+
+      setState(() {
+        _errorMessage = _mapErrorMessage(VendorAuthException.server());
       });
     } finally {
       if (mounted) {
@@ -262,6 +308,7 @@ class _VerificationScreenState extends State<VerificationScreen> {
 
   @override
   void dispose() {
+    _resendTimer?.cancel();
     _authRepository.dispose();
     for (final controller in _controllers) {
       controller.dispose();

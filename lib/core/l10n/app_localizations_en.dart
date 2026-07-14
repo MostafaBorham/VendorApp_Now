@@ -261,7 +261,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get passwordMismatch => 'confirm Password is not match password';
 
   @override
-  String get passwordRuleCase => 'Must Contain At Least One Letter';
+  String get passwordRuleCase => 'Must Contain Upper And Lower Case Letters';
 
   @override
   String get passwordRuleMatch => 'The Passwords Must Match';

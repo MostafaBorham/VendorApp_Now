@@ -19,6 +19,7 @@ class LoginController extends ChangeNotifier {
   Future<VendorSession?> login({
     required String email,
     required String password,
+    bool remember = false,
   }) async {
     if (_isSubmitting) {
       return null;
@@ -29,7 +30,11 @@ class LoginController extends ChangeNotifier {
     notifyListeners();
 
     try {
-      return await _repository.login(email: email, password: password);
+      return await _repository.login(
+        email: email,
+        password: password,
+        remember: remember,
+      );
     } on VendorAuthException catch (error) {
       _error = error;
       return null;

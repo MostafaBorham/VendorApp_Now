@@ -7,9 +7,9 @@ import 'package:nowdelivery_vendor_app/features/auth/data/repositories/vendor_au
 import 'package:nowdelivery_vendor_app/features/auth/domain/exceptions/vendor_auth_exception.dart';
 import 'package:nowdelivery_vendor_app/features/auth/presentation/support/vendor_auth_message_mapper.dart';
 
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/auth_intro_text.dart';
 import '../../../../core/widgets/primary_action_button.dart';
+import '../widgets/auth_error_banner.dart';
 import '../widgets/create_password_form.dart';
 
 class CreateNewPasswordScreen extends StatefulWidget {
@@ -30,7 +30,7 @@ class _CreateNewPasswordScreenState extends State<CreateNewPasswordScreen> {
   bool _obscureConfirmPassword = true;
   bool _isSubmitting = false;
   String? _email;
-  String? _resetCode;
+  String? _resetToken;
   bool _isPasswordResetFlow = false;
   String? _errorMessage;
 
@@ -39,7 +39,9 @@ class _CreateNewPasswordScreenState extends State<CreateNewPasswordScreen> {
 
   bool get _hasMinLength => _password.length >= 8;
   bool get _hasNumber => RegExp(r'\d').hasMatch(_password);
-  bool get _hasLetter => RegExp(r'[A-Za-z]').hasMatch(_password);
+  bool get _hasUpperAndLower =>
+      RegExp(r'[A-Z]').hasMatch(_password) &&
+      RegExp(r'[a-z]').hasMatch(_password);
   bool get _passwordsMatch =>
       _confirmPassword.isNotEmpty && _password == _confirmPassword;
   bool get _isFormValid =>
@@ -47,7 +49,7 @@ class _CreateNewPasswordScreenState extends State<CreateNewPasswordScreen> {
       _confirmPassword.isNotEmpty &&
       _hasMinLength &&
       _hasNumber &&
-      _hasLetter &&
+      _hasUpperAndLower &&
       _passwordsMatch;
   bool get _hasPassword => _password.isNotEmpty || _confirmPassword.isNotEmpty;
 
@@ -61,7 +63,7 @@ class _CreateNewPasswordScreenState extends State<CreateNewPasswordScreen> {
           ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>? ??
           const <String, dynamic>{};
       _email = args[AppKeys.authEmailKey] as String?;
-      _resetCode = args[AppKeys.authResetCodeKey] as String?;
+      _resetToken = args[AppKeys.authResetTokenKey] as String?;
       _isPasswordResetFlow =
           args[AppKeys.passwordResetFlowKey] as bool? ?? false;
     });
@@ -99,7 +101,7 @@ class _CreateNewPasswordScreenState extends State<CreateNewPasswordScreen> {
       await _authRepository.changePassword(
         password: _password,
         email: _isPasswordResetFlow ? _email : null,
-        code: _isPasswordResetFlow ? _resetCode : null,
+        resetToken: _isPasswordResetFlow ? _resetToken : null,
       );
 
       if (!mounted) {
@@ -119,6 +121,14 @@ class _CreateNewPasswordScreenState extends State<CreateNewPasswordScreen> {
 
       setState(() {
         _errorMessage = _mapErrorMessage(error);
+      });
+    } catch (_) {
+      if (!mounted) {
+        return;
+      }
+
+      setState(() {
+        _errorMessage = _mapErrorMessage(VendorAuthException.server());
       });
     } finally {
       if (mounted) {
@@ -151,31 +161,12 @@ class _CreateNewPasswordScreenState extends State<CreateNewPasswordScreen> {
                   _toggleConfirmPasswordVisibility,
               hasMinLength: _hasPassword ? _hasMinLength : null,
               hasNumber: _hasPassword ? _hasNumber : null,
-              hasUpperAndLower: _hasPassword ? _hasLetter : null,
+              hasUpperAndLower: _hasPassword ? _hasUpperAndLower : null,
               passwordsMatch: _hasPassword ? _passwordsMatch : null,
             ),
             if (_errorMessage != null) ...[
               const SizedBox(height: 16),
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 10,
-                ),
-                decoration: BoxDecoration(
-                  color: AppColors.errorLight,
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: AppColors.danger),
-                ),
-                child: Text(
-                  _errorMessage!,
-                  style: const TextStyle(
-                    color: AppColors.danger,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
+              AuthErrorBanner(message: _errorMessage),
             ],
             const Spacer(),
             PrimaryActionButton(

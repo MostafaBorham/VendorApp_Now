@@ -1,21 +1,19 @@
-import 'package:device_preview_plus/device_preview_plus.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nowdelivery_vendor_app/core/l10n/app_localizations.dart';
+import 'package:nowdelivery_vendor_app/core/network/session_expiry_bus.dart';
 import 'package:nowdelivery_vendor_app/core/route/app_routes.dart';
 import 'package:nowdelivery_vendor_app/core/route/router.dart';
 import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
 
 import 'core/l10n/local.dart';
 
+/// Attached to the app's [MaterialApp] so [SessionExpiryBus] can force a
+/// navigation from outside the widget tree (no BuildContext available).
+final GlobalKey<NavigatorState> rootNavigatorKey = GlobalKey<NavigatorState>();
+
 void main() {
-  runApp(
-    DevicePreview(
-      enabled: !kReleaseMode,
-      builder: (context) => const NowDeliveryVendorApp(),
-    ),
-  );
+  runApp(const NowDeliveryVendorApp());
 }
 
 class NowDeliveryVendorApp extends StatelessWidget {
@@ -23,8 +21,43 @@ class NowDeliveryVendorApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ProviderScope(child: MyApp());
+    return ProviderScope(child: _SessionExpiryListener(child: MyApp()));
   }
+}
+
+/// Forces a hard redirect to the login screen whenever [SessionExpiryBus]
+/// fires, regardless of which screen or repository call triggered it.
+class _SessionExpiryListener extends StatefulWidget {
+  const _SessionExpiryListener({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_SessionExpiryListener> createState() => _SessionExpiryListenerState();
+}
+
+class _SessionExpiryListenerState extends State<_SessionExpiryListener> {
+  @override
+  void initState() {
+    super.initState();
+    SessionExpiryBus.ticks.addListener(_onSessionExpired);
+  }
+
+  void _onSessionExpired() {
+    rootNavigatorKey.currentState?.pushNamedAndRemoveUntil(
+      AppRoutes.loginScreen,
+      (route) => false,
+    );
+  }
+
+  @override
+  void dispose() {
+    SessionExpiryBus.ticks.removeListener(_onSessionExpired);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }
 
 class MyApp extends ConsumerWidget {
@@ -37,12 +70,12 @@ class MyApp extends ConsumerWidget {
     return localizationAsync.when(
       data: (data) => MaterialApp(
         key: const ValueKey('app_root'),
+        navigatorKey: rootNavigatorKey,
         title: 'Now Delivery Vendor',
         supportedLocales: AppLocalizations.supportedLocales,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         useInheritedMediaQuery: true,
         locale: data.appLocale,
-        builder: DevicePreview.appBuilder,
         debugShowCheckedModeBanner: false,
         theme: ThemeData(
           scaffoldBackgroundColor: AppColors.neutral100,
@@ -58,7 +91,7 @@ class MyApp extends ConsumerWidget {
         home: Scaffold(
           body: Center(
             child:
-                CircularProgressIndicator(), // مؤشر التحميل أثناء قراءة الملفات
+                CircularProgressIndicator(),
           ),
         ),
       ),

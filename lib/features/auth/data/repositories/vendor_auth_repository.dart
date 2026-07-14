@@ -1,58 +1,63 @@
-import 'dart:convert';
-
 import 'package:http/http.dart' as http;
-import 'package:nowdelivery_vendor_app/core/network/backend_api_config.dart';
+import 'package:nowdelivery_vendor_app/core/network/session_expiry_bus.dart';
 import 'package:nowdelivery_vendor_app/core/services/local_storage.dart';
 
 import '../contracts/vendor_session_store.dart';
+import '../datasources/vendor_auth_remote_data_source.dart';
+import '../mappers/vendor_session_mapper.dart';
+import '../support/vendor_auth_error_mapper.dart';
 import '../../domain/exceptions/vendor_auth_exception.dart';
 import '../models/vendor_session.dart';
 
+/// Orchestrates the vendor auth use cases: it drives the remote data source,
+/// persists/clears the local session, maps payloads to [VendorSession] and
+/// signals session expiry. All raw HTTP lives in [VendorAuthRemoteDataSource]
+/// and all payload/error mapping in the dedicated mappers.
 class VendorAuthRepository {
-  VendorAuthRepository({http.Client? client, VendorSessionStore? localStorage})
-    : _client = client ?? http.Client(),
-      _localStorage = localStorage ?? LocalStorageService();
+  VendorAuthRepository({
+    VendorAuthRemoteDataSource? remoteDataSource,
+    http.Client? client,
+    VendorSessionStore? localStorage,
+  }) : _remote =
+           remoteDataSource ?? VendorAuthRemoteDataSource(client: client),
+       _localStorage = localStorage ?? LocalStorageService();
 
-  static const String _vendorDashboardTokenCookie = 'vendor_dashboard_token';
   static const String _vendorActorType = 'vendor';
 
-  final http.Client _client;
+  final VendorAuthRemoteDataSource _remote;
   final VendorSessionStore _localStorage;
 
   Future<VendorSession> login({
     required String email,
     required String password,
+    bool remember = false,
   }) async {
-    final response = await _send(
-      () => _client.post(
-        BackendApiConfig.buildUri('/api/v1/auth/vendor/login'),
-        headers: _jsonHeaders(),
-        body: jsonEncode({
-          'email': email.trim(),
-          'password': password,
-          'remember': false,
-        }),
-      ),
+    final response = await _remote.login(
+      email: email,
+      password: password,
+      remember: remember,
     );
 
-    final payload = _decodeBody(response.body);
-    final cookies = _extractCookies(response.headers['set-cookie']);
-    final dashboardToken = cookies[_vendorDashboardTokenCookie];
-
-    if (response.statusCode < 200 || response.statusCode >= 300) {
-      _throwFromResponse(response.statusCode, payload);
+    if (!response.isSuccess) {
+      VendorAuthErrorMapper.throwFromResponse(response.statusCode, response.body);
     }
 
-    if (dashboardToken == null || dashboardToken.isEmpty) {
+    final token = response.cookies[VendorAuthRemoteDataSource.dashboardTokenCookie];
+
+    if (token == null || token.isEmpty) {
       throw VendorAuthException.server();
     }
 
     await _localStorage.storeDashboardSession(
-      token: dashboardToken,
+      token: token,
       actorType: _vendorActorType,
     );
 
-    return _parseSession(payload, tokenOverride: dashboardToken);
+    return VendorSessionMapper.fromPayload(
+      response.body,
+      token: token,
+      actorType: _vendorActorType,
+    );
   }
 
   Future<VendorSession?> restoreSession() async {
@@ -64,55 +69,71 @@ class VendorAuthRepository {
       return null;
     }
 
-    final response = await _send(
-      () => _client.get(
-        BackendApiConfig.buildUri('/api/v1/vendor/profile'),
-        headers: _authorizedJsonHeaders(token),
-      ),
-    );
-
-    final payload = _decodeBody(response.body);
+    final response = await _remote.fetchProfile(token);
 
     if (response.statusCode == 401 || response.statusCode == 423) {
       await clearSession();
 
       if (response.statusCode == 401) {
+        SessionExpiryBus.notifyExpired();
         return null;
       }
     }
 
-    if (response.statusCode < 200 || response.statusCode >= 300) {
-      _throwFromResponse(response.statusCode, payload);
+    if (!response.isSuccess) {
+      VendorAuthErrorMapper.throwFromResponse(response.statusCode, response.body);
     }
 
-    return _parseSession(payload, tokenOverride: token);
+    return VendorSessionMapper.fromPayload(
+      response.body,
+      token: token,
+      actorType: _vendorActorType,
+    );
+  }
+
+  /// Exchanges a one-time OTP code for a short-lived reset token. The reset
+  /// endpoint requires this token (not the raw code) to change the password.
+  Future<String> verifyPasswordResetOtp({
+    required String email,
+    required String code,
+  }) async {
+    final response = await _remote.verifyPasswordResetOtp(
+      email: email,
+      code: code,
+    );
+
+    if (!response.isSuccess) {
+      VendorAuthErrorMapper.throwFromResponse(response.statusCode, response.body);
+    }
+
+    final data = response.body['data'];
+    final resetToken = data is Map<String, dynamic> ? data['reset_token'] : null;
+
+    if (resetToken is! String || resetToken.isEmpty) {
+      throw VendorAuthException.server();
+    }
+
+    return resetToken;
   }
 
   Future<void> changePassword({
     required String password,
     String? email,
-    String? code,
+    String? resetToken,
   }) async {
     final isPasswordResetFlow =
         email != null &&
         email.trim().isNotEmpty &&
-        code != null &&
-        code.trim().isNotEmpty;
+        resetToken != null &&
+        resetToken.trim().isNotEmpty;
 
-    late final http.Response response;
+    late final VendorApiResponse response;
 
     if (isPasswordResetFlow) {
-      response = await _send(
-        () => _client.post(
-          BackendApiConfig.buildUri('/api/v1/auth/vendor/password/reset'),
-          headers: _jsonHeaders(),
-          body: jsonEncode({
-            'email': email.trim(),
-            'code': code.trim(),
-            'password': password,
-            'password_confirmation': password,
-          }),
-        ),
+      response = await _remote.resetPassword(
+        email: email,
+        resetToken: resetToken,
+        password: password,
       );
     } else {
       final token = await _localStorage.getClientToken();
@@ -121,50 +142,42 @@ class VendorAuthRepository {
         throw VendorAuthException.invalidCredentials();
       }
 
-      response = await _send(
-        () => _client.post(
-          BackendApiConfig.buildUri('/api/v1/auth/vendor/password/change'),
-          headers: _authorizedJsonHeaders(token),
-          body: jsonEncode({
-            'password': password,
-            'password_confirmation': password,
-          }),
-        ),
-      );
+      response = await _remote.changePassword(token: token, password: password);
     }
 
-    final payload = _decodeBody(response.body);
+    if (!response.isSuccess) {
+      if (!isPasswordResetFlow && response.statusCode == 401) {
+        // The token authenticating this change was already dead — that's a
+        // session expiry, not a validation error.
+        SessionExpiryBus.notifyExpired();
+      }
 
-    if (response.statusCode < 200 || response.statusCode >= 300) {
-      _throwFromResponse(response.statusCode, payload);
+      VendorAuthErrorMapper.throwFromResponse(response.statusCode, response.body);
     }
 
     if (isPasswordResetFlow) {
       return;
     }
 
-    final token = await _localStorage.getClientToken();
-    final refreshedSession = _parseSession(payload, tokenOverride: token ?? '');
+    // Changing the password revokes every existing token (including the one
+    // used here), so the backend issues a fresh one via the dashboard cookie.
+    final newToken = response.cookies[VendorAuthRemoteDataSource.dashboardTokenCookie];
+
+    if (newToken == null || newToken.isEmpty) {
+      throw VendorAuthException.server();
+    }
 
     await _localStorage.storeDashboardSession(
-      token: refreshedSession.token,
-      actorType: refreshedSession.actorType,
+      token: newToken,
+      actorType: _vendorActorType,
     );
   }
 
   Future<void> requestPasswordResetOtp({required String email}) async {
-    final response = await _send(
-      () => _client.post(
-        BackendApiConfig.buildUri('/api/v1/auth/vendor/password/reset/request'),
-        headers: _jsonHeaders(),
-        body: jsonEncode({'email': email.trim()}),
-      ),
-    );
+    final response = await _remote.requestPasswordResetOtp(email);
 
-    final payload = _decodeBody(response.body);
-
-    if (response.statusCode < 200 || response.statusCode >= 300) {
-      _throwFromResponse(response.statusCode, payload);
+    if (!response.isSuccess) {
+      VendorAuthErrorMapper.throwFromResponse(response.statusCode, response.body);
     }
   }
 
@@ -173,16 +186,13 @@ class VendorAuthRepository {
 
     try {
       if (token != null && token.isNotEmpty) {
-        final response = await _send(
-          () => _client.post(
-            BackendApiConfig.buildUri('/api/v1/auth/vendor/logout'),
-            headers: _authorizedJsonHeaders(token),
-          ),
-        );
+        final response = await _remote.logout(token);
 
-        if (response.statusCode != 401 &&
-            (response.statusCode < 200 || response.statusCode >= 300)) {
-          _throwFromResponse(response.statusCode, _decodeBody(response.body));
+        if (response.statusCode != 401 && !response.isSuccess) {
+          VendorAuthErrorMapper.throwFromResponse(
+            response.statusCode,
+            response.body,
+          );
         }
       }
     } on VendorAuthException {
@@ -197,140 +207,6 @@ class VendorAuthRepository {
   }
 
   void dispose() {
-    _client.close();
-  }
-
-  Future<http.Response> _send(Future<http.Response> Function() request) async {
-    try {
-      return await request();
-    } on http.ClientException catch (error) {
-      throw VendorAuthException.network(error.message);
-    } catch (_) {
-      throw VendorAuthException.network();
-    }
-  }
-
-  Map<String, String> _jsonHeaders() {
-    return const {
-      'Accept': 'application/json',
-      'Content-Type': 'application/json',
-    };
-  }
-
-  Map<String, String> _authorizedJsonHeaders(String token) {
-    return {..._jsonHeaders(), 'Authorization': 'Bearer $token'};
-  }
-
-  Map<String, dynamic> _decodeBody(String body) {
-    if (body.trim().isEmpty) {
-      return <String, dynamic>{};
-    }
-
-    final decoded = jsonDecode(body);
-    return decoded is Map<String, dynamic> ? decoded : <String, dynamic>{};
-  }
-
-  VendorSession _parseSession(
-    Map<String, dynamic> payload, {
-    required String tokenOverride,
-  }) {
-    final vendor = _vendorData(payload);
-    return VendorSession(
-      token: tokenOverride,
-      actorType: _vendorActorType,
-      vendorId: _vendorIdFromPayload(payload),
-      email: _vendorEmailFromPayload(payload),
-      mustChangePassword: vendor['must_change_password'] == true,
-    );
-  }
-
-  Map<String, dynamic> _vendorData(Map<String, dynamic> payload) {
-    final data = payload['data'] is Map<String, dynamic>
-        ? payload['data'] as Map<String, dynamic>
-        : const <String, dynamic>{};
-
-    return data['vendor'] is Map<String, dynamic>
-        ? data['vendor'] as Map<String, dynamic>
-        : const <String, dynamic>{};
-  }
-
-  int _vendorIdFromPayload(Map<String, dynamic> payload) {
-    final vendor = _vendorData(payload);
-    final rawId = vendor['id'];
-
-    if (rawId is int) {
-      return rawId;
-    }
-
-    return int.tryParse('$rawId') ?? 0;
-  }
-
-  String _vendorEmailFromPayload(
-    Map<String, dynamic> payload, {
-    String fallback = '',
-  }) {
-    final vendor = _vendorData(payload);
-    final email = vendor['email'];
-
-    return email is String && email.isNotEmpty ? email : fallback;
-  }
-
-  Never _throwFromResponse(int statusCode, Map<String, dynamic> payload) {
-    final message = payload['message'] as String?;
-
-    switch (statusCode) {
-      case 401:
-        throw VendorAuthException.invalidCredentials(message);
-      case 409:
-        throw VendorAuthException.mustChangePassword(message);
-      case 422:
-        if (_hasValidationErrors(payload)) {
-          throw VendorAuthException.validation(message);
-        }
-        throw VendorAuthException.invalidOtp(message);
-      case 423:
-        throw VendorAuthException.suspended(message);
-      case 403:
-        throw VendorAuthException.vendorOnly(message);
-      case 429:
-        throw VendorAuthException.rateLimited(message);
-      default:
-        throw VendorAuthException.server(message);
-    }
-  }
-
-  bool _hasValidationErrors(Map<String, dynamic> payload) {
-    return payload['errors'] is Map && (payload['errors'] as Map).isNotEmpty;
-  }
-
-  Map<String, String> _extractCookies(String? rawSetCookieHeader) {
-    if (rawSetCookieHeader == null || rawSetCookieHeader.trim().isEmpty) {
-      return const <String, String>{};
-    }
-
-    final normalized = rawSetCookieHeader.replaceAllMapped(
-      RegExp(r',\s(?=[A-Za-z0-9_\-]+=)'),
-      (_) => '||',
-    );
-
-    final cookies = <String, String>{};
-
-    for (final cookie in normalized.split('||')) {
-      final firstSegment = cookie.split(';').first.trim();
-      final separatorIndex = firstSegment.indexOf('=');
-
-      if (separatorIndex <= 0) {
-        continue;
-      }
-
-      final name = firstSegment.substring(0, separatorIndex).trim();
-      final value = firstSegment.substring(separatorIndex + 1).trim();
-
-      if (name.isNotEmpty && value.isNotEmpty) {
-        cookies[name] = value;
-      }
-    }
-
-    return cookies;
+    _remote.dispose();
   }
 }

@@ -39,15 +39,6 @@ class CreatePasswordForm extends StatelessWidget {
       children: [
         AuthTextField(
           label: context.translate.commonPasswordLabel,
-          /*          onValidate: (value) {
-            if (value == null || value.isEmpty) {
-              return 'Password is required';
-            } else if (value.length < 6) {
-              return 'Password must be at least 6 length';
-            }
-
-            return null;
-          },*/
           controller: passwordController,
           hintText: context.translate.commonEnterPasswordHint,
           obscureText: obscurePassword,
@@ -62,18 +53,6 @@ class CreatePasswordForm extends StatelessWidget {
         const SizedBox(height: 12),
         AuthTextField(
           label: context.translate.passwordLabelConfirm,
-          /*          onValidate: (value) {
-            if (value == null || value.isEmpty) {
-              return 'Password is required';
-            } else if (value.length < 6) {
-              return 'Password must be at least 6 length';
-            }
-            else if (value.toString()!= passwordController.text) {
-              return 'confirm Password is not match password';
-            }
-
-            return null;
-          },*/
           controller: confirmPasswordController,
           hintText: context.translate.passwordHintConfirm,
           obscureText: obscureConfirmPassword,

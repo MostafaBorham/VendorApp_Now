@@ -1,20 +1,32 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/nav_bar.dart';
 
+import 'package:nowdelivery_vendor_app/features/auth/presentation/viewmodels/vendor_profile_provider.dart';
 import 'package:nowdelivery_vendor_app/features/orders/presentation/widgets/orders_body.dart';
 import 'package:nowdelivery_vendor_app/features/orders/presentation/widgets/orders_header.dart';
 
-class OrdersScreen extends StatelessWidget {
+class OrdersScreen extends ConsumerWidget {
   const OrdersScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return const Scaffold(
-      appBar: CommonAppBar2(name: 'Abdulaziz Al-Asiri', storeName: 'Extra'),
+  Widget build(BuildContext context, WidgetRef ref) {
+    final vendor = ref.watch(vendorProfileProvider).when(
+      data: (session) => session,
+      loading: () => null,
+      error: (_, _) => null,
+    );
+
+    return Scaffold(
+      appBar: CommonAppBar2(
+        name: vendor?.ownerName ?? '',
+        storeName: vendor?.storeName ?? '',
+        logoUrl: vendor?.logoUrl,
+      ),
       backgroundColor: AppColors.neutral100,
-      bottomNavigationBar: HomeBottomNavigationBar(),
-      body: OrdersBody(),
+      bottomNavigationBar: const HomeBottomNavigationBar(),
+      body: const OrdersBody(),
     );
   }
 }

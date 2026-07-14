@@ -8,13 +8,16 @@ import 'package:svg_flutter/svg.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/auth_text_field.dart';
 import '../../../../core/widgets/primary_action_button.dart';
-import '../../domain/exceptions/vendor_auth_exception.dart';
 import '../controllers/login_controller.dart';
+import '../support/vendor_auth_message_mapper.dart';
+import '../widgets/auth_error_banner.dart';
 import '../widgets/login_header.dart';
 import 'forgot_password_screen.dart';
 
 class LoginScreen extends StatefulWidget {
-  const LoginScreen({super.key});
+  const LoginScreen({super.key, this.loginController});
+
+  final LoginController? loginController;
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
@@ -24,14 +27,19 @@ class _LoginScreenState extends State<LoginScreen> {
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
   final _loginFormKey = GlobalKey<FormState>();
-  final LoginController _loginController = LoginController();
+  late final LoginController _loginController;
+  late final bool _ownsLoginController;
   bool _obscurePassword = true;
 
-  bool get _isFormValid => _loginFormKey.currentState?.validate() ?? false;
+  bool get _hasRequiredFields =>
+      _emailController.text.trim().isNotEmpty &&
+      _passwordController.text.isNotEmpty;
 
   @override
   void initState() {
     super.initState();
+    _ownsLoginController = widget.loginController == null;
+    _loginController = widget.loginController ?? LoginController();
     _emailController.addListener(_onFormChanged);
     _passwordController.addListener(_onFormChanged);
     _loginController.addListener(_onFormChanged);
@@ -45,9 +53,10 @@ class _LoginScreenState extends State<LoginScreen> {
     _passwordController
       ..removeListener(_onFormChanged)
       ..dispose();
-    _loginController
-      ..removeListener(_onFormChanged)
-      ..dispose();
+    _loginController.removeListener(_onFormChanged);
+    if (_ownsLoginController) {
+      _loginController.dispose();
+    }
     super.dispose();
   }
 
@@ -99,11 +108,11 @@ class _LoginScreenState extends State<LoginScreen> {
                             hintText: context.translate.commonEnterEmailHint,
                             keyboardType: TextInputType.emailAddress,
                             onValidate: (value) {
-                              if (value == null || value.isEmpty) {
-                                return context.translate.commonEmailRequired;
-                              } else if (!RegExp(
-                                r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$',
-                              ).hasMatch(value)) {
+                              if (value == null ||
+                                  value.isEmpty ||
+                                  !RegExp(
+                                    r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$',
+                                  ).hasMatch(value)) {
                                 return context.translate.commonInvalidEmail;
                               }
 
@@ -137,26 +146,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           ),
                           if (_loginController.error != null) ...[
                             const SizedBox(height: 14),
-                            Container(
-                              width: double.infinity,
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 12,
-                                vertical: 10,
-                              ),
-                              decoration: BoxDecoration(
-                                color: AppColors.errorLight,
-                                borderRadius: BorderRadius.circular(8),
-                                border: Border.all(color: AppColors.danger),
-                              ),
-                              child: Text(
-                                _buildLoginErrorMessage(),
-                                style: const TextStyle(
-                                  color: AppColors.danger,
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ),
+                            AuthErrorBanner(message: _buildLoginErrorMessage()),
                           ],
                           const SizedBox(height: 12),
                           Align(
@@ -187,7 +177,8 @@ class _LoginScreenState extends State<LoginScreen> {
                           PrimaryActionButton(
                             label: context.translate.loginButton,
                             isEnabled:
-                                _isFormValid && !_loginController.isSubmitting,
+                                _hasRequiredFields &&
+                                !_loginController.isSubmitting,
                             isLoading: _loginController.isSubmitting,
                             onPressed: _onLoginPressed,
                             height: 55,
@@ -247,24 +238,9 @@ class _LoginScreenState extends State<LoginScreen> {
 
   String _buildLoginErrorMessage() {
     final error = _loginController.error;
-
     if (error == null) {
       return '';
     }
-
-    switch (error.code) {
-      case VendorAuthException.invalidCredentialsCode:
-        return context.translate.loginInvalidCredentials;
-      case VendorAuthException.vendorOnlyCode:
-        return context.translate.loginVendorOnlyError;
-      case VendorAuthException.suspendedCode:
-        return context.translate.loginSuspendedError;
-      case VendorAuthException.rateLimitedCode:
-        return context.translate.authTooManyAttemptsError;
-      case VendorAuthException.networkCode:
-        return context.translate.loginNetworkError;
-      default:
-        return context.translate.loginUnexpectedError;
-    }
+    return VendorAuthMessageMapper.login(context.translate, error);
   }
 }

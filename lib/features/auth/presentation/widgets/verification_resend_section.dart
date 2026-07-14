@@ -5,9 +5,25 @@ import 'package:nowdelivery_vendor_app/core/theme/text_styles.dart';
 import '../../../../core/theme/app_colors.dart';
 
 class VerificationResendSection extends StatelessWidget {
-  const VerificationResendSection({super.key, required this.onResendPressed});
+  const VerificationResendSection({
+    super.key,
+    required this.onResendPressed,
+    this.remainingSeconds = 0,
+  });
 
   final VoidCallback onResendPressed;
+
+  /// Seconds left before another code may be requested. While greater than
+  /// zero the resend action is disabled and the timer counts down.
+  final int remainingSeconds;
+
+  bool get _canResend => remainingSeconds <= 0;
+
+  String get _formattedCountdown {
+    final minutes = (remainingSeconds ~/ 60).toString().padLeft(2, '0');
+    final seconds = (remainingSeconds % 60).toString().padLeft(2, '0');
+    return '$minutes:$seconds';
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -23,9 +39,9 @@ class VerificationResendSection extends StatelessWidget {
               fontWeight: FontWeight.w600,
             ),
           ),
-          const TextSpan(
-            text: '30:00',
-            style: TextStyle(
+          TextSpan(
+            text: _formattedCountdown,
+            style: const TextStyle(
               color: AppColors.primary500Main,
               fontWeight: FontWeight.w600,
             ),
@@ -40,13 +56,17 @@ class VerificationResendSection extends StatelessWidget {
           WidgetSpan(
             alignment: PlaceholderAlignment.middle,
             child: GestureDetector(
-              onTap: onResendPressed,
+              onTap: _canResend ? onResendPressed : null,
               child: Text(
                 context.translate.verificationResendIn,
                 style: AppTextStyles.style14Medium.copyWith(
-                  color: AppColors.buttonDisabled,
+                  color: _canResend
+                      ? AppColors.primary500Main
+                      : AppColors.buttonDisabled,
                   decoration: TextDecoration.underline,
-                  decorationColor: AppColors.buttonDisabled,
+                  decorationColor: _canResend
+                      ? AppColors.primary500Main
+                      : AppColors.buttonDisabled,
                 ),
               ),
             ),

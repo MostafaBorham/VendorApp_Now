@@ -3,7 +3,6 @@ import 'package:nowdelivery_vendor_app/features/auth/presentation/pages/create_n
 import 'package:nowdelivery_vendor_app/features/auth/presentation/pages/forgot_password_screen.dart';
 import 'package:nowdelivery_vendor_app/features/auth/presentation/pages/login_screen.dart';
 import 'package:nowdelivery_vendor_app/features/auth/presentation/pages/verification_screen.dart';
-import 'package:nowdelivery_vendor_app/features/auth/presentation/widgets/vendor_auth_guard.dart';
 import 'package:nowdelivery_vendor_app/features/home/presentation/main_screen.dart';
 import 'package:nowdelivery_vendor_app/features/home/presentation/more/help/help_center_screen.dart';
 import 'package:nowdelivery_vendor_app/features/home/presentation/more/suggestions/suggestions_screen.dart';
@@ -47,7 +46,7 @@ abstract class AppRouter {
       case AppRoutes.main:
         return MaterialPageRoute(
           settings: settings,
-          builder: (_) => const VendorAuthGuard(child: MainScreen()),
+          builder: (_) => const MainScreen(),
         );
       ////////////////////////////////////////////////////////////////
       case AppRoutes.suggestionsScreen:
