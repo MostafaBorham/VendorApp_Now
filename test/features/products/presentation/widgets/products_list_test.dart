@@ -7,8 +7,10 @@ import 'package:nowdelivery_vendor_app/core/l10n/app_localizations.dart';
 import 'package:nowdelivery_vendor_app/features/products/data/models/vendor_product.dart';
 import 'package:nowdelivery_vendor_app/features/products/data/repositories/vendor_products_repository.dart';
 import 'package:nowdelivery_vendor_app/features/products/presentation/widgets/availability_toggle.dart';
+import 'package:nowdelivery_vendor_app/features/products/presentation/widgets/product_list_item.dart';
 import 'package:nowdelivery_vendor_app/features/products/presentation/widgets/products_list.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 
 /// `ProductsList` reads the cached auth token (for the image-request header)
 /// via the real `LocalStorageService`, which talks to `flutter_secure_storage`
@@ -128,6 +130,38 @@ void main() {
     expect(find.text('First Product'), findsOneWidget);
     expect(repository.fetchCallCount, 1);
   });
+
+  testWidgets(
+    'shows a skeletonized placeholder list while the initial load is in '
+    'flight, replaced by the real data once it resolves',
+    (tester) async {
+      final repository = FakeVendorProductsRepository([
+        [_product(1, 'First Product')],
+      ]);
+      repository.gate = Completer<void>();
+
+      await tester.pumpWidget(_buildTestable(repository));
+      await tester.pump();
+
+      // Mid-load: a shaded skeleton stands in for the real row layout —
+      // no real product data has arrived yet. Skeletonizer itself is
+      // abstract (the instantiated widget is a private subclass), so its
+      // public SkeletonizerScope is what's actually findable in the tree.
+      expect(
+        tester.widget<SkeletonizerScope>(find.byType(SkeletonizerScope)).enabled,
+        isTrue,
+      );
+      expect(find.byType(ProductListItem), findsNWidgets(6));
+      expect(find.text('First Product'), findsNothing);
+
+      repository.gate!.complete();
+      await tester.pumpAndSettle();
+
+      // Once loaded, the skeleton is gone and the real row is showing.
+      expect(find.byType(SkeletonizerScope), findsNothing);
+      expect(find.text('First Product'), findsOneWidget);
+    },
+  );
 
   testWidgets(
     'pulling down re-fetches the catalogue and shows the refreshed data',

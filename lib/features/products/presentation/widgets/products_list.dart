@@ -6,6 +6,7 @@ import 'package:nowdelivery_vendor_app/core/widgets/common_text.dart';
 import 'package:nowdelivery_vendor_app/features/products/data/models/vendor_product.dart';
 import 'package:nowdelivery_vendor_app/features/products/data/repositories/vendor_products_repository.dart';
 import 'package:nowdelivery_vendor_app/features/products/domain/exceptions/vendor_products_exception.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 import 'package:svg_flutter/svg.dart';
 
 import 'product_list_item.dart';
@@ -226,7 +227,7 @@ class _ProductsListState extends State<ProductsList> {
 
   Widget _buildBody() {
     if (_isLoading) {
-      return _scrollableCenter(const CircularProgressIndicator());
+      return const _ProductsSkeleton();
     }
 
     if (_hasError) {
@@ -310,6 +311,43 @@ class _ProductsListState extends State<ProductsList> {
               _onAvailabilityChanged(product, value),
         );
       },
+    );
+  }
+}
+
+/// Shown while the catalogue's first page load is in flight — the real row
+/// layout ([ProductListItem]) filled with placeholder content and shaded by
+/// [Skeletonizer], rather than a generic spinner, so the loading screen
+/// already previews the shape of what's coming.
+class _ProductsSkeleton extends StatelessWidget {
+  const _ProductsSkeleton();
+
+  static const int _itemCount = 6;
+
+  // Two lengths, alternated, so the shaded text bones aren't all identically
+  // wide — closer to how real product names actually vary.
+  static const List<String> _placeholderNames = [
+    'Sample Product Name For The Loading Skeleton',
+    'Shorter Placeholder Name',
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Skeletonizer(
+      child: ListView.separated(
+        // Draggable even though there's nothing to actually pull yet, so
+        // the same "always scrollable" behaviour holds in every state.
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        itemCount: _itemCount,
+        separatorBuilder: (_, _) =>
+            const Divider(height: 1, thickness: 1, color: AppColors.neutral200),
+        itemBuilder: (context, index) => ProductListItem(
+          name: _placeholderNames[index % _placeholderNames.length],
+          isAvailable: true,
+          onAvailabilityChanged: (_) {},
+        ),
+      ),
     );
   }
 }

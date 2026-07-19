@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:nowdelivery_vendor_app/core/assets/app_icons.dart';
 import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/common_text.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 
 import 'availability_toggle.dart';
 
@@ -112,11 +113,14 @@ class ProductListItem extends StatelessWidget {
     );
   }
 
-  /// Subtle pulsing placeholder shown while the image is downloading, so the
-  /// row doesn't render as visually blank during the network round trip.
+  /// Shimmering placeholder shown while the image is downloading, so the
+  /// row doesn't render as visually blank during the network round trip —
+  /// the same Skeletonizer/Bone shimmer the whole-page loading skeleton
+  /// uses (see `_ProductsSkeleton` in products_list.dart), just scoped to
+  /// this one image and always enabled for as long as it's shown.
   Widget _shimmerPlaceholder() {
-    return const _Shimmer(
-      child: SizedBox(width: _imageSize, height: _imageSize),
+    return const Skeletonizer(
+      child: Bone.square(size: _imageSize),
     );
   }
 
@@ -126,42 +130,6 @@ class ProductListItem extends StatelessWidget {
       width: _imageSize,
       height: _imageSize,
       fit: BoxFit.cover,
-    );
-  }
-}
-
-/// A minimal opacity-pulse loading effect — no extra shimmer package needed
-/// for a single small placeholder box.
-class _Shimmer extends StatefulWidget {
-  const _Shimmer({required this.child});
-
-  final Widget child;
-
-  @override
-  State<_Shimmer> createState() => _ShimmerState();
-}
-
-class _ShimmerState extends State<_Shimmer>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 900),
-  )..repeat(reverse: true);
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return FadeTransition(
-      opacity: _controller.drive(Tween(begin: 0.3, end: 0.6)),
-      child: ColoredBox(
-        color: AppColors.neutral200,
-        child: widget.child,
-      ),
     );
   }
 }
