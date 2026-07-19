@@ -602,6 +602,18 @@ abstract class AppLocalizations {
   /// **'سياسة الخصوصية'**
   String get privacyPolicyTitle;
 
+  /// No description provided for @productAvailabilityConflictError.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تحديث هذا المنتج من مكان آخر، جاري تحديث القائمة...'**
+  String get productAvailabilityConflictError;
+
+  /// No description provided for @productAvailabilityUpdateError.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر تحديث حالة التوفر، يرجى المحاولة مرة أخرى.'**
+  String get productAvailabilityUpdateError;
+
   /// No description provided for @productAvailable.
   ///
   /// In ar, this message translates to:
@@ -614,6 +626,12 @@ abstract class AppLocalizations {
   /// **'غير متوفر'**
   String get productNotAvailable;
 
+  /// No description provided for @productOutOfStockCannotEnable.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا المنتج نفذ من المخزون ولا يمكن جعله متوفراً، يرجى إعادة تخزينه أولاً.'**
+  String get productOutOfStockCannotEnable;
+
   /// No description provided for @productsEmptyMessage.
   ///
   /// In ar, this message translates to:
@@ -625,6 +643,18 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'لم يتم العثور على اي منتج'**
   String get productsEmptyTitle;
+
+  /// No description provided for @productsLoadErrorMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر تحميل منتجاتك، يرجى التحقق من الاتصال والمحاولة مرة أخرى.'**
+  String get productsLoadErrorMessage;
+
+  /// No description provided for @productsLoadErrorTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر تحميل المنتجات'**
+  String get productsLoadErrorTitle;
 
   /// No description provided for @productsManagementTitle.
   ///
@@ -679,6 +709,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تنبيه: '**
   String get requestDeniedWarningPrefix;
+
+  /// No description provided for @retryButtonLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة المحاولة'**
+  String get retryButtonLabel;
 
   /// No description provided for @searchResultsFound.
   ///

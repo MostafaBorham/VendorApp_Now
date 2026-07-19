@@ -280,10 +280,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get privacyPolicyTitle => 'Privacy Policy';
 
   @override
+  String get productAvailabilityConflictError =>
+      'This product was updated elsewhere. Refreshing the list…';
+
+  @override
+  String get productAvailabilityUpdateError =>
+      'Couldn\'t update availability. Please try again.';
+
+  @override
   String get productAvailable => 'Available';
 
   @override
   String get productNotAvailable => 'Not Available';
+
+  @override
+  String get productOutOfStockCannotEnable =>
+      'This product is out of stock and can\'t be marked available. Please restock it first.';
 
   @override
   String get productsEmptyMessage =>
@@ -291,6 +303,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get productsEmptyTitle => 'No Product Found';
+
+  @override
+  String get productsLoadErrorMessage =>
+      'Unable to load your products. Please check your connection and try again.';
+
+  @override
+  String get productsLoadErrorTitle => 'Couldn\'t Load Products';
 
   @override
   String get productsManagementTitle => 'Products Management';
@@ -320,6 +339,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get requestDeniedWarningPrefix => 'Warning: ';
+
+  @override
+  String get retryButtonLabel => 'Retry';
 
   @override
   String get searchResultsFound => 'Found';

@@ -1,6 +1,7 @@
 import 'package:http/http.dart' as http;
 import 'package:nowdelivery_vendor_app/core/network/session_expiry_bus.dart';
 import 'package:nowdelivery_vendor_app/core/services/local_storage.dart';
+import 'package:nowdelivery_vendor_app/features/products/data/repositories/vendor_products_repository.dart';
 
 import '../contracts/vendor_session_store.dart';
 import '../datasources/vendor_auth_remote_data_source.dart';
@@ -42,7 +43,15 @@ class VendorAuthRepository {
       VendorAuthErrorMapper.throwFromResponse(response.statusCode, response.body);
     }
 
-    final token = response.cookies[VendorAuthRemoteDataSource.dashboardTokenCookie];
+    // `remember: false` logins (the only kind this app sends) don't get a
+    // cookie from the backend — the token only comes back in the body.
+    final bodyData = response.body['data'];
+    final bodyToken = bodyData is Map<String, dynamic>
+        ? bodyData['token'] as String?
+        : null;
+    final token =
+        response.cookies[VendorAuthRemoteDataSource.dashboardTokenCookie] ??
+        bodyToken;
 
     if (token == null || token.isEmpty) {
       throw VendorAuthException.server();
@@ -204,6 +213,14 @@ class VendorAuthRepository {
 
   Future<void> clearSession() async {
     await _localStorage.deleteDashboardSession();
+
+    // The products screen caches the catalogue across navigations (see
+    // VendorProductsRepository) — every path that ends a session, whether
+    // an explicit logout or a 401-triggered expiry, funnels through here,
+    // so this is the one place that must drop it. Otherwise a second
+    // vendor signing in on the same device/app session could briefly see
+    // the first vendor's cached products.
+    VendorProductsRepository.invalidateCache();
   }
 
   void dispose() {

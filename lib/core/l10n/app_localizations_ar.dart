@@ -277,10 +277,22 @@ class AppLocalizationsAr extends AppLocalizations {
   String get privacyPolicyTitle => 'سياسة الخصوصية';
 
   @override
+  String get productAvailabilityConflictError =>
+      'تم تحديث هذا المنتج من مكان آخر، جاري تحديث القائمة...';
+
+  @override
+  String get productAvailabilityUpdateError =>
+      'تعذر تحديث حالة التوفر، يرجى المحاولة مرة أخرى.';
+
+  @override
   String get productAvailable => 'متوفر';
 
   @override
   String get productNotAvailable => 'غير متوفر';
+
+  @override
+  String get productOutOfStockCannotEnable =>
+      'هذا المنتج نفذ من المخزون ولا يمكن جعله متوفراً، يرجى إعادة تخزينه أولاً.';
 
   @override
   String get productsEmptyMessage =>
@@ -288,6 +300,13 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get productsEmptyTitle => 'لم يتم العثور على اي منتج';
+
+  @override
+  String get productsLoadErrorMessage =>
+      'تعذر تحميل منتجاتك، يرجى التحقق من الاتصال والمحاولة مرة أخرى.';
+
+  @override
+  String get productsLoadErrorTitle => 'تعذر تحميل المنتجات';
 
   @override
   String get productsManagementTitle => 'أدارة المنتجات';
@@ -317,6 +336,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get requestDeniedWarningPrefix => 'تنبيه: ';
+
+  @override
+  String get retryButtonLabel => 'إعادة المحاولة';
 
   @override
   String get searchResultsFound => ' تم العثور ';

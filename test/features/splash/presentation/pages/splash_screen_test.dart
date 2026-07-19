@@ -56,4 +56,101 @@ void main() {
     expect(find.text('login page'), findsOneWidget);
     expect(find.text('main page'), findsNothing);
   });
+
+  testWidgets(
+    'SplashScreen keeps the cached session on a network failure instead of '
+    'forcing a fresh login',
+    (tester) async {
+      final repository = FakeVendorAuthRepository(
+        restoreSessionHandler: () async => throw VendorAuthException.network(),
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: SplashScreen(
+            authRepository: repository,
+            bootstrapDelay: Duration.zero,
+            logoOverride: const SizedBox.shrink(),
+          ),
+          routes: {
+            AppRoutes.loginScreen: (_) =>
+                const Scaffold(body: Text('login page')),
+            AppRoutes.main: (_) => const Scaffold(body: Text('main page')),
+            AppRoutes.createNewPasswordScreen: (_) =>
+                const Scaffold(body: Text('change password')),
+          },
+        ),
+      );
+
+      await tester.pump();
+      await tester.pumpAndSettle();
+
+      expect(find.text('main page'), findsOneWidget);
+      expect(find.text('login page'), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'SplashScreen keeps the cached session on an unexpected server error',
+    (tester) async {
+      final repository = FakeVendorAuthRepository(
+        restoreSessionHandler: () async => throw VendorAuthException.server(),
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: SplashScreen(
+            authRepository: repository,
+            bootstrapDelay: Duration.zero,
+            logoOverride: const SizedBox.shrink(),
+          ),
+          routes: {
+            AppRoutes.loginScreen: (_) =>
+                const Scaffold(body: Text('login page')),
+            AppRoutes.main: (_) => const Scaffold(body: Text('main page')),
+            AppRoutes.createNewPasswordScreen: (_) =>
+                const Scaffold(body: Text('change password')),
+          },
+        ),
+      );
+
+      await tester.pump();
+      await tester.pumpAndSettle();
+
+      expect(find.text('main page'), findsOneWidget);
+      expect(find.text('login page'), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'SplashScreen still logs out when restoreSession finds no cached token',
+    (tester) async {
+      final repository = FakeVendorAuthRepository(
+        restoreSessionHandler: () async => null,
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: SplashScreen(
+            authRepository: repository,
+            bootstrapDelay: Duration.zero,
+            logoOverride: const SizedBox.shrink(),
+          ),
+          routes: {
+            AppRoutes.loginScreen: (_) =>
+                const Scaffold(body: Text('login page')),
+            AppRoutes.main: (_) => const Scaffold(body: Text('main page')),
+            AppRoutes.createNewPasswordScreen: (_) =>
+                const Scaffold(body: Text('change password')),
+          },
+        ),
+      );
+
+      await tester.pump();
+      await tester.pumpAndSettle();
+
+      expect(find.text('login page'), findsOneWidget);
+      expect(find.text('main page'), findsNothing);
+    },
+  );
 }

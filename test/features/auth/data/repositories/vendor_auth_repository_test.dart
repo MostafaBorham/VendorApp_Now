@@ -6,6 +6,7 @@ import 'package:http/testing.dart';
 import 'package:nowdelivery_vendor_app/features/auth/data/contracts/vendor_session_store.dart';
 import 'package:nowdelivery_vendor_app/features/auth/data/repositories/vendor_auth_repository.dart';
 import 'package:nowdelivery_vendor_app/features/auth/domain/exceptions/vendor_auth_exception.dart';
+import 'package:nowdelivery_vendor_app/features/products/data/repositories/vendor_products_repository.dart';
 
 class InMemoryVendorSessionStore implements VendorSessionStore {
   String? token;
@@ -34,6 +35,12 @@ class InMemoryVendorSessionStore implements VendorSessionStore {
 }
 
 void main() {
+  // VendorProductsRepository's product-list cache is static (see its class
+  // doc: it has to survive being recreated across screen navigations) —
+  // reset it around these tests so none of them observe another test's
+  // cached state.
+  setUp(VendorProductsRepository.invalidateCache);
+
   group('VendorAuthRepository', () {
     test(
       'login stores the vendor dashboard session from the response cookie',
@@ -71,6 +78,44 @@ void main() {
         expect(session.token, 'dashboard-token');
         expect(session.vendorId, 12);
         expect(store.token, 'dashboard-token');
+        expect(store.actorType, 'vendor');
+      },
+    );
+
+    test(
+      'login stores the vendor dashboard session from the response body '
+      'token when remember is false and no cookie is set',
+      () async {
+        final store = InMemoryVendorSessionStore();
+        final repository = VendorAuthRepository(
+          localStorage: store,
+          client: MockClient((request) async {
+            expect(request.url.path, '/api/v1/auth/vendor/login');
+
+            return http.Response(
+              jsonEncode({
+                'data': {
+                  'vendor': {
+                    'id': 12,
+                    'email': 'owner@vendor.test',
+                    'must_change_password': false,
+                  },
+                  'token': 'body-token',
+                },
+              }),
+              200,
+            );
+          }),
+        );
+
+        final session = await repository.login(
+          email: 'owner@vendor.test',
+          password: 'VendorPass123',
+        );
+
+        expect(session.token, 'body-token');
+        expect(session.vendorId, 12);
+        expect(store.token, 'body-token');
         expect(store.actorType, 'vendor');
       },
     );
@@ -152,6 +197,64 @@ void main() {
 
         expect(store.token, isNull);
         expect(store.actorType, isNull);
+      },
+    );
+
+    test(
+      'logout drops the cached product catalogue, so a different vendor '
+      'signing in on the same device never sees it',
+      () async {
+        final store = InMemoryVendorSessionStore()
+          ..token = 'dashboard-token'
+          ..actorType = 'vendor';
+        final repository = VendorAuthRepository(
+          localStorage: store,
+          client: MockClient((request) async {
+            throw http.ClientException('offline');
+          }),
+        );
+
+        var productsRequestCount = 0;
+        final productsRepository = VendorProductsRepository(
+          localStorage: store,
+          client: MockClient((request) async {
+            productsRequestCount++;
+            return http.Response(
+              jsonEncode({
+                'success': true,
+                'data': {
+                  'products': [
+                    {
+                      'id': 1,
+                      'slug': 'p1',
+                      'name': {'en': 'Cached Product'},
+                      'in_stock': true,
+                    },
+                  ],
+                  'pagination': {'has_more': false},
+                },
+              }),
+              200,
+            );
+          }),
+        );
+
+        await productsRepository.fetchAllProducts();
+        expect(productsRequestCount, 1);
+
+        // Still fresh — served from cache, no second request.
+        await productsRepository.fetchAllProducts();
+        expect(productsRequestCount, 1);
+
+        await repository.logout();
+
+        // A different vendor signs in on the same device/app session.
+        store.token = 'a-different-vendors-token';
+
+        // The cache is gone: fetching again has to hit the network rather
+        // than serving the first vendor's cached products.
+        await productsRepository.fetchAllProducts();
+        expect(productsRequestCount, 2);
       },
     );
 

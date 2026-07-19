@@ -49,10 +49,21 @@ class _SplashScreenState extends State<SplashScreen> {
           : session.mustChangePassword
           ? AppRoutes.createNewPasswordScreen
           : AppRoutes.main;
-    } on VendorAuthException {
-      nextRoute = AppRoutes.loginScreen;
+    } on VendorAuthException catch (error) {
+      // restoreSession() already confirmed a token is cached locally before
+      // this could be thrown (an absent/wrong-actor token returns `null`
+      // instead, handled above). A genuinely dead session is signalled by
+      // `session == null` (401) or an explicit account suspension — anything
+      // else here (no connectivity, a timeout, a flaky 5xx) is not proof the
+      // token is invalid, so the cached session is kept rather than forcing
+      // a fresh login the vendor never asked for. If the token really is
+      // dead, the next authenticated call inside the app will get a real 401
+      // and SessionExpiryBus will redirect then.
+      nextRoute = error.code == VendorAuthException.suspendedCode
+          ? AppRoutes.loginScreen
+          : AppRoutes.main;
     } catch (_) {
-      nextRoute = AppRoutes.loginScreen;
+      nextRoute = AppRoutes.main;
     }
 
     if (!mounted) {

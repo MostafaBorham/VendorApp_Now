@@ -8,8 +8,6 @@ import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
 
 import 'core/l10n/local.dart';
 
-/// Attached to the app's [MaterialApp] so [SessionExpiryBus] can force a
-/// navigation from outside the widget tree (no BuildContext available).
 final GlobalKey<NavigatorState> rootNavigatorKey = GlobalKey<NavigatorState>();
 
 void main() {
