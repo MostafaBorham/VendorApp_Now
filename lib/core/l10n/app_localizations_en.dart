@@ -159,6 +159,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navProducts => 'Products';
 
   @override
+  String get orderActionErrorMessage =>
+      'Something went wrong. Please try again.';
+
+  @override
   String get orderApproval => 'Approval';
 
   @override
@@ -241,6 +245,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ordersEmptyNew => 'No new orders right now.';
+
+  @override
+  String get ordersLoadErrorMessage =>
+      'Unable to load your orders. Please check your connection and try again.';
+
+  @override
+  String get ordersLoadErrorTitle => 'Couldn\'t Load Orders';
 
   @override
   String get ordersTabInPreparation => 'In Preparation';

@@ -1,8 +1,8 @@
-import 'dart:async';
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 import 'package:nowdelivery_vendor_app/core/network/backend_api_config.dart';
+import 'package:nowdelivery_vendor_app/core/network/vendor_api_transport.dart';
 
 import '../../domain/exceptions/vendor_auth_exception.dart';
 
@@ -30,16 +30,11 @@ class VendorApiResponse {
 /// body and extracting cookies. Transport failures (network down, timeout,
 /// unparseable body) surface as [VendorAuthException.network]; HTTP status
 /// codes are passed through untouched for the repository to interpret.
-class VendorAuthRemoteDataSource {
-  VendorAuthRemoteDataSource({http.Client? client})
-    : _client = client ?? http.Client();
+class VendorAuthRemoteDataSource extends VendorApiTransport {
+  VendorAuthRemoteDataSource({super.client});
 
   /// Name of the HttpOnly cookie carrying the vendor dashboard bearer token.
   static const String dashboardTokenCookie = 'vendor_dashboard_token';
-
-  static const Duration _requestTimeout = Duration(seconds: 15);
-
-  final http.Client _client;
 
   Future<VendorApiResponse> login({
     required String email,
@@ -108,11 +103,22 @@ class VendorAuthRemoteDataSource {
     return _post('/api/v1/auth/vendor/logout', token: token);
   }
 
-  void dispose() => _client.close();
+  /// Toggles the "Store Status" switch on the Orders screen — whether the
+  /// storefront is open and accepting new orders.
+  Future<VendorApiResponse> updateStoreStatus({
+    required String token,
+    required bool isOpen,
+  }) {
+    return _put(
+      '/api/v1/vendor/store-status',
+      token: token,
+      body: {'is_open': isOpen},
+    );
+  }
 
   Future<VendorApiResponse> _get(String path, {String? token}) {
-    return _send(
-      () => _client.get(BackendApiConfig.buildUri(path), headers: _headers(token)),
+    return _wrap(
+      () => client.get(BackendApiConfig.buildUri(path), headers: buildHeaders(token)),
     );
   }
 
@@ -121,58 +127,40 @@ class VendorAuthRemoteDataSource {
     Map<String, dynamic>? body,
     String? token,
   }) {
-    return _send(
-      () => _client.post(
+    return _wrap(
+      () => client.post(
         BackendApiConfig.buildUri(path),
-        headers: _headers(token),
+        headers: buildHeaders(token),
         body: body == null ? null : jsonEncode(body),
       ),
     );
   }
 
-  Future<VendorApiResponse> _send(
-    Future<http.Response> Function() request,
-  ) async {
-    late final http.Response response;
-
-    try {
-      response = await request().timeout(_requestTimeout);
-    } on http.ClientException catch (error) {
-      throw VendorAuthException.network(error.message);
-    } on TimeoutException {
-      throw VendorAuthException.network();
-    } catch (_) {
-      throw VendorAuthException.network();
-    }
-
-    return VendorApiResponse(
-      statusCode: response.statusCode,
-      body: _decodeBody(response.body),
-      cookies: _extractCookies(response.headers['set-cookie']),
+  Future<VendorApiResponse> _put(
+    String path, {
+    Map<String, dynamic>? body,
+    String? token,
+  }) {
+    return _wrap(
+      () => client.put(
+        BackendApiConfig.buildUri(path),
+        headers: buildHeaders(token),
+        body: body == null ? null : jsonEncode(body),
+      ),
     );
   }
 
-  Map<String, String> _headers(String? token) {
-    return {
-      'Accept': 'application/json',
-      'Content-Type': 'application/json',
-      if (token != null && token.isNotEmpty) 'Authorization': 'Bearer $token',
-    };
-  }
+  Future<VendorApiResponse> _wrap(Future<http.Response> Function() request) async {
+    final response = await send(
+      request,
+      onTransportFailure: (message) => throw VendorAuthException.network(message),
+    );
 
-  Map<String, dynamic> _decodeBody(String body) {
-    if (body.trim().isEmpty) {
-      return <String, dynamic>{};
-    }
-
-    try {
-      final decoded = jsonDecode(body);
-      return decoded is Map<String, dynamic> ? decoded : <String, dynamic>{};
-    } on FormatException {
-      // A non-JSON body (e.g. an HTML error page) is treated as empty so the
-      // repository falls back to status-code-based error handling.
-      return <String, dynamic>{};
-    }
+    return VendorApiResponse(
+      statusCode: response.statusCode,
+      body: decodeBody(response.body),
+      cookies: _extractCookies(response.headers['set-cookie']),
+    );
   }
 
   Map<String, String> _extractCookies(String? rawSetCookieHeader) {

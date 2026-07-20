@@ -13,15 +13,13 @@ class ActionBar extends StatelessWidget {
     super.key,
     required this.onApprove,
     required this.onReject,
-    this.isPrepatation = false,
+    this.isPreparation = false,
     this.waitingForCourier = false,
-    this.onPrintInvoice,
   });
 
-  final VoidCallback? onApprove;
-  final VoidCallback? onReject;
-  final VoidCallback? onPrintInvoice;
-  final bool isPrepatation;
+  final VoidCallback onApprove;
+  final VoidCallback onReject;
+  final bool isPreparation;
   final bool waitingForCourier;
   @override
   Widget build(BuildContext context) {
@@ -29,7 +27,7 @@ class ActionBar extends StatelessWidget {
       color: AppColors.neutral100,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(18, 12, 18, 12),
-        child: isPrepatation
+        child: isPreparation
             ? Column(
                 mainAxisSize: .min,
                 spacing: 12,
@@ -40,7 +38,7 @@ class ActionBar extends StatelessWidget {
                         ? context.translate.orderWaitingCourier
                         : context.translate.orderReadyForDeliveryAction,
                     isEnabled: !waitingForCourier,
-                    onPressed: onApprove!,
+                    onPressed: onApprove,
                     height: 54,
                     borderRadius: 8,
                     fontWeight: FontWeight.bold,
@@ -53,7 +51,7 @@ class ActionBar extends StatelessWidget {
                     child: PrimaryActionButton(
                       label: context.translate.orderApproval,
                       isEnabled: true,
-                      onPressed: onApprove!,
+                      onPressed: onApprove,
                       height: 54,
                       borderRadius: 8,
                       fontWeight: FontWeight.w700,
@@ -63,7 +61,7 @@ class ActionBar extends StatelessWidget {
                   Expanded(
                     child: RejectButton(
                       label: context.translate.orderRejection,
-                      onPressed: onReject!,
+                      onPressed: onReject,
                       borderRadius: 8,
                     ),
                   ),

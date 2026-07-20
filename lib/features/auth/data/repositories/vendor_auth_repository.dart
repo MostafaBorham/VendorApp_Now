@@ -190,6 +190,38 @@ class VendorAuthRepository {
     }
   }
 
+  /// Toggles the "Store Status" switch on the Orders screen. Throws
+  /// [VendorAuthException] on failure — the caller is expected to revert its
+  /// optimistic UI state and surface a message.
+  ///
+  /// Deliberately does not delegate non-401 failures to
+  /// [VendorAuthErrorMapper]: that mapper's cases (must-change-password,
+  /// suspended, vendor-only, invalid-OTP) are specific to the login/password
+  /// flows it was built for and are meaningless for a store open/close
+  /// toggle — mapping e.g. a 409 conflict here onto
+  /// `VendorAuthException.mustChangePassword` would misreport what actually
+  /// went wrong. Any non-401 failure is reported uniformly as
+  /// [VendorAuthException.server], carrying the backend's own message
+  /// through when it provided one.
+  Future<void> updateStoreStatus(bool isOpen) async {
+    final token = await _localStorage.getClientToken();
+
+    if (token == null || token.isEmpty) {
+      throw VendorAuthException.invalidCredentials();
+    }
+
+    final response = await _remote.updateStoreStatus(token: token, isOpen: isOpen);
+
+    if (response.statusCode == 401) {
+      SessionExpiryBus.notifyExpired();
+      throw VendorAuthException.server();
+    }
+
+    if (!response.isSuccess) {
+      throw VendorAuthException.server(response.body['message'] as String?);
+    }
+  }
+
   Future<void> logout() async {
     final token = await _localStorage.getClientToken();
 

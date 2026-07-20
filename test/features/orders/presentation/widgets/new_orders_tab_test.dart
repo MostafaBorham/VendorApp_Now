@@ -1,0 +1,246 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:nowdelivery_vendor_app/core/l10n/app_localizations.dart';
+import 'package:nowdelivery_vendor_app/core/widgets/primary_action_button.dart';
+import 'package:nowdelivery_vendor_app/features/orders/data/models/vendor_order.dart';
+import 'package:nowdelivery_vendor_app/features/orders/data/repositories/vendor_orders_repository.dart';
+import 'package:nowdelivery_vendor_app/features/orders/domain/exceptions/vendor_orders_exception.dart';
+import 'package:nowdelivery_vendor_app/features/orders/presentation/widgets/new_orders_tab.dart';
+
+VendorOrder _order(String uuid) {
+  return VendorOrder.fromJson({
+    'uuid': uuid,
+    'order_number': uuid,
+    'status': 'pending',
+    'delivery_address': 'Riyadh',
+    'subtotal': 100,
+    'delivery_fee': 15,
+    'tax_amount': 15,
+    'total_amount': 130,
+    'items': [
+      {'product_name': 'Widget', 'quantity': 1, 'unit_price': 100, 'total_price': 100},
+    ],
+  });
+}
+
+class FakeVendorOrdersRepository extends VendorOrdersRepository {
+  List<VendorOrder> ordersToReturn = [];
+  bool shouldThrowOnFetch = false;
+  bool shouldThrowOnAccept = false;
+  bool shouldThrowOnReject = false;
+
+  int fetchCallCount = 0;
+  int acceptCallCount = 0;
+  String? lastAcceptedUuid;
+  String? lastRejectedUuid;
+  String? lastRejectReason;
+
+  /// When set, [acceptOrder] blocks until this completes, so a test can hold
+  /// a request "in flight" and control exactly when it resolves.
+  Completer<void>? acceptGate;
+
+  @override
+  Future<List<VendorOrder>> fetchPendingOrders() async {
+    fetchCallCount++;
+    if (shouldThrowOnFetch) {
+      throw const VendorOrdersException();
+    }
+    return ordersToReturn;
+  }
+
+  @override
+  Future<void> acceptOrder(String uuid) async {
+    acceptCallCount++;
+    if (acceptGate != null) {
+      await acceptGate!.future;
+    }
+    if (shouldThrowOnAccept) {
+      throw const VendorOrdersException();
+    }
+    lastAcceptedUuid = uuid;
+  }
+
+  @override
+  Future<void> rejectOrder(String uuid, String? reason) async {
+    if (shouldThrowOnReject) {
+      throw const VendorOrdersException();
+    }
+    lastRejectedUuid = uuid;
+    lastRejectReason = reason;
+  }
+
+  @override
+  void dispose() {}
+}
+
+/// The order number is rendered via a raw `RichText` (two concatenated
+/// spans: label + value), not a `Text` widget, so `find.text`/
+/// `find.textContaining` — which only inspect `Text`/`EditableText` widgets —
+/// never match it. This checks the RichText's combined plain text instead.
+Finder _orderNumberShowing(String substring) {
+  return find.byWidgetPredicate(
+    (widget) => widget is RichText && widget.text.toPlainText().contains(substring),
+  );
+}
+
+Widget _buildTestable(FakeVendorOrdersRepository repository) {
+  return MaterialApp(
+    locale: const Locale('en'),
+    supportedLocales: AppLocalizations.supportedLocales,
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    home: Scaffold(body: NewOrdersTab(repository: repository)),
+  );
+}
+
+void main() {
+  testWidgets('fetches and shows pending orders on initial load', (tester) async {
+    final repository = FakeVendorOrdersRepository()
+      ..ordersToReturn = [_order('order-1')];
+
+    await tester.pumpWidget(_buildTestable(repository));
+    await tester.pumpAndSettle();
+
+    expect(_orderNumberShowing('#order-1'), findsOneWidget);
+    expect(repository.fetchCallCount, 1);
+  });
+
+  testWidgets('shows the empty state when there are no pending orders', (tester) async {
+    final repository = FakeVendorOrdersRepository();
+
+    await tester.pumpWidget(_buildTestable(repository));
+    await tester.pumpAndSettle();
+
+    expect(find.text('No new orders right now.'), findsOneWidget);
+  });
+
+  testWidgets(
+    'shows an error state with retry when the fetch fails, and retry re-fetches',
+    (tester) async {
+      final repository = FakeVendorOrdersRepository()..shouldThrowOnFetch = true;
+
+      await tester.pumpWidget(_buildTestable(repository));
+      await tester.pumpAndSettle();
+
+      expect(find.text("Couldn't Load Orders"), findsOneWidget);
+
+      repository.shouldThrowOnFetch = false;
+      repository.ordersToReturn = [_order('order-1')];
+
+      await tester.tap(find.text('Retry'));
+      await tester.pumpAndSettle();
+
+      expect(_orderNumberShowing('#order-1'), findsOneWidget);
+    },
+  );
+
+  testWidgets('approving an order calls acceptOrder and removes its card', (tester) async {
+    final repository = FakeVendorOrdersRepository()
+      ..ordersToReturn = [_order('order-1')];
+
+    await tester.pumpWidget(_buildTestable(repository));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Approve'));
+    await tester.pumpAndSettle();
+
+    expect(repository.lastAcceptedUuid, 'order-1');
+    expect(_orderNumberShowing('#order-1'), findsNothing);
+    expect(find.text('No new orders right now.'), findsOneWidget);
+  });
+
+  testWidgets(
+    'tapping Approve again while the first request is still in flight is ignored',
+    (tester) async {
+      final gate = Completer<void>();
+      final repository = FakeVendorOrdersRepository()
+        ..ordersToReturn = [_order('order-1')]
+        ..acceptGate = gate;
+
+      await tester.pumpWidget(_buildTestable(repository));
+      await tester.pumpAndSettle();
+
+      // Locate the button by type rather than its "Approve" text label: once
+      // the request is in flight the label is replaced by a spinner, so a
+      // text-based finder would no longer find anything to tap.
+      final approveButton = find.byType(PrimaryActionButton);
+
+      await tester.tap(approveButton);
+      await tester.pump();
+
+      // Rapid extra taps while the first request hasn't resolved yet.
+      await tester.tap(approveButton);
+      await tester.tap(approveButton);
+      await tester.pump();
+
+      expect(repository.acceptCallCount, 1);
+
+      gate.complete();
+      await tester.pumpAndSettle();
+
+      expect(repository.acceptCallCount, 1);
+      expect(_orderNumberShowing('#order-1'), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'rejecting an order through the denial sheet calls rejectOrder and removes its card',
+    (tester) async {
+      final repository = FakeVendorOrdersRepository()
+        ..ordersToReturn = [_order('order-1')];
+
+      await tester.pumpWidget(_buildTestable(repository));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Reject'));
+      await tester.pumpAndSettle();
+
+      // The "Request Denied" sheet is open — confirm with "Denial".
+      expect(find.text('Request Denied'), findsOneWidget);
+      await tester.tap(find.text('Denial'));
+      await tester.pumpAndSettle();
+
+      expect(repository.lastRejectedUuid, 'order-1');
+      expect(_orderNumberShowing('#order-1'), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'dismissing the denial sheet via Reversal leaves the order in place',
+    (tester) async {
+      final repository = FakeVendorOrdersRepository()
+        ..ordersToReturn = [_order('order-1')];
+
+      await tester.pumpWidget(_buildTestable(repository));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Reject'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Reversal'));
+      await tester.pumpAndSettle();
+
+      expect(repository.lastRejectedUuid, isNull);
+      expect(_orderNumberShowing('#order-1'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'a failed approve keeps the card on screen and surfaces a message',
+    (tester) async {
+      final repository = FakeVendorOrdersRepository()
+        ..ordersToReturn = [_order('order-1')]
+        ..shouldThrowOnAccept = true;
+
+      await tester.pumpWidget(_buildTestable(repository));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Approve'));
+      await tester.pumpAndSettle();
+
+      expect(_orderNumberShowing('#order-1'), findsOneWidget);
+      expect(find.text('Something went wrong. Please try again.'), findsOneWidget);
+    },
+  );
+}

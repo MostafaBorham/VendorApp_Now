@@ -1,0 +1,95 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:nowdelivery_vendor_app/features/orders/data/models/vendor_order.dart';
+
+void main() {
+  group('VendorOrder.fromJson', () {
+    test('parses uuid, order_number, status, address, amounts, deadline and items', () {
+      final order = VendorOrder.fromJson({
+        'uuid': 'abc-123',
+        'order_number': 'ORD-1',
+        'status': 'pending',
+        'delivery_address': 'Riyadh, District Four',
+        'subtotal': 100.5,
+        'delivery_fee': 15,
+        'tax_amount': 7.5,
+        'total_amount': 123,
+        'respond_by_at': '2026-07-20T10:00:00+00:00',
+        'items': [
+          {
+            'product_name': 'Widget',
+            'quantity': 2,
+            'unit_price': 50,
+            'total_price': 100,
+          },
+        ],
+      });
+
+      expect(order.uuid, 'abc-123');
+      expect(order.orderNumber, 'ORD-1');
+      expect(order.status, 'pending');
+      expect(order.deliveryAddress, 'Riyadh, District Four');
+      expect(order.subtotal, 100.5);
+      expect(order.deliveryFee, 15);
+      expect(order.taxAmount, 7.5);
+      expect(order.totalAmount, 123);
+      expect(order.respondByAt, isNotNull);
+      expect(order.items, hasLength(1));
+      expect(order.items.single.productName, 'Widget');
+      expect(order.items.single.quantity, 2);
+      expect(order.items.single.unitPrice, 50);
+      expect(order.items.single.totalPrice, 100);
+    });
+
+    test('respondByAt is null when the field is missing', () {
+      final order = VendorOrder.fromJson({
+        'uuid': 'no-deadline',
+        'order_number': 'ORD-2',
+        'status': 'pending',
+      });
+
+      expect(order.respondByAt, isNull);
+    });
+
+    test('respondByAt is null for an empty/malformed string', () {
+      final order = VendorOrder.fromJson({
+        'uuid': 'bad-deadline',
+        'order_number': 'ORD-3',
+        'status': 'pending',
+        'respond_by_at': 'not-a-date',
+      });
+
+      expect(order.respondByAt, isNull);
+    });
+
+    test('falls back to safe defaults for missing/malformed fields', () {
+      final order = VendorOrder.fromJson(const {});
+
+      expect(order.uuid, '');
+      expect(order.orderNumber, '');
+      expect(order.status, '');
+      expect(order.deliveryAddress, isNull);
+      expect(order.subtotal, 0);
+      expect(order.deliveryFee, 0);
+      expect(order.taxAmount, 0);
+      expect(order.totalAmount, 0);
+      expect(order.items, isEmpty);
+    });
+
+    test('a malformed item entry falls back to defaults instead of throwing', () {
+      final order = VendorOrder.fromJson({
+        'uuid': 'x',
+        'order_number': 'ORD-4',
+        'status': 'pending',
+        'items': [
+          {'quantity': 'not-a-number', 'unit_price': null, 'total_price': 'nope'},
+        ],
+      });
+
+      final item = order.items.single;
+      expect(item.productName, 'Item');
+      expect(item.quantity, 0);
+      expect(item.unitPrice, 0);
+      expect(item.totalPrice, 0);
+    });
+  });
+}

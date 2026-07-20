@@ -20,12 +20,17 @@ class InPreparationOrderCard extends StatelessWidget {
     this.onReadyForDelivery,
     this.onDetails,
     this.waitingForCourier = false,
+    this.isProcessing = false,
   });
 
   final OrderModel order;
   final VoidCallback? onReadyForDelivery;
   final VoidCallback? onDetails;
   final bool waitingForCourier;
+
+  /// True while this order's "mark ready" request is in flight — disables
+  /// the action so a second tap can't fire an overlapping request.
+  final bool isProcessing;
 
   @override
   Widget build(BuildContext context) {
@@ -43,7 +48,8 @@ class InPreparationOrderCard extends StatelessWidget {
             label: waitingForCourier
                 ? context.translate.orderWaitingCourier
                 : context.translate.orderReadyForDelivery,
-            isEnabled: !waitingForCourier,
+            isEnabled: !waitingForCourier && !isProcessing,
+            isLoading: isProcessing,
             onPressed: onReadyForDelivery ?? () {},
             height: 54,
             borderRadius: 8,

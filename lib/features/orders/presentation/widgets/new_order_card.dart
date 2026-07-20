@@ -22,12 +22,18 @@ class NewOrderCard extends StatelessWidget {
     this.onApprove,
     this.onReject,
     this.onDetails,
+    this.isProcessing = false,
   });
 
   final OrderModel order;
   final VoidCallback? onApprove;
   final VoidCallback? onReject;
   final VoidCallback? onDetails;
+
+  /// True while this order's approve/reject request is in flight — disables
+  /// both actions so a second tap can't fire an overlapping request for the
+  /// same order.
+  final bool isProcessing;
 
   @override
   Widget build(BuildContext context) {
@@ -48,7 +54,8 @@ class NewOrderCard extends StatelessWidget {
               Expanded(
                 child: PrimaryActionButton(
                   label: context.translate.orderApprove,
-                  isEnabled: true,
+                  isEnabled: !isProcessing,
+                  isLoading: isProcessing,
                   onPressed: onApprove ?? () {},
                   height: 54,
                   borderRadius: 8,
@@ -59,7 +66,7 @@ class NewOrderCard extends StatelessWidget {
               Expanded(
                 child: RejectButton(
                   label: context.translate.orderReject,
-                  onPressed: onReject,
+                  onPressed: isProcessing ? null : onReject,
                   borderRadius: 8,
                 ),
               ),

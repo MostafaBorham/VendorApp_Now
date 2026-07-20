@@ -157,6 +157,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get navProducts => 'المنتجات';
 
   @override
+  String get orderActionErrorMessage => 'حدث خطأ ما. يرجى المحاولة مرة أخرى.';
+
+  @override
   String get orderApproval => 'الموافقة';
 
   @override
@@ -239,6 +242,13 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get ordersEmptyNew => 'لا يوجد طلبات حاليا';
+
+  @override
+  String get ordersLoadErrorMessage =>
+      'تعذر تحميل طلباتك، يرجى التحقق من الاتصال والمحاولة مرة أخرى.';
+
+  @override
+  String get ordersLoadErrorTitle => 'تعذر تحميل الطلبات';
 
   @override
   String get ordersTabInPreparation => 'قيد التجهيز';

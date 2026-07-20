@@ -25,12 +25,18 @@ class OrdersTabs extends StatefulWidget {
     required this.onSelected,
     required this.isStoreActive,
     this.inPreparationCount = 0,
+    this.onInPreparationCountChanged,
   });
 
   final int selectedIndex;
   final ValueChanged<int> onSelected;
   final int inPreparationCount;
   final bool isStoreActive;
+
+  /// Reports the "In Progress" tab's real fetched order count back up to the
+  /// parent, which owns [inPreparationCount] — the single source of truth
+  /// for the badge shown here.
+  final ValueChanged<int>? onInPreparationCountChanged;
 
   @override
   State<OrdersTabs> createState() => _OrdersTabsState();
@@ -96,7 +102,7 @@ class _OrdersTabsState extends State<OrdersTabs>
             TapWithCount(
               tabLabel: context.translate.ordersTabInPreparation,
               isTabSelected: ifTapSelected(1),
-              count: 8,
+              count: widget.inPreparationCount > 0 ? widget.inPreparationCount : null,
             ),
             TapWithCount(
               tabLabel: context.translate.ordersTabLog,
@@ -118,7 +124,11 @@ class _OrdersTabsState extends State<OrdersTabs>
     }
     return TabBarView(
       controller: _controller,
-      children: const [NewOrdersTab(), InPreparationTab(), OrdersLogTab()],
+      children: [
+        const NewOrdersTab(),
+        InPreparationTab(onCountChanged: widget.onInPreparationCountChanged),
+        const OrdersLogTab(),
+      ],
     );
   }
 

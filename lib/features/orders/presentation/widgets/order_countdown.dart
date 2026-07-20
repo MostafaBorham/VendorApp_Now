@@ -8,8 +8,10 @@ import 'package:nowdelivery_vendor_app/core/widgets/common_text.dart';
 
 /// Section: the "time remaining to confirm" header on a new-order card.
 ///
-/// Shows a title above a live `mm : ss` countdown rendered as two pink boxes
-/// split by a colon. The countdown ticks down once a second and stops at zero.
+/// Shows a title above a live `mm : ss` countdown rendered as two boxes split
+/// by a colon. While time remains it ticks down in green; the instant it
+/// reaches zero the boxes turn red and start counting up instead, tracking
+/// how far over the response deadline the vendor now is.
 class OrderCountdown extends StatefulWidget {
   const OrderCountdown({super.key, required this.duration});
 
@@ -20,21 +22,48 @@ class OrderCountdown extends StatefulWidget {
 }
 
 class _OrderCountdownState extends State<OrderCountdown> {
-  late Duration _remaining = widget.duration;
+  late bool _isExpired;
+  late Duration _remaining;
+  late Duration _overtime;
   Timer? _timer;
 
   @override
   void initState() {
     super.initState();
+    // These three must be assigned eagerly, here, rather than as `late ...
+    // = expr` field initializers: `_overtime`'s value depends on
+    // `_isExpired`, but `_overtime` is only ever *read* for the first time
+    // well after a tick has already flipped `_isExpired` to true. A lazy
+    // `late` initializer runs on first read, not at construction — so it
+    // would evaluate `_isExpired ? ... : ...` against that already-mutated
+    // value instead of the one true at construction time, seeding
+    // `_overtime` from `-widget.duration` instead of `Duration.zero`.
+    //
+    // A duration that was already negative when this widget was built means
+    // the order was already overdue by fetch time — start straight in the
+    // expired/overtime state rather than counting down through a fake
+    // positive remainder first.
+    _isExpired = widget.duration.isNegative;
+    _remaining = _isExpired ? Duration.zero : widget.duration;
+    _overtime = _isExpired ? -widget.duration : Duration.zero;
     _timer = Timer.periodic(const Duration(seconds: 1), _tick);
   }
 
   void _tick(Timer timer) {
-    if (_remaining.inSeconds <= 0) {
-      timer.cancel();
-      return;
-    }
-    setState(() => _remaining -= const Duration(seconds: 1));
+    setState(() {
+      if (_isExpired) {
+        _overtime += const Duration(seconds: 1);
+      } else if (_remaining.inSeconds <= 1) {
+        // This tick is the exact instant the deadline is reached: flip to
+        // expired now, in the same tick, rather than one tick later — doing
+        // it a tick later would permanently lose 1 second of overtime, since
+        // that tick's elapsed second would never be counted.
+        _isExpired = true;
+        _remaining = Duration.zero;
+      } else {
+        _remaining -= const Duration(seconds: 1);
+      }
+    });
   }
 
   @override
@@ -47,8 +76,9 @@ class _OrderCountdownState extends State<OrderCountdown> {
 
   @override
   Widget build(BuildContext context) {
-    final int minutes = _remaining.inMinutes;
-    final int seconds = _remaining.inSeconds % 60;
+    final Duration shown = _isExpired ? _overtime : _remaining;
+    final int minutes = shown.inMinutes;
+    final int seconds = shown.inSeconds % 60;
 
     return Column(
       children: [
@@ -63,7 +93,7 @@ class _OrderCountdownState extends State<OrderCountdown> {
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            _TimeBox(value: _two(minutes)),
+            _TimeBox(value: _two(minutes), isExpired: _isExpired),
             const Padding(
               padding: EdgeInsets.symmetric(horizontal: 10),
               child: CommonText(
@@ -73,7 +103,7 @@ class _OrderCountdownState extends State<OrderCountdown> {
                 color: AppColors.neutral1200,
               ),
             ),
-            _TimeBox(value: _two(seconds)),
+            _TimeBox(value: _two(seconds), isExpired: _isExpired),
           ],
         ),
       ],
@@ -81,25 +111,27 @@ class _OrderCountdownState extends State<OrderCountdown> {
   }
 }
 
-/// A single pink digit box holding two countdown digits.
+/// A single digit box holding two countdown/overtime digits — green while
+/// time remains, red once the response deadline has passed.
 class _TimeBox extends StatelessWidget {
-  const _TimeBox({required this.value});
+  const _TimeBox({required this.value, required this.isExpired});
 
   final String value;
+  final bool isExpired;
 
   @override
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
       decoration: BoxDecoration(
-        color: AppColors.errorLight,
+        color: isExpired ? AppColors.errorLight : AppColors.surfaceGreenLight,
         borderRadius: BorderRadius.circular(12),
       ),
       child: CommonText(
         value,
         fontSize: 28,
         weight: FontWeight.w700,
-        color: AppColors.error,
+        color: isExpired ? AppColors.error : AppColors.primaryGreen,
       ),
     );
   }

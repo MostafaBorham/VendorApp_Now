@@ -7,6 +7,8 @@
 /// do not need them.
 class OrderModel {
   const OrderModel({
+    this.uuid = '',
+    this.status = '',
     required this.orderNumber,
     required this.location,
     required this.total,
@@ -15,12 +17,31 @@ class OrderModel {
     this.summary,
   });
 
+  /// The backend order's UUID, used to call the Accept/Reject endpoints.
+  /// Empty for the sample/demo data, which has nothing to call.
+  final String uuid;
+
+  /// The backend's raw status string. Empty for the sample/demo data.
+  final String status;
   final String orderNumber;
   final String location;
   final String total;
   final Duration remaining;
   final List<OrderLineItem> items;
   final OrderSummary? summary;
+
+  OrderModel copyWith({String? status}) {
+    return OrderModel(
+      uuid: uuid,
+      status: status ?? this.status,
+      orderNumber: orderNumber,
+      location: location,
+      total: total,
+      remaining: remaining,
+      items: items,
+      summary: summary,
+    );
+  }
 }
 
 /// A single product line within an order, as shown on the details screen.
@@ -59,62 +80,3 @@ class OrderSummary {
   final String vat;
   final String total;
 }
-
-/// Sample data — replaced by real orders once the data layer lands.
-const String _sampleLocation = 'Saudi Arabia, Riyadh, District Four';
-
-const List<OrderModel> sampleNewOrders = [
-  OrderModel(
-    orderNumber: '#544658468',
-    location: _sampleLocation,
-    total: '5,043',
-    remaining: Duration(seconds: 42),
-    items: [
-      OrderLineItem(
-        name: 'Huawei MateBook D 16, Core I5, 16GB, 512GB, 16 Inches, Silver',
-        specs: ['Number Of USB Ports: 3', 'Processor Speed: Up To 4.4GHz'],
-        price: '329',
-        oldPrice: '699',
-        isAvailable: false,
-      ),
-      OrderLineItem(
-        name:
-            'Apple IPhone 15 Pro Max, 5th Generation, 6.7 Inches, 1TB, '
-            'Natural Titanium',
-        specs: [
-          'Screen Size (Inches): 6.7 Inches',
-          'Internal Memory: 1TB',
-          'Version: International Version (ESIM)',
-        ],
-        price: '4,699',
-        isAvailable: true,
-      ),
-    ],
-    summary: OrderSummary(
-      subtotal: '5,028',
-      delivery: '15.00',
-      vat: '655.83',
-      total: '5,043',
-    ),
-  ),
-  OrderModel(
-    orderNumber: '#544658312',
-    location: _sampleLocation,
-    total: '812',
-    remaining: Duration(minutes: 1, seconds: 15),
-    items: [
-      OrderLineItem(
-        name: 'Apple AirPods Pro (2nd Generation), USB-C, White',
-        specs: ['Connectivity: Bluetooth 5.3', 'Noise Cancellation: Active'],
-        price: '812',
-        isAvailable: true,
-      ),
-    ],
-    summary: OrderSummary(
-      subtotal: '797',
-      delivery: '15.00',
-      vat: '0.00',
-      total: '812',
-    ),
-  ),
-];

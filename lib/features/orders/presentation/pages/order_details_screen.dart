@@ -6,7 +6,6 @@ import 'package:nowdelivery_vendor_app/core/widgets/common_appbar_with_back.dart
 import 'package:nowdelivery_vendor_app/core/widgets/common_text.dart';
 
 import 'package:nowdelivery_vendor_app/features/orders/presentation/widgets/action_bar.dart';
-import 'package:nowdelivery_vendor_app/features/orders/presentation/widgets/order_activity_section.dart';
 import 'package:nowdelivery_vendor_app/features/orders/presentation/widgets/order_detail_line_item.dart';
 import 'package:nowdelivery_vendor_app/features/orders/presentation/widgets/order_model.dart';
 import 'package:nowdelivery_vendor_app/features/orders/presentation/widgets/order_summary_card.dart';
@@ -23,13 +22,11 @@ class OrderDetailsScreen extends StatefulWidget {
     required this.order,
     this.inPreparation = false,
     this.waitingForCourier = false,
-    this.showComments = false,
   });
 
   final OrderModel order;
   final bool inPreparation;
   final bool waitingForCourier;
-  final bool showComments;
   @override
   State<OrderDetailsScreen> createState() => _OrderDetailsScreenState();
 }
@@ -79,37 +76,11 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
             ),
             const Gap(16),
             OrderSummaryCard(summary: summary),
-            if (widget.showComments) const Gap(16),
-            if (widget.showComments)
-              OrderActivitySection(
-                comment: CustomerComment(
-                  name: 'Dunya Khaled',
-                  date: '25/5/2023',
-                  rating: 4,
-                  comment: 'Honestly, the device is amazing...',
-                ),
-                steps: [
-                  OrderTrackingStep(
-                    title: 'Step Name',
-                    description: 'Description',
-                    status: StepStatus.completed,
-                    icon: Icons.calendar_today_outlined,
-                  ),
-                  OrderTrackingStep(
-                    title: 'Step Name',
-                    description: 'Description',
-                    status: StepStatus.current,
-                    icon: Icons.shopping_bag_outlined,
-                    accentColor: AppColors.color_1ED29C,
-                  ),
-                  // ...
-                ],
-              ),
           ],
         ],
       ),
       bottomNavigationBar: ActionBar(
-        isPrepatation: widget.inPreparation,
+        isPreparation: widget.inPreparation,
         waitingForCourier: widget.waitingForCourier,
         onApprove: () => Navigator.of(context).pop(OrderDecision.approved),
         onReject: () => Navigator.of(context).pop(OrderDecision.rejected),

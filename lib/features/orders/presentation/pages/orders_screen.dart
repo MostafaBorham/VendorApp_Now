@@ -26,7 +26,7 @@ class OrdersScreen extends ConsumerWidget {
       ),
       backgroundColor: AppColors.neutral100,
       bottomNavigationBar: const HomeBottomNavigationBar(),
-      body: const OrdersBody(),
+      body: OrdersBody(initialIsOpen: vendor?.isOpen),
     );
   }
 }

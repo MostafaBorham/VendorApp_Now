@@ -1,8 +1,7 @@
-import 'dart:async';
 import 'dart:convert';
 
-import 'package:http/http.dart' as http;
 import 'package:nowdelivery_vendor_app/core/network/backend_api_config.dart';
+import 'package:nowdelivery_vendor_app/core/network/vendor_api_transport.dart';
 
 import '../../domain/exceptions/vendor_products_exception.dart';
 
@@ -18,25 +17,29 @@ class VendorProductsApiResponse {
 }
 
 /// Transport layer for the vendor's own product catalogue.
-class VendorProductsRemoteDataSource {
-  VendorProductsRemoteDataSource({http.Client? client})
-    : _client = client ?? http.Client();
+class VendorProductsRemoteDataSource extends VendorApiTransport {
+  VendorProductsRemoteDataSource({super.client});
 
   static const int maxPerPage = 100;
-  static const Duration _requestTimeout = Duration(seconds: 15);
-
-  final http.Client _client;
 
   Future<VendorProductsApiResponse> fetchProducts({
     required String token,
     required int page,
     int perPage = maxPerPage,
-  }) {
+  }) async {
     final uri = BackendApiConfig.buildUri(
       '/api/v1/vendor/products',
     ).replace(queryParameters: {'page': '$page', 'per_page': '$perPage'});
 
-    return _send(() => _client.get(uri, headers: _headers(token)));
+    final response = await send(
+      () => client.get(uri, headers: buildHeaders(token)),
+      onTransportFailure: (message) => throw VendorProductsException(message),
+    );
+
+    return VendorProductsApiResponse(
+      statusCode: response.statusCode,
+      body: decodeBody(response.body),
+    );
   }
 
   /// Flips the product's publish lifecycle between `published` and `draft`
@@ -47,61 +50,23 @@ class VendorProductsRemoteDataSource {
     required String slug,
     required int lockVersion,
     required String status,
-  }) {
+  }) async {
     final uri = BackendApiConfig.buildUri(
       '/api/v1/vendor/products/${Uri.encodeComponent(slug)}/status',
     );
 
-    return _send(
-      () => _client.patch(
+    final response = await send(
+      () => client.patch(
         uri,
-        headers: _headers(token),
+        headers: buildHeaders(token),
         body: jsonEncode({'lock_version': lockVersion, 'status': status}),
       ),
+      onTransportFailure: (message) => throw VendorProductsException(message),
     );
-  }
-
-  void dispose() => _client.close();
-
-  Map<String, String> _headers(String token) {
-    return {
-      'Accept': 'application/json',
-      'Content-Type': 'application/json',
-      'Authorization': 'Bearer $token',
-    };
-  }
-
-  Future<VendorProductsApiResponse> _send(
-    Future<http.Response> Function() request,
-  ) async {
-    late final http.Response response;
-
-    try {
-      response = await request().timeout(_requestTimeout);
-    } on http.ClientException catch (error) {
-      throw VendorProductsException(error.message);
-    } on TimeoutException {
-      throw const VendorProductsException();
-    } catch (_) {
-      throw const VendorProductsException();
-    }
 
     return VendorProductsApiResponse(
       statusCode: response.statusCode,
-      body: _decodeBody(response.body),
+      body: decodeBody(response.body),
     );
-  }
-
-  Map<String, dynamic> _decodeBody(String body) {
-    if (body.trim().isEmpty) {
-      return <String, dynamic>{};
-    }
-
-    try {
-      final decoded = jsonDecode(body);
-      return decoded is Map<String, dynamic> ? decoded : <String, dynamic>{};
-    } on FormatException {
-      return <String, dynamic>{};
-    }
   }
 }

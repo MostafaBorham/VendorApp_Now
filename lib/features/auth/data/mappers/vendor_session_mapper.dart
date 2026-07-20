@@ -17,6 +17,7 @@ abstract final class VendorSessionMapper {
       vendorId: _vendorId(vendor),
       email: _vendorEmail(vendor),
       mustChangePassword: vendor['must_change_password'] == true,
+      isOpen: vendor['is_open'] == true,
       storeName: _storeName(vendor),
       logoUrl: _logoUrl(vendor),
       ownerName: _ownerName(vendor),

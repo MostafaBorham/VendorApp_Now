@@ -473,6 +473,86 @@ void main() {
       },
     );
 
+    test('updateStoreStatus PUTs is_open to the store-status endpoint', () async {
+      late String requestPath;
+      late String requestMethod;
+      late String requestBody;
+      final store = InMemoryVendorSessionStore()
+        ..token = 'dashboard-token'
+        ..actorType = 'vendor';
+      final repository = VendorAuthRepository(
+        localStorage: store,
+        client: MockClient((request) async {
+          requestPath = request.url.path;
+          requestMethod = request.method;
+          requestBody = request.body;
+          return http.Response('', 200);
+        }),
+      );
+
+      await repository.updateStoreStatus(true);
+
+      expect(requestPath, '/api/v1/vendor/store-status');
+      expect(requestMethod, 'PUT');
+      expect(requestBody, contains('"is_open":true'));
+    });
+
+    test(
+      'updateStoreStatus signals session expiry and throws on a 401 response',
+      () async {
+        final store = InMemoryVendorSessionStore()
+          ..token = 'dashboard-token'
+          ..actorType = 'vendor';
+        final repository = VendorAuthRepository(
+          localStorage: store,
+          client: MockClient((request) async {
+            return http.Response(jsonEncode({'message': 'Unauthenticated.'}), 401);
+          }),
+        );
+
+        await expectLater(
+          repository.updateStoreStatus(true),
+          throwsA(isA<VendorAuthException>()),
+        );
+      },
+    );
+
+    test(
+      'updateStoreStatus maps a non-401 failure to a generic server error, '
+      'never to an auth-specific code like must-change-password/suspended/'
+      'vendor-only that the login-oriented mapper would otherwise produce',
+      () async {
+        final store = InMemoryVendorSessionStore()
+          ..token = 'dashboard-token'
+          ..actorType = 'vendor';
+        final repository = VendorAuthRepository(
+          localStorage: store,
+          client: MockClient((request) async {
+            // 409 is one of the codes VendorAuthErrorMapper maps to
+            // must-change-password for the login flow — meaningless for a
+            // store-status conflict.
+            return http.Response(
+              jsonEncode({'message': 'Store cannot be opened right now.'}),
+              409,
+            );
+          }),
+        );
+
+        await expectLater(
+          repository.updateStoreStatus(true),
+          throwsA(
+            isA<VendorAuthException>()
+                .having((error) => error.code, 'code', VendorAuthException.serverCode)
+                .having(
+                  (error) => error.message,
+                  'message',
+                  'Store cannot be opened right now.',
+                ),
+          ),
+        );
+      },
+    );
+
     test('login forwards the remember flag to the backend', () async {
       late String requestBody;
       final repository = VendorAuthRepository(

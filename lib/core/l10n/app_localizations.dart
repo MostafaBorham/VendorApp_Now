@@ -368,6 +368,12 @@ abstract class AppLocalizations {
   /// **'المنتجات'**
   String get navProducts;
 
+  /// No description provided for @orderActionErrorMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'حدث خطأ ما. يرجى المحاولة مرة أخرى.'**
+  String get orderActionErrorMessage;
+
   /// No description provided for @orderApproval.
   ///
   /// In ar, this message translates to:
@@ -529,6 +535,18 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'لا يوجد طلبات حاليا'**
   String get ordersEmptyNew;
+
+  /// No description provided for @ordersLoadErrorMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر تحميل طلباتك، يرجى التحقق من الاتصال والمحاولة مرة أخرى.'**
+  String get ordersLoadErrorMessage;
+
+  /// No description provided for @ordersLoadErrorTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر تحميل الطلبات'**
+  String get ordersLoadErrorTitle;
 
   /// No description provided for @ordersTabInPreparation.
   ///

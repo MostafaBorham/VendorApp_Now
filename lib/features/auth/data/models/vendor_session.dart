@@ -5,6 +5,7 @@ class VendorSession {
     required this.vendorId,
     required this.email,
     required this.mustChangePassword,
+    this.isOpen = false,
     this.storeName,
     this.logoUrl,
     this.ownerName,
@@ -15,6 +16,10 @@ class VendorSession {
   final int vendorId;
   final String email;
   final bool mustChangePassword;
+
+  /// Whether the storefront is open and accepting new orders — the "Store
+  /// Status" switch on the Orders screen.
+  final bool isOpen;
   final String? storeName;
   final String? logoUrl;
   final String? ownerName;
