@@ -46,7 +46,11 @@ class NewOrderCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          OrderCountdown(duration: order.remaining, onExpired: onExpired),
+          OrderCountdown(
+            duration: order.remaining,
+            deadline: order.respondByAt,
+            onExpired: onExpired,
+          ),
           const Gap(16),
           const Divider(height: 1, thickness: 1, color: AppColors.neutral200),
           const Gap(16),

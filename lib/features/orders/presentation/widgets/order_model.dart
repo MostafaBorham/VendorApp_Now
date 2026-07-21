@@ -15,6 +15,7 @@ class OrderModel {
     required this.location,
     required this.total,
     this.remaining = Duration.zero,
+    this.respondByAt,
     this.items = const [],
     this.summary,
   });
@@ -29,6 +30,12 @@ class OrderModel {
   final String location;
   final double total;
   final Duration remaining;
+
+  /// The order's real, absolute response deadline — see
+  /// [OrderCountdown.deadline] on why this, not just [remaining], is what it
+  /// anchors its shown value to. Null for the sample/demo data, which has no
+  /// real deadline to anchor to.
+  final DateTime? respondByAt;
   final List<OrderLineItem> items;
   final OrderSummary? summary;
 
@@ -40,6 +47,7 @@ class OrderModel {
       location: location,
       total: total,
       remaining: remaining,
+      respondByAt: respondByAt,
       items: items,
       summary: summary,
     );

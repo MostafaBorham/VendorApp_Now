@@ -7,7 +7,9 @@ import 'package:nowdelivery_vendor_app/core/widgets/primary_action_button.dart';
 import 'package:nowdelivery_vendor_app/features/orders/data/models/vendor_order.dart';
 import 'package:nowdelivery_vendor_app/features/orders/data/repositories/vendor_orders_repository.dart';
 import 'package:nowdelivery_vendor_app/features/orders/domain/exceptions/vendor_orders_exception.dart';
+import 'package:nowdelivery_vendor_app/features/orders/presentation/widgets/new_order_card.dart';
 import 'package:nowdelivery_vendor_app/features/orders/presentation/widgets/new_orders_tab.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 
 VendorOrder _order(String uuid) {
   return VendorOrder.fromJson({
@@ -41,9 +43,16 @@ class FakeVendorOrdersRepository extends VendorOrdersRepository {
   /// a request "in flight" and control exactly when it resolves.
   Completer<void>? acceptGate;
 
+  /// When set, [fetchPendingOrders] blocks until this completes, so a test
+  /// can inspect the mid-load (skeleton) state.
+  Completer<void>? fetchGate;
+
   @override
   Future<List<VendorOrder>> fetchPendingOrders() async {
     fetchCallCount++;
+    if (fetchGate != null) {
+      await fetchGate!.future;
+    }
     if (shouldThrowOnFetch) {
       throw const VendorOrdersException();
     }
@@ -105,6 +114,38 @@ void main() {
     expect(_orderNumberShowing('#order-1'), findsOneWidget);
     expect(repository.fetchCallCount, 1);
   });
+
+  testWidgets(
+    'shows a skeletonized placeholder list while the initial load is in '
+    'flight, replaced by the real data once it resolves',
+    (tester) async {
+      final repository = FakeVendorOrdersRepository()
+        ..ordersToReturn = [_order('order-1')]
+        ..fetchGate = Completer<void>();
+
+      await tester.pumpWidget(_buildTestable(repository));
+      await tester.pump();
+
+      // Mid-load: a shaded skeleton stands in for the real card layout — no
+      // real order data has arrived yet. Skeletonizer itself is abstract
+      // (the instantiated widget is a private subclass), so its public
+      // SkeletonizerScope is what's actually findable in the tree.
+      expect(
+        tester.widget<SkeletonizerScope>(find.byType(SkeletonizerScope)).enabled,
+        isTrue,
+      );
+      // However many placeholder cards actually fit on screen — the exact
+      // count depends on viewport/card height, not the behaviour under test.
+      expect(find.byType(NewOrderCard), findsWidgets);
+
+      repository.fetchGate!.complete();
+      await tester.pumpAndSettle();
+
+      // Once loaded, the skeleton is gone and the real card is showing.
+      expect(find.byType(SkeletonizerScope), findsNothing);
+      expect(_orderNumberShowing('#order-1'), findsOneWidget);
+    },
+  );
 
   testWidgets('shows the empty state when there are no pending orders', (tester) async {
     final repository = FakeVendorOrdersRepository();

@@ -1,10 +1,14 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nowdelivery_vendor_app/core/l10n/app_localizations.dart';
 import 'package:nowdelivery_vendor_app/features/orders/data/models/vendor_order.dart';
 import 'package:nowdelivery_vendor_app/features/orders/data/repositories/vendor_orders_repository.dart';
 import 'package:nowdelivery_vendor_app/features/orders/domain/exceptions/vendor_orders_exception.dart';
+import 'package:nowdelivery_vendor_app/features/orders/presentation/widgets/order_log_card.dart';
 import 'package:nowdelivery_vendor_app/features/orders/presentation/widgets/orders_log.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 
 VendorOrder _order(String uuid, {required String status}) {
   return VendorOrder.fromJson({
@@ -27,9 +31,16 @@ class FakeVendorOrdersRepository extends VendorOrdersRepository {
   bool shouldThrowOnFetch = false;
   int fetchCallCount = 0;
 
+  /// When set, [fetchOrdersLog] blocks until this completes, so a test can
+  /// inspect the mid-load (skeleton) state.
+  Completer<void>? fetchGate;
+
   @override
   Future<List<VendorOrder>> fetchOrdersLog() async {
     fetchCallCount++;
+    if (fetchGate != null) {
+      await fetchGate!.future;
+    }
     if (shouldThrowOnFetch) {
       throw const VendorOrdersException();
     }
@@ -56,6 +67,31 @@ Widget _buildTestable(FakeVendorOrdersRepository repository) {
 }
 
 void main() {
+  testWidgets(
+    'shows a skeletonized placeholder list while the initial load is in '
+    'flight, replaced by the real data once it resolves',
+    (tester) async {
+      final repository = FakeVendorOrdersRepository()
+        ..ordersToReturn = [_order('order-1', status: 'delivered')]
+        ..fetchGate = Completer<void>();
+
+      await tester.pumpWidget(_buildTestable(repository));
+      await tester.pump();
+
+      expect(
+        tester.widget<SkeletonizerScope>(find.byType(SkeletonizerScope)).enabled,
+        isTrue,
+      );
+      expect(find.byType(OrderLogCard), findsWidgets);
+
+      repository.fetchGate!.complete();
+      await tester.pumpAndSettle();
+
+      expect(find.byType(SkeletonizerScope), findsNothing);
+      expect(_orderNumberShowing('#order-1'), findsOneWidget);
+    },
+  );
+
   testWidgets('fetches and shows history orders on initial load', (tester) async {
     final repository = FakeVendorOrdersRepository()
       ..ordersToReturn = [_order('order-1', status: 'delivered')];

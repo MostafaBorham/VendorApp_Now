@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 import 'package:nowdelivery_vendor_app/core/extentions.dart';
@@ -13,30 +14,61 @@ import 'package:nowdelivery_vendor_app/core/widgets/common_text.dart';
 /// reaches zero the boxes turn red and start counting up instead, tracking
 /// how far over the response deadline the vendor now is.
 class OrderCountdown extends StatefulWidget {
-  const OrderCountdown({super.key, required this.duration, this.onExpired});
+  const OrderCountdown({
+    super.key,
+    required this.duration,
+    this.deadline,
+    this.onExpired,
+  });
 
   final Duration duration;
 
+  /// The order's real, absolute response deadline, when known — the source
+  /// of truth [initState] computes the starting shown value from instead of
+  /// trusting [duration] directly.
+  ///
+  /// [duration] is a relative snapshot taken whenever the order was last
+  /// fetched/mapped; it only stays correct for as long as this exact widget
+  /// instance survives ticking it down/up itself. If this widget's state is
+  /// ever recreated for any reason — a parent list rebuild, a route
+  /// transition, anything that doesn't preserve it — reading [duration]
+  /// again would restart from that old snapshot instead of the real current
+  /// position. Passing the absolute [deadline] instead means a fresh
+  /// [initState] always recomputes against real elapsed time rather than
+  /// silently resetting.
+  final DateTime? deadline;
+
   /// Fired exactly once, the instant this order's response deadline is
-  /// reached — including immediately, if [duration] was already negative
-  /// when this widget was built. Lets a parent silently re-check whether the
-  /// backend has since auto-rejected the order, without the vendor having to
-  /// pull-to-refresh to find out.
+  /// reached — including immediately, if the starting duration was already
+  /// negative when this widget was built. Lets a parent silently re-check
+  /// whether the backend has since auto-rejected the order, without the
+  /// vendor having to pull-to-refresh to find out.
   final VoidCallback? onExpired;
 
   @override
   State<OrderCountdown> createState() => _OrderCountdownState();
 }
 
-class _OrderCountdownState extends State<OrderCountdown> {
+class _OrderCountdownState extends State<OrderCountdown>
+    with WidgetsBindingObserver {
   late bool _isExpired;
   late Duration _remaining;
   late Duration _overtime;
   Timer? _timer;
 
+  /// Wall-clock time this widget last went into the background, or `null`
+  /// while foregrounded. [Timer.periodic] ticks are only ever 1 second apart
+  /// while the app is actually running in the foreground — backgrounded (not
+  /// killed) the OS can pause or throttle them indefinitely, so resuming
+  /// would otherwise leave the shown value stuck wherever it was when
+  /// backgrounded instead of reflecting the real elapsed time. See
+  /// [didChangeAppLifecycleState].
+  DateTime? _pausedAt;
+
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     // These three must be assigned eagerly, here, rather than as `late ...
     // = expr` field initializers: `_overtime`'s value depends on
     // `_isExpired`, but `_overtime` is only ever *read* for the first time
@@ -50,9 +82,13 @@ class _OrderCountdownState extends State<OrderCountdown> {
     // the order was already overdue by fetch time — start straight in the
     // expired/overtime state rather than counting down through a fake
     // positive remainder first.
-    _isExpired = widget.duration.isNegative;
-    _remaining = _isExpired ? Duration.zero : widget.duration;
-    _overtime = _isExpired ? -widget.duration : Duration.zero;
+    final deadline = widget.deadline;
+    final initialDuration = deadline != null
+        ? deadline.difference(clock.now())
+        : widget.duration;
+    _isExpired = initialDuration.isNegative;
+    _remaining = _isExpired ? Duration.zero : initialDuration;
+    _overtime = _isExpired ? -initialDuration : Duration.zero;
     _timer = Timer.periodic(const Duration(seconds: 1), _tick);
 
     if (_isExpired) {
@@ -81,6 +117,47 @@ class _OrderCountdownState extends State<OrderCountdown> {
     });
   }
 
+  /// Records when the app leaves the foreground and, once it returns, adds
+  /// however much real wall-clock time actually passed — catching up
+  /// whatever the (possibly zero) ticks that fired while backgrounded
+  /// didn't account for, so the shown value is correct however long the app
+  /// was away, rather than just picking up from wherever it happened to be.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    switch (state) {
+      case AppLifecycleState.resumed:
+        final pausedAt = _pausedAt;
+        _pausedAt = null;
+        if (pausedAt == null) return;
+        final elapsed = clock.now().difference(pausedAt);
+        if (!elapsed.isNegative && elapsed > Duration.zero) {
+          _catchUp(elapsed);
+        }
+      case AppLifecycleState.inactive:
+      case AppLifecycleState.hidden:
+      case AppLifecycleState.paused:
+        _pausedAt ??= clock.now();
+      case AppLifecycleState.detached:
+        break;
+    }
+  }
+
+  void _catchUp(Duration elapsed) {
+    setState(() {
+      if (_isExpired) {
+        _overtime += elapsed;
+      } else if (elapsed >= _remaining) {
+        final overshoot = elapsed - _remaining;
+        _isExpired = true;
+        _remaining = Duration.zero;
+        _overtime = overshoot;
+        _notifyExpired();
+      } else {
+        _remaining -= elapsed;
+      }
+    });
+  }
+
   void _notifyExpired() {
     // Defer past the current build/setState — onExpired may trigger a
     // parent rebuild (e.g. removing this card), which must not happen while
@@ -92,6 +169,7 @@ class _OrderCountdownState extends State<OrderCountdown> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _timer?.cancel();
     super.dispose();
   }

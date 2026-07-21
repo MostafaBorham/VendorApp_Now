@@ -7,7 +7,9 @@ import 'package:nowdelivery_vendor_app/core/widgets/primary_action_button.dart';
 import 'package:nowdelivery_vendor_app/features/orders/data/models/vendor_order.dart';
 import 'package:nowdelivery_vendor_app/features/orders/data/repositories/vendor_orders_repository.dart';
 import 'package:nowdelivery_vendor_app/features/orders/domain/exceptions/vendor_orders_exception.dart';
+import 'package:nowdelivery_vendor_app/features/orders/presentation/widgets/in_preparation_order_card.dart';
 import 'package:nowdelivery_vendor_app/features/orders/presentation/widgets/in_preparation_tab.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 
 VendorOrder _order(String uuid, {String status = 'accepted'}) {
   return VendorOrder.fromJson({
@@ -37,9 +39,16 @@ class FakeVendorOrdersRepository extends VendorOrdersRepository {
   /// request "in flight" and control exactly when it resolves.
   Completer<void>? markReadyGate;
 
+  /// When set, [fetchInProgressOrders] blocks until this completes, so a
+  /// test can inspect the mid-load (skeleton) state.
+  Completer<void>? fetchGate;
+
   @override
   Future<List<VendorOrder>> fetchInProgressOrders() async {
     fetchCallCount++;
+    if (fetchGate != null) {
+      await fetchGate!.future;
+    }
     return ordersToReturn;
   }
 
@@ -77,6 +86,31 @@ Finder _orderNumberShowing(String substring) {
 }
 
 void main() {
+  testWidgets(
+    'shows a skeletonized placeholder list while the initial load is in '
+    'flight, replaced by the real data once it resolves',
+    (tester) async {
+      final repository = FakeVendorOrdersRepository()
+        ..ordersToReturn = [_order('order-1')]
+        ..fetchGate = Completer<void>();
+
+      await tester.pumpWidget(_buildTestable(repository));
+      await tester.pump();
+
+      expect(
+        tester.widget<SkeletonizerScope>(find.byType(SkeletonizerScope)).enabled,
+        isTrue,
+      );
+      expect(find.byType(InPreparationOrderCard), findsWidgets);
+
+      repository.fetchGate!.complete();
+      await tester.pumpAndSettle();
+
+      expect(find.byType(SkeletonizerScope), findsNothing);
+      expect(_orderNumberShowing('#order-1'), findsOneWidget);
+    },
+  );
+
   testWidgets(
     'marking an order ready flips its card locally without refetching the list',
     (tester) async {

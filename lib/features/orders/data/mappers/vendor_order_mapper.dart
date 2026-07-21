@@ -18,9 +18,13 @@ class VendorOrderMapper {
       total: order.totalAmount,
       // Negative when the deadline already passed by fetch time —
       // OrderCountdown starts directly in its expired/overtime state then.
+      // respondByAt (the real absolute deadline) is what OrderCountdown
+      // actually anchors to; this relative snapshot is only a fallback for
+      // the demo/skeleton data, which has no absolute deadline of its own.
       remaining: respondByAt != null
           ? respondByAt.difference(DateTime.now())
           : Duration.zero,
+      respondByAt: respondByAt,
       items: order.items
           .map(
             (item) => OrderLineItem(

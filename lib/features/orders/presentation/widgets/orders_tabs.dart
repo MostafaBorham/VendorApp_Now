@@ -124,6 +124,17 @@ class _OrdersTabsState extends State<OrdersTabs>
     }
     return TabBarView(
       controller: _controller,
+      // Tab switching is driven only by the tab bar (see the class doc) —
+      // without this, the PageView underneath accepts horizontal drags/mouse
+      // wheel scroll on its own, silently moving `_controller.index` without
+      // going through [widget.onSelected]. The parent's `selectedIndex` is
+      // then out of sync with the controller, and the next unrelated rebuild
+      // (e.g. the in-preparation count ticking from a background poll) hits
+      // `didUpdateWidget`'s mirroring check and snaps the tab bar to whatever
+      // the drift landed on — reliably the last tab, since same-direction
+      // wheel/drag deltas clamp there. Disabling swipe entirely removes the
+      // drift instead of just resyncing after the fact.
+      physics: const NeverScrollableScrollPhysics(),
       children: [
         const NewOrdersTab(),
         InPreparationTab(onCountChanged: widget.onInPreparationCountChanged),

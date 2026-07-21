@@ -6,6 +6,7 @@ import 'package:nowdelivery_vendor_app/features/orders/data/mappers/vendor_order
 import 'package:nowdelivery_vendor_app/features/orders/data/models/vendor_order.dart';
 import 'package:nowdelivery_vendor_app/features/orders/data/repositories/vendor_orders_repository.dart';
 import 'package:nowdelivery_vendor_app/features/orders/domain/exceptions/vendor_orders_exception.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 
 import 'package:nowdelivery_vendor_app/features/orders/presentation/pages/order_details_screen.dart';
 import 'new_order_card.dart';
@@ -279,7 +280,7 @@ class _NewOrdersTabState extends State<NewOrdersTab>
     super.build(context);
 
     if (_isLoading) {
-      return const Center(child: CircularProgressIndicator());
+      return const _NewOrdersSkeleton();
     }
 
     if (_hasError) {
@@ -306,6 +307,48 @@ class _NewOrdersTabState extends State<NewOrdersTab>
             isProcessing: _isProcessing(order),
           );
         },
+      ),
+    );
+  }
+}
+
+/// Shown while the pending-orders first fetch is in flight — the real
+/// [NewOrderCard] filled with placeholder content and shaded by
+/// [Skeletonizer], rather than a generic spinner, so the loading screen
+/// already previews the shape of what's coming.
+class _NewOrdersSkeleton extends StatelessWidget {
+  const _NewOrdersSkeleton();
+
+  static const int _itemCount = 3;
+
+  // Two placeholder orders, alternated, so the shaded bones aren't all
+  // identically sized — closer to how real orders actually vary.
+  static final List<OrderModel> _placeholders = [
+    OrderModel(
+      orderNumber: '#ORD-00000000',
+      location: 'Sample delivery address for the loading skeleton',
+      total: 130,
+      remaining: const Duration(seconds: 30),
+    ),
+    OrderModel(
+      orderNumber: '#ORD-0000',
+      location: 'Shorter address',
+      total: 45,
+      remaining: const Duration(seconds: 30),
+    ),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Skeletonizer(
+      child: OrdersList(
+        itemCount: _itemCount,
+        itemBuilder: (context, index) => NewOrderCard(
+          order: _placeholders[index % _placeholders.length],
+          onApprove: () {},
+          onReject: () {},
+          onDetails: () {},
+        ),
       ),
     );
   }

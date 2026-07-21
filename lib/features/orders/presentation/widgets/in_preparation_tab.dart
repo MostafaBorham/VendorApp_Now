@@ -6,6 +6,7 @@ import 'package:nowdelivery_vendor_app/features/orders/data/mappers/vendor_order
 import 'package:nowdelivery_vendor_app/features/orders/data/models/vendor_order.dart';
 import 'package:nowdelivery_vendor_app/features/orders/data/repositories/vendor_orders_repository.dart';
 import 'package:nowdelivery_vendor_app/features/orders/domain/exceptions/vendor_orders_exception.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 
 import 'package:nowdelivery_vendor_app/features/orders/presentation/pages/order_details_screen.dart';
 import 'in_preparation_order_card.dart';
@@ -204,7 +205,7 @@ class _InPreparationTabState extends State<InPreparationTab>
     super.build(context);
 
     if (_isLoading) {
-      return const Center(child: CircularProgressIndicator());
+      return const _InPreparationSkeleton();
     }
 
     if (_hasError) {
@@ -231,6 +232,41 @@ class _InPreparationTabState extends State<InPreparationTab>
             isProcessing: _isProcessing(order),
           );
         },
+      ),
+    );
+  }
+}
+
+/// Shown while the in-progress-orders first fetch is in flight — the real
+/// [InPreparationOrderCard] filled with placeholder content and shaded by
+/// [Skeletonizer], rather than a generic spinner, so the loading screen
+/// already previews the shape of what's coming.
+class _InPreparationSkeleton extends StatelessWidget {
+  const _InPreparationSkeleton();
+
+  static const int _itemCount = 3;
+
+  // Two placeholder orders, alternated, so the shaded bones aren't all
+  // identically sized — closer to how real orders actually vary.
+  static const List<OrderModel> _placeholders = [
+    OrderModel(
+      orderNumber: '#ORD-00000000',
+      location: 'Sample delivery address for the loading skeleton',
+      total: 130,
+    ),
+    OrderModel(orderNumber: '#ORD-0000', location: 'Shorter address', total: 45),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Skeletonizer(
+      child: OrdersList(
+        itemCount: _itemCount,
+        itemBuilder: (context, index) => InPreparationOrderCard(
+          order: _placeholders[index % _placeholders.length],
+          onReadyForDelivery: () {},
+          onDetails: () {},
+        ),
       ),
     );
   }
