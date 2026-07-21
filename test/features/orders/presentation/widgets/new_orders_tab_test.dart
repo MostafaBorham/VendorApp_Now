@@ -243,4 +243,68 @@ void main() {
       expect(find.text('Something went wrong. Please try again.'), findsOneWidget);
     },
   );
+
+  group('background polling (stopgap for the missing push channel)', () {
+    testWidgets('a newly arrived order appears without any user action', (tester) async {
+      final repository = FakeVendorOrdersRepository()..ordersToReturn = [_order('order-1')];
+
+      await tester.pumpWidget(_buildTestable(repository));
+      await tester.pumpAndSettle();
+      expect(_orderNumberShowing('#order-2'), findsNothing);
+
+      // A second order arrives server-side; nothing in the UI triggers a
+      // refetch — only time passing (the poll timer) should pick it up.
+      repository.ordersToReturn = [_order('order-1'), _order('order-2')];
+      await tester.pump(const Duration(seconds: 20));
+      await tester.pumpAndSettle();
+
+      expect(_orderNumberShowing('#order-1'), findsOneWidget);
+      expect(_orderNumberShowing('#order-2'), findsOneWidget);
+    });
+
+    testWidgets(
+      'an order accepted/expired elsewhere is dropped without disturbing the rest',
+      (tester) async {
+        final repository = FakeVendorOrdersRepository()
+          ..ordersToReturn = [_order('order-1'), _order('order-2')];
+
+        await tester.pumpWidget(_buildTestable(repository));
+        await tester.pumpAndSettle();
+
+        // order-1 left `pending` on the backend (accepted from another
+        // device, or auto-rejected) — only order-2 is still pending.
+        repository.ordersToReturn = [_order('order-2')];
+        await tester.pump(const Duration(seconds: 20));
+        await tester.pumpAndSettle();
+
+        expect(_orderNumberShowing('#order-1'), findsNothing);
+        expect(_orderNumberShowing('#order-2'), findsOneWidget);
+      },
+    );
+
+    testWidgets('never removes a card whose approve/reject is still in flight', (
+      tester,
+    ) async {
+      final repository = FakeVendorOrdersRepository()
+        ..ordersToReturn = [_order('order-1')]
+        ..acceptGate = Completer<void>();
+
+      await tester.pumpWidget(_buildTestable(repository));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Approve'));
+      await tester.pump();
+
+      // The backend no longer lists it as pending (the accept is mid-flight)
+      // — the poll must not race ahead and rip the card out from under the
+      // in-progress request.
+      repository.ordersToReturn = [];
+      await tester.pump(const Duration(seconds: 20));
+
+      expect(_orderNumberShowing('#order-1'), findsOneWidget);
+
+      repository.acceptGate!.complete();
+      await tester.pumpAndSettle();
+    });
+  });
 }

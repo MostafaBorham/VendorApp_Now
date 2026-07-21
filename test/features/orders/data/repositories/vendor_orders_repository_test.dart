@@ -175,11 +175,14 @@ void main() {
       await repository.fetchInProgressOrders();
     });
 
-    test('fetchOrdersLog requests rejected,on_the_way,delivered', () async {
+    test('fetchOrdersLog requests rejected,cancelled,on_the_way,delivered', () async {
       final repository = VendorOrdersRepository(
         localStorage: _StubSessionStore(token: 'vendor-token'),
         client: MockClient((request) async {
-          expect(request.url.queryParameters['statuses'], 'rejected,on_the_way,delivered');
+          expect(
+            request.url.queryParameters['statuses'],
+            'rejected,cancelled,on_the_way,delivered',
+          );
           return _pageResponse([], currentPage: 1, lastPage: 1);
         }),
       );

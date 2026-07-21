@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'more_menu_list.dart';
-import 'store_profile_header.dart';
+import 'package:nowdelivery_vendor_app/features/more/presentation/widgets/more/store_profile_header.dart';
 
 /// Body of the More screen.
 ///

@@ -1,8 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:nowdelivery_vendor_app/core/extentions.dart';
-import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
-import 'package:nowdelivery_vendor_app/core/widgets/common_text.dart';
 import 'package:nowdelivery_vendor_app/features/orders/data/mappers/vendor_order_mapper.dart';
+import 'package:nowdelivery_vendor_app/features/orders/data/models/vendor_order.dart';
 import 'package:nowdelivery_vendor_app/features/orders/data/repositories/vendor_orders_repository.dart';
 import 'package:nowdelivery_vendor_app/features/orders/domain/exceptions/vendor_orders_exception.dart';
 
@@ -17,6 +18,12 @@ import 'orders_tab_views.dart';
 /// Marking an order "Ready For Delivery" keeps it in this list (it's still
 /// in progress until a driver picks it up) but flips its card into the
 /// "waiting for courier" state.
+///
+/// Like [NewOrdersTab][], there is no push/WebSocket channel telling this app
+/// when a driver picks an order up — this tab also polls in the background
+/// (see [_pollInterval]) for as long as it stays mounted, which — via
+/// [AutomaticKeepAliveClientMixin] under [OrdersTabs]'s [TabBarView] — is the
+/// whole time the store stays open.
 class InPreparationTab extends StatefulWidget {
   const InPreparationTab({super.key, this.repository, this.onCountChanged});
 
@@ -35,6 +42,9 @@ class _InPreparationTabState extends State<InPreparationTab>
   late final VendorOrdersRepository _repository =
       widget.repository ?? VendorOrdersRepository();
 
+  static const Duration _pollInterval = Duration(seconds: 20);
+  Timer? _pollTimer;
+
   List<OrderModel> _orders = [];
   bool _isLoading = true;
   bool _hasError = false;
@@ -46,11 +56,13 @@ class _InPreparationTabState extends State<InPreparationTab>
     if (!_didFetchInitialOrders) {
       _didFetchInitialOrders = true;
       _loadOrders();
+      _pollTimer = Timer.periodic(_pollInterval, (_) => _pollForUpdates());
     }
   }
 
   @override
   void dispose() {
+    _pollTimer?.cancel();
     if (widget.repository == null) {
       _repository.dispose();
     }
@@ -81,6 +93,44 @@ class _InPreparationTabState extends State<InPreparationTab>
     }
   }
 
+  /// Background refresh driven by [_pollTimer]: silently merges the freshly
+  /// fetched in-progress list into [_orders] — appending an order newly
+  /// accepted (e.g. from another device) and dropping one a driver has since
+  /// picked up — without disturbing any card still present (so a "mark
+  /// ready" in flight is never interrupted) or flashing the full-screen
+  /// loading/error state a foreground pull-to-refresh would.
+  Future<void> _pollForUpdates() async {
+    if (!mounted || _isLoading) return;
+
+    List<VendorOrder> fresh;
+    try {
+      fresh = await _repository.fetchInProgressOrders();
+    } catch (_) {
+      return; // Background refresh — stay quiet, the next tick retries.
+    }
+
+    if (!mounted) return;
+
+    final freshByUuid = {for (final order in fresh) order.uuid: order};
+
+    setState(() {
+      _orders.removeWhere(
+        (order) =>
+            !freshByUuid.containsKey(order.uuid) &&
+            !_processingOrderUuids.contains(order.uuid),
+      );
+
+      final knownUuids = _orders.map((order) => order.uuid).toSet();
+      for (final entry in freshByUuid.entries) {
+        if (!knownUuids.contains(entry.key)) {
+          _orders.add(VendorOrderMapper.toOrderModel(entry.value));
+        }
+      }
+    });
+
+    widget.onCountChanged?.call(_orders.length);
+  }
+
   /// Orders with a "mark ready" request currently in flight — guards against
   /// a double tap firing a second, overlapping request for the same order.
   final Set<String> _processingOrderUuids = {};
@@ -91,6 +141,17 @@ class _InPreparationTabState extends State<InPreparationTab>
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  /// Distinguishes "you're offline" from a generic action failure so the
+  /// vendor isn't told to "try again" for a problem retrying won't fix.
+  void _showActionError(Object error) {
+    final isNetwork = error is VendorOrdersException && error.isNetworkFailure;
+    _showMessage(
+      isNetwork
+          ? context.translate.orderActionErrorMessageNetwork
+          : context.translate.orderActionErrorMessage,
+    );
   }
 
   /// The order stays in this tab once marked ready (it's still "in
@@ -111,14 +172,10 @@ class _InPreparationTabState extends State<InPreparationTab>
         }
         _processingOrderUuids.remove(order.uuid);
       });
-    } on VendorOrdersException {
+    } catch (e) {
       if (!mounted) return;
       setState(() => _processingOrderUuids.remove(order.uuid));
-      _showMessage(context.translate.orderActionErrorMessage);
-    } catch (_) {
-      if (!mounted) return;
-      setState(() => _processingOrderUuids.remove(order.uuid));
-      _showMessage(context.translate.orderActionErrorMessage);
+      _showActionError(e);
     }
   }
 
@@ -151,7 +208,7 @@ class _InPreparationTabState extends State<InPreparationTab>
     }
 
     if (_hasError) {
-      return _ErrorState(onRetry: _loadOrders);
+      return OrderLoadErrorState(onRetry: _loadOrders);
     }
 
     if (_orders.isEmpty) {
@@ -174,48 +231,6 @@ class _InPreparationTabState extends State<InPreparationTab>
             isProcessing: _isProcessing(order),
           );
         },
-      ),
-    );
-  }
-}
-
-/// Shown when the vendor's in-progress orders fail to load.
-class _ErrorState extends StatelessWidget {
-  const _ErrorState({required this.onRetry});
-
-  final VoidCallback onRetry;
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          CommonText(
-            context.translate.ordersLoadErrorTitle,
-            fontSize: 20,
-            weight: FontWeight.w600,
-            color: AppColors.neutral1200,
-          ),
-          const SizedBox(height: 8),
-          CommonText(
-            context.translate.ordersLoadErrorMessage,
-            fontSize: 15,
-            weight: FontWeight.w500,
-            color: AppColors.neutral600,
-            alignment: TextAlign.center,
-          ),
-          const SizedBox(height: 12),
-          TextButton(
-            onPressed: onRetry,
-            child: CommonText(
-              context.translate.retryButtonLabel,
-              fontSize: 16,
-              weight: FontWeight.w600,
-              color: AppColors.primary500Main,
-            ),
-          ),
-        ],
       ),
     );
   }

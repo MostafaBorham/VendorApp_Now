@@ -3,8 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/common_appbar_with_back.dart';
 
-import 'components/legal_content.dart';
-import 'components/legal_section_view.dart';
+import 'package:nowdelivery_vendor_app/features/more/presentation/widgets/help/legal_content.dart';
+import 'package:nowdelivery_vendor_app/features/more/presentation/widgets/help/legal_section_view.dart';
 
 /// Owns the scroll controller so the always-visible green scrollbar works
 /// without a [StatefulWidget]; disposed automatically with the screen.

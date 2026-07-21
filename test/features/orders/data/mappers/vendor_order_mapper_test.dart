@@ -4,7 +4,7 @@ import 'package:nowdelivery_vendor_app/features/orders/data/models/vendor_order.
 
 void main() {
   group('VendorOrderMapper.toOrderModel', () {
-    test('maps identity fields, formats amounts and prefixes the order number', () {
+    test('maps identity fields, passes amounts through as plain numbers, and prefixes the order number', () {
       final order = VendorOrder(
         uuid: 'abc-123',
         orderNumber: '1042',
@@ -26,13 +26,13 @@ void main() {
       expect(model.status, 'accepted');
       expect(model.orderNumber, '#1042');
       expect(model.location, 'Riyadh');
-      expect(model.total, '5,043');
-      expect(model.summary?.subtotal, '5,028');
-      expect(model.summary?.delivery, '15');
-      expect(model.summary?.vat, '655.83');
+      expect(model.total, 5043);
+      expect(model.summary?.subtotal, 5028);
+      expect(model.summary?.delivery, 15);
+      expect(model.summary?.vat, 655.83);
       expect(model.items.single.name, 'Widget');
       expect(model.items.single.quantity, 2);
-      expect(model.items.single.price, '100');
+      expect(model.items.single.price, 100);
     });
 
     test('remaining is Duration.zero when there is no response deadline', () {

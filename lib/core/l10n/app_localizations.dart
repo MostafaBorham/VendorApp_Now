@@ -374,6 +374,12 @@ abstract class AppLocalizations {
   /// **'حدث خطأ ما. يرجى المحاولة مرة أخرى.'**
   String get orderActionErrorMessage;
 
+  /// No description provided for @orderActionErrorMessageNetwork.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد اتصال بالإنترنت. يرجى التحقق من الشبكة والمحاولة مرة أخرى.'**
+  String get orderActionErrorMessageNetwork;
+
   /// No description provided for @orderApproval.
   ///
   /// In ar, this message translates to:
@@ -446,6 +452,12 @@ abstract class AppLocalizations {
   /// **'الرفض'**
   String get orderRejection;
 
+  /// No description provided for @orderStatusCancelled.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملغي'**
+  String get orderStatusCancelled;
+
   /// No description provided for @orderStatusCompleted.
   ///
   /// In ar, this message translates to:
@@ -511,6 +523,54 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'متابعة الطلب'**
   String get orderTracking;
+
+  /// No description provided for @orderTimelineStatusPending.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إنشاء الطلب'**
+  String get orderTimelineStatusPending;
+
+  /// No description provided for @orderTimelineStatusAccepted.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم القبول'**
+  String get orderTimelineStatusAccepted;
+
+  /// No description provided for @orderTimelineStatusPreparing.
+  ///
+  /// In ar, this message translates to:
+  /// **'قيد التحضير'**
+  String get orderTimelineStatusPreparing;
+
+  /// No description provided for @orderTimelineStatusReady.
+  ///
+  /// In ar, this message translates to:
+  /// **'جاهز للاستلام'**
+  String get orderTimelineStatusReady;
+
+  /// No description provided for @orderTimelineStatusOnTheWay.
+  ///
+  /// In ar, this message translates to:
+  /// **'في الطريق للتوصيل'**
+  String get orderTimelineStatusOnTheWay;
+
+  /// No description provided for @orderTimelineStatusDelivered.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم التوصيل'**
+  String get orderTimelineStatusDelivered;
+
+  /// No description provided for @orderTimelineStatusRejected.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرفوض'**
+  String get orderTimelineStatusRejected;
+
+  /// No description provided for @orderTimelineStatusCancelled.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملغي'**
+  String get orderTimelineStatusCancelled;
 
   /// No description provided for @orderWaitingCourier.
   ///

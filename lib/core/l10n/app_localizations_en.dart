@@ -163,6 +163,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Something went wrong. Please try again.';
 
   @override
+  String get orderActionErrorMessageNetwork =>
+      'No internet connection. Please check your network and try again.';
+
+  @override
   String get orderApproval => 'Approval';
 
   @override
@@ -202,6 +206,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get orderRejection => 'Rejection';
 
   @override
+  String get orderStatusCancelled => 'Cancelled';
+
+  @override
   String get orderStatusCompleted => 'Completed';
 
   @override
@@ -233,6 +240,30 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get orderTracking => 'Order Tracking';
+
+  @override
+  String get orderTimelineStatusPending => 'Order placed';
+
+  @override
+  String get orderTimelineStatusAccepted => 'Accepted';
+
+  @override
+  String get orderTimelineStatusPreparing => 'Preparing';
+
+  @override
+  String get orderTimelineStatusReady => 'Ready for pickup';
+
+  @override
+  String get orderTimelineStatusOnTheWay => 'Out for delivery';
+
+  @override
+  String get orderTimelineStatusDelivered => 'Delivered';
+
+  @override
+  String get orderTimelineStatusRejected => 'Rejected';
+
+  @override
+  String get orderTimelineStatusCancelled => 'Cancelled';
 
   @override
   String get orderWaitingCourier => 'Waiting for the courier to arrive...';

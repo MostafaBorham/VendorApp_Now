@@ -5,6 +5,7 @@ import 'package:nowdelivery_vendor_app/core/services/local_storage.dart';
 import '../../../auth/data/contracts/vendor_session_store.dart';
 import '../../domain/exceptions/vendor_orders_exception.dart';
 import '../datasources/vendor_orders_remote_data_source.dart';
+import '../models/order_timeline_entry.dart';
 import '../models/vendor_order.dart';
 
 /// Fetches the authenticated vendor's own orders and drives their
@@ -37,10 +38,11 @@ class VendorOrdersRepository {
   Future<List<VendorOrder>> fetchInProgressOrders() =>
       _fetch(statuses: const ['accepted', 'preparing', 'ready']);
 
-  /// The vendor's order history: every order they rejected, plus every order
-  /// a driver has confirmed picking up (on_the_way and beyond).
+  /// The vendor's order history: every order they rejected, every order the
+  /// customer cancelled, plus every order a driver has confirmed picking up
+  /// (on_the_way and beyond).
   Future<List<VendorOrder>> fetchOrdersLog() =>
-      _fetch(statuses: const ['rejected', 'on_the_way', 'delivered']);
+      _fetch(statuses: const ['rejected', 'cancelled', 'on_the_way', 'delivered']);
 
   Future<List<VendorOrder>> _fetch({String? status, List<String>? statuses}) async {
     final token = await _localStorage.getClientToken();
@@ -100,6 +102,55 @@ class VendorOrdersRepository {
     }
 
     return orders;
+  }
+
+  /// Re-checks a single order's current status — used after its confirmation
+  /// countdown expires, to detect a server-side auto-rejection without
+  /// reloading the whole list. Returns null on any failure (network hiccup,
+  /// missing token, non-success response) so a caller polling this in the
+  /// background can simply retry on its next tick rather than surface an
+  /// error the vendor never asked to see.
+  Future<VendorOrder?> fetchOrder(String uuid) async {
+    try {
+      final token = await _localStorage.getClientToken();
+      if (token == null || token.isEmpty) return null;
+
+      final response = await _remote.fetchOrder(token: token, uuid: uuid);
+      if (!response.isSuccess) return null;
+
+      final data = response.body['data'];
+      final rawOrder = data is Map<String, dynamic> ? data['order'] : null;
+
+      return rawOrder is Map<String, dynamic> ? VendorOrder.fromJson(rawOrder) : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// The order's status-change history, for the order-details screen's
+  /// tracking timeline. Returns an empty list on any failure — a missing
+  /// timeline is a degraded detail view, not something worth interrupting the
+  /// vendor with an error for.
+  Future<List<OrderTimelineEntry>> fetchTimeline(String uuid) async {
+    try {
+      final token = await _localStorage.getClientToken();
+      if (token == null || token.isEmpty) return const [];
+
+      final response = await _remote.fetchTimeline(token: token, uuid: uuid);
+      if (!response.isSuccess) return const [];
+
+      final data = response.body['data'];
+      final rawTimeline = data is Map<String, dynamic> ? data['timeline'] : null;
+
+      return rawTimeline is List
+          ? rawTimeline
+                .whereType<Map<String, dynamic>>()
+                .map(OrderTimelineEntry.fromJson)
+                .toList()
+          : const [];
+    } catch (_) {
+      return const [];
+    }
   }
 
   Future<void> acceptOrder(String uuid) => _updateStatus(uuid, 'accepted');

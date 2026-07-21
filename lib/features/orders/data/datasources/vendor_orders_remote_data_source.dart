@@ -43,7 +43,50 @@ class VendorOrdersRemoteDataSource extends VendorApiTransport {
 
     final response = await send(
       () => client.get(uri, headers: buildHeaders(token)),
-      onTransportFailure: (message) => throw VendorOrdersException(message),
+      onTransportFailure: (message) => throw VendorOrdersException.transportFailure(message),
+    );
+
+    return VendorOrdersApiResponse(
+      statusCode: response.statusCode,
+      body: decodeBody(response.body),
+    );
+  }
+
+  /// Fetches a single order by uuid — used to silently re-check an order
+  /// whose confirmation countdown has expired, without reloading the whole
+  /// list.
+  Future<VendorOrdersApiResponse> fetchOrder({
+    required String token,
+    required String uuid,
+  }) async {
+    final uri = BackendApiConfig.buildUri(
+      '/api/v1/vendor/orders/${Uri.encodeComponent(uuid)}',
+    );
+
+    final response = await send(
+      () => client.get(uri, headers: buildHeaders(token)),
+      onTransportFailure: (message) => throw VendorOrdersException.transportFailure(message),
+    );
+
+    return VendorOrdersApiResponse(
+      statusCode: response.statusCode,
+      body: decodeBody(response.body),
+    );
+  }
+
+  /// Fetches an order's status-change history via
+  /// `GET /api/v1/vendor/orders/{uuid}/timeline`.
+  Future<VendorOrdersApiResponse> fetchTimeline({
+    required String token,
+    required String uuid,
+  }) async {
+    final uri = BackendApiConfig.buildUri(
+      '/api/v1/vendor/orders/${Uri.encodeComponent(uuid)}/timeline',
+    );
+
+    final response = await send(
+      () => client.get(uri, headers: buildHeaders(token)),
+      onTransportFailure: (message) => throw VendorOrdersException.transportFailure(message),
     );
 
     return VendorOrdersApiResponse(
@@ -70,7 +113,7 @@ class VendorOrdersRemoteDataSource extends VendorApiTransport {
         headers: buildHeaders(token),
         body: jsonEncode({'status': status, 'reason': ?reason}),
       ),
-      onTransportFailure: (message) => throw VendorOrdersException(message),
+      onTransportFailure: (message) => throw VendorOrdersException.transportFailure(message),
     );
 
     return VendorOrdersApiResponse(

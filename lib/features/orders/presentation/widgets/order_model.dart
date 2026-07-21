@@ -1,7 +1,9 @@
 /// Lightweight UI model backing a single order card.
 ///
-/// [total] is kept pre-formatted (e.g. `5,043`) so the cards stay free of
-/// number-formatting concerns, and [remaining] is only meaningful for new
+/// [total] is a plain SAR amount — formatting (thousands separators, the
+/// riyal glyph) is [RiyalPrice]'s job at render time, not baked in here, so
+/// the figure stays usable for anything else that might need it (sorting,
+/// summing, a future locale switch). [remaining] is only meaningful for new
 /// orders, where it drives the confirmation countdown. [items] and [summary]
 /// back the order-details screen and are empty/null for the compact cards that
 /// do not need them.
@@ -25,7 +27,7 @@ class OrderModel {
   final String status;
   final String orderNumber;
   final String location;
-  final String total;
+  final double total;
   final Duration remaining;
   final List<OrderLineItem> items;
   final OrderSummary? summary;
@@ -47,7 +49,8 @@ class OrderModel {
 /// A single product line within an order, as shown on the details screen.
 ///
 /// When [oldPrice] is set the item is discounted: [price] is the (red) current
-/// price and [oldPrice] the struck-through original.
+/// price and [oldPrice] the struck-through original. Both are plain SAR
+/// amounts — see [OrderModel.total] on why formatting isn't baked in here.
 class OrderLineItem {
   const OrderLineItem({
     required this.name,
@@ -55,18 +58,17 @@ class OrderLineItem {
     this.quantity = 1,
     required this.price,
     this.oldPrice,
-    this.isAvailable = false,
   });
 
   final String name;
   final List<String> specs;
   final int quantity;
-  final String price;
-  final String? oldPrice;
-  final bool isAvailable;
+  final double price;
+  final double? oldPrice;
 }
 
-/// The cost breakdown shown in the "Order Summary" card.
+/// The cost breakdown shown in the "Order Summary" card. Plain SAR amounts —
+/// see [OrderModel.total] on why formatting isn't baked in here.
 class OrderSummary {
   const OrderSummary({
     required this.subtotal,
@@ -75,8 +77,8 @@ class OrderSummary {
     required this.total,
   });
 
-  final String subtotal;
-  final String delivery;
-  final String vat;
-  final String total;
+  final double subtotal;
+  final double delivery;
+  final double vat;
+  final double total;
 }

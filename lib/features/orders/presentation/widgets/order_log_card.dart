@@ -8,8 +8,9 @@ import 'order_model.dart';
 
 /// Section: an order-history (log) card.
 ///
-/// The shared order info — flagged with a "Completed" badge — above the details
-/// button. Completed orders carry no further actions.
+/// The shared order info — flagged with a status badge (Completed / Rejected
+/// / Cancelled) — above the details button. History entries carry no further
+/// actions regardless of which outcome they show.
 class OrderLogCard extends StatelessWidget {
   const OrderLogCard({super.key, required this.order, this.onDetails});
 
@@ -22,7 +23,10 @@ class OrderLogCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          OrderInfoSection(order: order, trailing: const CompletedBadge()),
+          OrderInfoSection(
+            order: order,
+            trailing: OrderHistoryBadge(status: order.status),
+          ),
           const Gap(16),
           OrderDetailsButton(onTap: onDetails),
         ],

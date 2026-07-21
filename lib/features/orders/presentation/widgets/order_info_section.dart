@@ -89,16 +89,34 @@ class _DetailLine extends StatelessWidget {
   }
 }
 
-/// Green "Completed" pill shown on order-history cards.
-class CompletedBadge extends StatelessWidget {
-  const CompletedBadge({super.key});
+/// Status pill shown on an order-history card: green "Completed" for a
+/// delivered/on_the_way order, red "Rejected"/"Cancelled" for the dead-end
+/// outcomes — a rejected or customer-cancelled order is not a success and
+/// must not be badged the same as one that actually reached the customer.
+class OrderHistoryBadge extends StatelessWidget {
+  const OrderHistoryBadge({super.key, required this.status});
+
+  /// The backend's raw order status (see [OrderModel.status]).
+  final String status;
+
+  bool get _isDeadEnd => status == 'rejected' || status == 'cancelled';
 
   @override
   Widget build(BuildContext context) {
+    final Color dotColor = _isDeadEnd ? AppColors.error : AppColors.primaryGreen;
+    final Color background = _isDeadEnd
+        ? AppColors.errorLight
+        : AppColors.surfaceGreenLight;
+    final String label = switch (status) {
+      'rejected' => context.translate.orderStatusRejected,
+      'cancelled' => context.translate.orderStatusCancelled,
+      _ => context.translate.orderStatusCompleted,
+    };
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
-        color: AppColors.surfaceGreenLight,
+        color: background,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Row(
@@ -107,17 +125,14 @@ class CompletedBadge extends StatelessWidget {
           Container(
             width: 7,
             height: 7,
-            decoration: const BoxDecoration(
-              color: AppColors.primaryGreen,
-              shape: BoxShape.circle,
-            ),
+            decoration: BoxDecoration(color: dotColor, shape: BoxShape.circle),
           ),
           const Gap(6),
           CommonText(
-            context.translate.orderStatusCompleted,
+            label,
             fontSize: 13,
             weight: FontWeight.w600,
-            color: AppColors.primaryGreen,
+            color: dotColor,
           ),
         ],
       ),

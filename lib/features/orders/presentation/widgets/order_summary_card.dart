@@ -59,7 +59,7 @@ class _SummaryRow extends StatelessWidget {
   });
 
   final String label;
-  final String amount;
+  final double amount;
   final bool isTotal;
 
   @override

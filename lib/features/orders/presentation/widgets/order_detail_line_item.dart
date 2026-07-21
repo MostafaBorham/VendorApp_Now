@@ -1,30 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
+import 'package:intl/intl.dart';
 import 'package:nowdelivery_vendor_app/core/assets/app_icons.dart';
 import 'package:nowdelivery_vendor_app/core/extentions.dart';
 import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/common_text.dart';
-import 'package:nowdelivery_vendor_app/features/products/presentation/widgets/availability_toggle.dart';
 
 import 'order_model.dart';
 import 'riyal_price.dart';
 
 /// Section: a single product line on the order-details screen.
 ///
-/// Shows the product image placeholder, name, spec lines, the quantity/price
-/// row and the availability toggle. Availability is owned by the parent screen
-/// and surfaced through [isAvailable] / [onAvailabilityChanged].
+/// Shows the product image placeholder, name, spec lines and the
+/// quantity/price row.
 class OrderDetailLineItem extends StatelessWidget {
-  const OrderDetailLineItem({
-    super.key,
-    required this.item,
-    required this.isAvailable,
-    required this.onAvailabilityChanged,
-  });
+  const OrderDetailLineItem({super.key, required this.item});
 
   final OrderLineItem item;
-  final bool? isAvailable;
-  final ValueChanged<bool>? onAvailabilityChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -70,12 +62,6 @@ class OrderDetailLineItem extends StatelessWidget {
                   _Price(item: item, discounted: discounted),
                 ],
               ),
-              if (isAvailable != null) const Gap(14),
-              if (isAvailable != null)
-                AvailabilityToggle(
-                  isAvailable: isAvailable!,
-                  onChanged: onAvailabilityChanged!,
-                ),
             ],
           ),
         ),
@@ -91,6 +77,8 @@ class _Price extends StatelessWidget {
 
   final OrderLineItem item;
   final bool discounted;
+
+  static final NumberFormat _oldPriceFormat = NumberFormat('#,##0.##');
 
   @override
   Widget build(BuildContext context) {
@@ -108,7 +96,7 @@ class _Price extends StatelessWidget {
         ),
         const Gap(8),
         Text(
-          item.oldPrice!,
+          _oldPriceFormat.format(item.oldPrice!),
           style: const TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.w500,

@@ -22,6 +22,7 @@ class NewOrderCard extends StatelessWidget {
     this.onApprove,
     this.onReject,
     this.onDetails,
+    this.onExpired,
     this.isProcessing = false,
   });
 
@@ -29,6 +30,10 @@ class NewOrderCard extends StatelessWidget {
   final VoidCallback? onApprove;
   final VoidCallback? onReject;
   final VoidCallback? onDetails;
+
+  /// Fired once the order's response countdown reaches zero. See
+  /// [OrderCountdown.onExpired].
+  final VoidCallback? onExpired;
 
   /// True while this order's approve/reject request is in flight — disables
   /// both actions so a second tap can't fire an overlapping request for the
@@ -41,7 +46,7 @@ class NewOrderCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          OrderCountdown(duration: order.remaining),
+          OrderCountdown(duration: order.remaining, onExpired: onExpired),
           const Gap(16),
           const Divider(height: 1, thickness: 1, color: AppColors.neutral200),
           const Gap(16),

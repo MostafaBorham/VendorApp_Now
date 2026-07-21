@@ -4,29 +4,23 @@ import 'package:nowdelivery_vendor_app/core/extentions.dart';
 import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/common_text.dart';
 
-/// Reusable "Customer Comment" + "Order Tracking" block.
+/// The order-tracking timeline shown on the order-details screen for an
+/// order that has left `pending` (accepted, preparing, ready, on the way,
+/// delivered, or a dead end like rejected/cancelled) — a brand-new pending
+/// order has no history yet, so it has nothing to show here.
 ///
-/// The two sections are exposed individually ([CustomerCommentSection],
-/// [OrderTrackingSection]) and as a combined convenience widget
-/// ([OrderActivitySection]) so a screen can show either or both. All content is
-/// data-driven via [CustomerComment] / [OrderTrackingStep], so the same widgets
-/// serve every order state.
+/// Data-driven via [OrderTrackingStep], fed from the backend's
+/// `GET /vendor/orders/{id}/timeline` (see `OrderTimelineRepository`).
 ///
 /// Example:
 /// ```dart
-/// OrderActivitySection(
-///   comment: CustomerComment(
-///     name: 'Dunya Khaled',
-///     date: '25/5/2023',
-///     rating: 4,
-///     comment: 'Honestly, the device is amazing...',
-///   ),
+/// OrderTrackingSection(
 ///   steps: [
 ///     OrderTrackingStep(
-///       title: 'Step Name',
-///       description: 'Description',
+///       title: 'Accepted',
+///       description: '12:04 PM',
 ///       status: StepStatus.completed,
-///       icon: Icons.calendar_today_outlined,
+///       icon: Icons.check_circle_outline,
 ///     ),
 ///     // ...
 ///   ],
@@ -55,148 +49,6 @@ class OrderTrackingStep {
 
   /// Box/icon colour for reached steps; pending steps are always muted.
   final Color accentColor;
-}
-
-/// A customer's review of an order.
-class CustomerComment {
-  const CustomerComment({
-    required this.name,
-    required this.date,
-    required this.rating,
-    required this.comment,
-    this.avatarAsset,
-  });
-
-  final String name;
-  final String date;
-  final double rating;
-  final String comment;
-
-  /// Optional avatar image asset; a placeholder is shown when null.
-  final String? avatarAsset;
-}
-
-/// Combined block: the customer comment above the order-tracking timeline.
-/// Either part is omitted when its data is absent.
-class OrderActivitySection extends StatelessWidget {
-  const OrderActivitySection({super.key, this.comment, this.steps = const []});
-
-  final CustomerComment? comment;
-  final List<OrderTrackingStep> steps;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        if (comment != null) CustomerCommentSection(comment: comment!),
-        if (comment != null && steps.isNotEmpty) const Gap(24),
-        if (steps.isNotEmpty) OrderTrackingSection(steps: steps),
-      ],
-    );
-  }
-}
-
-/// Section: a single customer review — header, star rating and the comment.
-class CustomerCommentSection extends StatelessWidget {
-  const CustomerCommentSection({
-    super.key,
-    required this.comment,
-    this.title,
-    this.maxLines = 3,
-  });
-
-  final CustomerComment comment;
-
-  /// When null, falls back to the localized "Customer Comment" title.
-  final String? title;
-  final int maxLines;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        CommonText(
-          title ?? context.translate.orderCustomerComment,
-          fontSize: 20,
-          weight: FontWeight.w600,
-          color: AppColors.neutral1200,
-        ),
-        const Gap(16),
-        Row(
-          children: [
-            _CommentAvatar(asset: comment.avatarAsset),
-            const Gap(10),
-            Expanded(
-              child: CommonText(
-                comment.name,
-                fontSize: 15,
-                weight: FontWeight.w700,
-                color: AppColors.neutral1200,
-                maxlines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-            const Gap(8),
-            CommonText(
-              comment.date,
-              fontSize: 13,
-              weight: FontWeight.w400,
-              color: AppColors.neutral400,
-            ),
-          ],
-        ),
-        const Gap(10),
-        StarRating(rating: comment.rating),
-        const Gap(12),
-        CommonText(
-          comment.comment,
-          fontSize: 15,
-          weight: FontWeight.w500,
-          color: AppColors.neutral1200,
-          maxlines: maxLines,
-          overflow: TextOverflow.ellipsis,
-        ),
-      ],
-    );
-  }
-}
-
-/// A row of filled/empty stars representing a rating out of [maxStars].
-class StarRating extends StatelessWidget {
-  const StarRating({
-    super.key,
-    required this.rating,
-    this.maxStars = 5,
-    this.size = 18,
-    this.filledColor = AppColors.warning,
-    this.emptyColor = AppColors.neutral300,
-  });
-
-  final double rating;
-  final int maxStars;
-  final double size;
-  final Color filledColor;
-  final Color emptyColor;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        for (int i = 0; i < maxStars; i++)
-          Padding(
-            padding: const EdgeInsetsDirectional.only(end: 2),
-            child: Icon(
-              Icons.star,
-              size: size,
-              color: i < rating ? filledColor : emptyColor,
-            ),
-          ),
-      ],
-    );
-  }
 }
 
 /// Section: the vertical order-tracking timeline.
@@ -408,33 +260,6 @@ class _StepIconBox extends StatelessWidget {
         border: Border.all(color: color, width: 1.5),
       ),
       child: Icon(icon, size: 22, color: color),
-    );
-  }
-}
-
-/// Circular customer avatar; renders a placeholder when no asset is supplied.
-class _CommentAvatar extends StatelessWidget {
-  const _CommentAvatar({this.asset});
-
-  final String? asset;
-
-  @override
-  Widget build(BuildContext context) {
-    const double size = 36;
-    if (asset == null) {
-      return Container(
-        width: size,
-        height: size,
-        alignment: Alignment.center,
-        decoration: const BoxDecoration(
-          color: AppColors.neutral200,
-          shape: BoxShape.circle,
-        ),
-        child: const Icon(Icons.person, size: 20, color: AppColors.neutral500),
-      );
-    }
-    return ClipOval(
-      child: Image.asset(asset!, width: size, height: size, fit: BoxFit.cover),
     );
   }
 }

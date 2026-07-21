@@ -1,13 +1,12 @@
-import 'package:intl/intl.dart';
-
 import '../../presentation/widgets/order_model.dart';
 import '../models/vendor_order.dart';
 
 /// Maps a fetched [VendorOrder] into the [OrderModel] the existing Orders
 /// widgets already render — no widget needs to change shape to consume it.
+///
+/// Amounts are passed through as plain numbers — [RiyalPrice] formats them at
+/// render time, so nothing here needs to know or care about display format.
 class VendorOrderMapper {
-  static final NumberFormat _amount = NumberFormat('#,##0.##');
-
   static OrderModel toOrderModel(VendorOrder order) {
     final respondByAt = order.respondByAt;
 
@@ -16,7 +15,7 @@ class VendorOrderMapper {
       status: order.status,
       orderNumber: '#${order.orderNumber}',
       location: order.deliveryAddress ?? '',
-      total: _amount.format(order.totalAmount),
+      total: order.totalAmount,
       // Negative when the deadline already passed by fetch time —
       // OrderCountdown starts directly in its expired/overtime state then.
       remaining: respondByAt != null
@@ -27,15 +26,15 @@ class VendorOrderMapper {
             (item) => OrderLineItem(
               name: item.productName,
               quantity: item.quantity,
-              price: _amount.format(item.totalPrice),
+              price: item.totalPrice,
             ),
           )
           .toList(),
       summary: OrderSummary(
-        subtotal: _amount.format(order.subtotal),
-        delivery: _amount.format(order.deliveryFee),
-        vat: _amount.format(order.taxAmount),
-        total: _amount.format(order.totalAmount),
+        subtotal: order.subtotal,
+        delivery: order.deliveryFee,
+        vat: order.taxAmount,
+        total: order.totalAmount,
       ),
     );
   }

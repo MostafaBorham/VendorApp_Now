@@ -13,9 +13,16 @@ import 'package:nowdelivery_vendor_app/core/widgets/common_text.dart';
 /// reaches zero the boxes turn red and start counting up instead, tracking
 /// how far over the response deadline the vendor now is.
 class OrderCountdown extends StatefulWidget {
-  const OrderCountdown({super.key, required this.duration});
+  const OrderCountdown({super.key, required this.duration, this.onExpired});
 
   final Duration duration;
+
+  /// Fired exactly once, the instant this order's response deadline is
+  /// reached — including immediately, if [duration] was already negative
+  /// when this widget was built. Lets a parent silently re-check whether the
+  /// backend has since auto-rejected the order, without the vendor having to
+  /// pull-to-refresh to find out.
+  final VoidCallback? onExpired;
 
   @override
   State<OrderCountdown> createState() => _OrderCountdownState();
@@ -47,6 +54,13 @@ class _OrderCountdownState extends State<OrderCountdown> {
     _remaining = _isExpired ? Duration.zero : widget.duration;
     _overtime = _isExpired ? -widget.duration : Duration.zero;
     _timer = Timer.periodic(const Duration(seconds: 1), _tick);
+
+    if (_isExpired) {
+      // Already overdue at fetch time — notify straight away rather than
+      // waiting for a tick that will never come (the timer only fires
+      // on transitions, and there is none to make here).
+      _notifyExpired();
+    }
   }
 
   void _tick(Timer timer) {
@@ -60,9 +74,19 @@ class _OrderCountdownState extends State<OrderCountdown> {
         // that tick's elapsed second would never be counted.
         _isExpired = true;
         _remaining = Duration.zero;
+        _notifyExpired();
       } else {
         _remaining -= const Duration(seconds: 1);
       }
+    });
+  }
+
+  void _notifyExpired() {
+    // Defer past the current build/setState — onExpired may trigger a
+    // parent rebuild (e.g. removing this card), which must not happen while
+    // this widget's own frame is still building.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) widget.onExpired?.call();
     });
   }
 

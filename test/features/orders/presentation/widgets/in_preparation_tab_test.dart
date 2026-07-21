@@ -68,6 +68,14 @@ Widget _buildTestable(FakeVendorOrdersRepository repository) {
   );
 }
 
+/// The order number is rendered via a raw `RichText` (label + value spans),
+/// not a `Text` widget, so `find.text` never matches it.
+Finder _orderNumberShowing(String substring) {
+  return find.byWidgetPredicate(
+    (widget) => widget is RichText && widget.text.toPlainText().contains(substring),
+  );
+}
+
 void main() {
   testWidgets(
     'marking an order ready flips its card locally without refetching the list',
@@ -144,4 +152,65 @@ void main() {
       expect(find.text('Something went wrong. Please try again.'), findsOneWidget);
     },
   );
+
+  group('background polling (stopgap for the missing push channel)', () {
+    testWidgets(
+      'an order newly accepted elsewhere appears without any user action',
+      (tester) async {
+        final repository = FakeVendorOrdersRepository()..ordersToReturn = [_order('order-1')];
+
+        await tester.pumpWidget(_buildTestable(repository));
+        await tester.pumpAndSettle();
+        expect(_orderNumberShowing('#order-2'), findsNothing);
+
+        repository.ordersToReturn = [_order('order-1'), _order('order-2')];
+        await tester.pump(const Duration(seconds: 20));
+        await tester.pumpAndSettle();
+
+        expect(_orderNumberShowing('#order-1'), findsOneWidget);
+        expect(_orderNumberShowing('#order-2'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'an order a driver has since picked up is dropped without disturbing the rest',
+      (tester) async {
+        final repository = FakeVendorOrdersRepository()
+          ..ordersToReturn = [_order('order-1'), _order('order-2')];
+
+        await tester.pumpWidget(_buildTestable(repository));
+        await tester.pumpAndSettle();
+
+        // order-1 moved on to on_the_way — no longer "in progress".
+        repository.ordersToReturn = [_order('order-2')];
+        await tester.pump(const Duration(seconds: 20));
+        await tester.pumpAndSettle();
+
+        expect(_orderNumberShowing('#order-1'), findsNothing);
+        expect(_orderNumberShowing('#order-2'), findsOneWidget);
+      },
+    );
+
+    testWidgets('never removes a card whose mark-ready is still in flight', (
+      tester,
+    ) async {
+      final repository = FakeVendorOrdersRepository()
+        ..ordersToReturn = [_order('order-1')]
+        ..markReadyGate = Completer<void>();
+
+      await tester.pumpWidget(_buildTestable(repository));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Ready For Delivery'));
+      await tester.pump();
+
+      repository.ordersToReturn = [];
+      await tester.pump(const Duration(seconds: 20));
+
+      expect(_orderNumberShowing('#order-1'), findsOneWidget);
+
+      repository.markReadyGate!.complete();
+      await tester.pumpAndSettle();
+    });
+  });
 }

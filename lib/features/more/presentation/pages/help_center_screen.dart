@@ -3,9 +3,9 @@ import 'package:nowdelivery_vendor_app/core/extentions.dart';
 import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/common_appbar_with_back.dart';
 
-import 'components/help_hero_card.dart';
-import 'components/help_list_tile.dart';
-import 'components/legal_content.dart';
+import 'package:nowdelivery_vendor_app/features/more/presentation/widgets/help/help_hero_card.dart';
+import 'package:nowdelivery_vendor_app/features/more/presentation/widgets/help/help_list_tile.dart';
+import 'package:nowdelivery_vendor_app/features/more/presentation/widgets/help/legal_content.dart';
 import 'legal_document_screen.dart';
 import 'support_tickets_screen.dart';
 

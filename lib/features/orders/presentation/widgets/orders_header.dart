@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 import 'package:nowdelivery_vendor_app/core/assets/app_icons.dart';
@@ -99,10 +100,14 @@ class _AvatarPlaceholder extends StatelessWidget {
       ),
       child: url == null || url.isEmpty
           ? const Icon(Icons.person, size: 28, color: AppColors.neutral100)
-          : Image.network(
-              url,
+          : CachedNetworkImage(
+              imageUrl: url,
+              cacheKey: url,
               fit: BoxFit.cover,
-              errorBuilder: (_, _, _) =>
+              fadeInDuration: const Duration(milliseconds: 150),
+              placeholder: (_, _) =>
+                  const Icon(Icons.person, size: 28, color: AppColors.neutral100),
+              errorWidget: (_, _, _) =>
                   const Icon(Icons.person, size: 28, color: AppColors.neutral100),
             ),
     );

@@ -160,6 +160,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get orderActionErrorMessage => 'حدث خطأ ما. يرجى المحاولة مرة أخرى.';
 
   @override
+  String get orderActionErrorMessageNetwork =>
+      'لا يوجد اتصال بالإنترنت. يرجى التحقق من الشبكة والمحاولة مرة أخرى.';
+
+  @override
   String get orderApproval => 'الموافقة';
 
   @override
@@ -199,6 +203,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get orderRejection => 'الرفض';
 
   @override
+  String get orderStatusCancelled => 'ملغي';
+
+  @override
   String get orderStatusCompleted => 'مكتمل';
 
   @override
@@ -230,6 +237,30 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get orderTracking => 'متابعة الطلب';
+
+  @override
+  String get orderTimelineStatusPending => 'تم إنشاء الطلب';
+
+  @override
+  String get orderTimelineStatusAccepted => 'تم القبول';
+
+  @override
+  String get orderTimelineStatusPreparing => 'قيد التحضير';
+
+  @override
+  String get orderTimelineStatusReady => 'جاهز للاستلام';
+
+  @override
+  String get orderTimelineStatusOnTheWay => 'في الطريق للتوصيل';
+
+  @override
+  String get orderTimelineStatusDelivered => 'تم التوصيل';
+
+  @override
+  String get orderTimelineStatusRejected => 'مرفوض';
+
+  @override
+  String get orderTimelineStatusCancelled => 'ملغي';
 
   @override
   String get orderWaitingCourier => 'بانتظار وصول المندوب...';

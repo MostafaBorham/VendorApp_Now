@@ -4,8 +4,8 @@ import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/common_appbar_with_back.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/primary_action_button.dart';
 
-import 'components/support_ticket_card.dart';
-import 'components/support_ticket_model.dart';
+import 'package:nowdelivery_vendor_app/features/more/presentation/widgets/help/support_ticket_card.dart';
+import 'package:nowdelivery_vendor_app/features/more/presentation/widgets/help/support_ticket_model.dart';
 import 'ticket_chat_screen.dart';
 
 /// Lists the vendor's support tickets and offers a "Create New Ticket" action.
