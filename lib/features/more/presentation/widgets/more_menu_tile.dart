@@ -39,24 +39,24 @@ class MoreMenuTile extends StatelessWidget {
           children: [
             // Leading icon placeholder — rendered as-is, not redesigned.
             SvgPicture.asset(iconAsset, width: 48, height: 48),
-            const Gap(16),
+            const Gap(12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   CommonText(
                     title,
-                    fontSize: 18,
+                    fontSize: 16,
                     weight: FontWeight.w700,
                     color: isDestructive
                         ? AppColors.danger
                         : AppColors.neutral1200,
                   ),
-                  const Gap(6),
+                  const Gap(4),
                   CommonText(
                     subtitle,
-                    fontSize: 13,
-                    weight: FontWeight.w400,
+                    fontSize: 10,
+                    weight: FontWeight.w500,
                     color: AppColors.neutral400,
                     maxlines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -65,15 +65,15 @@ class MoreMenuTile extends StatelessWidget {
               ),
             ),
             if (trailingValue != null) ...[
-              const Gap(8),
+              const Gap(12),
               CommonText(
                 trailingValue!,
-                fontSize: 16,
+                fontSize: 14,
                 weight: FontWeight.w400,
-                color: AppColors.neutral1000,
+                color: AppColors.neutral1200,
               ),
             ],
-            const Gap(8),
+            const Gap(12),
             SvgPicture.asset(AppSvgIcons.arrowRightIcon, width: 16, height: 16),
           ],
         ),

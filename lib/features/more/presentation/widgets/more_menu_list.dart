@@ -6,6 +6,9 @@ import 'package:nowdelivery_vendor_app/core/l10n/local.dart';
 import 'package:nowdelivery_vendor_app/core/route/app_routes.dart';
 import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
 import 'package:nowdelivery_vendor_app/features/auth/data/repositories/vendor_auth_repository.dart';
+import 'package:nowdelivery_vendor_app/features/help_center/data/models/legal_document_content.dart';
+import 'package:nowdelivery_vendor_app/features/help_center/presentation/pages/legal_document_screen.dart';
+import 'package:nowdelivery_vendor_app/features/supportTickets/presentation/pages/support_tickets_screen.dart';
 
 import 'language_bottom_sheet.dart';
 import 'more_menu_tile.dart';
@@ -35,11 +38,40 @@ class MoreMenuList extends ConsumerWidget {
             Navigator.of(context).pushNamed(AppRoutes.suggestionsScreen),
       ),
       MoreMenuTile(
-        iconAsset: AppSvgIcons.helpIcon,
-        title: context.translate.helpCenterTitle,
-        subtitle: context.translate.moreHelpCenterSubtitle,
-        onTap: () =>
-            Navigator.of(context).pushNamed(AppRoutes.helpCenterScreen),
+        iconAsset: AppSvgIcons.privacyIcon,
+        title: context.translate.privacyPolicyTitle,
+        subtitle: context.translate.privacyPolicyDesc,
+        onTap: () => _push(
+          context,
+          LegalDocumentScreen(
+            title: context.translate.privacyPolicyTitle,
+            kind: LegalDocumentKind.privacy,
+          ),
+        ),
+      ),
+      MoreMenuTile(
+        iconAsset: AppSvgIcons.termsIcon,
+        title: context.translate.termsConditionsTitle,
+        subtitle: context.translate.termsConditionsDesc,
+        onTap: () => _push(
+          context,
+          LegalDocumentScreen(
+            title: context.translate.termsConditionsTitle,
+            kind: LegalDocumentKind.terms,
+          ),
+        ),
+      ),
+      MoreMenuTile(
+        iconAsset: AppSvgIcons.faqIcon,
+        title: context.translate.faqTitle,
+        subtitle: context.translate.faqSubtitle,
+        onTap: () {},
+      ),
+      MoreMenuTile(
+        iconAsset: AppSvgIcons.supportTicketIcon,
+        title: context.translate.helpSupportTicketsTitle,
+        subtitle: context.translate.helpSupportTicketsDesc,
+        onTap: () => _push(context, const SupportTicketsScreen()),
       ),
       MoreMenuTile(
         iconAsset: AppSvgIcons.languageIcon,
@@ -79,6 +111,10 @@ class MoreMenuList extends ConsumerWidget {
         ],
       ),
     );
+  }
+
+  void _push(BuildContext context, Widget screen) {
+    Navigator.of(context).push(MaterialPageRoute(builder: (_) => screen));
   }
 
   Future<void> _handleLogout(BuildContext context) async {

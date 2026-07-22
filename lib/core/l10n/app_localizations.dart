@@ -227,7 +227,7 @@ abstract class AppLocalizations {
   /// No description provided for @helpSupportTicketsDesc.
   ///
   /// In ar, this message translates to:
-  /// **'محادثة يفتحها المستخدم  التاجر مع الإدارة لحل مشكلة أو تقديم شكوى داخل التطبيق'**
+  /// **'تابع شكاويك واستفساراتك مع فريق الدعم'**
   String get helpSupportTicketsDesc;
 
   /// No description provided for @helpSupportTicketsTitle.
@@ -235,6 +235,18 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تذكرة الدعم الفني'**
   String get helpSupportTicketsTitle;
+
+  /// No description provided for @faqTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأسئلة الشائعة'**
+  String get faqTitle;
+
+  /// No description provided for @faqSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعرف علي كل ما يخص ناو دليفري'**
+  String get faqSubtitle;
 
   /// No description provided for @supportTicketsLoadFailed.
   ///
@@ -713,7 +725,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyPolicyDesc.
   ///
   /// In ar, this message translates to:
-  /// **'خصوصية المعلومات التي نجمعها وسبب جمعها'**
+  /// **'كيف نحمي ونعالج بياناتك الشخصية'**
   String get privacyPolicyDesc;
 
   /// No description provided for @privacyPolicyTitle.
@@ -965,7 +977,7 @@ abstract class AppLocalizations {
   /// No description provided for @termsConditionsDesc.
   ///
   /// In ar, this message translates to:
-  /// **'حماية حقوق الأطراف وتوفير إطار قانوني'**
+  /// **'قواعد وضوابط استخدام تطبيق NOW'**
   String get termsConditionsDesc;
 
   /// No description provided for @termsConditionsTitle.

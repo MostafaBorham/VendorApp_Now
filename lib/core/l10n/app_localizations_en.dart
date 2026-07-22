@@ -78,10 +78,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpSupportTicketsDesc =>
-      'A Chat Opened By The User To Report A Problem From The Support Team';
+      'Follow up on your complaints and inquiries with the support team';
 
   @override
   String get helpSupportTicketsTitle => 'Support Tickets';
+
+  @override
+  String get faqTitle => 'FAQ';
+
+  @override
+  String get faqSubtitle => 'Learn everything about NOW Delivery';
 
   @override
   String get supportTicketsLoadFailed =>
@@ -343,7 +349,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacyPolicyDesc =>
-      'The Privacy Of The Information We Collect And The Reasons For Collecting It';
+      'How we protect and process your personal data';
 
   @override
   String get privacyPolicyTitle => 'Privacy Policy';
@@ -483,8 +489,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get suggestionsTitle => 'Suggestions & Complaints';
 
   @override
-  String get termsConditionsDesc =>
-      'Protecting The Rights Of Parties And Providing A Legal Framework';
+  String get termsConditionsDesc => 'Rules and terms for using the NOW app';
 
   @override
   String get termsConditionsTitle => 'Terms & Conditions';

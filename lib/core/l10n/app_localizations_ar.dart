@@ -77,11 +77,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get helpHeroTitle => 'كيف يمكننا المساعدة؟';
 
   @override
-  String get helpSupportTicketsDesc =>
-      'محادثة يفتحها المستخدم  التاجر مع الإدارة لحل مشكلة أو تقديم شكوى داخل التطبيق';
+  String get helpSupportTicketsDesc => 'تابع شكاويك واستفساراتك مع فريق الدعم';
 
   @override
   String get helpSupportTicketsTitle => 'تذكرة الدعم الفني';
+
+  @override
+  String get faqTitle => 'الأسئلة الشائعة';
+
+  @override
+  String get faqSubtitle => 'تعرف علي كل ما يخص ناو دليفري';
 
   @override
   String get supportTicketsLoadFailed =>
@@ -339,7 +344,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get passwordRuleNumber => 'تحتوي على رقم واحد على الأقل';
 
   @override
-  String get privacyPolicyDesc => 'خصوصية المعلومات التي نجمعها وسبب جمعها';
+  String get privacyPolicyDesc => 'كيف نحمي ونعالج بياناتك الشخصية';
 
   @override
   String get privacyPolicyTitle => 'سياسة الخصوصية';
@@ -477,7 +482,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get suggestionsTitle => 'المقترحات والشكاوى';
 
   @override
-  String get termsConditionsDesc => 'حماية حقوق الأطراف وتوفير إطار قانوني';
+  String get termsConditionsDesc => 'قواعد وضوابط استخدام تطبيق NOW';
 
   @override
   String get termsConditionsTitle => 'الشروط والأحكام';
