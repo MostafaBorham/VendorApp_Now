@@ -58,4 +58,15 @@ sealed class AppSvgIcons {
       '${_suggestionsPath}suggestions_complaints_focused.svg';
   static const String suggestionsFieldUnfocusedIcon =
       '${_suggestionsPath}suggestions_complaints_unfocused.svg';
+
+  // ── Help Center / support chat icons ─────────────────────────────────
+  /// Send button glyph on the ticket-chat composer.
+  static const String sendMessageIcon = '${basePath}send_msg.svg';
+
+  /// Generic person silhouette used for avatar placeholders.
+  static const String personIcon = '${basePath}person.svg';
+
+  /// Small green dot overlaid on an avatar to signal the support agent is
+  /// online.
+  static const String onlineIndicatorIcon = '${basePath}online_indicator.svg';
 }

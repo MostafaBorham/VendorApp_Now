@@ -1,6 +1,8 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'support_ticket_model.dart';
+
 /// Who sent a chat message.
 enum ChatSender {
   /// The vendor (the current user) — green bubble on the left.
@@ -18,14 +20,12 @@ class ChatMessage {
   final ChatSender sender;
 }
 
-/// Seed conversation shown when opening ticket #1202 (matches the mockup).
-const List<ChatMessage> _seedConversation = [
-  ChatMessage(
-    sender: ChatSender.me,
-    text:
-        'I Am The Owner Of "Partner Restaurant" And I Have A Problem With An '
-        'Order That I Am Currently Preparing.',
-  ),
+/// Canned support/vendor exchange appended after a known ticket's own
+/// opening message — placeholder content until this is wired to a real
+/// backend. There is a real, permissioned Support Tickets API for listing,
+/// creating and viewing tickets, but no vendor-facing reply endpoint yet, so
+/// even a wired-up chat couldn't send real replies today.
+const List<ChatMessage> _cannedFollowUp = [
   ChatMessage(
     sender: ChatSender.support,
     text:
@@ -48,11 +48,29 @@ const List<ChatMessage> _seedConversation = [
   ),
 ];
 
-/// Holds the live conversation for the open ticket. Sending a message appends
-/// a new vendor bubble. autoDispose so each visit starts from the seed.
+/// Builds the seed conversation for [ticket] — `null` means a brand-new
+/// ticket with no history yet, so it starts empty rather than reusing
+/// another ticket's canned exchange.
+List<ChatMessage> seedConversationFor(SupportTicket? ticket) {
+  if (ticket == null) return const [];
+  return [
+    ChatMessage(sender: ChatSender.me, text: ticket.preview),
+    ..._cannedFollowUp,
+  ];
+}
+
+/// Holds the live conversation for whichever ticket is currently open.
+/// [TicketChatScreen] scopes a fresh instance per visit (via a nested
+/// [ProviderScope] override seeded from [seedConversationFor]), so switching
+/// between tickets never mixes their messages up and each visit starts
+/// fresh from that ticket's own seed.
 class TicketChatNotifier extends Notifier<List<ChatMessage>> {
+  TicketChatNotifier([this._seed = const []]);
+
+  final List<ChatMessage> _seed;
+
   @override
-  List<ChatMessage> build() => _seedConversation;
+  List<ChatMessage> build() => _seed;
 
   void sendFromMe(String text) {
     final trimmed = text.trim();

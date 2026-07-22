@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
+import 'package:nowdelivery_vendor_app/core/assets/app_icons.dart';
 import 'package:nowdelivery_vendor_app/core/extentions.dart';
 import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/common_text.dart';
+import 'package:svg_flutter/svg.dart';
 
 import 'support_ticket_model.dart';
 
@@ -71,14 +73,19 @@ class _TicketAvatar extends StatelessWidget {
     return Container(
       width: 40,
       height: 40,
+      alignment: Alignment.center,
       decoration: const BoxDecoration(
         color: AppColors.neutral200,
         shape: BoxShape.circle,
       ),
-      child: const Icon(
-        Icons.person_outline,
-        size: 22,
-        color: AppColors.neutral500,
+      child: SvgPicture.asset(
+        AppSvgIcons.personIcon,
+        width: 22,
+        height: 22,
+        colorFilter: const ColorFilter.mode(
+          AppColors.neutral500,
+          BlendMode.srcIn,
+        ),
       ),
     );
   }

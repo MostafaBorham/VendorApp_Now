@@ -4,8 +4,8 @@ import 'package:nowdelivery_vendor_app/features/auth/presentation/pages/forgot_p
 import 'package:nowdelivery_vendor_app/features/auth/presentation/pages/login_screen.dart';
 import 'package:nowdelivery_vendor_app/features/auth/presentation/pages/verification_screen.dart';
 import 'package:nowdelivery_vendor_app/features/home/presentation/main_screen.dart';
-import 'package:nowdelivery_vendor_app/features/more/presentation/pages/help_center_screen.dart';
-import 'package:nowdelivery_vendor_app/features/more/presentation/pages/suggestions_screen.dart';
+import 'package:nowdelivery_vendor_app/features/help_center/presentation/pages/help_center_screen.dart';
+import 'package:nowdelivery_vendor_app/features/suggestions_complaints/presentation/pages/suggestions_screen.dart';
 import 'package:nowdelivery_vendor_app/features/splash/presentation/pages/splash_screen.dart';
 
 import 'app_routes.dart';

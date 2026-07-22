@@ -90,6 +90,24 @@ class AppLocalizationsAr extends AppLocalizations {
   String get languageTitle => 'اللغة';
 
   @override
+  String get legalContentEmptyMessage =>
+      'لم يتم نشر هذا المستند بعد. يرجى المحاولة لاحقًا.';
+
+  @override
+  String get legalContentEmptyTitle => 'لا يوجد محتوى بعد';
+
+  @override
+  String get legalContentLoadErrorMessage =>
+      'تعذر تحميل هذا المستند. يرجى التحقق من اتصالك والمحاولة مرة أخرى.';
+
+  @override
+  String get legalContentLoadErrorTitle => 'تعذر تحميل المستند';
+
+  @override
+  String get legalContentServerErrorMessage =>
+      'حدث خطأ من جانبنا. يرجى المحاولة مرة أخرى بعد قليل.';
+
+  @override
   String get loginButton => 'تسجيل الدخول';
 
   @override
@@ -138,7 +156,8 @@ class AppLocalizationsAr extends AppLocalizations {
       'سوف يتطلب منك تسجيل معلومات الدخول مرة أخري';
 
   @override
-  String get morePrivacySubtitle => 'سياسة الخصوصية - الشروط والأحكام';
+  String get moreHelpCenterSubtitle =>
+      'تذاكر الدعم، سياسة الخصوصية - الشروط والأحكام';
 
   @override
   String get moreProfileSubtitle => 'تعديل البيانات - الدخول وكلمة السر';

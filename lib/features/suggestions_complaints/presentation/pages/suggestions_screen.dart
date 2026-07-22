@@ -3,8 +3,8 @@ import 'package:nowdelivery_vendor_app/core/extentions.dart';
 import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/common_appbar_with_back.dart';
 
-import 'package:nowdelivery_vendor_app/features/more/presentation/widgets/suggestions/submit_proposal_button.dart';
-import 'package:nowdelivery_vendor_app/features/more/presentation/widgets/suggestions/suggestions_form.dart';
+import 'package:nowdelivery_vendor_app/features/suggestions_complaints/presentation/widgets/submit_proposal_button.dart';
+import 'package:nowdelivery_vendor_app/features/suggestions_complaints/presentation/widgets/suggestions_form.dart';
 
 /// Suggestions & Complaints screen: a form for the vendor to send feedback,
 /// with a pinned submit action that unlocks once every field is filled.

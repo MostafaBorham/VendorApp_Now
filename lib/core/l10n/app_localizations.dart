@@ -248,6 +248,36 @@ abstract class AppLocalizations {
   /// **'اللغة'**
   String get languageTitle;
 
+  /// No description provided for @legalContentEmptyMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يتم نشر هذا المستند بعد. يرجى المحاولة لاحقًا.'**
+  String get legalContentEmptyMessage;
+
+  /// No description provided for @legalContentEmptyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد محتوى بعد'**
+  String get legalContentEmptyTitle;
+
+  /// No description provided for @legalContentLoadErrorMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر تحميل هذا المستند. يرجى التحقق من اتصالك والمحاولة مرة أخرى.'**
+  String get legalContentLoadErrorMessage;
+
+  /// No description provided for @legalContentLoadErrorTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر تحميل المستند'**
+  String get legalContentLoadErrorTitle;
+
+  /// No description provided for @legalContentServerErrorMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'حدث خطأ من جانبنا. يرجى المحاولة مرة أخرى بعد قليل.'**
+  String get legalContentServerErrorMessage;
+
   /// No description provided for @loginButton.
   ///
   /// In ar, this message translates to:
@@ -332,11 +362,11 @@ abstract class AppLocalizations {
   /// **'سوف يتطلب منك تسجيل معلومات الدخول مرة أخري'**
   String get moreLogoutSubtitle;
 
-  /// No description provided for @morePrivacySubtitle.
+  /// No description provided for @moreHelpCenterSubtitle.
   ///
   /// In ar, this message translates to:
-  /// **'سياسة الخصوصية - الشروط والأحكام'**
-  String get morePrivacySubtitle;
+  /// **'تذاكر الدعم، سياسة الخصوصية - الشروط والأحكام'**
+  String get moreHelpCenterSubtitle;
 
   /// No description provided for @moreProfileSubtitle.
   ///

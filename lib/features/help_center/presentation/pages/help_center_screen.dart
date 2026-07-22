@@ -3,9 +3,9 @@ import 'package:nowdelivery_vendor_app/core/extentions.dart';
 import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/common_appbar_with_back.dart';
 
-import 'package:nowdelivery_vendor_app/features/more/presentation/widgets/help/help_hero_card.dart';
-import 'package:nowdelivery_vendor_app/features/more/presentation/widgets/help/help_list_tile.dart';
-import 'package:nowdelivery_vendor_app/features/more/presentation/widgets/help/legal_content.dart';
+import '../../data/models/legal_document_content.dart';
+import '../widgets/help_hero_card.dart';
+import '../widgets/help_list_tile.dart';
 import 'legal_document_screen.dart';
 import 'support_tickets_screen.dart';
 
@@ -51,7 +51,7 @@ class HelpCenterScreen extends StatelessWidget {
                       context,
                       LegalDocumentScreen(
                         title: context.translate.privacyPolicyTitle,
-                        sections: privacyPolicySections,
+                        kind: LegalDocumentKind.privacy,
                       ),
                     ),
                   ),
@@ -67,7 +67,7 @@ class HelpCenterScreen extends StatelessWidget {
                       context,
                       LegalDocumentScreen(
                         title: context.translate.termsConditionsTitle,
-                        sections: termsAndConditionsSections,
+                        kind: LegalDocumentKind.terms,
                       ),
                     ),
                   ),

@@ -6,7 +6,6 @@ import '../../features/auth/data/contracts/vendor_session_store.dart';
 class LocalStorageService implements VendorSessionStore {
   static const String _clientTokenKey = 'client_token';
   static const String _dashboardActorTypeKey = 'vendor_dashboard_actor_type';
-  static const String _termsAndConditionsApproval = 'termsAndConditions';
   static const String _deviceId = 'device_id';
   static const String _isMember = 'isMember';
   static const String _currentLocal = 'current_local';
@@ -43,25 +42,6 @@ class LocalStorageService implements VendorSessionStore {
   Future<bool> hasCachedCurrentLocal() async {
     final SharedPreferences pref = await SharedPreferences.getInstance();
     return pref.containsKey(_currentLocal);
-  }
-
-  Future<bool> hasCachedApprovalForTermsAndConditions() async {
-    final SharedPreferences pref = await SharedPreferences.getInstance();
-    return pref.containsKey(_termsAndConditionsApproval);
-  }
-
-  Future<void> storeTermsAndConditions(bool termsAndConditions) async {
-    try {
-      final SharedPreferences pref = await SharedPreferences.getInstance();
-      await pref.setBool(_termsAndConditionsApproval, termsAndConditions);
-    } on Exception {
-      rethrow;
-    }
-  }
-
-  Future<bool?> getTermsAndConditions() async {
-    final SharedPreferences pref = await SharedPreferences.getInstance();
-    return pref.getBool(_termsAndConditionsApproval);
   }
 
   Future<void> storeIsMember(bool isMember) async {

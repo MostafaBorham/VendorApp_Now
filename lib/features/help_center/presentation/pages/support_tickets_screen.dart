@@ -4,18 +4,20 @@ import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/common_appbar_with_back.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/primary_action_button.dart';
 
-import 'package:nowdelivery_vendor_app/features/more/presentation/widgets/help/support_ticket_card.dart';
-import 'package:nowdelivery_vendor_app/features/more/presentation/widgets/help/support_ticket_model.dart';
+import '../widgets/support_ticket_card.dart';
+import '../widgets/support_ticket_model.dart';
 import 'ticket_chat_screen.dart';
 
 /// Lists the vendor's support tickets and offers a "Create New Ticket" action.
 class SupportTicketsScreen extends StatelessWidget {
   const SupportTicketsScreen({super.key});
 
-  void _openTicket(BuildContext context, String title) {
-    Navigator.of(
-      context,
-    ).push(MaterialPageRoute(builder: (_) => TicketChatScreen(title: title)));
+  /// [ticket] is null for "Create New Ticket" — a brand-new conversation
+  /// with no history yet, as opposed to reopening an existing one.
+  void _openTicket(BuildContext context, SupportTicket? ticket) {
+    Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => TicketChatScreen(ticket: ticket)),
+    );
   }
 
   @override
@@ -34,10 +36,7 @@ class SupportTicketsScreen extends StatelessWidget {
           final ticket = supportTicketsSample[index];
           return SupportTicketCard(
             ticket: ticket,
-            onTap: () => _openTicket(
-              context,
-              context.translate.ticketNumber(ticket.number),
-            ),
+            onTap: () => _openTicket(context, ticket),
           );
         },
       ),
@@ -50,7 +49,7 @@ class SupportTicketsScreen extends StatelessWidget {
             height: 56,
             borderRadius: 12,
             fontWeight: FontWeight.w700,
-            onPressed: () => _openTicket(context, context.translate.ticketNew),
+            onPressed: () => _openTicket(context, null),
           ),
         ),
       ],

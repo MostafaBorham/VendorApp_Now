@@ -9,9 +9,6 @@ class StoreData {
     return _singleton!;
   }
 
-  Future<bool?> get termsAndConditions async =>
-      _termsAndConditions ??= await _getTermsAndConditions();
-
   Future<bool?> get isMember async => _isMember ??= await _getIsMember();
 
   Future<String?> get clientToken async =>
@@ -24,7 +21,6 @@ class StoreData {
 
   String? _clientToken;
 
-  bool? _termsAndConditions;
   bool? _isMember;
 
   String? _deviceId;
@@ -47,18 +43,10 @@ class StoreData {
     return await LocalStorageService().hasCachedCurrentLocal();
   }
 
-  Future<bool> hasCachedApprovalForTermsAndConditions() async {
-    return await LocalStorageService().hasCachedApprovalForTermsAndConditions();
-  }
-
   set setRunTimeClientToken(String clientToken) {
     if (clientToken.isNotEmpty) {
       _clientToken = clientToken;
     }
-  }
-
-  set setRunTimeTermsAndConditions(bool name) {
-    _termsAndConditions = name;
   }
 
   set setRunTimeIsPartnerValue(String deviceId) {
@@ -73,24 +61,9 @@ class StoreData {
 
   void resetRunTimeData() {
     _clientToken = null;
-    _termsAndConditions = null;
     _currentLocal = null;
     _deviceId = null;
     _isMember = null;
-  }
-
-  Future<bool?> _getTermsAndConditions() async {
-    return await LocalStorageService().getTermsAndConditions();
-  }
-
-  Future<void> storeTermsAndConditions(bool? termsAndConditions) async {
-    if (termsAndConditions != null) {
-      try {
-        await LocalStorageService().storeTermsAndConditions(termsAndConditions);
-      } on Exception {
-        rethrow;
-      }
-    }
   }
 
   Future<bool?> _getIsMember() async {

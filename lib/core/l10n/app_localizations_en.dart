@@ -90,6 +90,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get languageTitle => 'Language';
 
   @override
+  String get legalContentEmptyMessage =>
+      'This document hasn\'t been published yet. Please check back later.';
+
+  @override
+  String get legalContentEmptyTitle => 'Nothing Here Yet';
+
+  @override
+  String get legalContentLoadErrorMessage =>
+      'Unable to load this document. Please check your connection and try again.';
+
+  @override
+  String get legalContentLoadErrorTitle => 'Couldn\'t Load Document';
+
+  @override
+  String get legalContentServerErrorMessage =>
+      'Something went wrong on our end. Please try again shortly.';
+
+  @override
   String get loginButton => 'Log in';
 
   @override
@@ -140,7 +158,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'You Will Be Required To Enter Your Login Information Ag...';
 
   @override
-  String get morePrivacySubtitle => 'Privacy Policy - Terms And Conditions';
+  String get moreHelpCenterSubtitle =>
+      'Support Tickets, Privacy Policy - Terms And Conditions';
 
   @override
   String get moreProfileSubtitle => 'Edit Data - Login And Password';

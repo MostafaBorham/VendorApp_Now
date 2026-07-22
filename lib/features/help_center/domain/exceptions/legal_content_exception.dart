@@ -1,0 +1,48 @@
+/// Broad classification of why a [LegalContentException] was thrown, derived
+/// from its [LegalContentException.statusCode]. Lets the UI show a different
+/// message for "you're offline" versus "something went wrong on our end"
+/// instead of one generic error for every failure — mirrors
+/// `VendorOrdersFailureKind`.
+enum LegalContentFailureKind {
+  /// The request never reached the backend at all (offline, DNS, timeout) —
+  /// [LegalContentException.statusCode] is null.
+  network,
+
+  /// The backend itself failed (5xx).
+  server,
+
+  /// Any other non-success status, or a response that didn't parse into the
+  /// shape expected.
+  unknown,
+}
+
+/// Thrown when fetching the vendor app's Privacy Policy / Terms & Conditions
+/// content fails — either the request itself failed (network/timeout) or the
+/// backend didn't return a usable response.
+class LegalContentException implements Exception {
+  const LegalContentException([this.statusCode]) : isTransportFailure = false;
+
+  const LegalContentException.transportFailure()
+    : statusCode = null,
+      isTransportFailure = true;
+
+  /// The backend's HTTP status, when the exception came from a rejected
+  /// response rather than a transport failure. Null when the request never
+  /// got a response at all, or the response didn't parse into the expected
+  /// shape.
+  final int? statusCode;
+
+  final bool isTransportFailure;
+
+  LegalContentFailureKind get kind {
+    if (isTransportFailure) return LegalContentFailureKind.network;
+
+    final code = statusCode;
+    if (code == null) return LegalContentFailureKind.unknown;
+    if (code >= 500) return LegalContentFailureKind.server;
+    return LegalContentFailureKind.unknown;
+  }
+
+  bool get isNetworkFailure => kind == LegalContentFailureKind.network;
+  bool get isServerFailure => kind == LegalContentFailureKind.server;
+}

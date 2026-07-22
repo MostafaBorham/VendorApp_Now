@@ -37,7 +37,7 @@ class MoreMenuList extends ConsumerWidget {
       MoreMenuTile(
         iconAsset: AppSvgIcons.helpIcon,
         title: context.translate.helpCenterTitle,
-        subtitle: context.translate.morePrivacySubtitle,
+        subtitle: context.translate.moreHelpCenterSubtitle,
         onTap: () =>
             Navigator.of(context).pushNamed(AppRoutes.helpCenterScreen),
       ),

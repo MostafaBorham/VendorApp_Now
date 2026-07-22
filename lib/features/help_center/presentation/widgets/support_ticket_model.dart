@@ -6,7 +6,9 @@ class SupportTicket {
     this.unreadCount = 0,
   });
 
-  /// Ticket number without the leading "#", e.g. "1202".
+  /// Ticket number without the leading "#", e.g. "1202". Doubles as the
+  /// ticket's identity: [TicketChatScreen] and the underlying chat state key
+  /// off of it so each ticket keeps its own conversation.
   final String number;
 
   /// First line of the conversation, shown as a preview.

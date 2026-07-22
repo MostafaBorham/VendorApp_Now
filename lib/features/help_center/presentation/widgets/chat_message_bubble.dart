@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
+import 'package:nowdelivery_vendor_app/core/assets/app_icons.dart';
 import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/common_text.dart';
 import 'package:svg_flutter/svg.dart';
@@ -65,11 +66,11 @@ class _SupportAvatar extends StatelessWidget {
       child: Stack(
         clipBehavior: Clip.none,
         children: [
-          SvgPicture.asset("assets/icons/person.svg"),
+          SvgPicture.asset(AppSvgIcons.personIcon),
           Positioned(
             right: 0,
             bottom: 0,
-            child: SvgPicture.asset("assets/icons/online_indicator.svg"),
+            child: SvgPicture.asset(AppSvgIcons.onlineIndicatorIcon),
           ),
         ],
       ),
