@@ -172,7 +172,6 @@
   "suggestionsSubmitFailed": "Unable to submit your message. Please try again.",
   "suggestionsSubmitSuccess": "Your message has been submitted successfully.",
   "suggestionsInvalidSaudiMobile": "Please enter a valid Saudi mobile number starting with 05 and containing 10 digits.",
-  "suggestionsEmailRequired": "Please enter your email address.",
   "suggestionsTitle": "Suggestions & Complaints",
   "termsConditionsDesc": "Rules and terms for using the NOW app",
   "termsConditionsTitle": "Terms & Conditions",

@@ -7,7 +7,7 @@ import 'package:nowdelivery_vendor_app/core/widgets/common_appbar_with_back.dart
 import '../widgets/chat_input_bar.dart';
 import '../widgets/chat_message_list.dart';
 import '../widgets/ticket_chat_provider.dart';
-import '../../../suggestions_complaints/domain/models/support_ticket.dart';
+import '../../domain/models/support_ticket.dart';
 
 /// A support-ticket conversation: a scrollable message thread with a composer
 /// pinned to the bottom. Reuses the branded back-button header.

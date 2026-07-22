@@ -17,7 +17,8 @@ class SupportTicket {
     final description = json['description'];
     final title = json['title'];
 
-    final previewSource = (description is String && description.trim().isNotEmpty)
+    final previewSource =
+        (description is String && description.trim().isNotEmpty)
         ? description
         : (title is String ? title : '');
 
@@ -33,4 +34,3 @@ String _stripHtml(String value) {
   final stripped = value.replaceAll(RegExp(r'<[^>]*>'), ' ');
   return stripped.replaceAll(RegExp(r'\s+'), ' ').trim();
 }
-

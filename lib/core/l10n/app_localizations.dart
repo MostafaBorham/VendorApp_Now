@@ -962,12 +962,6 @@ abstract class AppLocalizations {
   /// **'يرجى إدخال رقم جوال سعودي صحيح يبدأ بـ 05 ويتكون من 10 أرقام.'**
   String get suggestionsInvalidSaudiMobile;
 
-  /// No description provided for @suggestionsEmailRequired.
-  ///
-  /// In ar, this message translates to:
-  /// **'يرجى إدخال البريد الإلكتروني.'**
-  String get suggestionsEmailRequired;
-
   /// No description provided for @suggestionsTitle.
   ///
   /// In ar, this message translates to:

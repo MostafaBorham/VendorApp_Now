@@ -31,7 +31,8 @@ sealed class AppSvgIcons {
   /// Leading icons for the More menu rows (each bakes in its own tinted
   /// circular background).
   static const String profileIcon = '${basePath}profile.svg';
-  static const String suggestionsIcon = '${basePath}suggestions.svg';
+  static const String suggestionsIcon =
+      '${basePath}Suggestions & complaints.svg';
   static const String helpIcon = '${basePath}help.svg';
   static const String privacyIcon = '${basePath}privacy.svg';
   static const String termsIcon = '${basePath}terms.svg';

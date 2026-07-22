@@ -1,15 +1,16 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/repositories/vendor_complaints_repository.dart';
+import '../../domain/constants/complaint_submission_type.dart';
 import '../widgets/suggestion_form_provider.dart';
 
-final vendorComplaintsRepositoryProvider = Provider<VendorComplaintsRepository>((
-  ref,
-) {
-      final repository = VendorComplaintsRepository();
-      ref.onDispose(repository.dispose);
-      return repository;
-    });
+final vendorComplaintsRepositoryProvider = Provider<VendorComplaintsRepository>(
+  (ref) {
+    final repository = VendorComplaintsRepository();
+    ref.onDispose(repository.dispose);
+    return repository;
+  },
+);
 
 class ComplaintSubmissionNotifier extends AsyncNotifier<void> {
   @override
@@ -25,7 +26,7 @@ class ComplaintSubmissionNotifier extends AsyncNotifier<void> {
             name: form.name,
             phone: form.mobile,
             email: form.email,
-            type: 'complaint',
+            type: vendorDefaultSubmissionType.apiValue,
             message: form.message,
           );
     });

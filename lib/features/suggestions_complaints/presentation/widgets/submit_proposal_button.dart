@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nowdelivery_vendor_app/core/extentions.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/primary_action_button.dart';
 
+import '../../domain/exceptions/vendor_complaints_exception.dart';
 import '../providers/complaint_submission_provider.dart';
 import 'suggestion_form_provider.dart';
 
@@ -44,17 +45,6 @@ class SubmitProposalButton extends ConsumerWidget {
           return;
         }
 
-        if (form.email.trim().isEmpty) {
-          ScaffoldMessenger.of(context)
-            ..hideCurrentSnackBar()
-            ..showSnackBar(
-              SnackBar(
-                content: Text(context.translate.suggestionsEmailRequired),
-              ),
-            );
-          return;
-        }
-
         if (!form.hasValidEmail) {
           ScaffoldMessenger.of(context)
             ..hideCurrentSnackBar()
@@ -68,13 +58,14 @@ class SubmitProposalButton extends ConsumerWidget {
 
         final result = ref.read(complaintSubmissionProvider);
         if (result.hasError) {
+          final error = result.error;
+          final message = error is VendorComplaintsException && error.hasMessage
+              ? error.message!
+              : context.translate.suggestionsSubmitFailed;
+
           ScaffoldMessenger.of(context)
             ..hideCurrentSnackBar()
-            ..showSnackBar(
-              SnackBar(
-                content: Text(context.translate.suggestionsSubmitFailed),
-              ),
-            );
+            ..showSnackBar(SnackBar(content: Text(message)));
           return;
         }
 

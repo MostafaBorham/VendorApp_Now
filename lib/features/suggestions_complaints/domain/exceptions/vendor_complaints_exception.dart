@@ -7,5 +7,5 @@ class VendorComplaintsException implements Exception {
   final int? statusCode;
 
   bool get isValidationFailure => statusCode == 422;
+  bool get hasMessage => message != null && message!.trim().isNotEmpty;
 }
-

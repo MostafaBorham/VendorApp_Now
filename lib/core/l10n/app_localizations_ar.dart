@@ -476,9 +476,6 @@ class AppLocalizationsAr extends AppLocalizations {
       'يرجى إدخال رقم جوال سعودي صحيح يبدأ بـ 05 ويتكون من 10 أرقام.';
 
   @override
-  String get suggestionsEmailRequired => 'يرجى إدخال البريد الإلكتروني.';
-
-  @override
   String get suggestionsTitle => 'المقترحات والشكاوى';
 
   @override

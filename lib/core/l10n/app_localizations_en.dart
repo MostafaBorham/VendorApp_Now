@@ -483,9 +483,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Please enter a valid Saudi mobile number starting with 05 and containing 10 digits.';
 
   @override
-  String get suggestionsEmailRequired => 'Please enter your email address.';
-
-  @override
   String get suggestionsTitle => 'Suggestions & Complaints';
 
   @override

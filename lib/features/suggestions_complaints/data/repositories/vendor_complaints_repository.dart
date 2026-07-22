@@ -18,10 +18,29 @@ class VendorComplaintsRepository {
   final VendorComplaintsRemoteDataSource _remote;
   final VendorSessionStore _localStorage;
 
+  String? _primaryErrorMessage(Map<String, dynamic> body) {
+    final errors = body['errors'];
+    if (errors is! Map) {
+      return body['message'] as String?;
+    }
+
+    for (final value in errors.values) {
+      if (value is List && value.isNotEmpty && value.first is String) {
+        return value.first as String;
+      }
+
+      if (value is String && value.trim().isNotEmpty) {
+        return value;
+      }
+    }
+
+    return body['message'] as String?;
+  }
+
   Future<void> submit({
     required String name,
     required String phone,
-    String? email,
+    required String email,
     required String type,
     required String message,
   }) async {
@@ -36,7 +55,7 @@ class VendorComplaintsRepository {
       payload: {
         'name': name.trim(),
         'phone': phone.trim(),
-        if (email != null && email.trim().isNotEmpty) 'email': email.trim(),
+        'email': email.trim(),
         'type': type.trim(),
         'message': message.trim(),
       },
@@ -49,7 +68,7 @@ class VendorComplaintsRepository {
 
     if (!response.isSuccess) {
       throw VendorComplaintsException(
-        response.body['message'] as String?,
+        _primaryErrorMessage(response.body),
         response.statusCode,
       );
     }

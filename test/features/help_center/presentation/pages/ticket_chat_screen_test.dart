@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nowdelivery_vendor_app/core/l10n/app_localizations.dart';
 import 'package:nowdelivery_vendor_app/features/supportTickets/data/repositories/vendor_support_tickets_repository.dart';
-import 'package:nowdelivery_vendor_app/features/suggestions_complaints/domain/models/support_ticket.dart';
+import 'package:nowdelivery_vendor_app/features/supportTickets/domain/models/support_ticket.dart';
 import 'package:nowdelivery_vendor_app/features/supportTickets/presentation/pages/ticket_chat_screen.dart';
 import 'package:nowdelivery_vendor_app/features/supportTickets/presentation/providers/support_tickets_provider.dart';
 

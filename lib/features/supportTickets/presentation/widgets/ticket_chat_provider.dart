@@ -1,7 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../suggestions_complaints/domain/models/support_ticket.dart';
+import '../../domain/models/support_ticket.dart';
 import '../../domain/exceptions/vendor_support_tickets_exception.dart';
 import '../providers/support_tickets_provider.dart';
 

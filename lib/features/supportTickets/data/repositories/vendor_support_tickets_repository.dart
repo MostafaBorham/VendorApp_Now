@@ -4,7 +4,7 @@ import 'package:nowdelivery_vendor_app/core/services/local_storage.dart';
 
 import '../../../auth/data/contracts/vendor_session_store.dart';
 import '../../domain/exceptions/vendor_support_tickets_exception.dart';
-import '../../../suggestions_complaints/domain/models/support_ticket.dart';
+import '../../domain/models/support_ticket.dart';
 import '../datasources/vendor_support_tickets_remote_data_source.dart';
 
 class VendorSupportTicketsRepository {

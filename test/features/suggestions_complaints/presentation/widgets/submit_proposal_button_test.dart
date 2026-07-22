@@ -3,26 +3,31 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nowdelivery_vendor_app/core/l10n/app_localizations.dart';
 import 'package:nowdelivery_vendor_app/features/suggestions_complaints/data/repositories/vendor_complaints_repository.dart';
+import 'package:nowdelivery_vendor_app/features/suggestions_complaints/domain/exceptions/vendor_complaints_exception.dart';
 import 'package:nowdelivery_vendor_app/features/suggestions_complaints/presentation/pages/suggestions_screen.dart';
 import 'package:nowdelivery_vendor_app/features/suggestions_complaints/presentation/providers/complaint_submission_provider.dart';
 import 'package:nowdelivery_vendor_app/features/suggestions_complaints/presentation/widgets/suggestion_form_provider.dart';
 
 class _FakeVendorComplaintsRepository implements VendorComplaintsRepository {
-  _FakeVendorComplaintsRepository({this.shouldFail = false});
+  _FakeVendorComplaintsRepository({
+    this.shouldFail = false,
+    this.failureMessage,
+  });
 
   final bool shouldFail;
+  final String? failureMessage;
   Map<String, String?>? lastPayload;
 
   @override
   Future<void> submit({
     required String name,
     required String phone,
-    String? email,
+    required String email,
     required String type,
     required String message,
   }) async {
     if (shouldFail) {
-      throw Exception('submit failed');
+      throw VendorComplaintsException(failureMessage ?? 'submit failed', 422);
     }
 
     lastPayload = {
@@ -119,7 +124,7 @@ void main() {
   });
 
   testWidgets(
-    'submits complaint type explicitly and clears controllers on success',
+    'submits suggestion type explicitly and clears controllers on success',
     (tester) async {
       final repository = _FakeVendorComplaintsRepository();
       final container = ProviderContainer(
@@ -149,7 +154,7 @@ void main() {
       await tester.tap(find.byType(ElevatedButton));
       await tester.pumpAndSettle();
 
-      expect(repository.lastPayload?['type'], 'complaint');
+      expect(repository.lastPayload?['type'], 'suggestion');
       expect(container.read(suggestionFormProvider).name, isEmpty);
       expect(find.text('Vendor Owner'), findsNothing);
       expect(find.text('0500000000'), findsNothing);
@@ -165,7 +170,10 @@ void main() {
   testWidgets(
     'shows failure feedback and preserves entered values on submit error',
     (tester) async {
-      final repository = _FakeVendorComplaintsRepository(shouldFail: true);
+      final repository = _FakeVendorComplaintsRepository(
+        shouldFail: true,
+        failureMessage: 'The email field must be a valid email address.',
+      );
       final container = ProviderContainer(
         overrides: [
           vendorComplaintsRepositoryProvider.overrideWith((ref) => repository),
@@ -199,7 +207,7 @@ void main() {
       expect(find.text('owner@example.test'), findsOneWidget);
       expect(find.text('Body message'), findsOneWidget);
       expect(
-        find.text('Unable to submit your message. Please try again.'),
+        find.text('The email field must be a valid email address.'),
         findsOneWidget,
       );
     },

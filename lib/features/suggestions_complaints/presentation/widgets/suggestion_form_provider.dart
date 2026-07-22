@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// Immutable snapshot of the Suggestions & Complaints form.
 class SuggestionForm {
   static final RegExp _saudiMobileRegex = RegExp(r'^05\d{8}$');
-  static final RegExp _emailRegex = RegExp(r'^[\w\-.]+@([\w-]+\.)+[\w-]{2,4}$');
+  static final RegExp _emailRegex = RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$');
 
   const SuggestionForm({
     this.name = '',

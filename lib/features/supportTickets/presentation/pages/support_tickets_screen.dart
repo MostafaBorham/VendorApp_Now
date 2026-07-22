@@ -5,7 +5,7 @@ import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/common_appbar_with_back.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/primary_action_button.dart';
 
-import '../../../suggestions_complaints/domain/models/support_ticket.dart';
+import '../../domain/models/support_ticket.dart';
 import '../providers/support_tickets_provider.dart';
 import '../widgets/support_ticket_card.dart';
 import 'ticket_chat_screen.dart';
