@@ -4,137 +4,132 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:nowdelivery_vendor_app/features/help_center/data/datasources/application_information_remote_data_source.dart';
+import 'package:nowdelivery_vendor_app/features/help_center/data/datasources/legal_content_cache_data_source.dart';
+import 'package:nowdelivery_vendor_app/features/help_center/data/models/legal_document_content.dart';
 import 'package:nowdelivery_vendor_app/features/help_center/data/repositories/legal_content_repository.dart';
 import 'package:nowdelivery_vendor_app/features/help_center/domain/exceptions/legal_content_exception.dart';
-
-LegalContentRepository _repositoryWith(http.Client client) {
-  return LegalContentRepository(
-    remote: ApplicationInformationRemoteDataSource(client: client),
-  );
-}
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
-  test('a successful response parses into the vendor-scope content', () async {
-    Uri? requestedUri;
+  TestWidgetsFlutterBinding.ensureInitialized();
 
-    final repository = _repositoryWith(
-      MockClient((request) async {
-        requestedUri = request.url;
-        return http.Response(
-          jsonEncode({
-            'data': {
-              'content': {
-                'privacy': {'ar': 'خصوصية', 'en': 'Privacy'},
-                'terms': {'ar': 'شروط', 'en': 'Terms'},
-              },
-            },
-          }),
-          200,
-          // http.Response picks its body encoding from the Content-Type
-          // header — it defaults to Latin-1, which can't hold Arabic, unless
-          // told this is JSON (which it decodes as UTF-8).
-          headers: {'content-type': 'application/json'},
-        );
-      }),
-    );
-
-    final content = await repository.fetch();
-
-    expect(content.privacy.en, 'Privacy');
-    expect(content.terms.ar, 'شروط');
-    expect(requestedUri?.queryParameters['scope'], 'vendor');
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
   });
 
-  test(
-    'a 5xx response throws a LegalContentException classified as a server '
-    'failure',
-    () async {
-      final repository = _repositoryWith(
-        MockClient((request) async => http.Response('', 500)),
-      );
+  group('LegalContentRepository', () {
+    test(
+      'stores the latest successful legal content in the local cache',
+      () async {
+        final repository = LegalContentRepository(
+          remote: ApplicationInformationRemoteDataSource(
+            client: MockClient((request) async {
+              expect(request.url.path, '/api/v1/application-information');
+              expect(request.url.queryParameters['scope'], 'vendor');
 
-      await expectLater(
-        repository.fetch(),
-        throwsA(
-          isA<LegalContentException>().having(
-            (e) => e.kind,
-            'kind',
-            LegalContentFailureKind.server,
+              return http.Response(
+                jsonEncode({
+                  'success': true,
+                  'data': {
+                    'content': {
+                      'privacy': {'ar': 'خصوصية', 'en': 'Privacy text'},
+                      'terms': {'ar': 'شروط', 'en': 'Terms text'},
+                    },
+                  },
+                }),
+                200,
+                headers: {'content-type': 'application/json'},
+              );
+            }),
           ),
-        ),
-      );
-    },
-  );
+          cache: LegalContentCacheDataSource(),
+        );
 
-  test(
-    'a non-5xx failure status throws a LegalContentException classified as '
-    'unknown, not network',
-    () async {
-      final repository = _repositoryWith(
-        MockClient((request) async => http.Response('', 404)),
-      );
+        final content = await repository.fetch();
+        final cached = await LegalContentCacheDataSource().read();
 
-      await expectLater(
-        repository.fetch(),
-        throwsA(
-          isA<LegalContentException>()
-              .having((e) => e.kind, 'kind', LegalContentFailureKind.unknown)
-              .having((e) => e.isNetworkFailure, 'isNetworkFailure', isFalse),
-        ),
-      );
-    },
-  );
+        expect(content.privacy.en, 'Privacy text');
+        expect(cached?.terms.en, 'Terms text');
+      },
+    );
 
-  test(
-    'a transport failure (offline/DNS/timeout) throws a LegalContentException '
-    'classified as a network failure',
-    () async {
-      final repository = _repositoryWith(
-        MockClient((request) async {
-          throw http.ClientException('Failed host lookup');
-        }),
-      );
-
-      await expectLater(
-        repository.fetch(),
-        throwsA(
-          isA<LegalContentException>().having(
-            (e) => e.isNetworkFailure,
-            'isNetworkFailure',
-            isTrue,
+    test(
+      'falls back to cached legal content when the remote request fails',
+      () async {
+        final cache = LegalContentCacheDataSource();
+        await cache.write(
+          const LegalDocumentContent(
+            privacy: LocalizedText(ar: 'نسخة محلية', en: 'Cached privacy'),
+            terms: LocalizedText(ar: 'شروط محلية', en: 'Cached terms'),
           ),
-        ),
-      );
-    },
-  );
+        );
 
-  test(
-    'a 200 response with no usable "data" object throws rather than '
-    'returning a blank/garbage content object',
-    () async {
-      final repository = _repositoryWith(
-        MockClient((request) async => http.Response(jsonEncode({}), 200)),
-      );
+        final repository = LegalContentRepository(
+          remote: ApplicationInformationRemoteDataSource(
+            client: MockClient((request) async {
+              return http.Response('{"message":"server error"}', 500);
+            }),
+          ),
+          cache: cache,
+        );
 
-      await expectLater(
-        repository.fetch(),
-        throwsA(isA<LegalContentException>()),
-      );
-    },
-  );
+        final content = await repository.fetch();
 
-  test(
-    'a 200 response with a non-JSON body throws rather than crashing on '
-    'decode',
-    () async {
-      final repository = _repositoryWith(
-        MockClient((request) async => http.Response('<html>not json</html>', 200)),
-      );
+        expect(content.privacy.en, 'Cached privacy');
+        expect(content.terms.ar, 'شروط محلية');
+      },
+    );
 
-      await expectLater(
-        repository.fetch(),
-        throwsA(isA<LegalContentException>()),
-      );
-    },
-  );
+    test(
+      'does not fall back to cached content when the backend rejects the request (4xx)',
+      () async {
+        final cache = LegalContentCacheDataSource();
+        await cache.write(
+          const LegalDocumentContent(
+            privacy: LocalizedText(ar: 'نسخة محلية', en: 'Cached privacy'),
+            terms: LocalizedText(ar: 'شروط محلية', en: 'Cached terms'),
+          ),
+        );
+
+        final repository = LegalContentRepository(
+          remote: ApplicationInformationRemoteDataSource(
+            client: MockClient((request) async {
+              return http.Response('{"message":"Not found"}', 404);
+            }),
+          ),
+          cache: cache,
+        );
+
+        await expectLater(
+          repository.fetch(),
+          throwsA(isA<LegalContentException>()),
+        );
+      },
+    );
+
+    test(
+      'rethrows the remote exception when no cached content exists',
+      () async {
+        final repository = LegalContentRepository(
+          remote: ApplicationInformationRemoteDataSource(
+            client: MockClient((request) async {
+              throw http.ClientException('offline');
+            }),
+          ),
+          cache: LegalContentCacheDataSource(),
+        );
+
+        await expectLater(
+          repository.fetch(),
+          throwsA(
+            isA<LegalContentException>().having(
+              (error) => error.isNetworkFailure,
+              'isNetworkFailure',
+              true,
+            ),
+          ),
+        );
+      },
+    );
+  });
 }

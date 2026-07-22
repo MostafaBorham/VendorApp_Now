@@ -25,6 +25,10 @@ class LocalizedText {
     );
   }
 
+  Map<String, dynamic> toJson() {
+    return {'ar': ar, 'en': en};
+  }
+
   /// The copy in [locale]'s language, falling back to English for anything
   /// other than Arabic (matching the app's only two supported locales).
   String forLocale(Locale locale) => locale.languageCode == 'ar' ? ar : en;
@@ -44,8 +48,16 @@ class LegalDocumentContent {
     final sections = content is Map<String, dynamic> ? content : const {};
 
     return LegalDocumentContent(
-      privacy: LocalizedText.fromJson(sections['privacy'] as Map<String, dynamic>?),
+      privacy: LocalizedText.fromJson(
+        sections['privacy'] as Map<String, dynamic>?,
+      ),
       terms: LocalizedText.fromJson(sections['terms'] as Map<String, dynamic>?),
     );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'content': {'privacy': privacy.toJson(), 'terms': terms.toJson()},
+    };
   }
 }
