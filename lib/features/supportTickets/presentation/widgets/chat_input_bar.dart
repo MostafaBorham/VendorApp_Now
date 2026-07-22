@@ -20,10 +20,18 @@ class ChatInputBar extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final controller = ref.watch(chatInputControllerProvider);
 
-    void send() {
+    Future<void> send() async {
       final text = controller.text;
       if (text.trim().isEmpty) return;
-      ref.read(ticketChatProvider.notifier).sendFromMe(text);
+      final result = await ref.read(ticketChatProvider.notifier).sendFromMe(text);
+      if (!result.isSuccess) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(content: Text(context.translate.supportTicketsSendFailed)),
+          );
+        return;
+      }
       controller.clear();
     }
 
@@ -65,7 +73,7 @@ class ChatInputBar extends ConsumerWidget {
               ),
             ),
             const Gap(10),
-            _SendButton(onTap: send),
+            _SendButton(onTap: () => send()),
           ],
         ),
       ),

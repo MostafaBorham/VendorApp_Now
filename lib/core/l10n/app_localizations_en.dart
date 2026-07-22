@@ -84,6 +84,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get helpSupportTicketsTitle => 'Support Tickets';
 
   @override
+  String get supportTicketsLoadFailed =>
+      'Unable to load support tickets. Please try again.';
+
+  @override
+  String get supportTicketsSendFailed =>
+      'Unable to send your message. Please try again.';
+
+  @override
   String get helpWriteMessageHint => 'Write Your Message Here..';
 
   @override
@@ -455,6 +463,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get suggestionsSubmit => 'Submitting The Proposal';
+
+  @override
+  String get suggestionsSubmitFailed =>
+      'Unable to submit your message. Please try again.';
+
+  @override
+  String get suggestionsSubmitSuccess =>
+      'Your message has been submitted successfully.';
+
+  @override
+  String get suggestionsInvalidSaudiMobile =>
+      'Please enter a valid Saudi mobile number starting with 05 and containing 10 digits.';
+
+  @override
+  String get suggestionsEmailRequired => 'Please enter your email address.';
 
   @override
   String get suggestionsTitle => 'Suggestions & Complaints';

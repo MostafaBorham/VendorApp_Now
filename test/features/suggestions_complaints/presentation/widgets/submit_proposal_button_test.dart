@@ -1,0 +1,207 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:nowdelivery_vendor_app/core/l10n/app_localizations.dart';
+import 'package:nowdelivery_vendor_app/features/suggestions_complaints/data/repositories/vendor_complaints_repository.dart';
+import 'package:nowdelivery_vendor_app/features/suggestions_complaints/presentation/pages/suggestions_screen.dart';
+import 'package:nowdelivery_vendor_app/features/suggestions_complaints/presentation/providers/complaint_submission_provider.dart';
+import 'package:nowdelivery_vendor_app/features/suggestions_complaints/presentation/widgets/suggestion_form_provider.dart';
+
+class _FakeVendorComplaintsRepository implements VendorComplaintsRepository {
+  _FakeVendorComplaintsRepository({this.shouldFail = false});
+
+  final bool shouldFail;
+  Map<String, String?>? lastPayload;
+
+  @override
+  Future<void> submit({
+    required String name,
+    required String phone,
+    String? email,
+    required String type,
+    required String message,
+  }) async {
+    if (shouldFail) {
+      throw Exception('submit failed');
+    }
+
+    lastPayload = {
+      'name': name,
+      'phone': phone,
+      'email': email,
+      'type': type,
+      'message': message,
+    };
+  }
+
+  @override
+  void dispose() {}
+}
+
+Widget _buildTestable() {
+  return MaterialApp(
+    locale: const Locale('en'),
+    supportedLocales: AppLocalizations.supportedLocales,
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    home: const SuggestionsScreen(),
+  );
+}
+
+void main() {
+  testWidgets(
+    'blocks submit and shows a Saudi mobile validation message for invalid phone',
+    (tester) async {
+      final repository = _FakeVendorComplaintsRepository();
+      final container = ProviderContainer(
+        overrides: [
+          vendorComplaintsRepositoryProvider.overrideWith((ref) => repository),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: _buildTestable(),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.enterText(find.byType(TextField).at(0), 'Vendor Owner');
+      await tester.enterText(find.byType(TextField).at(1), '05656598');
+      await tester.enterText(
+        find.byType(TextField).at(2),
+        'owner@example.test',
+      );
+      await tester.enterText(find.byType(TextField).at(3), 'Body message');
+      await tester.pump();
+
+      await tester.tap(find.byType(ElevatedButton));
+      await tester.pumpAndSettle();
+
+      expect(repository.lastPayload, isNull);
+      expect(
+        find.text(
+          'Please enter a valid Saudi mobile number starting with 05 and containing 10 digits.',
+        ),
+        findsOneWidget,
+      );
+    },
+  );
+
+  testWidgets('blocks submit and shows email validation for invalid email', (
+    tester,
+  ) async {
+    final repository = _FakeVendorComplaintsRepository();
+    final container = ProviderContainer(
+      overrides: [
+        vendorComplaintsRepositoryProvider.overrideWith((ref) => repository),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    await tester.pumpWidget(
+      UncontrolledProviderScope(container: container, child: _buildTestable()),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField).at(0), 'Vendor Owner');
+    await tester.enterText(find.byType(TextField).at(1), '0500000000');
+    await tester.enterText(find.byType(TextField).at(2), 'fhgjujgn');
+    await tester.enterText(find.byType(TextField).at(3), 'Body message');
+    await tester.pump();
+
+    await tester.tap(find.byType(ElevatedButton));
+    await tester.pumpAndSettle();
+
+    expect(repository.lastPayload, isNull);
+    expect(find.text('Please enter a valid email'), findsOneWidget);
+  });
+
+  testWidgets(
+    'submits complaint type explicitly and clears controllers on success',
+    (tester) async {
+      final repository = _FakeVendorComplaintsRepository();
+      final container = ProviderContainer(
+        overrides: [
+          vendorComplaintsRepositoryProvider.overrideWith((ref) => repository),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: _buildTestable(),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.enterText(find.byType(TextField).at(0), 'Vendor Owner');
+      await tester.enterText(find.byType(TextField).at(1), '0500000000');
+      await tester.enterText(
+        find.byType(TextField).at(2),
+        'owner@example.test',
+      );
+      await tester.enterText(find.byType(TextField).at(3), 'Body message');
+      await tester.pump();
+
+      await tester.tap(find.byType(ElevatedButton));
+      await tester.pumpAndSettle();
+
+      expect(repository.lastPayload?['type'], 'complaint');
+      expect(container.read(suggestionFormProvider).name, isEmpty);
+      expect(find.text('Vendor Owner'), findsNothing);
+      expect(find.text('0500000000'), findsNothing);
+      expect(find.text('owner@example.test'), findsNothing);
+      expect(find.text('Body message'), findsNothing);
+      expect(
+        find.text('Your message has been submitted successfully.'),
+        findsOneWidget,
+      );
+    },
+  );
+
+  testWidgets(
+    'shows failure feedback and preserves entered values on submit error',
+    (tester) async {
+      final repository = _FakeVendorComplaintsRepository(shouldFail: true);
+      final container = ProviderContainer(
+        overrides: [
+          vendorComplaintsRepositoryProvider.overrideWith((ref) => repository),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: _buildTestable(),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.enterText(find.byType(TextField).at(0), 'Vendor Owner');
+      await tester.enterText(find.byType(TextField).at(1), '0500000000');
+      await tester.enterText(
+        find.byType(TextField).at(2),
+        'owner@example.test',
+      );
+      await tester.enterText(find.byType(TextField).at(3), 'Body message');
+      await tester.pump();
+
+      await tester.tap(find.byType(ElevatedButton));
+      await tester.pumpAndSettle();
+
+      expect(container.read(suggestionFormProvider).name, 'Vendor Owner');
+      expect(find.text('Vendor Owner'), findsOneWidget);
+      expect(find.text('0500000000'), findsOneWidget);
+      expect(find.text('owner@example.test'), findsOneWidget);
+      expect(find.text('Body message'), findsOneWidget);
+      expect(
+        find.text('Unable to submit your message. Please try again.'),
+        findsOneWidget,
+      );
+    },
+  );
+}

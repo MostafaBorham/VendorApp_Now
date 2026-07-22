@@ -1,99 +1,177 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nowdelivery_vendor_app/core/l10n/app_localizations.dart';
-import 'package:nowdelivery_vendor_app/features/help_center/presentation/pages/ticket_chat_screen.dart';
-import 'package:nowdelivery_vendor_app/features/help_center/presentation/widgets/support_ticket_model.dart';
-import 'package:nowdelivery_vendor_app/features/help_center/presentation/widgets/ticket_chat_provider.dart';
+import 'package:nowdelivery_vendor_app/features/supportTickets/data/repositories/vendor_support_tickets_repository.dart';
+import 'package:nowdelivery_vendor_app/features/suggestions_complaints/domain/models/support_ticket.dart';
+import 'package:nowdelivery_vendor_app/features/supportTickets/presentation/pages/ticket_chat_screen.dart';
+import 'package:nowdelivery_vendor_app/features/supportTickets/presentation/providers/support_tickets_provider.dart';
 
-Widget _buildTestable(SupportTicket? ticket) {
-  return MaterialApp(
-    locale: const Locale('en'),
-    supportedLocales: AppLocalizations.supportedLocales,
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
-    home: TicketChatScreen(ticket: ticket),
+class _FakeVendorSupportTicketsRepository
+    implements VendorSupportTicketsRepository {
+  _FakeVendorSupportTicketsRepository(this._tickets);
+
+  final Map<int, Map<String, dynamic>> _tickets;
+  int _nextId = 1000;
+
+  @override
+  Future<List<SupportTicket>> list({bool forceRefresh = false}) async {
+    return const [];
+  }
+
+  @override
+  Future<Map<String, dynamic>> showTicket(int ticketId) async {
+    return _tickets[ticketId] ??
+        {'id': ticketId, 'description': '', 'replies': const []};
+  }
+
+  @override
+  Future<Map<String, dynamic>> createTicket({
+    required String title,
+    required String description,
+    String category = 'other',
+  }) async {
+    final id = _nextId++;
+    final ticketJson = {
+      'id': id,
+      'ticket_number': 'TKT-$id',
+      'description': description,
+      'replies': const [],
+    };
+    _tickets[id] = ticketJson;
+    return ticketJson;
+  }
+
+  @override
+  Future<Map<String, dynamic>> reply({
+    required int ticketId,
+    required String body,
+  }) async {
+    final base =
+        _tickets[ticketId] ??
+        {'id': ticketId, 'description': '', 'replies': const []};
+    final replies = List<Map<String, dynamic>>.from(
+      (base['replies'] as List?) ?? const [],
+    );
+    replies.add({
+      'body': body,
+      'sender': {'type': 'vendor'},
+    });
+    final updated = {...base, 'id': ticketId, 'replies': replies};
+    _tickets[ticketId] = updated;
+    return updated;
+  }
+
+  @override
+  void dispose() {}
+}
+
+Widget _buildTestable({
+  required VendorSupportTicketsRepository repository,
+  SupportTicket? ticket,
+}) {
+  return ProviderScope(
+    overrides: [
+      vendorSupportTicketsRepositoryProvider.overrideWith((ref) => repository),
+    ],
+    child: MaterialApp(
+      locale: const Locale('en'),
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      home: TicketChatScreen(ticket: ticket),
+    ),
   );
 }
 
 void main() {
-  group('seedConversationFor', () {
-    test('a known ticket opens with its own preview as the first message', () {
-      const ticket = SupportTicket(number: '1201', preview: 'Issue about order A');
-
-      final seed = seedConversationFor(ticket);
-
-      expect(seed, isNotEmpty);
-      expect(seed.first.text, 'Issue about order A');
-      expect(seed.first.sender, ChatSender.me);
-    });
-
-    test(
-      'a brand-new ticket (null) starts completely empty — regression: '
-      'every ticket used to show the identical hardcoded seed conversation '
-      'regardless of which one was opened',
-      () {
-        expect(seedConversationFor(null), isEmpty);
+  testWidgets('a known ticket renders its own preview as the first message', (
+    tester,
+  ) async {
+    final repository = _FakeVendorSupportTicketsRepository({
+      1: {
+        'id': 1,
+        'ticket_number': '1201',
+        'description': 'Issue about order A',
+        'replies': const [],
       },
+    });
+    const ticket = SupportTicket(
+      id: 1,
+      number: '1201',
+      preview: 'Issue about order A',
     );
 
-    test('two different tickets never share the same opening message', () {
-      const ticketA = SupportTicket(number: '1201', preview: 'Issue A');
-      const ticketB = SupportTicket(number: '1202', preview: 'Issue B');
+    await tester.pumpWidget(
+      _buildTestable(repository: repository, ticket: ticket),
+    );
+    await tester.pump();
 
-      expect(
-        seedConversationFor(ticketA).first.text,
-        isNot(seedConversationFor(ticketB).first.text),
-      );
-    });
+    expect(find.text('Issue about order A'), findsOneWidget);
   });
 
-  testWidgets(
-    'a known ticket renders its own preview as the first message',
-    (tester) async {
-      const ticket = SupportTicket(number: '1201', preview: 'Issue about order A');
+  testWidgets('a brand-new ticket (no ticket passed) starts with an empty '
+      "conversation rather than reusing an existing ticket's history", (
+    tester,
+  ) async {
+    final repository = _FakeVendorSupportTicketsRepository({});
 
-      await tester.pumpWidget(_buildTestable(ticket));
+    await tester.pumpWidget(_buildTestable(repository: repository));
 
-      expect(find.text('Issue about order A'), findsOneWidget);
-    },
-  );
-
-  testWidgets(
-    'a brand-new ticket (no ticket passed) starts with an empty '
-    "conversation rather than reusing an existing ticket's history",
-    (tester) async {
-      await tester.pumpWidget(_buildTestable(null));
-
-      expect(find.text('New Ticket'), findsOneWidget);
-      // No seed message of any kind — the composer is the only content.
-      expect(find.byType(TextField), findsOneWidget);
-    },
-  );
+    expect(find.text('New Ticket'), findsOneWidget);
+    // No seed message of any kind — the composer is the only content.
+    expect(find.byType(TextField), findsOneWidget);
+  });
 
   testWidgets(
     'sending a message in one ticket does not leak into a different ticket '
     'opened afterwards',
     (tester) async {
-      const ticketA = SupportTicket(number: '1201', preview: 'Issue A');
-      const ticketB = SupportTicket(number: '1202', preview: 'Issue B');
+      final repository = _FakeVendorSupportTicketsRepository({
+        1: {
+          'id': 1,
+          'ticket_number': '1201',
+          'description': 'Issue A',
+          'replies': const [],
+        },
+        2: {
+          'id': 2,
+          'ticket_number': '1202',
+          'description': 'Issue B',
+          'replies': const [],
+        },
+      });
+      const ticketA = SupportTicket(id: 1, number: '1201', preview: 'Issue A');
+      const ticketB = SupportTicket(id: 2, number: '1202', preview: 'Issue B');
 
       await tester.pumpWidget(
-        MaterialApp(
-          locale: const Locale('en'),
-          supportedLocales: AppLocalizations.supportedLocales,
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          home: const Scaffold(body: SizedBox.shrink()),
+        ProviderScope(
+          overrides: [
+            vendorSupportTicketsRepositoryProvider.overrideWith(
+              (ref) => repository,
+            ),
+          ],
+          child: MaterialApp(
+            locale: const Locale('en'),
+            supportedLocales: AppLocalizations.supportedLocales,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            home: const Scaffold(body: SizedBox.shrink()),
+          ),
         ),
       );
       final navigator = tester.state<NavigatorState>(find.byType(Navigator));
 
       navigator.push(
-        MaterialPageRoute(builder: (_) => const TicketChatScreen(ticket: ticketA)),
+        MaterialPageRoute(builder: (_) => TicketChatScreen(ticket: ticketA)),
       );
       await tester.pumpAndSettle();
-
-      await tester.enterText(find.byType(TextField), 'A note only for ticket A');
-      await tester.testTextInput.receiveAction(TextInputAction.send);
       await tester.pump();
+
+      await tester.enterText(
+        find.byType(TextField),
+        'A note only for ticket A',
+      );
+      await tester.testTextInput.receiveAction(TextInputAction.send);
+      await tester.pumpAndSettle();
       expect(find.text('A note only for ticket A'), findsOneWidget);
 
       // Pop back and open a *different* ticket — a genuinely fresh screen,
@@ -102,9 +180,10 @@ void main() {
       await tester.pumpAndSettle();
 
       navigator.push(
-        MaterialPageRoute(builder: (_) => const TicketChatScreen(ticket: ticketB)),
+        MaterialPageRoute(builder: (_) => TicketChatScreen(ticket: ticketB)),
       );
       await tester.pumpAndSettle();
+      await tester.pump();
 
       expect(find.text('A note only for ticket A'), findsNothing);
       expect(find.text('Issue B'), findsOneWidget);

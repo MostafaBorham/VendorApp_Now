@@ -7,7 +7,7 @@ import '../../data/models/legal_document_content.dart';
 import '../widgets/help_hero_card.dart';
 import '../widgets/help_list_tile.dart';
 import 'legal_document_screen.dart';
-import 'support_tickets_screen.dart';
+import '../../../supportTickets/presentation/pages/support_tickets_screen.dart';
 
 /// Help Center landing screen: a green hero banner over links to Support
 /// Tickets, the Privacy Policy and the Terms & Conditions.

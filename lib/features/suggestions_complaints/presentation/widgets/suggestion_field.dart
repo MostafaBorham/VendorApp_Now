@@ -19,6 +19,7 @@ class SuggestionField extends StatelessWidget {
     required this.focusedIcon,
     required this.unfocusedIcon,
     required this.isFilled,
+    required this.controller,
     required this.onChanged,
     this.keyboardType,
     this.multiline = false,
@@ -34,6 +35,7 @@ class SuggestionField extends StatelessWidget {
   final String unfocusedIcon;
 
   final bool isFilled;
+  final TextEditingController controller;
   final ValueChanged<String> onChanged;
   final TextInputType? keyboardType;
 
@@ -78,6 +80,7 @@ class SuggestionField extends StatelessWidget {
               const Gap(12),
               Expanded(
                 child: TextField(
+                  controller: controller,
                   onChanged: onChanged,
                   keyboardType: keyboardType,
                   minLines: multiline ? 5 : 1,

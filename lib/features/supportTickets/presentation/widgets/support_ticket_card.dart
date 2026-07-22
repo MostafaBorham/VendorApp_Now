@@ -6,7 +6,7 @@ import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/common_text.dart';
 import 'package:svg_flutter/svg.dart';
 
-import 'support_ticket_model.dart';
+import '../../../suggestions_complaints/domain/models/support_ticket.dart';
 
 /// A tappable Support Tickets row: avatar placeholder, ticket number, message
 /// preview and an optional unread-count badge.

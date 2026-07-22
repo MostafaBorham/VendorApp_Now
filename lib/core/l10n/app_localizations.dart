@@ -236,6 +236,18 @@ abstract class AppLocalizations {
   /// **'تذكرة الدعم الفني'**
   String get helpSupportTicketsTitle;
 
+  /// No description provided for @supportTicketsLoadFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر تحميل تذاكر الدعم. يرجى المحاولة مرة أخرى.'**
+  String get supportTicketsLoadFailed;
+
+  /// No description provided for @supportTicketsSendFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر إرسال رسالتك. يرجى المحاولة مرة أخرى.'**
+  String get supportTicketsSendFailed;
+
   /// No description provided for @helpWriteMessageHint.
   ///
   /// In ar, this message translates to:
@@ -919,6 +931,30 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تقديم الاقتراح'**
   String get suggestionsSubmit;
+
+  /// No description provided for @suggestionsSubmitFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر إرسال رسالتك. يرجى المحاولة مرة أخرى.'**
+  String get suggestionsSubmitFailed;
+
+  /// No description provided for @suggestionsSubmitSuccess.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إرسال رسالتك بنجاح.'**
+  String get suggestionsSubmitSuccess;
+
+  /// No description provided for @suggestionsInvalidSaudiMobile.
+  ///
+  /// In ar, this message translates to:
+  /// **'يرجى إدخال رقم جوال سعودي صحيح يبدأ بـ 05 ويتكون من 10 أرقام.'**
+  String get suggestionsInvalidSaudiMobile;
+
+  /// No description provided for @suggestionsEmailRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'يرجى إدخال البريد الإلكتروني.'**
+  String get suggestionsEmailRequired;
 
   /// No description provided for @suggestionsTitle.
   ///

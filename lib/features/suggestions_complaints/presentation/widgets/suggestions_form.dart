@@ -18,6 +18,10 @@ class SuggestionsForm extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final form = ref.watch(suggestionFormProvider);
     final notifier = ref.read(suggestionFormProvider.notifier);
+    final nameController = ref.watch(suggestionNameControllerProvider);
+    final mobileController = ref.watch(suggestionMobileControllerProvider);
+    final emailController = ref.watch(suggestionEmailControllerProvider);
+    final messageController = ref.watch(suggestionMessageControllerProvider);
 
     return SingleChildScrollView(
       padding: const EdgeInsets.symmetric(horizontal: 18),
@@ -30,6 +34,7 @@ class SuggestionsForm extends ConsumerWidget {
             focusedIcon: AppSvgIcons.nameFieldFocusedIcon,
             unfocusedIcon: AppSvgIcons.nameFieldUnfocusedIcon,
             isFilled: form.name.isNotEmpty,
+            controller: nameController,
             keyboardType: TextInputType.name,
             onChanged: notifier.setName,
           ),
@@ -40,6 +45,7 @@ class SuggestionsForm extends ConsumerWidget {
             focusedIcon: AppSvgIcons.phoneFieldFocusedIcon,
             unfocusedIcon: AppSvgIcons.phoneFieldUnfocusedIcon,
             isFilled: form.mobile.isNotEmpty,
+            controller: mobileController,
             keyboardType: TextInputType.phone,
             onChanged: notifier.setMobile,
           ),
@@ -50,6 +56,7 @@ class SuggestionsForm extends ConsumerWidget {
             focusedIcon: AppSvgIcons.emailFieldFocusedIcon,
             unfocusedIcon: AppSvgIcons.emailFieldUnfocusedIcon,
             isFilled: form.email.isNotEmpty,
+            controller: emailController,
             keyboardType: TextInputType.emailAddress,
             onChanged: notifier.setEmail,
           ),
@@ -60,6 +67,7 @@ class SuggestionsForm extends ConsumerWidget {
             focusedIcon: AppSvgIcons.suggestionsFieldFocusedIcon,
             unfocusedIcon: AppSvgIcons.suggestionsFieldUnfocusedIcon,
             isFilled: form.message.isNotEmpty,
+            controller: messageController,
             multiline: true,
             onChanged: notifier.setMessage,
           ),

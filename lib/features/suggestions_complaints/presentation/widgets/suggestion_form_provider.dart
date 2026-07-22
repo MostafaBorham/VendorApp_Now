@@ -1,7 +1,11 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Immutable snapshot of the Suggestions & Complaints form.
 class SuggestionForm {
+  static final RegExp _saudiMobileRegex = RegExp(r'^05\d{8}$');
+  static final RegExp _emailRegex = RegExp(r'^[\w\-.]+@([\w-]+\.)+[\w-]{2,4}$');
+
   const SuggestionForm({
     this.name = '',
     this.mobile = '',
@@ -20,6 +24,10 @@ class SuggestionForm {
       mobile.trim().isNotEmpty &&
       email.trim().isNotEmpty &&
       message.trim().isNotEmpty;
+
+  bool get hasValidSaudiMobile => _saudiMobileRegex.hasMatch(mobile.trim());
+
+  bool get hasValidEmail => _emailRegex.hasMatch(email.trim());
 
   SuggestionForm copyWith({
     String? name,
@@ -55,3 +63,31 @@ final suggestionFormProvider =
     NotifierProvider.autoDispose<SuggestionFormNotifier, SuggestionForm>(
       SuggestionFormNotifier.new,
     );
+
+final suggestionNameControllerProvider =
+    Provider.autoDispose<TextEditingController>((ref) {
+      final controller = TextEditingController();
+      ref.onDispose(controller.dispose);
+      return controller;
+    });
+
+final suggestionMobileControllerProvider =
+    Provider.autoDispose<TextEditingController>((ref) {
+      final controller = TextEditingController();
+      ref.onDispose(controller.dispose);
+      return controller;
+    });
+
+final suggestionEmailControllerProvider =
+    Provider.autoDispose<TextEditingController>((ref) {
+      final controller = TextEditingController();
+      ref.onDispose(controller.dispose);
+      return controller;
+    });
+
+final suggestionMessageControllerProvider =
+    Provider.autoDispose<TextEditingController>((ref) {
+      final controller = TextEditingController();
+      ref.onDispose(controller.dispose);
+      return controller;
+    });

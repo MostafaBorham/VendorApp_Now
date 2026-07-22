@@ -84,6 +84,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String get helpSupportTicketsTitle => 'تذكرة الدعم الفني';
 
   @override
+  String get supportTicketsLoadFailed =>
+      'تعذر تحميل تذاكر الدعم. يرجى المحاولة مرة أخرى.';
+
+  @override
+  String get supportTicketsSendFailed =>
+      'تعذر إرسال رسالتك. يرجى المحاولة مرة أخرى.';
+
+  @override
   String get helpWriteMessageHint => 'اكتب رسالتك هنا..';
 
   @override
@@ -450,6 +458,20 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get suggestionsSubmit => 'تقديم الاقتراح';
+
+  @override
+  String get suggestionsSubmitFailed =>
+      'تعذر إرسال رسالتك. يرجى المحاولة مرة أخرى.';
+
+  @override
+  String get suggestionsSubmitSuccess => 'تم إرسال رسالتك بنجاح.';
+
+  @override
+  String get suggestionsInvalidSaudiMobile =>
+      'يرجى إدخال رقم جوال سعودي صحيح يبدأ بـ 05 ويتكون من 10 أرقام.';
+
+  @override
+  String get suggestionsEmailRequired => 'يرجى إدخال البريد الإلكتروني.';
 
   @override
   String get suggestionsTitle => 'المقترحات والشكاوى';
