@@ -34,6 +34,14 @@ sealed class AppSvgIcons {
   /// Trailing chevron for the More menu rows.
   static const String arrowRightIcon = '${basePath}arrow-right.svg';
 
+  /// Chevrons on the FAQ accordion rows: up when a question is expanded,
+  /// down when collapsed. Both are the green vuesax broken glyph.
+  static const String arrowUpIcon = '${basePath}arrow-up.svg';
+  static const String arrowDownIcon = '${basePath}arrow-down.svg';
+
+  /// Magnifier glyph inside the FAQ search field.
+  static const String faqSearchIcon = '${basePath}filter-search.svg';
+
   /// Leading icons for the More menu rows (each bakes in its own tinted
   /// circular background).
   static const String profileIcon = '${basePath}profile.svg';

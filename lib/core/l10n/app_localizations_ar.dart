@@ -89,6 +89,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get faqSubtitle => 'تعرف علي كل ما يخص ناو دليفري';
 
   @override
+  String get faqSearchHint => 'ابحث عن سؤالك..';
+
+  @override
+  String get faqQuestionPlaceholder => 'يكون السوال هنا';
+
+  @override
+  String get faqAnswerPlaceholder =>
+      'هذا النص هو مثال لنص يمكن أن يستبدل في نفس المساحة، لقد تم توليد هذا النص مولد النص يمكنك أن تولد مثل هذا النص هذا النص';
+
+  @override
   String get supportTicketsLoadFailed =>
       'تعذر تحميل تذاكر الدعم. يرجى المحاولة مرة أخرى.';
 

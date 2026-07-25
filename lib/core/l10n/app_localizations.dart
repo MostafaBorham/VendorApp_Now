@@ -248,6 +248,24 @@ abstract class AppLocalizations {
   /// **'تعرف علي كل ما يخص ناو دليفري'**
   String get faqSubtitle;
 
+  /// No description provided for @faqSearchHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث عن سؤالك..'**
+  String get faqSearchHint;
+
+  /// No description provided for @faqQuestionPlaceholder.
+  ///
+  /// In ar, this message translates to:
+  /// **'يكون السوال هنا'**
+  String get faqQuestionPlaceholder;
+
+  /// No description provided for @faqAnswerPlaceholder.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا النص هو مثال لنص يمكن أن يستبدل في نفس المساحة، لقد تم توليد هذا النص مولد النص يمكنك أن تولد مثل هذا النص هذا النص'**
+  String get faqAnswerPlaceholder;
+
   /// No description provided for @supportTicketsLoadFailed.
   ///
   /// In ar, this message translates to:
