@@ -184,6 +184,27 @@ class AppLocalizationsAr extends AppLocalizations {
   String get moreProfileTitle => 'الملف الشخصي';
 
   @override
+  String get profileEditTitle => 'تعديل الملف الشخصي';
+
+  @override
+  String get profileSaveButton => 'حفظ التعديلات';
+
+  @override
+  String get profileUsernameLabel => 'اسم المستخدم';
+
+  @override
+  String get profilePhoneLabel => 'رقم الجوال';
+
+  @override
+  String get profileEmailLabel => 'البريد الإلكتروني';
+
+  @override
+  String get profileCountryLabel => 'الدولة';
+
+  @override
+  String get profileCityLabel => 'المدينة';
+
+  @override
   String get moreSuggestionsSubtitle =>
       ' شاركنا أفكارك وساعد في تطوير مجتمع ناو دليفري';
 

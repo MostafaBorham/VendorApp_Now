@@ -410,6 +410,48 @@ abstract class AppLocalizations {
   /// **'الملف الشخصي'**
   String get moreProfileTitle;
 
+  /// No description provided for @profileEditTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل الملف الشخصي'**
+  String get profileEditTitle;
+
+  /// No description provided for @profileSaveButton.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ التعديلات'**
+  String get profileSaveButton;
+
+  /// No description provided for @profileUsernameLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم المستخدم'**
+  String get profileUsernameLabel;
+
+  /// No description provided for @profilePhoneLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم الجوال'**
+  String get profilePhoneLabel;
+
+  /// No description provided for @profileEmailLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'البريد الإلكتروني'**
+  String get profileEmailLabel;
+
+  /// No description provided for @profileCountryLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدولة'**
+  String get profileCountryLabel;
+
+  /// No description provided for @profileCityLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'المدينة'**
+  String get profileCityLabel;
+
   /// No description provided for @moreSuggestionsSubtitle.
   ///
   /// In ar, this message translates to:

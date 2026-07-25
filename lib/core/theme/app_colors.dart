@@ -48,4 +48,8 @@ class AppColors {
   /// button on the order cards.
   static const Color orderDetailsStart = Color(0xFFF4FAEC);
   static const Color orderDetailsEnd = Color(0xFFE7F2DA);
+
+  /// 10% tint of [primary500Main] — the hairline ring around the profile
+  /// avatar and the divider line above the profile card/form.
+  static const Color primaryAlpha10 = Color(0x1A4BB749);
 }

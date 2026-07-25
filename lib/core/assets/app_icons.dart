@@ -37,8 +37,7 @@ sealed class AppSvgIcons {
   /// Leading icons for the More menu rows (each bakes in its own tinted
   /// circular background).
   static const String profileIcon = '${basePath}profile.svg';
-  static const String suggestionsIcon =
-      '${basePath}Suggestions & complaints.svg';
+  static const String suggestionsIcon = '${basePath}suggestions.svg';
   static const String helpIcon = '${basePath}help.svg';
   static const String privacyIcon = '${basePath}privacy.svg';
   static const String termsIcon = '${basePath}terms.svg';
@@ -79,4 +78,14 @@ sealed class AppSvgIcons {
   /// Small green dot overlaid on an avatar to signal the support agent is
   /// online.
   static const String onlineIndicatorIcon = '${basePath}online_indicator.svg';
+
+  // ── Profile screen icons ─────────────────────────────────────────────
+  static const String _profilePath = '${basePath}profile/';
+  static const String profileAvatarIcon = '${_profilePath}person.svg';
+  static const String profilePickPhotoIcon = '${_profilePath}pick_photo.svg';
+  static const String profileUsernameFieldIcon = '${_profilePath}person.svg';
+  static const String profileEmailFieldIcon = '${_profilePath}email.svg';
+  static const String profilePhoneFieldIcon = '${_profilePath}phone.svg';
+  static const String profileCountryFieldIcon = '${_profilePath}country.svg';
+  static const String profileCityFieldIcon = '${_profilePath}city.svg';
 }

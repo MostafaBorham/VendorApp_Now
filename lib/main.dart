@@ -1,3 +1,4 @@
+import 'package:country_code_picker/country_code_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nowdelivery_vendor_app/core/l10n/app_localizations.dart';
@@ -71,7 +72,10 @@ class MyApp extends ConsumerWidget {
         navigatorKey: rootNavigatorKey,
         title: 'Now Delivery Vendor',
         supportedLocales: AppLocalizations.supportedLocales,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: [
+          CountryLocalizations.delegate,
+          ...AppLocalizations.localizationsDelegates,
+        ],
         useInheritedMediaQuery: true,
         locale: data.appLocale,
         debugShowCheckedModeBanner: false,

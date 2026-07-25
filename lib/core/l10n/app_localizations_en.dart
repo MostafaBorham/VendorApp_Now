@@ -187,6 +187,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get moreProfileTitle => 'Profile';
 
   @override
+  String get profileEditTitle => 'Edit Profile';
+
+  @override
+  String get profileSaveButton => 'Save Changes';
+
+  @override
+  String get profileUsernameLabel => 'Username';
+
+  @override
+  String get profilePhoneLabel => 'Phone Number';
+
+  @override
+  String get profileEmailLabel => 'Email';
+
+  @override
+  String get profileCountryLabel => 'Country';
+
+  @override
+  String get profileCityLabel => 'City';
+
+  @override
   String get moreSuggestionsSubtitle =>
       'Share Your Ideas & Help Develop The Now Delivery Com...';
 
