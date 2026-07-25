@@ -17,8 +17,6 @@ class VendorSession {
   final String email;
   final bool mustChangePassword;
 
-  /// Whether the storefront is open and accepting new orders — the "Store
-  /// Status" switch on the Orders screen.
   final bool isOpen;
   final String? storeName;
   final String? logoUrl;

@@ -1,8 +1,5 @@
 import '../../domain/exceptions/vendor_auth_exception.dart';
 
-/// Maps a non-success HTTP status (plus the decoded error body) onto the
-/// matching [VendorAuthException]. Kept separate from transport so the same
-/// mapping is reusable and independently testable.
 abstract final class VendorAuthErrorMapper {
   static Never throwFromResponse(int statusCode, Map<String, dynamic> payload) {
     final message = payload['message'] as String?;

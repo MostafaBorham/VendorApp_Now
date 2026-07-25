@@ -10,17 +10,12 @@ import '../support/vendor_auth_error_mapper.dart';
 import '../../domain/exceptions/vendor_auth_exception.dart';
 import '../models/vendor_session.dart';
 
-/// Orchestrates the vendor auth use cases: it drives the remote data source,
-/// persists/clears the local session, maps payloads to [VendorSession] and
-/// signals session expiry. All raw HTTP lives in [VendorAuthRemoteDataSource]
-/// and all payload/error mapping in the dedicated mappers.
 class VendorAuthRepository {
   VendorAuthRepository({
     VendorAuthRemoteDataSource? remoteDataSource,
     http.Client? client,
     VendorSessionStore? localStorage,
-  }) : _remote =
-           remoteDataSource ?? VendorAuthRemoteDataSource(client: client),
+  }) : _remote = remoteDataSource ?? VendorAuthRemoteDataSource(client: client),
        _localStorage = localStorage ?? LocalStorageService();
 
   static const String _vendorActorType = 'vendor';
@@ -40,7 +35,10 @@ class VendorAuthRepository {
     );
 
     if (!response.isSuccess) {
-      VendorAuthErrorMapper.throwFromResponse(response.statusCode, response.body);
+      VendorAuthErrorMapper.throwFromResponse(
+        response.statusCode,
+        response.body,
+      );
     }
 
     // `remember: false` logins (the only kind this app sends) don't get a
@@ -90,7 +88,10 @@ class VendorAuthRepository {
     }
 
     if (!response.isSuccess) {
-      VendorAuthErrorMapper.throwFromResponse(response.statusCode, response.body);
+      VendorAuthErrorMapper.throwFromResponse(
+        response.statusCode,
+        response.body,
+      );
     }
 
     return VendorSessionMapper.fromPayload(
@@ -112,11 +113,16 @@ class VendorAuthRepository {
     );
 
     if (!response.isSuccess) {
-      VendorAuthErrorMapper.throwFromResponse(response.statusCode, response.body);
+      VendorAuthErrorMapper.throwFromResponse(
+        response.statusCode,
+        response.body,
+      );
     }
 
     final data = response.body['data'];
-    final resetToken = data is Map<String, dynamic> ? data['reset_token'] : null;
+    final resetToken = data is Map<String, dynamic>
+        ? data['reset_token']
+        : null;
 
     if (resetToken is! String || resetToken.isEmpty) {
       throw VendorAuthException.server();
@@ -161,7 +167,10 @@ class VendorAuthRepository {
         SessionExpiryBus.notifyExpired();
       }
 
-      VendorAuthErrorMapper.throwFromResponse(response.statusCode, response.body);
+      VendorAuthErrorMapper.throwFromResponse(
+        response.statusCode,
+        response.body,
+      );
     }
 
     if (isPasswordResetFlow) {
@@ -170,7 +179,8 @@ class VendorAuthRepository {
 
     // Changing the password revokes every existing token (including the one
     // used here), so the backend issues a fresh one via the dashboard cookie.
-    final newToken = response.cookies[VendorAuthRemoteDataSource.dashboardTokenCookie];
+    final newToken =
+        response.cookies[VendorAuthRemoteDataSource.dashboardTokenCookie];
 
     if (newToken == null || newToken.isEmpty) {
       throw VendorAuthException.server();
@@ -186,23 +196,13 @@ class VendorAuthRepository {
     final response = await _remote.requestPasswordResetOtp(email);
 
     if (!response.isSuccess) {
-      VendorAuthErrorMapper.throwFromResponse(response.statusCode, response.body);
+      VendorAuthErrorMapper.throwFromResponse(
+        response.statusCode,
+        response.body,
+      );
     }
   }
 
-  /// Toggles the "Store Status" switch on the Orders screen. Throws
-  /// [VendorAuthException] on failure — the caller is expected to revert its
-  /// optimistic UI state and surface a message.
-  ///
-  /// Deliberately does not delegate non-401 failures to
-  /// [VendorAuthErrorMapper]: that mapper's cases (must-change-password,
-  /// suspended, vendor-only, invalid-OTP) are specific to the login/password
-  /// flows it was built for and are meaningless for a store open/close
-  /// toggle — mapping e.g. a 409 conflict here onto
-  /// `VendorAuthException.mustChangePassword` would misreport what actually
-  /// went wrong. Any non-401 failure is reported uniformly as
-  /// [VendorAuthException.server], carrying the backend's own message
-  /// through when it provided one.
   Future<void> updateStoreStatus(bool isOpen) async {
     final token = await _localStorage.getClientToken();
 
@@ -210,7 +210,10 @@ class VendorAuthRepository {
       throw VendorAuthException.invalidCredentials();
     }
 
-    final response = await _remote.updateStoreStatus(token: token, isOpen: isOpen);
+    final response = await _remote.updateStoreStatus(
+      token: token,
+      isOpen: isOpen,
+    );
 
     if (response.statusCode == 401) {
       SessionExpiryBus.notifyExpired();
@@ -246,12 +249,6 @@ class VendorAuthRepository {
   Future<void> clearSession() async {
     await _localStorage.deleteDashboardSession();
 
-    // The products screen caches the catalogue across navigations (see
-    // VendorProductsRepository) — every path that ends a session, whether
-    // an explicit logout or a 401-triggered expiry, funnels through here,
-    // so this is the one place that must drop it. Otherwise a second
-    // vendor signing in on the same device/app session could briefly see
-    // the first vendor's cached products.
     VendorProductsRepository.invalidateCache();
   }
 

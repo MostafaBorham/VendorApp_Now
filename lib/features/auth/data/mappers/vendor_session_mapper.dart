@@ -1,8 +1,5 @@
 import '../models/vendor_session.dart';
 
-/// Builds a [VendorSession] from the `data.vendor` object returned by the
-/// login / profile endpoints. The token and actor type come from the caller
-/// (cookie / local storage) rather than the payload.
 abstract final class VendorSessionMapper {
   static VendorSession fromPayload(
     Map<String, dynamic> payload, {
@@ -42,7 +39,10 @@ abstract final class VendorSessionMapper {
     return int.tryParse('$rawId') ?? 0;
   }
 
-  static String _vendorEmail(Map<String, dynamic> vendor, {String fallback = ''}) {
+  static String _vendorEmail(
+    Map<String, dynamic> vendor, {
+    String fallback = '',
+  }) {
     final email = vendor['email'];
     return email is String && email.isNotEmpty ? email : fallback;
   }

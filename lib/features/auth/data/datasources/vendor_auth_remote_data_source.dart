@@ -6,10 +6,6 @@ import 'package:nowdelivery_vendor_app/core/network/vendor_api_transport.dart';
 
 import '../../domain/exceptions/vendor_auth_exception.dart';
 
-/// Raw result of a vendor auth HTTP call: the status code, decoded JSON body
-/// and any `Set-Cookie` values — with no interpretation applied. Turning a
-/// status code into a domain exception is the repository's decision, not the
-/// transport's.
 class VendorApiResponse {
   const VendorApiResponse({
     required this.statusCode,
@@ -24,12 +20,6 @@ class VendorApiResponse {
   bool get isSuccess => statusCode >= 200 && statusCode < 300;
 }
 
-/// Transport layer for the vendor auth endpoints.
-///
-/// Responsible only for issuing requests, applying a timeout, decoding the
-/// body and extracting cookies. Transport failures (network down, timeout,
-/// unparseable body) surface as [VendorAuthException.network]; HTTP status
-/// codes are passed through untouched for the repository to interpret.
 class VendorAuthRemoteDataSource extends VendorApiTransport {
   VendorAuthRemoteDataSource({super.client});
 
@@ -43,11 +33,7 @@ class VendorAuthRemoteDataSource extends VendorApiTransport {
   }) {
     return _post(
       '/api/v1/auth/vendor/login',
-      body: {
-        'email': email.trim(),
-        'password': password,
-        'remember': remember,
-      },
+      body: {'email': email.trim(), 'password': password, 'remember': remember},
     );
   }
 
@@ -103,8 +89,6 @@ class VendorAuthRemoteDataSource extends VendorApiTransport {
     return _post('/api/v1/auth/vendor/logout', token: token);
   }
 
-  /// Toggles the "Store Status" switch on the Orders screen — whether the
-  /// storefront is open and accepting new orders.
   Future<VendorApiResponse> updateStoreStatus({
     required String token,
     required bool isOpen,
@@ -118,7 +102,10 @@ class VendorAuthRemoteDataSource extends VendorApiTransport {
 
   Future<VendorApiResponse> _get(String path, {String? token}) {
     return _wrap(
-      () => client.get(BackendApiConfig.buildUri(path), headers: buildHeaders(token)),
+      () => client.get(
+        BackendApiConfig.buildUri(path),
+        headers: buildHeaders(token),
+      ),
     );
   }
 
@@ -150,10 +137,13 @@ class VendorAuthRemoteDataSource extends VendorApiTransport {
     );
   }
 
-  Future<VendorApiResponse> _wrap(Future<http.Response> Function() request) async {
+  Future<VendorApiResponse> _wrap(
+    Future<http.Response> Function() request,
+  ) async {
     final response = await send(
       request,
-      onTransportFailure: (message) => throw VendorAuthException.network(message),
+      onTransportFailure: (message) =>
+          throw VendorAuthException.network(message),
     );
 
     return VendorApiResponse(
