@@ -3,12 +3,25 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:nowdelivery_vendor_app/core/network/network_connectivity.dart';
+import 'package:nowdelivery_vendor_app/features/faq/data/models/faq.dart';
 import 'package:nowdelivery_vendor_app/features/help_center/data/datasources/application_information_remote_data_source.dart';
 import 'package:nowdelivery_vendor_app/features/help_center/data/datasources/legal_content_cache_data_source.dart';
 import 'package:nowdelivery_vendor_app/features/help_center/data/models/legal_document_content.dart';
 import 'package:nowdelivery_vendor_app/features/help_center/data/repositories/legal_content_repository.dart';
 import 'package:nowdelivery_vendor_app/features/help_center/domain/exceptions/legal_content_exception.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+/// `connectivity_plus` has no platform-channel implementation under
+/// `flutter test` — every [ApplicationInformationRemoteDataSource] below
+/// is given this instead of the real device check, so these tests exercise
+/// [MockClient] the same way they did before `requireOnline` existed.
+class _AlwaysOnline implements NetworkConnectivity {
+  const _AlwaysOnline();
+
+  @override
+  Future<bool> get isOnline async => true;
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -23,6 +36,7 @@ void main() {
       () async {
         final repository = LegalContentRepository(
           remote: ApplicationInformationRemoteDataSource(
+            connectivity: const _AlwaysOnline(),
             client: MockClient((request) async {
               expect(request.url.path, '/api/v1/application-information');
               expect(request.url.queryParameters['scope'], 'vendor');
@@ -53,6 +67,49 @@ void main() {
       },
     );
 
+    test('stores and restores the faqs list itself through the local cache, '
+        'not just privacy/terms', () async {
+      final repository = LegalContentRepository(
+        remote: ApplicationInformationRemoteDataSource(
+          connectivity: const _AlwaysOnline(),
+          client: MockClient((request) async {
+            return http.Response(
+              jsonEncode({
+                'success': true,
+                'data': {
+                  'content': {
+                    'privacy': {'ar': 'خصوصية', 'en': 'Privacy text'},
+                    'terms': {'ar': 'شروط', 'en': 'Terms text'},
+                  },
+                  'faqs': [
+                    {
+                      'id': 1,
+                      'question': {
+                        'ar': 'كيف أتتبع طلبي؟',
+                        'en': 'How do I track my order?',
+                      },
+                      'answer': {'ar': 'من التطبيق.', 'en': 'From the app.'},
+                    },
+                  ],
+                },
+              }),
+              200,
+              headers: {'content-type': 'application/json'},
+            );
+          }),
+        ),
+        cache: LegalContentCacheDataSource(),
+      );
+
+      await repository.fetch();
+      final cached = await LegalContentCacheDataSource().read();
+
+      expect(cached?.faqs, hasLength(1));
+      expect(cached?.faqs.single.id, 1);
+      expect(cached?.faqs.single.question.en, 'How do I track my order?');
+      expect(cached?.faqs.single.answer.ar, 'من التطبيق.');
+    });
+
     test(
       'falls back to cached legal content when the remote request fails',
       () async {
@@ -61,11 +118,19 @@ void main() {
           const LegalDocumentContent(
             privacy: LocalizedText(ar: 'نسخة محلية', en: 'Cached privacy'),
             terms: LocalizedText(ar: 'شروط محلية', en: 'Cached terms'),
+            faqs: [
+              Faq(
+                id: 7,
+                question: LocalizedText(ar: 'سؤال محلي', en: 'Cached question'),
+                answer: LocalizedText(ar: 'إجابة محلية', en: 'Cached answer'),
+              ),
+            ],
           ),
         );
 
         final repository = LegalContentRepository(
           remote: ApplicationInformationRemoteDataSource(
+            connectivity: const _AlwaysOnline(),
             client: MockClient((request) async {
               return http.Response('{"message":"server error"}', 500);
             }),
@@ -76,6 +141,8 @@ void main() {
         final content = await repository.fetch();
 
         expect(content.privacy.en, 'Cached privacy');
+        expect(content.faqs, hasLength(1));
+        expect(content.faqs.single.question.en, 'Cached question');
         expect(content.terms.ar, 'شروط محلية');
       },
     );
@@ -93,6 +160,7 @@ void main() {
 
         final repository = LegalContentRepository(
           remote: ApplicationInformationRemoteDataSource(
+            connectivity: const _AlwaysOnline(),
             client: MockClient((request) async {
               return http.Response('{"message":"Not found"}', 404);
             }),
@@ -121,6 +189,7 @@ void main() {
 
         final repository = LegalContentRepository(
           remote: ApplicationInformationRemoteDataSource(
+            connectivity: const _AlwaysOnline(),
             client: MockClient((request) async {
               // 200 OK, but `data` is missing entirely — a response that
               // doesn't parse into the expected shape.
@@ -146,6 +215,7 @@ void main() {
       () async {
         final repository = LegalContentRepository(
           remote: ApplicationInformationRemoteDataSource(
+            connectivity: const _AlwaysOnline(),
             client: MockClient((request) async {
               throw http.ClientException('offline');
             }),

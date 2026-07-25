@@ -46,7 +46,6 @@ sealed class AppSvgIcons {
   /// circular background).
   static const String profileIcon = '${basePath}profile.svg';
   static const String suggestionsIcon = '${basePath}suggestions.svg';
-  static const String helpIcon = '${basePath}help.svg';
   static const String privacyIcon = '${basePath}privacy.svg';
   static const String termsIcon = '${basePath}terms.svg';
   static const String faqIcon = '${basePath}faq.svg';

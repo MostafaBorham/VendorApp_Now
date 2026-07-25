@@ -245,7 +245,7 @@ abstract class AppLocalizations {
   /// No description provided for @faqSubtitle.
   ///
   /// In ar, this message translates to:
-  /// **'تعرف علي كل ما يخص ناو دليفري'**
+  /// **'تعرف على كل ما يخص ناو دليفري'**
   String get faqSubtitle;
 
   /// No description provided for @faqSearchHint.
@@ -254,17 +254,47 @@ abstract class AppLocalizations {
   /// **'ابحث عن سؤالك..'**
   String get faqSearchHint;
 
-  /// No description provided for @faqQuestionPlaceholder.
+  /// No description provided for @faqLoadErrorTitle.
   ///
   /// In ar, this message translates to:
-  /// **'يكون السوال هنا'**
-  String get faqQuestionPlaceholder;
+  /// **'تعذر تحميل الأسئلة الشائعة'**
+  String get faqLoadErrorTitle;
 
-  /// No description provided for @faqAnswerPlaceholder.
+  /// No description provided for @faqLoadErrorMessage.
   ///
   /// In ar, this message translates to:
-  /// **'هذا النص هو مثال لنص يمكن أن يستبدل في نفس المساحة، لقد تم توليد هذا النص مولد النص يمكنك أن تولد مثل هذا النص هذا النص'**
-  String get faqAnswerPlaceholder;
+  /// **'تعذر تحميل الأسئلة الشائعة. يرجى التحقق من اتصالك والمحاولة مرة أخرى.'**
+  String get faqLoadErrorMessage;
+
+  /// No description provided for @faqServerErrorMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'حدث خطأ من جانبنا. يرجى المحاولة مرة أخرى بعد قليل.'**
+  String get faqServerErrorMessage;
+
+  /// No description provided for @faqEmptyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد أسئلة بعد'**
+  String get faqEmptyTitle;
+
+  /// No description provided for @faqEmptyMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يتم نشر أي أسئلة شائعة بعد. يرجى المحاولة لاحقًا.'**
+  String get faqEmptyMessage;
+
+  /// No description provided for @faqNoResultsMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد أسئلة مطابقة لبحثك.'**
+  String get faqNoResultsMessage;
+
+  /// No description provided for @faqContactSupportCta.
+  ///
+  /// In ar, this message translates to:
+  /// **'تواصل مع الدعم'**
+  String get faqContactSupportCta;
 
   /// No description provided for @supportTicketsLoadFailed.
   ///

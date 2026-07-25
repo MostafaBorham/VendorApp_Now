@@ -46,7 +46,8 @@ const _emptyContent = LegalDocumentContent(
 /// This checks the `RichText`'s combined plain text instead.
 Finder _richTextShowing(String substring) {
   return find.byWidgetPredicate(
-    (widget) => widget is RichText && widget.text.toPlainText().contains(substring),
+    (widget) =>
+        widget is RichText && widget.text.toPlainText().contains(substring),
   );
 }
 
@@ -84,42 +85,40 @@ void main() {
     },
   );
 
-  testWidgets(
-    'renders the Arabic copy when the app locale is Arabic',
-    (tester) async {
-      await tester.pumpWidget(
-        _buildTestable(
-          kind: LegalDocumentKind.terms,
-          fetch: () async => _content,
-          locale: const Locale('ar'),
-        ),
-      );
-      await tester.pump();
+  testWidgets('renders the Arabic copy when the app locale is Arabic', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _buildTestable(
+        kind: LegalDocumentKind.terms,
+        fetch: () async => _content,
+        locale: const Locale('ar'),
+      ),
+    );
+    await tester.pump();
 
-      expect(_richTextShowing('محتوى الشروط'), findsOneWidget);
-    },
-  );
+    expect(_richTextShowing('محتوى الشروط'), findsOneWidget);
+  });
 
-  testWidgets(
-    'a transport failure (offline/timeout) shows the network-specific '
-    'message, not a generic one',
-    (tester) async {
-      await tester.pumpWidget(
-        _buildTestable(
-          kind: LegalDocumentKind.privacy,
-          fetch: () async => throw const LegalContentException.transportFailure(),
-        ),
-      );
-      await tester.pumpAndSettle();
+  testWidgets('a transport failure (offline/timeout) shows the network-specific '
+      'message, not a generic one', (tester) async {
+    await tester.pumpWidget(
+      _buildTestable(
+        kind: LegalDocumentKind.privacy,
+        fetch: () async => throw const LegalContentException.transportFailure(),
+      ),
+    );
+    await tester.pumpAndSettle();
 
-      expect(find.text("Couldn't Load Document"), findsOneWidget);
-      expect(
-        find.text('Unable to load this document. Please check your connection and try again.'),
-        findsOneWidget,
-      );
-      expect(find.text('Retry'), findsOneWidget);
-    },
-  );
+    expect(find.text("Couldn't Load Document"), findsOneWidget);
+    expect(
+      find.text(
+        'Unable to load this document. Please check your connection and try again.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Retry'), findsOneWidget);
+  });
 
   testWidgets(
     'a 5xx response shows the server-specific message, not the network one',
@@ -137,7 +136,9 @@ void main() {
         findsOneWidget,
       );
       expect(
-        find.text('Unable to load this document. Please check your connection and try again.'),
+        find.text(
+          'Unable to load this document. Please check your connection and try again.',
+        ),
         findsNothing,
       );
     },
@@ -216,7 +217,11 @@ void main() {
       expect(callCount, 1);
       expect(_richTextShowing('Privacy body text'), findsOneWidget);
 
-      await tester.fling(find.byType(SingleChildScrollView), const Offset(0, 300), 1000);
+      await tester.fling(
+        find.byType(SingleChildScrollView),
+        const Offset(0, 300),
+        1000,
+      );
       await tester.pump();
       await tester.pump(const Duration(seconds: 1));
       await tester.pumpAndSettle();
@@ -241,11 +246,16 @@ void main() {
         );
 
         await tester.pumpWidget(
-          _buildTestable(kind: LegalDocumentKind.privacy, fetch: () async => content),
+          _buildTestable(
+            kind: LegalDocumentKind.privacy,
+            fetch: () async => content,
+          ),
         );
         await tester.pump();
 
-        final expectedDate = DateFormat.yMMMMd('en').format(DateTime(2026, 3, 15));
+        final expectedDate = DateFormat.yMMMMd(
+          'en',
+        ).format(DateTime(2026, 3, 15));
         expect(find.textContaining(expectedDate), findsOneWidget);
       },
     );
@@ -254,7 +264,10 @@ void main() {
       'shows nothing when the section has never been published (version 0)',
       (tester) async {
         await tester.pumpWidget(
-          _buildTestable(kind: LegalDocumentKind.privacy, fetch: () async => _content),
+          _buildTestable(
+            kind: LegalDocumentKind.privacy,
+            fetch: () async => _content,
+          ),
         );
         await tester.pump();
 
@@ -277,7 +290,10 @@ void main() {
         );
 
         await tester.pumpWidget(
-          _buildTestable(kind: LegalDocumentKind.privacy, fetch: () async => content),
+          _buildTestable(
+            kind: LegalDocumentKind.privacy,
+            fetch: () async => content,
+          ),
         );
         await tester.pump();
 
@@ -299,20 +315,31 @@ void main() {
       'a paragraph with no "Label:" prefix is not split into a heading span',
       (tester) async {
         final content = LegalDocumentContent(
-          privacy: const LocalizedText(ar: '', en: 'Just a plain paragraph, nothing special.'),
+          privacy: const LocalizedText(
+            ar: '',
+            en: 'Just a plain paragraph, nothing special.',
+          ),
           terms: const LocalizedText(ar: '', en: ''),
         );
 
         await tester.pumpWidget(
-          _buildTestable(kind: LegalDocumentKind.privacy, fetch: () async => content),
+          _buildTestable(
+            kind: LegalDocumentKind.privacy,
+            fetch: () async => content,
+          ),
         );
         await tester.pump();
 
-        final richText = tester.widget<RichText>(_richTextShowing('Just a plain paragraph'));
+        final richText = tester.widget<RichText>(
+          _richTextShowing('Just a plain paragraph'),
+        );
         final rootSpan = richText.text as TextSpan;
 
         expect(rootSpan.children, hasLength(1));
-        expect((rootSpan.children!.single as TextSpan).style?.fontWeight, FontWeight.w400);
+        expect(
+          (rootSpan.children!.single as TextSpan).style?.fontWeight,
+          FontWeight.w400,
+        );
       },
     );
 
@@ -326,20 +353,26 @@ void main() {
 
         const url = 'https://example.com/privacy';
         final content = LegalDocumentContent(
-          privacy: const LocalizedText(ar: '', en: 'See $url for the full policy.'),
+          privacy: const LocalizedText(
+            ar: '',
+            en: 'See $url for the full policy.',
+          ),
           terms: const LocalizedText(ar: '', en: ''),
         );
 
         await tester.pumpWidget(
-          _buildTestable(kind: LegalDocumentKind.privacy, fetch: () async => content),
+          _buildTestable(
+            kind: LegalDocumentKind.privacy,
+            fetch: () async => content,
+          ),
         );
         await tester.pump();
 
         final richText = tester.widget<RichText>(_richTextShowing(url));
         final rootSpan = richText.text as TextSpan;
-        final linkSpan = rootSpan.children!
-            .whereType<TextSpan>()
-            .firstWhere((span) => span.text == url);
+        final linkSpan = rootSpan.children!.whereType<TextSpan>().firstWhere(
+          (span) => span.text == url,
+        );
 
         expect(linkSpan.style?.decoration, TextDecoration.underline);
         expect(linkSpan.recognizer, isA<TapGestureRecognizer>());
@@ -351,37 +384,42 @@ void main() {
       },
     );
 
-    testWidgets(
-      'renders an email address as a tappable mailto link',
-      (tester) async {
-        final fakePlatform = _FakeUrlLauncherPlatform();
-        final originalPlatform = UrlLauncherPlatform.instance;
-        UrlLauncherPlatform.instance = fakePlatform;
-        addTearDown(() => UrlLauncherPlatform.instance = originalPlatform);
+    testWidgets('renders an email address as a tappable mailto link', (
+      tester,
+    ) async {
+      final fakePlatform = _FakeUrlLauncherPlatform();
+      final originalPlatform = UrlLauncherPlatform.instance;
+      UrlLauncherPlatform.instance = fakePlatform;
+      addTearDown(() => UrlLauncherPlatform.instance = originalPlatform);
 
-        const email = 'privacy@nowdelivery.com';
-        final content = LegalDocumentContent(
-          privacy: const LocalizedText(ar: '', en: 'Contact $email for questions.'),
-          terms: const LocalizedText(ar: '', en: ''),
-        );
+      const email = 'privacy@nowdelivery.com';
+      final content = LegalDocumentContent(
+        privacy: const LocalizedText(
+          ar: '',
+          en: 'Contact $email for questions.',
+        ),
+        terms: const LocalizedText(ar: '', en: ''),
+      );
 
-        await tester.pumpWidget(
-          _buildTestable(kind: LegalDocumentKind.privacy, fetch: () async => content),
-        );
-        await tester.pump();
+      await tester.pumpWidget(
+        _buildTestable(
+          kind: LegalDocumentKind.privacy,
+          fetch: () async => content,
+        ),
+      );
+      await tester.pump();
 
-        final richText = tester.widget<RichText>(_richTextShowing(email));
-        final rootSpan = richText.text as TextSpan;
-        final linkSpan = rootSpan.children!
-            .whereType<TextSpan>()
-            .firstWhere((span) => span.text == email);
+      final richText = tester.widget<RichText>(_richTextShowing(email));
+      final rootSpan = richText.text as TextSpan;
+      final linkSpan = rootSpan.children!.whereType<TextSpan>().firstWhere(
+        (span) => span.text == email,
+      );
 
-        (linkSpan.recognizer! as TapGestureRecognizer).onTap!();
-        await tester.pump();
+      (linkSpan.recognizer! as TapGestureRecognizer).onTap!();
+      await tester.pump();
 
-        expect(fakePlatform.launchedUrls, ['mailto:$email']);
-      },
-    );
+      expect(fakePlatform.launchedUrls, ['mailto:$email']);
+    });
 
     testWidgets(
       'strips a sentence\'s trailing punctuation off the end of a URL '
@@ -394,20 +432,26 @@ void main() {
 
         const url = 'https://example.com/privacy';
         final content = LegalDocumentContent(
-          privacy: const LocalizedText(ar: '', en: 'For details see $url. Thank you.'),
+          privacy: const LocalizedText(
+            ar: '',
+            en: 'For details see $url. Thank you.',
+          ),
           terms: const LocalizedText(ar: '', en: ''),
         );
 
         await tester.pumpWidget(
-          _buildTestable(kind: LegalDocumentKind.privacy, fetch: () async => content),
+          _buildTestable(
+            kind: LegalDocumentKind.privacy,
+            fetch: () async => content,
+          ),
         );
         await tester.pump();
 
         final richText = tester.widget<RichText>(_richTextShowing(url));
         final rootSpan = richText.text as TextSpan;
-        final linkSpan = rootSpan.children!
-            .whereType<TextSpan>()
-            .firstWhere((span) => span.recognizer != null);
+        final linkSpan = rootSpan.children!.whereType<TextSpan>().firstWhere(
+          (span) => span.recognizer != null,
+        );
 
         // The period ending the sentence must not be part of the tappable
         // span's text or the URL it actually opens — an exact match (not
@@ -431,20 +475,26 @@ void main() {
 
         const url = 'https://example.com/privacy';
         final content = LegalDocumentContent(
-          privacy: const LocalizedText(ar: '', en: 'More detail here ($url) if needed.'),
+          privacy: const LocalizedText(
+            ar: '',
+            en: 'More detail here ($url) if needed.',
+          ),
           terms: const LocalizedText(ar: '', en: ''),
         );
 
         await tester.pumpWidget(
-          _buildTestable(kind: LegalDocumentKind.privacy, fetch: () async => content),
+          _buildTestable(
+            kind: LegalDocumentKind.privacy,
+            fetch: () async => content,
+          ),
         );
         await tester.pump();
 
         final richText = tester.widget<RichText>(_richTextShowing(url));
         final rootSpan = richText.text as TextSpan;
-        final linkSpan = rootSpan.children!
-            .whereType<TextSpan>()
-            .firstWhere((span) => span.recognizer != null);
+        final linkSpan = rootSpan.children!.whereType<TextSpan>().firstWhere(
+          (span) => span.recognizer != null,
+        );
 
         expect(linkSpan.text, url);
 

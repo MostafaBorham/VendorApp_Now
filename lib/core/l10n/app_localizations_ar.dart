@@ -86,17 +86,34 @@ class AppLocalizationsAr extends AppLocalizations {
   String get faqTitle => 'الأسئلة الشائعة';
 
   @override
-  String get faqSubtitle => 'تعرف علي كل ما يخص ناو دليفري';
+  String get faqSubtitle => 'تعرف على كل ما يخص ناو دليفري';
 
   @override
   String get faqSearchHint => 'ابحث عن سؤالك..';
 
   @override
-  String get faqQuestionPlaceholder => 'يكون السوال هنا';
+  String get faqLoadErrorTitle => 'تعذر تحميل الأسئلة الشائعة';
 
   @override
-  String get faqAnswerPlaceholder =>
-      'هذا النص هو مثال لنص يمكن أن يستبدل في نفس المساحة، لقد تم توليد هذا النص مولد النص يمكنك أن تولد مثل هذا النص هذا النص';
+  String get faqLoadErrorMessage =>
+      'تعذر تحميل الأسئلة الشائعة. يرجى التحقق من اتصالك والمحاولة مرة أخرى.';
+
+  @override
+  String get faqServerErrorMessage =>
+      'حدث خطأ من جانبنا. يرجى المحاولة مرة أخرى بعد قليل.';
+
+  @override
+  String get faqEmptyTitle => 'لا توجد أسئلة بعد';
+
+  @override
+  String get faqEmptyMessage =>
+      'لم يتم نشر أي أسئلة شائعة بعد. يرجى المحاولة لاحقًا.';
+
+  @override
+  String get faqNoResultsMessage => 'لا توجد أسئلة مطابقة لبحثك.';
+
+  @override
+  String get faqContactSupportCta => 'تواصل مع الدعم';
 
   @override
   String get supportTicketsLoadFailed =>

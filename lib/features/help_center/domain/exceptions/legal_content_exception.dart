@@ -53,3 +53,10 @@ class LegalContentException implements Exception {
   bool get isNetworkFailure => kind == LegalContentFailureKind.network;
   bool get isServerFailure => kind == LegalContentFailureKind.server;
 }
+
+/// Whether an `AsyncValue.error`'s error object is a server-side
+/// [LegalContentException] — shared between `FaqScreen` and
+/// `LegalDocumentScreen`'s otherwise-identical error branches, both of which
+/// need to pick a server-specific message apart from a generic one.
+bool isLegalContentServerFailure(Object? error) =>
+    error is LegalContentException && error.isServerFailure;

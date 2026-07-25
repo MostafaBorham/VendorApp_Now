@@ -5,6 +5,7 @@ import 'package:gap/gap.dart';
 import 'package:intl/intl.dart';
 import 'package:nowdelivery_vendor_app/core/extentions.dart';
 import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
+import 'package:nowdelivery_vendor_app/core/widgets/async_content_message_state.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/common_appbar_with_back.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/common_text.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -38,22 +39,6 @@ class LegalDocumentScreen extends ConsumerWidget {
   final String title;
   final LegalDocumentKind kind;
 
-  /// Splits fetched content into paragraphs and re-fetches on invalidation —
-  /// shared between the initial load and pull-to-refresh so both apply the
-  /// exact same success/empty logic.
-  Future<void> _refresh(WidgetRef ref) async {
-    ref.invalidate(legalContentProvider);
-    // Wait for the new fetch so the RefreshIndicator's spinner stays up
-    // until it actually resolves, rather than dismissing immediately. A
-    // failure here just means the error state below takes over on
-    // rebuild — nothing further to do with it here.
-    try {
-      await ref.read(legalContentProvider.future);
-    } catch (_) {
-      // Handled by the AsyncValue.error branch in build().
-    }
-  }
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final controller = ref.watch(_legalScrollControllerProvider);
@@ -63,12 +48,11 @@ class LegalDocumentScreen extends ConsumerWidget {
       appBar: CommonAppBarWithBackButton(title: title),
       backgroundColor: AppColors.white,
       body: contentAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const AsyncContentLoading(),
         error: (error, _) {
-          final isServerFailure = error is LegalContentException && error.isServerFailure;
-          return _LegalMessageState(
+          return AsyncContentMessageState(
             title: context.translate.legalContentLoadErrorTitle,
-            message: isServerFailure
+            message: isLegalContentServerFailure(error)
                 ? context.translate.legalContentServerErrorMessage
                 : context.translate.legalContentLoadErrorMessage,
             onRetry: () => ref.invalidate(legalContentProvider),
@@ -85,7 +69,7 @@ class LegalDocumentScreen extends ConsumerWidget {
               .toList();
 
           if (paragraphs.isEmpty) {
-            return _LegalMessageState(
+            return AsyncContentMessageState(
               title: context.translate.legalContentEmptyTitle,
               message: context.translate.legalContentEmptyMessage,
               onRetry: () => ref.invalidate(legalContentProvider),
@@ -96,7 +80,7 @@ class LegalDocumentScreen extends ConsumerWidget {
 
           return RefreshIndicator(
             color: AppColors.primary500Main,
-            onRefresh: () => _refresh(ref),
+            onRefresh: () => refreshLegalContent(ref),
             child: RawScrollbar(
               controller: controller,
               thumbVisibility: true,
@@ -113,7 +97,9 @@ class LegalDocumentScreen extends ConsumerWidget {
                     if (updatedAt != null) ...[
                       CommonText(
                         context.translate.legalContentLastUpdated(
-                          DateFormat.yMMMMd(locale.toString()).format(updatedAt),
+                          DateFormat.yMMMMd(
+                            locale.toString(),
+                          ).format(updatedAt),
                         ),
                         fontSize: 12,
                         weight: FontWeight.w500,
@@ -131,58 +117,6 @@ class LegalDocumentScreen extends ConsumerWidget {
             ),
           );
         },
-      ),
-    );
-  }
-}
-
-/// Shared centred title/message/retry layout for both the load-error and
-/// empty-content states — same shape, different copy.
-class _LegalMessageState extends StatelessWidget {
-  const _LegalMessageState({
-    required this.title,
-    required this.message,
-    required this.onRetry,
-  });
-
-  final String title;
-  final String message;
-  final VoidCallback onRetry;
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            CommonText(
-              title,
-              fontSize: 20,
-              weight: FontWeight.w600,
-              color: AppColors.neutral1200,
-            ),
-            const Gap(8),
-            CommonText(
-              message,
-              fontSize: 15,
-              weight: FontWeight.w500,
-              color: AppColors.neutral600,
-              alignment: TextAlign.center,
-            ),
-            const Gap(12),
-            TextButton(
-              onPressed: onRetry,
-              child: CommonText(
-                context.translate.retryButtonLabel,
-                fontSize: 16,
-                weight: FontWeight.w600,
-                color: AppColors.primary500Main,
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }
@@ -289,7 +223,12 @@ class _LegalParagraphState extends State<_LegalParagraph> {
     var lastMatchEnd = 0;
     for (final match in _linkPattern.allMatches(body)) {
       if (match.start > lastMatchEnd) {
-        spans.add(TextSpan(text: body.substring(lastMatchEnd, match.start), style: _baseStyle));
+        spans.add(
+          TextSpan(
+            text: body.substring(lastMatchEnd, match.start),
+            style: _baseStyle,
+          ),
+        );
       }
 
       // A greedy URL/email match commonly swallows the sentence's own
@@ -303,7 +242,9 @@ class _LegalParagraphState extends State<_LegalParagraph> {
 
       final recognizer = TapGestureRecognizer()..onTap = () => _open(link);
       _recognizers.add(recognizer);
-      spans.add(TextSpan(text: link, style: _linkStyle, recognizer: recognizer));
+      spans.add(
+        TextSpan(text: link, style: _linkStyle, recognizer: recognizer),
+      );
       if (trailing.isNotEmpty) {
         spans.add(TextSpan(text: trailing, style: _baseStyle));
       }
@@ -312,7 +253,9 @@ class _LegalParagraphState extends State<_LegalParagraph> {
     }
 
     if (lastMatchEnd < body.length) {
-      spans.add(TextSpan(text: body.substring(lastMatchEnd), style: _baseStyle));
+      spans.add(
+        TextSpan(text: body.substring(lastMatchEnd), style: _baseStyle),
+      );
     }
 
     return spans;

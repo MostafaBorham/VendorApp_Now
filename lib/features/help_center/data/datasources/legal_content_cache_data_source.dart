@@ -10,7 +10,8 @@ class LegalContentCacheDataSource {
           ? SharedPreferences.getInstance()
           : Future<SharedPreferences>.value(preferences);
 
-  static const String _vendorLegalContentCacheKey = 'vendor_legal_content_cache';
+  static const String _vendorLegalContentCacheKey =
+      'vendor_legal_content_cache';
 
   final Future<SharedPreferences> _preferencesFuture;
 

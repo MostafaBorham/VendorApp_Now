@@ -1,5 +1,7 @@
 import 'package:flutter/widgets.dart';
 
+import '../../../faq/data/models/faq.dart';
+
 /// Which of the two legal documents a [LegalDocumentScreen] is showing.
 enum LegalDocumentKind {
   privacy,
@@ -63,14 +65,22 @@ DateTime? _toDateTime(Object? raw) {
   return DateTime.tryParse(raw)?.toLocal();
 }
 
-/// The vendor app's Privacy Policy and Terms & Conditions content, as
+/// The vendor app's Privacy Policy, Terms & Conditions, and FAQ content, as
 /// published by the backend's Application Information module (the same
-/// place admins edit the About page and FAQs from).
+/// place admins edit the About page from) — one fetch of
+/// `GET /api/v1/application-information?scope=vendor` covers all three, so
+/// [LegalContentRepository] parses and caches them together instead of
+/// making a separate request per section.
 class LegalDocumentContent {
-  const LegalDocumentContent({required this.privacy, required this.terms});
+  const LegalDocumentContent({
+    required this.privacy,
+    required this.terms,
+    this.faqs = const [],
+  });
 
   final LocalizedText privacy;
   final LocalizedText terms;
+  final List<Faq> faqs;
 
   factory LegalDocumentContent.fromJson(Map<String, dynamic> json) {
     final content = json['content'];
@@ -81,12 +91,14 @@ class LegalDocumentContent {
         sections['privacy'] as Map<String, dynamic>?,
       ),
       terms: LocalizedText.fromJson(sections['terms'] as Map<String, dynamic>?),
+      faqs: Faq.listFromJson(json['faqs']),
     );
   }
 
   Map<String, dynamic> toJson() {
     return {
       'content': {'privacy': privacy.toJson(), 'terms': terms.toJson()},
+      'faqs': Faq.listToJson(faqs),
     };
   }
 }
