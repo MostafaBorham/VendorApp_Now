@@ -9,10 +9,10 @@ import 'package:nowdelivery_vendor_app/core/widgets/common_appbar_with_back.dart
 import 'package:nowdelivery_vendor_app/core/widgets/common_text.dart';
 import 'package:svg_flutter/svg.dart';
 
-import '../../../help_center/domain/exceptions/legal_content_exception.dart';
+import '../../../legal_document/domain/exceptions/legal_content_exception.dart';
 import '../../../support_tickets/presentation/pages/support_tickets_screen.dart';
 import '../../domain/utils/faq_text.dart';
-import '../../../help_center/presentation/providers/legal_content_provider.dart';
+import '../../../legal_document/presentation/providers/legal_content_provider.dart';
 
 /// Frequently Asked Questions screen: a searchable accordion of questions over
 /// the branded green header, fetched live from the backend's Application

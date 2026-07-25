@@ -1,7 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nowdelivery_vendor_app/features/faq/data/models/faq.dart';
-import 'package:nowdelivery_vendor_app/features/help_center/data/models/legal_document_content.dart';
+import 'package:nowdelivery_vendor_app/features/legal_document/data/models/legal_document_content.dart';
 
 void main() {
   group('LocalizedText.fromJson', () {

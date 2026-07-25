@@ -1,4 +1,4 @@
-import '../../../help_center/data/models/legal_document_content.dart';
+import '../../../legal_document/data/models/legal_document_content.dart';
 
 /// One frequently-asked question, as published by the backend's Application
 /// Information module for the vendor app's scope.

@@ -5,11 +5,11 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:nowdelivery_vendor_app/core/network/network_connectivity.dart';
 import 'package:nowdelivery_vendor_app/features/faq/data/models/faq.dart';
-import 'package:nowdelivery_vendor_app/features/help_center/data/datasources/application_information_remote_data_source.dart';
-import 'package:nowdelivery_vendor_app/features/help_center/data/datasources/legal_content_cache_data_source.dart';
-import 'package:nowdelivery_vendor_app/features/help_center/data/models/legal_document_content.dart';
-import 'package:nowdelivery_vendor_app/features/help_center/data/repositories/legal_content_repository.dart';
-import 'package:nowdelivery_vendor_app/features/help_center/domain/exceptions/legal_content_exception.dart';
+import 'package:nowdelivery_vendor_app/features/legal_document/data/datasources/application_information_remote_data_source.dart';
+import 'package:nowdelivery_vendor_app/features/legal_document/data/datasources/legal_content_cache_data_source.dart';
+import 'package:nowdelivery_vendor_app/features/legal_document/data/models/legal_document_content.dart';
+import 'package:nowdelivery_vendor_app/features/legal_document/data/repositories/legal_content_repository.dart';
+import 'package:nowdelivery_vendor_app/features/legal_document/domain/exceptions/legal_content_exception.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// `connectivity_plus` has no platform-channel implementation under

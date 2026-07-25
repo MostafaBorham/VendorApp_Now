@@ -3,10 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nowdelivery_vendor_app/core/l10n/app_localizations.dart';
 import 'package:nowdelivery_vendor_app/features/faq/data/models/faq.dart';
-import 'package:nowdelivery_vendor_app/features/help_center/data/models/legal_document_content.dart';
-import 'package:nowdelivery_vendor_app/features/help_center/domain/exceptions/legal_content_exception.dart';
+import 'package:nowdelivery_vendor_app/features/legal_document/data/models/legal_document_content.dart';
+import 'package:nowdelivery_vendor_app/features/legal_document/domain/exceptions/legal_content_exception.dart';
 import 'package:nowdelivery_vendor_app/features/faq/presentation/pages/faq_screen.dart';
-import 'package:nowdelivery_vendor_app/features/help_center/presentation/providers/legal_content_provider.dart';
+import 'package:nowdelivery_vendor_app/features/legal_document/presentation/providers/legal_content_provider.dart';
 
 const _content = LegalDocumentContent(
   privacy: LocalizedText(ar: '', en: ''),
