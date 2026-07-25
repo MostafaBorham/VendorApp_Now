@@ -10,14 +10,21 @@ class OrdersList extends StatelessWidget {
     super.key,
     required this.itemCount,
     required this.itemBuilder,
+    this.controller,
   });
 
   final int itemCount;
   final IndexedWidgetBuilder itemBuilder;
 
+  /// Lets a caller observe scroll position (e.g. the "Orders Log" tab
+  /// triggering the next page as the list nears its end) — optional, since
+  /// only a tab with more to page through needs one.
+  final ScrollController? controller;
+
   @override
   Widget build(BuildContext context) {
     return ListView.separated(
+      controller: controller,
       padding: const EdgeInsets.symmetric(vertical: 16),
       itemCount: itemCount,
       separatorBuilder: (_, _) => const Gap(16),
@@ -30,9 +37,20 @@ class OrdersList extends StatelessWidget {
 /// message and a retry button. Identical across all three order tabs, so it
 /// lives here once instead of as a private copy in each.
 class OrderLoadErrorState extends StatelessWidget {
-  const OrderLoadErrorState({super.key, required this.onRetry});
+  const OrderLoadErrorState({
+    super.key,
+    required this.onRetry,
+    this.isNetworkError = false,
+  });
 
   final VoidCallback onRetry;
+
+  /// True when the load failed because the request never reached the
+  /// backend at all (offline, DNS, timeout) — shows connectivity-specific
+  /// copy instead of the generic fallback, mirroring how action failures
+  /// (approve/reject/mark-ready) already distinguish the two elsewhere in
+  /// these tabs.
+  final bool isNetworkError;
 
   @override
   Widget build(BuildContext context) {
@@ -48,7 +66,9 @@ class OrderLoadErrorState extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           CommonText(
-            context.translate.ordersLoadErrorMessage,
+            isNetworkError
+                ? context.translate.ordersLoadErrorMessage
+                : context.translate.orderActionErrorMessage,
             fontSize: 15,
             weight: FontWeight.w500,
             color: AppColors.neutral600,

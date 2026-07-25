@@ -39,7 +39,7 @@ class InPreparationTab extends StatefulWidget {
 }
 
 class _InPreparationTabState extends State<InPreparationTab>
-    with AutomaticKeepAliveClientMixin {
+    with AutomaticKeepAliveClientMixin, WidgetsBindingObserver {
   late final VendorOrdersRepository _repository =
       widget.repository ?? VendorOrdersRepository();
 
@@ -49,6 +49,7 @@ class _InPreparationTabState extends State<InPreparationTab>
   List<OrderModel> _orders = [];
   bool _isLoading = true;
   bool _hasError = false;
+  bool _isNetworkError = false;
   bool _didFetchInitialOrders = false;
 
   @override
@@ -56,14 +57,43 @@ class _InPreparationTabState extends State<InPreparationTab>
     super.didChangeDependencies();
     if (!_didFetchInitialOrders) {
       _didFetchInitialOrders = true;
+      WidgetsBinding.instance.addObserver(this);
       _loadOrders();
-      _pollTimer = Timer.periodic(_pollInterval, (_) => _pollForUpdates());
+      _startPolling();
+    }
+  }
+
+  void _startPolling() {
+    _pollTimer ??= Timer.periodic(_pollInterval, (_) => _pollForUpdates());
+  }
+
+  void _stopPolling() {
+    _pollTimer?.cancel();
+    _pollTimer = null;
+  }
+
+  /// See [NewOrdersTab]'s identical handling — stops polling while
+  /// backgrounded and catches up immediately on resume instead of waiting up
+  /// to a full [_pollInterval].
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    switch (state) {
+      case AppLifecycleState.resumed:
+        _startPolling();
+        unawaited(_pollForUpdates());
+      case AppLifecycleState.inactive:
+      case AppLifecycleState.hidden:
+      case AppLifecycleState.paused:
+        _stopPolling();
+      case AppLifecycleState.detached:
+        break;
     }
   }
 
   @override
   void dispose() {
-    _pollTimer?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
+    _stopPolling();
     if (widget.repository == null) {
       _repository.dispose();
     }
@@ -85,10 +115,11 @@ class _InPreparationTabState extends State<InPreparationTab>
         _isLoading = false;
       });
       widget.onCountChanged?.call(_orders.length);
-    } catch (_) {
+    } catch (e) {
       if (!mounted) return;
       setState(() {
         _hasError = true;
+        _isNetworkError = e is VendorOrdersException && e.isNetworkFailure;
         _isLoading = false;
       });
     }
@@ -209,7 +240,7 @@ class _InPreparationTabState extends State<InPreparationTab>
     }
 
     if (_hasError) {
-      return OrderLoadErrorState(onRetry: _loadOrders);
+      return OrderLoadErrorState(onRetry: _loadOrders, isNetworkError: _isNetworkError);
     }
 
     if (_orders.isEmpty) {

@@ -66,6 +66,7 @@ class OrderLineItem {
     this.quantity = 1,
     required this.price,
     this.oldPrice,
+    this.imageUrl,
   });
 
   final String name;
@@ -73,6 +74,10 @@ class OrderLineItem {
   final int quantity;
   final double price;
   final double? oldPrice;
+
+  /// The product's primary image URL — null falls back to the placeholder
+  /// icon (the product has no image, or was deleted since the order shipped).
+  final String? imageUrl;
 }
 
 /// The cost breakdown shown in the "Order Summary" card. Plain SAR amounts —

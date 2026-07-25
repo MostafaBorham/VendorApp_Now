@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:gap/gap.dart';
 import 'package:intl/intl.dart';
+import 'package:nowdelivery_vendor_app/core/assets/app_icons.dart';
 import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/common_text.dart';
 
@@ -40,7 +41,7 @@ class RiyalPrice extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         SvgPicture.asset(
-          'assets/icons/riyal.svg',
+          AppSvgIcons.riyalIcon,
           height: symbolHeight,
           // Preserve the glyph's 18:20 aspect ratio.
           width: symbolHeight * 0.9,

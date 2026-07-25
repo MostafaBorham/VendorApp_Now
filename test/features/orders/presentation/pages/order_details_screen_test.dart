@@ -1,6 +1,8 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nowdelivery_vendor_app/core/l10n/app_localizations.dart';
+import 'package:nowdelivery_vendor_app/features/auth/data/contracts/vendor_session_store.dart';
 import 'package:nowdelivery_vendor_app/features/orders/data/models/order_timeline_entry.dart';
 import 'package:nowdelivery_vendor_app/features/orders/data/repositories/vendor_orders_repository.dart';
 import 'package:nowdelivery_vendor_app/features/orders/presentation/pages/order_details_screen.dart';
@@ -18,6 +20,27 @@ class FakeVendorOrdersRepository extends VendorOrdersRepository {
 
   @override
   void dispose() {}
+}
+
+class FakeVendorSessionStore implements VendorSessionStore {
+  FakeVendorSessionStore({this.token});
+
+  final String? token;
+
+  @override
+  Future<String?> getClientToken() async => token;
+
+  @override
+  Future<String?> getDashboardActorType() async => 'vendor';
+
+  @override
+  Future<void> storeDashboardSession({
+    required String token,
+    required String actorType,
+  }) async {}
+
+  @override
+  Future<void> deleteDashboardSession() async {}
 }
 
 OrderModel _order({required String status, bool withSummary = true}) {
@@ -39,6 +62,7 @@ Widget _buildTestable(
   FakeVendorOrdersRepository repository, {
   bool inPreparation = false,
   bool waitingForCourier = false,
+  VendorSessionStore? sessionStore,
 }) {
   return MaterialApp(
     locale: const Locale('en'),
@@ -49,6 +73,7 @@ Widget _buildTestable(
       inPreparation: inPreparation,
       waitingForCourier: waitingForCourier,
       repository: repository,
+      sessionStore: sessionStore ?? FakeVendorSessionStore(),
     ),
   );
 }
@@ -113,6 +138,7 @@ void main() {
                   builder: (_) => OrderDetailsScreen(
                     order: _order(status: 'pending'),
                     repository: repository,
+                    sessionStore: FakeVendorSessionStore(),
                   ),
                 ),
               );
@@ -126,7 +152,7 @@ void main() {
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Approval'));
+    await tester.tap(find.text('Approve'));
     await tester.pumpAndSettle();
 
     expect(capturedDecision, OrderDecision.approved);
@@ -142,7 +168,66 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Ready for delivery'), findsOneWidget);
-    expect(find.text('Approval'), findsNothing);
+    expect(find.text('Ready For Delivery'), findsOneWidget);
+    expect(find.text('Approve'), findsNothing);
+  });
+
+  group('line item images', () {
+    OrderModel orderWithItem(OrderLineItem item) {
+      return OrderModel(
+        uuid: 'order-1',
+        status: 'pending',
+        orderNumber: 'order-1',
+        location: 'Riyadh',
+        total: 130,
+        items: [item],
+      );
+    }
+
+    testWidgets('shows the placeholder icon when the item has no image', (tester) async {
+      final repository = FakeVendorOrdersRepository();
+
+      await tester.pumpWidget(
+        _buildTestable(
+          orderWithItem(const OrderLineItem(name: 'Widget', quantity: 1, price: 100)),
+          repository,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        find.byWidgetPredicate(
+          (w) => w is Image && w.image is AssetImage,
+        ),
+        findsOneWidget,
+      );
+      expect(find.byType(CachedNetworkImage), findsNothing);
+    });
+
+    testWidgets('renders a CachedNetworkImage with the auth token when the item has an image', (
+      tester,
+    ) async {
+      final repository = FakeVendorOrdersRepository();
+
+      await tester.pumpWidget(
+        _buildTestable(
+          orderWithItem(
+            const OrderLineItem(
+              name: 'Widget',
+              quantity: 1,
+              price: 100,
+              imageUrl: 'https://cdn.example.com/widget.png',
+            ),
+          ),
+          repository,
+          sessionStore: FakeVendorSessionStore(token: 'test-token'),
+        ),
+      );
+      await tester.pump();
+
+      final image = tester.widget<CachedNetworkImage>(find.byType(CachedNetworkImage));
+      expect(image.imageUrl, 'https://cdn.example.com/widget.png');
+      expect(image.httpHeaders, {'Authorization': 'Bearer test-token'});
+    });
   });
 }

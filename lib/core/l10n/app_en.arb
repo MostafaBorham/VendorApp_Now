@@ -7,6 +7,13 @@
       }
     }
   },
+  "@legalContentLastUpdated": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "@storeCodeLabel": {
     "placeholders": {
       "code": {
@@ -59,6 +66,7 @@
   "languageTitle": "Language",
   "legalContentEmptyMessage": "This document hasn't been published yet. Please check back later.",
   "legalContentEmptyTitle": "Nothing Here Yet",
+  "legalContentLastUpdated": "Last updated: {date}",
   "legalContentLoadErrorMessage": "Unable to load this document. Please check your connection and try again.",
   "legalContentLoadErrorTitle": "Couldn't Load Document",
   "legalContentServerErrorMessage": "Something went wrong on our end. Please try again shortly.",
@@ -84,7 +92,6 @@
   "navProducts": "Products",
   "orderActionErrorMessage": "Something went wrong. Please try again.",
   "orderActionErrorMessageNetwork": "No internet connection. Please check your network and try again.",
-  "orderApproval": "Approval",
   "orderApprove": "Approve",
   "orderCountdownLabel": "Time Remaining To Confirm The Order",
   "orderCustomerComment": "Customer Comment",
@@ -93,9 +100,7 @@
   "orderNumberLabel": "Order Number : ",
   "orderQuantityLabel": "Quantity: {count}",
   "orderReadyForDelivery": "Ready For Delivery",
-  "orderReadyForDeliveryAction": "Ready for delivery",
   "orderReject": "Reject",
-  "orderRejection": "Rejection",
   "orderStatusCancelled": "Cancelled",
   "orderStatusCompleted": "Completed",
   "orderStatusDelivery": "Delivery",
@@ -170,9 +175,27 @@
   "suggestionsNameLabel": "Name",
   "suggestionsSubmit": "Submitting The Proposal",
   "suggestionsSubmitFailed": "Unable to submit your message. Please try again.",
+  "suggestionsSubmitFailedNetwork": "No internet connection. Please check your network and try again.",
   "suggestionsSubmitSuccess": "Your message has been submitted successfully.",
   "suggestionsInvalidSaudiMobile": "Please enter a valid Saudi mobile number starting with 05 and containing 10 digits.",
   "suggestionsTitle": "Suggestions & Complaints",
+  "suggestionTypeLabel": "What would you like to send?",
+  "suggestionTypeSuggestion": "Suggestion",
+  "suggestionTypeComplaint": "Complaint",
+  "mySubmissionsTitle": "My Submissions",
+  "moreMySubmissionsSubtitle": "Track your suggestions and complaints",
+  "submissionStatusNew": "New",
+  "submissionStatusInReview": "In Review",
+  "submissionStatusResolved": "Resolved",
+  "submissionReplyLabel": "Reply from Support",
+  "submissionNoReplyYet": "No reply yet — we'll respond here once we do.",
+  "submissionsEmpty": "You haven't submitted anything yet.",
+  "submissionsLoadErrorTitle": "Couldn't Load Submissions",
+  "submissionsLoadErrorMessage": "Unable to load your submissions. Please check your connection and try again.",
+  "submissionDetailsTitle": "Submission Details",
+  "submissionReferenceLabel": "Reference",
+  "submissionMessageLabel": "Your Message",
+  "submissionDateLabel": "Submitted On",
   "termsConditionsDesc": "Rules and terms for using the NOW app",
   "termsConditionsTitle": "Terms & Conditions",
   "ticketCreateNew": "Create New Ticket",

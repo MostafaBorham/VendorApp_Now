@@ -30,6 +30,8 @@ VendorOrder _order(String uuid, {String status = 'accepted'}) {
 class FakeVendorOrdersRepository extends VendorOrdersRepository {
   List<VendorOrder> ordersToReturn = [];
   bool shouldThrowOnMarkReady = false;
+  bool shouldThrowOnFetch = false;
+  bool shouldThrowNetworkErrorOnFetch = false;
 
   int fetchCallCount = 0;
   int markReadyCallCount = 0;
@@ -48,6 +50,12 @@ class FakeVendorOrdersRepository extends VendorOrdersRepository {
     fetchCallCount++;
     if (fetchGate != null) {
       await fetchGate!.future;
+    }
+    if (shouldThrowNetworkErrorOnFetch) {
+      throw const VendorOrdersException.transportFailure();
+    }
+    if (shouldThrowOnFetch) {
+      throw const VendorOrdersException();
     }
     return ordersToReturn;
   }
@@ -187,6 +195,39 @@ void main() {
     },
   );
 
+  testWidgets(
+    'shows the network-specific message for a transport failure, not the '
+    'generic one',
+    (tester) async {
+      final repository = FakeVendorOrdersRepository()..shouldThrowNetworkErrorOnFetch = true;
+
+      await tester.pumpWidget(_buildTestable(repository));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('Unable to load your orders. Please check your connection and try again.'),
+        findsOneWidget,
+      );
+      expect(find.text('Something went wrong. Please try again.'), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'shows the generic message, not the network one, for a non-network failure',
+    (tester) async {
+      final repository = FakeVendorOrdersRepository()..shouldThrowOnFetch = true;
+
+      await tester.pumpWidget(_buildTestable(repository));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Something went wrong. Please try again.'), findsOneWidget);
+      expect(
+        find.text('Unable to load your orders. Please check your connection and try again.'),
+        findsNothing,
+      );
+    },
+  );
+
   group('background polling (stopgap for the missing push channel)', () {
     testWidgets(
       'an order newly accepted elsewhere appears without any user action',
@@ -246,5 +287,26 @@ void main() {
       repository.markReadyGate!.complete();
       await tester.pumpAndSettle();
     });
+
+    testWidgets(
+      'stops polling while the app is backgrounded and catches up '
+      'immediately on resume instead of waiting for the next tick',
+      (tester) async {
+        final repository = FakeVendorOrdersRepository()
+          ..ordersToReturn = [_order('order-1')];
+
+        await tester.pumpWidget(_buildTestable(repository));
+        await tester.pumpAndSettle();
+        expect(repository.fetchCallCount, 1);
+
+        tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+        await tester.pump(const Duration(seconds: 20));
+        expect(repository.fetchCallCount, 1);
+
+        tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+        await tester.pump();
+        expect(repository.fetchCallCount, 2);
+      },
+    );
   });
 }

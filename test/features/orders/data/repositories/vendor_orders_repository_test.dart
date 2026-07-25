@@ -175,7 +175,7 @@ void main() {
       await repository.fetchInProgressOrders();
     });
 
-    test('fetchOrdersLog requests rejected,cancelled,on_the_way,delivered', () async {
+    test('fetchOrdersLogPage requests rejected,cancelled,on_the_way,delivered', () async {
       final repository = VendorOrdersRepository(
         localStorage: _StubSessionStore(token: 'vendor-token'),
         client: MockClient((request) async {
@@ -187,7 +187,53 @@ void main() {
         }),
       );
 
-      await repository.fetchOrdersLog();
+      await repository.fetchOrdersLogPage(page: 1);
+    });
+  });
+
+  group('VendorOrdersRepository.fetchOrdersLogPage', () {
+    test('requests the given page and reports hasMore from the pagination block', () async {
+      final repository = VendorOrdersRepository(
+        localStorage: _StubSessionStore(token: 'vendor-token'),
+        client: MockClient((request) async {
+          expect(request.url.queryParameters['page'], '2');
+          return _pageResponse(['order-2'], currentPage: 2, lastPage: 3);
+        }),
+      );
+
+      final result = await repository.fetchOrdersLogPage(page: 2);
+
+      expect(result.orders, hasLength(1));
+      expect(result.orders.single.uuid, 'order-2');
+      expect(result.hasMore, isTrue);
+    });
+
+    test('hasMore is false once currentPage reaches lastPage', () async {
+      final repository = VendorOrdersRepository(
+        localStorage: _StubSessionStore(token: 'vendor-token'),
+        client: MockClient((request) async {
+          return _pageResponse([], currentPage: 3, lastPage: 3);
+        }),
+      );
+
+      final result = await repository.fetchOrdersLogPage(page: 3);
+
+      expect(result.hasMore, isFalse);
+    });
+
+    test('does not aggregate further pages itself — only the requested page is fetched', () async {
+      var requestCount = 0;
+      final repository = VendorOrdersRepository(
+        localStorage: _StubSessionStore(token: 'vendor-token'),
+        client: MockClient((request) async {
+          requestCount++;
+          return _pageResponse([], currentPage: 1, lastPage: 5);
+        }),
+      );
+
+      await repository.fetchOrdersLogPage(page: 1);
+
+      expect(requestCount, 1);
     });
   });
 

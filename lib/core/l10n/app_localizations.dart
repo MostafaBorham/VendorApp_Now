@@ -284,6 +284,12 @@ abstract class AppLocalizations {
   /// **'لا يوجد محتوى بعد'**
   String get legalContentEmptyTitle;
 
+  /// No description provided for @legalContentLastUpdated.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر تحديث: {date}'**
+  String legalContentLastUpdated(String date);
+
   /// No description provided for @legalContentLoadErrorMessage.
   ///
   /// In ar, this message translates to:
@@ -434,12 +440,6 @@ abstract class AppLocalizations {
   /// **'لا يوجد اتصال بالإنترنت. يرجى التحقق من الشبكة والمحاولة مرة أخرى.'**
   String get orderActionErrorMessageNetwork;
 
-  /// No description provided for @orderApproval.
-  ///
-  /// In ar, this message translates to:
-  /// **'الموافقة'**
-  String get orderApproval;
-
   /// No description provided for @orderApprove.
   ///
   /// In ar, this message translates to:
@@ -488,23 +488,11 @@ abstract class AppLocalizations {
   /// **'جاهز للتسليم'**
   String get orderReadyForDelivery;
 
-  /// No description provided for @orderReadyForDeliveryAction.
-  ///
-  /// In ar, this message translates to:
-  /// **'جاهز للتسليم'**
-  String get orderReadyForDeliveryAction;
-
   /// No description provided for @orderReject.
   ///
   /// In ar, this message translates to:
   /// **'رفض'**
   String get orderReject;
-
-  /// No description provided for @orderRejection.
-  ///
-  /// In ar, this message translates to:
-  /// **'الرفض'**
-  String get orderRejection;
 
   /// No description provided for @orderStatusCancelled.
   ///
@@ -950,6 +938,12 @@ abstract class AppLocalizations {
   /// **'تعذر إرسال رسالتك. يرجى المحاولة مرة أخرى.'**
   String get suggestionsSubmitFailed;
 
+  /// No description provided for @suggestionsSubmitFailedNetwork.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد اتصال بالإنترنت. يرجى التحقق من الشبكة والمحاولة مرة أخرى.'**
+  String get suggestionsSubmitFailedNetwork;
+
   /// No description provided for @suggestionsSubmitSuccess.
   ///
   /// In ar, this message translates to:
@@ -967,6 +961,108 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'المقترحات والشكاوى'**
   String get suggestionsTitle;
+
+  /// No description provided for @suggestionTypeLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'ماذا تريد أن ترسل؟'**
+  String get suggestionTypeLabel;
+
+  /// No description provided for @suggestionTypeSuggestion.
+  ///
+  /// In ar, this message translates to:
+  /// **'اقتراح'**
+  String get suggestionTypeSuggestion;
+
+  /// No description provided for @suggestionTypeComplaint.
+  ///
+  /// In ar, this message translates to:
+  /// **'شكوى'**
+  String get suggestionTypeComplaint;
+
+  /// No description provided for @mySubmissionsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلباتي'**
+  String get mySubmissionsTitle;
+
+  /// No description provided for @moreMySubmissionsSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تابع اقتراحاتك وشكاواك'**
+  String get moreMySubmissionsSubtitle;
+
+  /// No description provided for @submissionStatusNew.
+  ///
+  /// In ar, this message translates to:
+  /// **'جديد'**
+  String get submissionStatusNew;
+
+  /// No description provided for @submissionStatusInReview.
+  ///
+  /// In ar, this message translates to:
+  /// **'قيد المراجعة'**
+  String get submissionStatusInReview;
+
+  /// No description provided for @submissionStatusResolved.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم الحل'**
+  String get submissionStatusResolved;
+
+  /// No description provided for @submissionReplyLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'رد الدعم'**
+  String get submissionReplyLabel;
+
+  /// No description provided for @submissionNoReplyYet.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد رد بعد — سنرد هنا فور توفره.'**
+  String get submissionNoReplyYet;
+
+  /// No description provided for @submissionsEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم تقم بإرسال أي شيء بعد.'**
+  String get submissionsEmpty;
+
+  /// No description provided for @submissionsLoadErrorTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر تحميل الطلبات'**
+  String get submissionsLoadErrorTitle;
+
+  /// No description provided for @submissionsLoadErrorMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر تحميل طلباتك. يرجى التحقق من اتصالك والمحاولة مرة أخرى.'**
+  String get submissionsLoadErrorMessage;
+
+  /// No description provided for @submissionDetailsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفاصيل الطلب'**
+  String get submissionDetailsTitle;
+
+  /// No description provided for @submissionReferenceLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرقم المرجعي'**
+  String get submissionReferenceLabel;
+
+  /// No description provided for @submissionMessageLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'رسالتك'**
+  String get submissionMessageLabel;
+
+  /// No description provided for @submissionDateLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'تاريخ الإرسال'**
+  String get submissionDateLabel;
 
   /// No description provided for @termsConditionsDesc.
   ///

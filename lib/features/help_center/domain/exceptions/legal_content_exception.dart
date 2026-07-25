@@ -38,7 +38,14 @@ class LegalContentException implements Exception {
     if (isTransportFailure) return LegalContentFailureKind.network;
 
     final code = statusCode;
-    if (code == null) return LegalContentFailureKind.unknown;
+    // A null status code here (not a transport failure, so a response did
+    // come back) only ever means the backend returned something that didn't
+    // parse into the expected shape — a malformed/unexpected response body,
+    // not a legitimate rejection of the request. That's the backend's fault
+    // exactly like a 5xx is, so it gets the same treatment (including
+    // LegalContentRepository falling back to cached content) rather than
+    // being lumped in with a genuine 4xx that has its own real status code.
+    if (code == null) return LegalContentFailureKind.server;
     if (code >= 500) return LegalContentFailureKind.server;
     return LegalContentFailureKind.unknown;
   }

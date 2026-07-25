@@ -18,6 +18,12 @@ sealed class AppSvgIcons {
   static const String storeClosedIcon = '${basePath}store_closed.svg';
   static const String arrowBack = '${basePath}arrow_back.svg';
 
+  /// Trailing arrow glyph on the "Order Details" button.
+  static const String orderDetailsArrowIcon = '${basePath}arrow_left.svg';
+
+  /// Saudi Riyal currency symbol, shown ahead of every price figure.
+  static const String riyalIcon = '${basePath}riyal.svg';
+
   // ── "More" screen icons ──────────────────────────────────────────────
   /// Round store-logo placeholder used in the More screen header.
   static const String brandIcon = '${basePath}brand.svg';

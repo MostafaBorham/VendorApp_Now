@@ -26,7 +26,7 @@ class ComplaintSubmissionNotifier extends AsyncNotifier<void> {
             name: form.name,
             phone: form.mobile,
             email: form.email,
-            type: vendorDefaultSubmissionType.apiValue,
+            type: form.type.apiValue,
             message: form.message,
           );
     });

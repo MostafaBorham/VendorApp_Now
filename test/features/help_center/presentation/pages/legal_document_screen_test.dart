@@ -1,11 +1,34 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/intl.dart';
 import 'package:nowdelivery_vendor_app/core/l10n/app_localizations.dart';
 import 'package:nowdelivery_vendor_app/features/help_center/data/models/legal_document_content.dart';
 import 'package:nowdelivery_vendor_app/features/help_center/domain/exceptions/legal_content_exception.dart';
 import 'package:nowdelivery_vendor_app/features/help_center/presentation/pages/legal_document_screen.dart';
 import 'package:nowdelivery_vendor_app/features/help_center/presentation/providers/legal_content_provider.dart';
+import 'package:url_launcher_platform_interface/link.dart';
+import 'package:url_launcher_platform_interface/url_launcher_platform_interface.dart';
+
+/// Records every URL it's asked to open instead of actually launching
+/// anything — swapped in via [UrlLauncherPlatform.instance] for the
+/// tappable-link tests.
+class _FakeUrlLauncherPlatform extends UrlLauncherPlatform {
+  final List<String> launchedUrls = [];
+
+  @override
+  Future<bool> launchUrl(String url, LaunchOptions options) async {
+    launchedUrls.add(url);
+    return true;
+  }
+
+  @override
+  Future<bool> canLaunch(String url) async => true;
+
+  @override
+  LinkDelegate? get linkDelegate => null;
+}
 
 const _content = LegalDocumentContent(
   privacy: LocalizedText(ar: 'محتوى الخصوصية', en: 'Privacy body text'),
@@ -16,6 +39,16 @@ const _emptyContent = LegalDocumentContent(
   privacy: LocalizedText(ar: '', en: ''),
   terms: LocalizedText(ar: 'محتوى الشروط', en: 'Terms body text'),
 );
+
+/// Paragraph bodies now render via `RichText` (so a run-in heading can be
+/// bolded and a link/email made tappable — see `_LegalParagraph`), not a
+/// plain `Text`/`CommonText` widget, so `find.text` never matches them.
+/// This checks the `RichText`'s combined plain text instead.
+Finder _richTextShowing(String substring) {
+  return find.byWidgetPredicate(
+    (widget) => widget is RichText && widget.text.toPlainText().contains(substring),
+  );
+}
 
 Widget _buildTestable({
   required LegalDocumentKind kind,
@@ -46,8 +79,8 @@ void main() {
       );
       await tester.pump();
 
-      expect(find.text('Privacy body text'), findsOneWidget);
-      expect(find.text('Terms body text'), findsNothing);
+      expect(_richTextShowing('Privacy body text'), findsOneWidget);
+      expect(_richTextShowing('Terms body text'), findsNothing);
     },
   );
 
@@ -63,7 +96,7 @@ void main() {
       );
       await tester.pump();
 
-      expect(find.text('محتوى الشروط'), findsOneWidget);
+      expect(_richTextShowing('محتوى الشروط'), findsOneWidget);
     },
   );
 
@@ -154,7 +187,7 @@ void main() {
     await tester.tap(find.text('Retry'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Privacy body text'), findsOneWidget);
+    expect(_richTextShowing('Privacy body text'), findsOneWidget);
   });
 
   testWidgets(
@@ -181,15 +214,245 @@ void main() {
       await tester.pump();
 
       expect(callCount, 1);
-      expect(find.text('Privacy body text'), findsOneWidget);
+      expect(_richTextShowing('Privacy body text'), findsOneWidget);
 
-      await tester.fling(find.text('Privacy body text'), const Offset(0, 300), 1000);
+      await tester.fling(find.byType(SingleChildScrollView), const Offset(0, 300), 1000);
       await tester.pump();
       await tester.pump(const Duration(seconds: 1));
       await tester.pumpAndSettle();
 
       expect(callCount, 2);
-      expect(find.text('Refreshed body text'), findsOneWidget);
+      expect(_richTextShowing('Refreshed body text'), findsOneWidget);
     },
   );
+
+  group('last-updated date', () {
+    testWidgets(
+      'shows "Last updated" once the section has actually been published',
+      (tester) async {
+        final content = LegalDocumentContent(
+          privacy: LocalizedText(
+            ar: '',
+            en: 'Privacy body text',
+            version: 3,
+            updatedAt: DateTime(2026, 3, 15),
+          ),
+          terms: const LocalizedText(ar: '', en: ''),
+        );
+
+        await tester.pumpWidget(
+          _buildTestable(kind: LegalDocumentKind.privacy, fetch: () async => content),
+        );
+        await tester.pump();
+
+        final expectedDate = DateFormat.yMMMMd('en').format(DateTime(2026, 3, 15));
+        expect(find.textContaining(expectedDate), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'shows nothing when the section has never been published (version 0)',
+      (tester) async {
+        await tester.pumpWidget(
+          _buildTestable(kind: LegalDocumentKind.privacy, fetch: () async => _content),
+        );
+        await tester.pump();
+
+        expect(find.textContaining('Last updated'), findsNothing);
+      },
+    );
+  });
+
+  group('run-in headings and links within a paragraph', () {
+    testWidgets(
+      'bolds a leading "Label:" run-in heading, leaving the rest of the '
+      'paragraph at normal weight',
+      (tester) async {
+        final content = LegalDocumentContent(
+          privacy: const LocalizedText(
+            ar: '',
+            en: 'Information We Collect: we collect your store details.',
+          ),
+          terms: const LocalizedText(ar: '', en: ''),
+        );
+
+        await tester.pumpWidget(
+          _buildTestable(kind: LegalDocumentKind.privacy, fetch: () async => content),
+        );
+        await tester.pump();
+
+        final richText = tester.widget<RichText>(
+          _richTextShowing('Information We Collect'),
+        );
+        final rootSpan = richText.text as TextSpan;
+        final headingSpan = rootSpan.children!.first as TextSpan;
+        final bodySpan = rootSpan.children!.last as TextSpan;
+
+        expect(headingSpan.text, 'Information We Collect:');
+        expect(headingSpan.style?.fontWeight, FontWeight.w700);
+        expect(bodySpan.text, contains('we collect your store details.'));
+        expect(bodySpan.style?.fontWeight, FontWeight.w400);
+      },
+    );
+
+    testWidgets(
+      'a paragraph with no "Label:" prefix is not split into a heading span',
+      (tester) async {
+        final content = LegalDocumentContent(
+          privacy: const LocalizedText(ar: '', en: 'Just a plain paragraph, nothing special.'),
+          terms: const LocalizedText(ar: '', en: ''),
+        );
+
+        await tester.pumpWidget(
+          _buildTestable(kind: LegalDocumentKind.privacy, fetch: () async => content),
+        );
+        await tester.pump();
+
+        final richText = tester.widget<RichText>(_richTextShowing('Just a plain paragraph'));
+        final rootSpan = richText.text as TextSpan;
+
+        expect(rootSpan.children, hasLength(1));
+        expect((rootSpan.children!.single as TextSpan).style?.fontWeight, FontWeight.w400);
+      },
+    );
+
+    testWidgets(
+      'renders a URL as an underlined, tappable span that opens the browser',
+      (tester) async {
+        final fakePlatform = _FakeUrlLauncherPlatform();
+        final originalPlatform = UrlLauncherPlatform.instance;
+        UrlLauncherPlatform.instance = fakePlatform;
+        addTearDown(() => UrlLauncherPlatform.instance = originalPlatform);
+
+        const url = 'https://example.com/privacy';
+        final content = LegalDocumentContent(
+          privacy: const LocalizedText(ar: '', en: 'See $url for the full policy.'),
+          terms: const LocalizedText(ar: '', en: ''),
+        );
+
+        await tester.pumpWidget(
+          _buildTestable(kind: LegalDocumentKind.privacy, fetch: () async => content),
+        );
+        await tester.pump();
+
+        final richText = tester.widget<RichText>(_richTextShowing(url));
+        final rootSpan = richText.text as TextSpan;
+        final linkSpan = rootSpan.children!
+            .whereType<TextSpan>()
+            .firstWhere((span) => span.text == url);
+
+        expect(linkSpan.style?.decoration, TextDecoration.underline);
+        expect(linkSpan.recognizer, isA<TapGestureRecognizer>());
+
+        (linkSpan.recognizer! as TapGestureRecognizer).onTap!();
+        await tester.pump();
+
+        expect(fakePlatform.launchedUrls, [url]);
+      },
+    );
+
+    testWidgets(
+      'renders an email address as a tappable mailto link',
+      (tester) async {
+        final fakePlatform = _FakeUrlLauncherPlatform();
+        final originalPlatform = UrlLauncherPlatform.instance;
+        UrlLauncherPlatform.instance = fakePlatform;
+        addTearDown(() => UrlLauncherPlatform.instance = originalPlatform);
+
+        const email = 'privacy@nowdelivery.com';
+        final content = LegalDocumentContent(
+          privacy: const LocalizedText(ar: '', en: 'Contact $email for questions.'),
+          terms: const LocalizedText(ar: '', en: ''),
+        );
+
+        await tester.pumpWidget(
+          _buildTestable(kind: LegalDocumentKind.privacy, fetch: () async => content),
+        );
+        await tester.pump();
+
+        final richText = tester.widget<RichText>(_richTextShowing(email));
+        final rootSpan = richText.text as TextSpan;
+        final linkSpan = rootSpan.children!
+            .whereType<TextSpan>()
+            .firstWhere((span) => span.text == email);
+
+        (linkSpan.recognizer! as TapGestureRecognizer).onTap!();
+        await tester.pump();
+
+        expect(fakePlatform.launchedUrls, ['mailto:$email']);
+      },
+    );
+
+    testWidgets(
+      'strips a sentence\'s trailing punctuation off the end of a URL '
+      'match instead of opening a corrupted link',
+      (tester) async {
+        final fakePlatform = _FakeUrlLauncherPlatform();
+        final originalPlatform = UrlLauncherPlatform.instance;
+        UrlLauncherPlatform.instance = fakePlatform;
+        addTearDown(() => UrlLauncherPlatform.instance = originalPlatform);
+
+        const url = 'https://example.com/privacy';
+        final content = LegalDocumentContent(
+          privacy: const LocalizedText(ar: '', en: 'For details see $url. Thank you.'),
+          terms: const LocalizedText(ar: '', en: ''),
+        );
+
+        await tester.pumpWidget(
+          _buildTestable(kind: LegalDocumentKind.privacy, fetch: () async => content),
+        );
+        await tester.pump();
+
+        final richText = tester.widget<RichText>(_richTextShowing(url));
+        final rootSpan = richText.text as TextSpan;
+        final linkSpan = rootSpan.children!
+            .whereType<TextSpan>()
+            .firstWhere((span) => span.recognizer != null);
+
+        // The period ending the sentence must not be part of the tappable
+        // span's text or the URL it actually opens — an exact match (not
+        // just "contains") proves nothing trailing slipped in.
+        expect(linkSpan.text, url);
+
+        (linkSpan.recognizer! as TapGestureRecognizer).onTap!();
+        await tester.pump();
+
+        expect(fakePlatform.launchedUrls, [url]);
+      },
+    );
+
+    testWidgets(
+      'strips a wrapping closing parenthesis off the end of a URL match',
+      (tester) async {
+        final fakePlatform = _FakeUrlLauncherPlatform();
+        final originalPlatform = UrlLauncherPlatform.instance;
+        UrlLauncherPlatform.instance = fakePlatform;
+        addTearDown(() => UrlLauncherPlatform.instance = originalPlatform);
+
+        const url = 'https://example.com/privacy';
+        final content = LegalDocumentContent(
+          privacy: const LocalizedText(ar: '', en: 'More detail here ($url) if needed.'),
+          terms: const LocalizedText(ar: '', en: ''),
+        );
+
+        await tester.pumpWidget(
+          _buildTestable(kind: LegalDocumentKind.privacy, fetch: () async => content),
+        );
+        await tester.pump();
+
+        final richText = tester.widget<RichText>(_richTextShowing(url));
+        final rootSpan = richText.text as TextSpan;
+        final linkSpan = rootSpan.children!
+            .whereType<TextSpan>()
+            .firstWhere((span) => span.recognizer != null);
+
+        expect(linkSpan.text, url);
+
+        (linkSpan.recognizer! as TapGestureRecognizer).onTap!();
+        await tester.pump();
+
+        expect(fakePlatform.launchedUrls, [url]);
+      },
+    );
+  });
 }

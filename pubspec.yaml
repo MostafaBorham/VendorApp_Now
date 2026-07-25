@@ -48,11 +48,16 @@ dependencies:
   cached_network_image: ^3.4.1
   skeletonizer: ^2.1.3
   clock: ^1.1.2
+  url_launcher: ^6.3.1
 
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
+  # Referenced directly in tests to fake UrlLauncherPlatform.instance for the
+  # legal-document tappable-link tests, rather than actually launching a
+  # browser/mail app.
+  url_launcher_platform_interface: ^2.3.2
 
   # The "flutter_lints" package below contains a set of recommended lints to
   # encourage good coding practices. The lint set provided by the package is

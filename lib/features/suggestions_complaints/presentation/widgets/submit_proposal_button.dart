@@ -35,37 +35,24 @@ class SubmitProposalButton extends ConsumerWidget {
         final form = ref.read(suggestionFormProvider);
 
         if (!form.hasValidSaudiMobile) {
-          ScaffoldMessenger.of(context)
-            ..hideCurrentSnackBar()
-            ..showSnackBar(
-              SnackBar(
-                content: Text(context.translate.suggestionsInvalidSaudiMobile),
-              ),
-            );
+          _showMessage(context, context.translate.suggestionsInvalidSaudiMobile);
           return;
         }
 
         if (!form.hasValidEmail) {
-          ScaffoldMessenger.of(context)
-            ..hideCurrentSnackBar()
-            ..showSnackBar(
-              SnackBar(content: Text(context.translate.commonInvalidEmail)),
-            );
+          _showMessage(context, context.translate.commonInvalidEmail);
           return;
         }
 
         await ref.read(complaintSubmissionProvider.notifier).submit(form);
+        // The submission may easily outlive this screen (the vendor backed
+        // out while it was still in flight) — nothing below is safe to run
+        // against a BuildContext that's no longer in the tree.
+        if (!context.mounted) return;
 
         final result = ref.read(complaintSubmissionProvider);
         if (result.hasError) {
-          final error = result.error;
-          final message = error is VendorComplaintsException && error.hasMessage
-              ? error.message!
-              : context.translate.suggestionsSubmitFailed;
-
-          ScaffoldMessenger.of(context)
-            ..hideCurrentSnackBar()
-            ..showSnackBar(SnackBar(content: Text(message)));
+          _showMessage(context, _errorMessage(context, result.error));
           return;
         }
 
@@ -74,12 +61,31 @@ class SubmitProposalButton extends ConsumerWidget {
         ref.read(suggestionMobileControllerProvider).clear();
         ref.read(suggestionEmailControllerProvider).clear();
         ref.read(suggestionMessageControllerProvider).clear();
-        ScaffoldMessenger.of(context)
-          ..hideCurrentSnackBar()
-          ..showSnackBar(
-            SnackBar(content: Text(context.translate.suggestionsSubmitSuccess)),
-          );
+        _showMessage(context, context.translate.suggestionsSubmitSuccess);
       },
     );
   }
+}
+
+void _showMessage(BuildContext context, String message) {
+  ScaffoldMessenger.of(context)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(SnackBar(content: Text(message)));
+}
+
+/// A network failure never carries a presentable message (see
+/// [VendorComplaintsException.message]'s doc) — it always gets the fixed,
+/// localized "no internet" copy. Anything else (validation/server/unknown)
+/// prefers the backend's own crafted message when one came back, falling
+/// back to a generic failure message otherwise.
+String _errorMessage(BuildContext context, Object? error) {
+  if (error is! VendorComplaintsException) {
+    return context.translate.suggestionsSubmitFailed;
+  }
+
+  if (error.isNetworkFailure) {
+    return context.translate.suggestionsSubmitFailedNetwork;
+  }
+
+  return error.hasMessage ? error.message! : context.translate.suggestionsSubmitFailed;
 }

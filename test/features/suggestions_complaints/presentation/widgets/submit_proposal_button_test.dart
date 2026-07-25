@@ -6,16 +6,19 @@ import 'package:nowdelivery_vendor_app/features/suggestions_complaints/data/repo
 import 'package:nowdelivery_vendor_app/features/suggestions_complaints/domain/exceptions/vendor_complaints_exception.dart';
 import 'package:nowdelivery_vendor_app/features/suggestions_complaints/presentation/pages/suggestions_screen.dart';
 import 'package:nowdelivery_vendor_app/features/suggestions_complaints/presentation/providers/complaint_submission_provider.dart';
+import 'package:nowdelivery_vendor_app/features/suggestions_complaints/presentation/widgets/submission_type_toggle.dart';
 import 'package:nowdelivery_vendor_app/features/suggestions_complaints/presentation/widgets/suggestion_form_provider.dart';
 
 class _FakeVendorComplaintsRepository implements VendorComplaintsRepository {
   _FakeVendorComplaintsRepository({
     this.shouldFail = false,
     this.failureMessage,
+    this.isTransportFailure = false,
   });
 
   final bool shouldFail;
   final String? failureMessage;
+  final bool isTransportFailure;
   Map<String, String?>? lastPayload;
 
   @override
@@ -27,7 +30,9 @@ class _FakeVendorComplaintsRepository implements VendorComplaintsRepository {
     required String message,
   }) async {
     if (shouldFail) {
-      throw VendorComplaintsException(failureMessage ?? 'submit failed', 422);
+      throw isTransportFailure
+          ? VendorComplaintsException.transportFailure(failureMessage)
+          : VendorComplaintsException(failureMessage ?? 'submit failed', 422);
     }
 
     lastPayload = {
@@ -37,6 +42,11 @@ class _FakeVendorComplaintsRepository implements VendorComplaintsRepository {
       'type': type,
       'message': message,
     };
+  }
+
+  @override
+  Future<VendorComplaintsPage> fetchMySubmissionsPage({required int page, int perPage = 20}) async {
+    return const VendorComplaintsPage(submissions: [], hasMore: false);
   }
 
   @override
@@ -210,6 +220,94 @@ void main() {
         find.text('The email field must be a valid email address.'),
         findsOneWidget,
       );
+    },
+  );
+
+  testWidgets(
+    'shows the network-specific message, not a raw transport-layer string, '
+    'when submitting fails offline',
+    (tester) async {
+      final repository = _FakeVendorComplaintsRepository(
+        shouldFail: true,
+        isTransportFailure: true,
+        failureMessage: 'Failed host lookup: could not resolve host',
+      );
+      final container = ProviderContainer(
+        overrides: [
+          vendorComplaintsRepositoryProvider.overrideWith((ref) => repository),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: _buildTestable(),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.enterText(find.byType(TextField).at(0), 'Vendor Owner');
+      await tester.enterText(find.byType(TextField).at(1), '0500000000');
+      await tester.enterText(
+        find.byType(TextField).at(2),
+        'owner@example.test',
+      );
+      await tester.enterText(find.byType(TextField).at(3), 'Body message');
+      await tester.pump();
+
+      await tester.tap(find.byType(ElevatedButton));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('No internet connection. Please check your network and try again.'),
+        findsOneWidget,
+      );
+      // The raw transport-layer string must never reach the vendor.
+      expect(find.text('Failed host lookup: could not resolve host'), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'submits with type=complaint when the vendor picks Complaint before sending',
+    (tester) async {
+      final repository = _FakeVendorComplaintsRepository();
+      final container = ProviderContainer(
+        overrides: [
+          vendorComplaintsRepositoryProvider.overrideWith((ref) => repository),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: _buildTestable(),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(
+        find.descendant(
+          of: find.byType(SubmissionTypeToggle),
+          matching: find.byType(GestureDetector),
+        ),
+      );
+      await tester.pump();
+
+      await tester.enterText(find.byType(TextField).at(0), 'Vendor Owner');
+      await tester.enterText(find.byType(TextField).at(1), '0500000000');
+      await tester.enterText(
+        find.byType(TextField).at(2),
+        'owner@example.test',
+      );
+      await tester.enterText(find.byType(TextField).at(3), 'Body message');
+      await tester.pump();
+
+      await tester.tap(find.byType(ElevatedButton));
+      await tester.pumpAndSettle();
+
+      expect(repository.lastPayload?['type'], 'complaint');
     },
   );
 }

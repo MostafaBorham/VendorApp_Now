@@ -8,6 +8,7 @@ import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
 import 'package:nowdelivery_vendor_app/features/auth/data/repositories/vendor_auth_repository.dart';
 import 'package:nowdelivery_vendor_app/features/help_center/data/models/legal_document_content.dart';
 import 'package:nowdelivery_vendor_app/features/help_center/presentation/pages/legal_document_screen.dart';
+import 'package:nowdelivery_vendor_app/features/suggestions_complaints/presentation/pages/my_submissions_screen.dart';
 import 'package:nowdelivery_vendor_app/features/supportTickets/presentation/pages/support_tickets_screen.dart';
 
 import 'language_bottom_sheet.dart';
@@ -36,6 +37,12 @@ class MoreMenuList extends ConsumerWidget {
         subtitle: context.translate.moreSuggestionsSubtitle,
         onTap: () =>
             Navigator.of(context).pushNamed(AppRoutes.suggestionsScreen),
+      ),
+      MoreMenuTile(
+        iconAsset: AppSvgIcons.suggestionsIcon,
+        title: context.translate.mySubmissionsTitle,
+        subtitle: context.translate.moreMySubmissionsSubtitle,
+        onTap: () => _push(context, const MySubmissionsScreen()),
       ),
       MoreMenuTile(
         iconAsset: AppSvgIcons.privacyIcon,

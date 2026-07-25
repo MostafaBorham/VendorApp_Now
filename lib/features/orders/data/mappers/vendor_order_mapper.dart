@@ -31,6 +31,13 @@ class VendorOrderMapper {
               name: item.productName,
               quantity: item.quantity,
               price: item.totalPrice,
+              // The line was actually discounted — show what it would have
+              // cost without that discount, struck through, beside the real
+              // (already-discounted) total above.
+              oldPrice: item.discount > 0
+                  ? item.totalPrice + item.discount
+                  : null,
+              imageUrl: item.imageUrl,
             ),
           )
           .toList(),

@@ -3,7 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gap/gap.dart';
 import 'package:nowdelivery_vendor_app/core/assets/app_icons.dart';
 import 'package:nowdelivery_vendor_app/core/extentions.dart';
+import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
+import 'package:nowdelivery_vendor_app/core/widgets/common_text.dart';
 
+import 'submission_type_toggle.dart';
 import 'suggestion_field.dart';
 import 'suggestion_form_provider.dart';
 
@@ -28,6 +31,15 @@ class SuggestionsForm extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          CommonText(
+            context.translate.suggestionTypeLabel,
+            fontSize: 16,
+            weight: FontWeight.w600,
+            color: AppColors.black,
+          ),
+          const Gap(10),
+          SubmissionTypeToggle(type: form.type, onChanged: notifier.setType),
+          const Gap(20),
           SuggestionField(
             label: context.translate.suggestionsNameLabel,
             hint: context.translate.suggestionsNameHint,

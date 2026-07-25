@@ -39,7 +39,7 @@ class NewOrdersTab extends StatefulWidget {
 }
 
 class _NewOrdersTabState extends State<NewOrdersTab>
-    with AutomaticKeepAliveClientMixin {
+    with AutomaticKeepAliveClientMixin, WidgetsBindingObserver {
   late final VendorOrdersRepository _repository =
       widget.repository ?? VendorOrdersRepository();
 
@@ -50,6 +50,7 @@ class _NewOrdersTabState extends State<NewOrdersTab>
   List<OrderModel> _orders = [];
   bool _isLoading = true;
   bool _hasError = false;
+  bool _isNetworkError = false;
   bool _didFetchInitialOrders = false;
 
   @override
@@ -57,14 +58,48 @@ class _NewOrdersTabState extends State<NewOrdersTab>
     super.didChangeDependencies();
     if (!_didFetchInitialOrders) {
       _didFetchInitialOrders = true;
+      WidgetsBinding.instance.addObserver(this);
       _loadOrders();
-      _pollTimer = Timer.periodic(_pollInterval, (_) => _pollForNewOrders());
+      _startPolling();
+    }
+  }
+
+  void _startPolling() {
+    _pollTimer ??= Timer.periodic(_pollInterval, (_) => _pollForNewOrders());
+  }
+
+  void _stopPolling() {
+    _pollTimer?.cancel();
+    _pollTimer = null;
+  }
+
+  /// Stops polling while the app is backgrounded — there is no point
+  /// re-fetching the whole pending-orders list every 20 seconds when the
+  /// vendor cannot even see it, and a suspended app may not get to run the
+  /// timer at all anyway. Resuming restarts the timer and immediately
+  /// catches up rather than waiting up to a full [_pollInterval] to notice
+  /// what changed while away — [_pollForNewOrders] already merges quietly
+  /// without disturbing any card still on screen, so firing it right away is
+  /// safe.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    switch (state) {
+      case AppLifecycleState.resumed:
+        _startPolling();
+        unawaited(_pollForNewOrders());
+      case AppLifecycleState.inactive:
+      case AppLifecycleState.hidden:
+      case AppLifecycleState.paused:
+        _stopPolling();
+      case AppLifecycleState.detached:
+        break;
     }
   }
 
   @override
   void dispose() {
-    _pollTimer?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
+    _stopPolling();
     for (final timer in _expiryChecks.values) {
       timer.cancel();
     }
@@ -88,10 +123,11 @@ class _NewOrdersTabState extends State<NewOrdersTab>
         _orders = orders.map(VendorOrderMapper.toOrderModel).toList();
         _isLoading = false;
       });
-    } catch (_) {
+    } catch (e) {
       if (!mounted) return;
       setState(() {
         _hasError = true;
+        _isNetworkError = e is VendorOrdersException && e.isNetworkFailure;
         _isLoading = false;
       });
     }
@@ -284,7 +320,7 @@ class _NewOrdersTabState extends State<NewOrdersTab>
     }
 
     if (_hasError) {
-      return OrderLoadErrorState(onRetry: _loadOrders);
+      return OrderLoadErrorState(onRetry: _loadOrders, isNetworkError: _isNetworkError);
     }
 
     if (_orders.isEmpty) {

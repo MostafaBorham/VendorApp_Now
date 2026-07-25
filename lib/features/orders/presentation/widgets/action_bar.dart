@@ -36,7 +36,7 @@ class ActionBar extends StatelessWidget {
                   PrimaryActionButton(
                     label: waitingForCourier
                         ? context.translate.orderWaitingCourier
-                        : context.translate.orderReadyForDeliveryAction,
+                        : context.translate.orderReadyForDelivery,
                     isEnabled: !waitingForCourier,
                     onPressed: onApprove,
                     height: 54,
@@ -49,7 +49,7 @@ class ActionBar extends StatelessWidget {
                 children: [
                   Expanded(
                     child: PrimaryActionButton(
-                      label: context.translate.orderApproval,
+                      label: context.translate.orderApprove,
                       isEnabled: true,
                       onPressed: onApprove,
                       height: 54,
@@ -60,7 +60,7 @@ class ActionBar extends StatelessWidget {
                   const Gap(12),
                   Expanded(
                     child: RejectButton(
-                      label: context.translate.orderRejection,
+                      label: context.translate.orderReject,
                       onPressed: onReject,
                       borderRadius: 8,
                     ),

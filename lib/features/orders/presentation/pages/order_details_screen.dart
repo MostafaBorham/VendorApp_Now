@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 import 'package:nowdelivery_vendor_app/core/extentions.dart';
+import 'package:nowdelivery_vendor_app/core/services/local_storage.dart';
 import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/common_appbar_with_back.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/common_text.dart';
+import 'package:nowdelivery_vendor_app/features/auth/data/contracts/vendor_session_store.dart';
 import 'package:nowdelivery_vendor_app/features/orders/data/mappers/order_timeline_mapper.dart';
 import 'package:nowdelivery_vendor_app/features/orders/data/models/order_timeline_entry.dart';
 import 'package:nowdelivery_vendor_app/features/orders/data/repositories/vendor_orders_repository.dart';
@@ -29,6 +31,7 @@ class OrderDetailsScreen extends StatefulWidget {
     this.inPreparation = false,
     this.waitingForCourier = false,
     this.repository,
+    this.sessionStore,
   });
 
   final OrderModel order;
@@ -38,6 +41,9 @@ class OrderDetailsScreen extends StatefulWidget {
   /// Test-only injection seam.
   final VendorOrdersRepository? repository;
 
+  /// Test-only injection seam — source of [_authToken] for line-item images.
+  final VendorSessionStore? sessionStore;
+
   @override
   State<OrderDetailsScreen> createState() => _OrderDetailsScreenState();
 }
@@ -45,6 +51,8 @@ class OrderDetailsScreen extends StatefulWidget {
 class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
   late final VendorOrdersRepository _repository =
       widget.repository ?? VendorOrdersRepository();
+  late final VendorSessionStore _sessionStore =
+      widget.sessionStore ?? LocalStorageService();
 
   /// A brand-new order still awaiting the vendor's decision has no
   /// meaningful history yet — nothing reached beyond its own creation — so
@@ -54,11 +62,30 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
   List<OrderTimelineEntry> _timeline = [];
   bool _isLoadingTimeline = false;
 
+  /// Sent as a Bearer token when loading each line item's product image —
+  /// see [OrderDetailLineItem.authToken].
+  String? _authToken;
+
   @override
   void initState() {
     super.initState();
     if (_hasTimeline) {
       _loadTimeline();
+    }
+    _loadAuthToken();
+  }
+
+  /// Best-effort only: a failure here just means the line-item images load
+  /// without an auth header, which still works for any approved, published
+  /// product (the overwhelmingly common case) — never worth surfacing as an
+  /// error on a screen that has nothing to do with authentication.
+  Future<void> _loadAuthToken() async {
+    try {
+      final token = await _sessionStore.getClientToken();
+      if (!mounted) return;
+      setState(() => _authToken = token);
+    } catch (_) {
+      // Ignored — see doc comment above.
     }
   }
 
@@ -103,7 +130,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
               ),
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 16),
-              child: OrderDetailLineItem(item: items[i]),
+              child: OrderDetailLineItem(item: items[i], authToken: _authToken),
             ),
           ],
           if (summary != null) ...[

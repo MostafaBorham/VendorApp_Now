@@ -7,6 +7,13 @@
       }
     }
   },
+  "@legalContentLastUpdated": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "@storeCodeLabel": {
     "placeholders": {
       "code": {
@@ -59,6 +66,7 @@
   "languageTitle": "اللغة",
   "legalContentEmptyMessage": "لم يتم نشر هذا المستند بعد. يرجى المحاولة لاحقًا.",
   "legalContentEmptyTitle": "لا يوجد محتوى بعد",
+  "legalContentLastUpdated": "آخر تحديث: {date}",
   "legalContentLoadErrorMessage": "تعذر تحميل هذا المستند. يرجى التحقق من اتصالك والمحاولة مرة أخرى.",
   "legalContentLoadErrorTitle": "تعذر تحميل المستند",
   "legalContentServerErrorMessage": "حدث خطأ من جانبنا. يرجى المحاولة مرة أخرى بعد قليل.",
@@ -84,7 +92,6 @@
   "navProducts": "المنتجات",
   "orderActionErrorMessage": "حدث خطأ ما. يرجى المحاولة مرة أخرى.",
   "orderActionErrorMessageNetwork": "لا يوجد اتصال بالإنترنت. يرجى التحقق من الشبكة والمحاولة مرة أخرى.",
-  "orderApproval": "الموافقة",
   "orderApprove": "موافقة",
   "orderCountdownLabel": "الوقت المتبقي لتاكيد الطلب",
   "orderCustomerComment": "تعليق العميل",
@@ -93,9 +100,7 @@
   "orderNumberLabel": "رقم الطلب :",
   "orderQuantityLabel": "الكمية: {count}",
   "orderReadyForDelivery": "جاهز للتسليم",
-  "orderReadyForDeliveryAction": "جاهز للتسليم",
   "orderReject": "رفض",
-  "orderRejection": "الرفض",
   "orderStatusCancelled": "ملغي",
   "orderStatusCompleted": "مكتمل",
   "orderStatusDelivery": "جاري التوصيل",
@@ -170,9 +175,27 @@
   "suggestionsNameLabel": "الاسم",
   "suggestionsSubmit": "تقديم الاقتراح",
   "suggestionsSubmitFailed": "تعذر إرسال رسالتك. يرجى المحاولة مرة أخرى.",
+  "suggestionsSubmitFailedNetwork": "لا يوجد اتصال بالإنترنت. يرجى التحقق من الشبكة والمحاولة مرة أخرى.",
   "suggestionsSubmitSuccess": "تم إرسال رسالتك بنجاح.",
   "suggestionsInvalidSaudiMobile": "يرجى إدخال رقم جوال سعودي صحيح يبدأ بـ 05 ويتكون من 10 أرقام.",
   "suggestionsTitle": "المقترحات والشكاوى",
+  "suggestionTypeLabel": "ماذا تريد أن ترسل؟",
+  "suggestionTypeSuggestion": "اقتراح",
+  "suggestionTypeComplaint": "شكوى",
+  "mySubmissionsTitle": "طلباتي",
+  "moreMySubmissionsSubtitle": "تابع اقتراحاتك وشكاواك",
+  "submissionStatusNew": "جديد",
+  "submissionStatusInReview": "قيد المراجعة",
+  "submissionStatusResolved": "تم الحل",
+  "submissionReplyLabel": "رد الدعم",
+  "submissionNoReplyYet": "لا يوجد رد بعد — سنرد هنا فور توفره.",
+  "submissionsEmpty": "لم تقم بإرسال أي شيء بعد.",
+  "submissionsLoadErrorTitle": "تعذر تحميل الطلبات",
+  "submissionsLoadErrorMessage": "تعذر تحميل طلباتك. يرجى التحقق من اتصالك والمحاولة مرة أخرى.",
+  "submissionDetailsTitle": "تفاصيل الطلب",
+  "submissionReferenceLabel": "الرقم المرجعي",
+  "submissionMessageLabel": "رسالتك",
+  "submissionDateLabel": "تاريخ الإرسال",
   "termsConditionsDesc": "قواعد وضوابط استخدام تطبيق NOW",
   "termsConditionsTitle": "الشروط والأحكام",
   "ticketCreateNew": "فتح تذكرة جديده",

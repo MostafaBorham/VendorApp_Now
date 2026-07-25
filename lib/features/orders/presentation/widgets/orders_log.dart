@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:nowdelivery_vendor_app/core/extentions.dart';
 import 'package:nowdelivery_vendor_app/features/orders/data/mappers/vendor_order_mapper.dart';
 import 'package:nowdelivery_vendor_app/features/orders/data/repositories/vendor_orders_repository.dart';
+import 'package:nowdelivery_vendor_app/features/orders/domain/exceptions/vendor_orders_exception.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
 import 'package:nowdelivery_vendor_app/features/orders/presentation/pages/order_details_screen.dart';
@@ -12,6 +13,10 @@ import 'orders_tab_views.dart';
 /// Tab: the vendor's order history — every order they rejected, every order
 /// the customer cancelled, plus every order a driver has confirmed picking
 /// up (on_the_way and beyond).
+///
+/// Unlike the other two tabs, this history only ever grows, so it pages in
+/// on demand as the vendor scrolls (see [_onScroll]/[_loadMore]) rather than
+/// eagerly fetching the whole thing up front.
 class OrdersLogTab extends StatefulWidget {
   const OrdersLogTab({super.key, this.repository});
 
@@ -27,9 +32,21 @@ class _OrdersLogTabState extends State<OrdersLogTab>
   late final VendorOrdersRepository _repository =
       widget.repository ?? VendorOrdersRepository();
 
+  /// How close to the bottom (in pixels) the vendor must scroll before the
+  /// next page is requested — close enough that it feels seamless, far
+  /// enough that the page is likely to arrive before they actually reach
+  /// the end of the list.
+  static const double _loadMoreThreshold = 300;
+
+  final ScrollController _scrollController = ScrollController();
+
   List<OrderModel> _orders = [];
+  int _currentPage = 1;
+  bool _hasMore = false;
   bool _isLoading = true;
+  bool _isLoadingMore = false;
   bool _hasError = false;
+  bool _isNetworkError = false;
   bool _didFetchInitialOrders = false;
 
   @override
@@ -37,18 +54,31 @@ class _OrdersLogTabState extends State<OrdersLogTab>
     super.didChangeDependencies();
     if (!_didFetchInitialOrders) {
       _didFetchInitialOrders = true;
+      _scrollController.addListener(_onScroll);
       _loadOrders();
     }
   }
 
   @override
   void dispose() {
+    _scrollController.removeListener(_onScroll);
+    _scrollController.dispose();
     if (widget.repository == null) {
       _repository.dispose();
     }
     super.dispose();
   }
 
+  void _onScroll() {
+    if (!_scrollController.hasClients) return;
+    final position = _scrollController.position;
+    if (position.pixels >= position.maxScrollExtent - _loadMoreThreshold) {
+      _loadMore();
+    }
+  }
+
+  /// Resets to the first page — the initial load, a pull-to-refresh, or the
+  /// error state's retry.
   Future<void> _loadOrders() async {
     setState(() {
       _isLoading = true;
@@ -56,19 +86,50 @@ class _OrdersLogTabState extends State<OrdersLogTab>
     });
 
     try {
-      final orders = await _repository.fetchOrdersLog();
+      final result = await _repository.fetchOrdersLogPage(page: 1);
 
       if (!mounted) return;
       setState(() {
-        _orders = orders.map(VendorOrderMapper.toOrderModel).toList();
+        _orders = result.orders.map(VendorOrderMapper.toOrderModel).toList();
+        _currentPage = 1;
+        _hasMore = result.hasMore;
         _isLoading = false;
       });
-    } catch (_) {
+    } catch (e) {
       if (!mounted) return;
       setState(() {
         _hasError = true;
+        _isNetworkError = e is VendorOrdersException && e.isNetworkFailure;
         _isLoading = false;
       });
+    }
+  }
+
+  /// Fetches the next page and appends it — triggered by [_onScroll] nearing
+  /// the end of the list.
+  Future<void> _loadMore() async {
+    if (_isLoading || _isLoadingMore || _hasError || !_hasMore) return;
+
+    setState(() => _isLoadingMore = true);
+
+    final nextPage = _currentPage + 1;
+    try {
+      final result = await _repository.fetchOrdersLogPage(page: nextPage);
+
+      if (!mounted) return;
+      setState(() {
+        _orders.addAll(result.orders.map(VendorOrderMapper.toOrderModel));
+        _currentPage = nextPage;
+        _hasMore = result.hasMore;
+        _isLoadingMore = false;
+      });
+    } catch (_) {
+      // Quiet failure: the next scroll-triggered attempt (or a manual
+      // pull-to-refresh) retries. This is a background continuation of an
+      // already-successful load — surfacing a full error state here would
+      // be disruptive mid-scroll for what the vendor already sees plenty of.
+      if (!mounted) return;
+      setState(() => _isLoadingMore = false);
     }
   }
 
@@ -90,7 +151,7 @@ class _OrdersLogTabState extends State<OrdersLogTab>
     }
 
     if (_hasError) {
-      return OrderLoadErrorState(onRetry: _loadOrders);
+      return OrderLoadErrorState(onRetry: _loadOrders, isNetworkError: _isNetworkError);
     }
 
     if (_orders.isEmpty) {
@@ -100,8 +161,22 @@ class _OrdersLogTabState extends State<OrdersLogTab>
     return RefreshIndicator(
       onRefresh: _loadOrders,
       child: OrdersList(
-        itemCount: _orders.length,
+        controller: _scrollController,
+        itemCount: _orders.length + (_isLoadingMore ? 1 : 0),
         itemBuilder: (context, index) {
+          if (index >= _orders.length) {
+            return const Padding(
+              padding: EdgeInsets.symmetric(vertical: 8),
+              child: Center(
+                child: SizedBox(
+                  width: 24,
+                  height: 24,
+                  child: CircularProgressIndicator(strokeWidth: 2.5),
+                ),
+              ),
+            );
+          }
+
           final order = _orders[index];
           return OrderLogCard(
             key: ValueKey(order.uuid),

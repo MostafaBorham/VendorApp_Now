@@ -65,6 +65,38 @@ void main() {
   );
 
   testWidgets(
+    'shows a loading state, not a false "Store Closed" view, while '
+    'initialIsOpen is still null — regression: the switch used to default to '
+    'closed before the vendor profile resolved, briefly asserting a status '
+    'that was never confirmed and then flipping to active a moment later, '
+    'which looked like the order tabs freshly reloading right after launch',
+    (tester) async {
+      final repository = FakeVendorAuthRepository();
+
+      await tester.pumpWidget(_buildTestable(repository, initialIsOpen: null));
+      await tester.pump(const Duration(milliseconds: 50));
+
+      // A neutral loading indicator, not the "Your Store Is Currently
+      // Closed." empty state — that would assert a status never confirmed.
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(find.text('Your Store Is Currently Closed.'), findsNothing);
+
+      // The "Closed" pill label is still shown (the switch always renders
+      // both labels), but muted rather than red — red would claim a
+      // confirmed closed status.
+      final closedLabel = tester.widget<Text>(find.text('Closed'));
+      expect(closedLabel.style?.color, isNot(Colors.red));
+
+      // The switch shouldn't be interactive yet either — there's no
+      // confirmed status to toggle from.
+      final switchFinder = find.byWidgetPredicate(
+        (widget) => widget is GestureDetector && widget.child is AnimatedContainer,
+      );
+      expect(tester.widget<GestureDetector>(switchFinder).onTap, isNull);
+    },
+  );
+
+  testWidgets(
     'applies initialIsOpen once it arrives after the widget already mounted',
     (tester) async {
       final repository = FakeVendorAuthRepository();

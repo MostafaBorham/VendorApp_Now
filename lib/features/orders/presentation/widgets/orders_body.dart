@@ -126,11 +126,13 @@ class _OrdersBodyState extends State<OrdersBody> {
                 StoreStatusCard(
                   isActive: _isStoreActive,
                   onChanged: _onStoreStatusChanged,
+                  isLoading: !_hasAppliedInitialIsOpen,
                 ),
                 const Gap(16),
                 Expanded(
                   child: OrdersTabs(
                     isStoreActive: _isStoreActive,
+                    isStoreStatusLoading: !_hasAppliedInitialIsOpen,
                     selectedIndex: _selectedTab,
                     onSelected: _onTabSelected,
                     inPreparationCount: _inPreparationCount,

@@ -32,7 +32,30 @@ class VendorComplaintsRemoteDataSource extends VendorApiTransport {
         headers: buildHeaders(token),
         body: jsonEncode(payload),
       ),
-      onTransportFailure: (message) => throw VendorComplaintsException(message),
+      onTransportFailure: (message) => throw VendorComplaintsException.transportFailure(message),
+    );
+
+    return VendorComplaintsApiResponse(
+      statusCode: response.statusCode,
+      body: decodeBody(response.body),
+    );
+  }
+
+  /// `GET /api/v1/vendor/complaints` — a page of the vendor's own previously
+  /// submitted suggestions/complaints, newest first (the backend's default
+  /// sort), for the "My Submissions" screen.
+  Future<VendorComplaintsApiResponse> fetchMySubmissions({
+    required String token,
+    required int page,
+    required int perPage,
+  }) async {
+    final uri = BackendApiConfig.buildUri('/api/v1/vendor/complaints').replace(
+      queryParameters: {'page': '$page', 'per_page': '$perPage'},
+    );
+
+    final response = await send(
+      () => client.get(uri, headers: buildHeaders(token)),
+      onTransportFailure: (message) => throw VendorComplaintsException.transportFailure(message),
     );
 
     return VendorComplaintsApiResponse(

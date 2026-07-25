@@ -6,6 +6,8 @@ class VendorOrderItem {
     required this.quantity,
     required this.unitPrice,
     required this.totalPrice,
+    this.discount = 0,
+    this.imageUrl,
   });
 
   final String productName;
@@ -13,7 +15,25 @@ class VendorOrderItem {
   final double unitPrice;
   final double totalPrice;
 
+  /// The monetary amount discounted off this line's total (e.g. an active
+  /// deal at the time the order was placed) — 0 when nothing was discounted.
+  final double discount;
+
+  /// The product's primary image, from the nested `product.primary_image`
+  /// object — null when the product has no approved primary image, or has
+  /// since been deleted (the backend still returns the item's own snapshot
+  /// fields above regardless).
+  final String? imageUrl;
+
   factory VendorOrderItem.fromJson(Map<String, dynamic> json) {
+    final product = json['product'];
+    final primaryImage = product is Map<String, dynamic>
+        ? product['primary_image']
+        : null;
+    final downloadUrl = primaryImage is Map<String, dynamic>
+        ? primaryImage['download_url']
+        : null;
+
     return VendorOrderItem(
       productName: json['product_name'] is String
           ? json['product_name'] as String
@@ -21,6 +41,10 @@ class VendorOrderItem {
       quantity: _toInt(json['quantity']),
       unitPrice: _toDouble(json['unit_price']),
       totalPrice: _toDouble(json['total_price']),
+      discount: _toDouble(json['discount']),
+      imageUrl: downloadUrl is String && downloadUrl.isNotEmpty
+          ? downloadUrl
+          : null,
     );
   }
 }

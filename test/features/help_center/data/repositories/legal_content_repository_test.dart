@@ -108,6 +108,40 @@ void main() {
     );
 
     test(
+      'falls back to cached content when the backend returns a malformed '
+      '200 response — a backend-side bug, not a legitimate rejection',
+      () async {
+        final cache = LegalContentCacheDataSource();
+        await cache.write(
+          const LegalDocumentContent(
+            privacy: LocalizedText(ar: 'نسخة محلية', en: 'Cached privacy'),
+            terms: LocalizedText(ar: 'شروط محلية', en: 'Cached terms'),
+          ),
+        );
+
+        final repository = LegalContentRepository(
+          remote: ApplicationInformationRemoteDataSource(
+            client: MockClient((request) async {
+              // 200 OK, but `data` is missing entirely — a response that
+              // doesn't parse into the expected shape.
+              return http.Response(
+                jsonEncode({'success': true}),
+                200,
+                headers: {'content-type': 'application/json'},
+              );
+            }),
+          ),
+          cache: cache,
+        );
+
+        final content = await repository.fetch();
+
+        expect(content.privacy.en, 'Cached privacy');
+        expect(content.terms.ar, 'شروط محلية');
+      },
+    );
+
+    test(
       'rethrows the remote exception when no cached content exists',
       () async {
         final repository = LegalContentRepository(

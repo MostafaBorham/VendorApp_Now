@@ -27,24 +27,41 @@ VendorOrder _order(String uuid, {required String status}) {
 }
 
 class FakeVendorOrdersRepository extends VendorOrdersRepository {
+  /// Orders returned for page 1 — all a single-page test needs.
   List<VendorOrder> ordersToReturn = [];
-  bool shouldThrowOnFetch = false;
-  int fetchCallCount = 0;
 
-  /// When set, [fetchOrdersLog] blocks until this completes, so a test can
-  /// inspect the mid-load (skeleton) state.
+  /// Orders for any page beyond the first, keyed by page number — only
+  /// pagination-specific tests need this.
+  Map<int, List<VendorOrder>> extraPages = {};
+
+  /// Total pages the backend reports. Defaults to 1 (nothing more to page
+  /// through), matching every pre-existing single-page test unchanged.
+  int lastPage = 1;
+
+  bool shouldThrowOnFetch = false;
+  bool shouldThrowNetworkError = false;
+  int fetchCallCount = 0;
+  final List<int> requestedPages = [];
+
+  /// When set, [fetchOrdersLogPage] blocks until this completes, so a test
+  /// can inspect the mid-load (skeleton) state.
   Completer<void>? fetchGate;
 
   @override
-  Future<List<VendorOrder>> fetchOrdersLog() async {
+  Future<VendorOrdersPage> fetchOrdersLogPage({required int page}) async {
     fetchCallCount++;
+    requestedPages.add(page);
     if (fetchGate != null) {
       await fetchGate!.future;
+    }
+    if (shouldThrowNetworkError) {
+      throw const VendorOrdersException.transportFailure();
     }
     if (shouldThrowOnFetch) {
       throw const VendorOrdersException();
     }
-    return ordersToReturn;
+    final orders = page == 1 ? ordersToReturn : (extraPages[page] ?? const <VendorOrder>[]);
+    return VendorOrdersPage(orders: orders, hasMore: page < lastPage);
   }
 
   @override
@@ -129,6 +146,111 @@ void main() {
 
       expect(_orderNumberShowing('#order-1'), findsOneWidget);
       expect(repository.fetchCallCount, 2);
+    },
+  );
+
+  group('pagination (the log only ever grows, so it pages on demand)', () {
+    testWidgets(
+      'loads the next page only once the vendor scrolls near the bottom',
+      (tester) async {
+        final page1 = List.generate(10, (i) => _order('order-$i', status: 'delivered'));
+        final repository = FakeVendorOrdersRepository()
+          ..ordersToReturn = page1
+          ..extraPages = {2: [_order('order-extra', status: 'delivered')]}
+          ..lastPage = 2;
+
+        await tester.pumpWidget(_buildTestable(repository));
+        await tester.pumpAndSettle();
+
+        // Only the first page was ever requested — nothing scrolled yet.
+        expect(repository.requestedPages, [1]);
+        expect(_orderNumberShowing('#order-extra'), findsNothing);
+
+        await tester.fling(find.byType(ListView), const Offset(0, -3000), 3000);
+        await tester.pumpAndSettle();
+
+        expect(repository.requestedPages, [1, 2]);
+        expect(_orderNumberShowing('#order-extra'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'never requests another page once the backend reports none left',
+      (tester) async {
+        final page1 = List.generate(10, (i) => _order('order-$i', status: 'delivered'));
+        final repository = FakeVendorOrdersRepository()
+          ..ordersToReturn = page1
+          ..lastPage = 1;
+
+        await tester.pumpWidget(_buildTestable(repository));
+        await tester.pumpAndSettle();
+
+        await tester.fling(find.byType(ListView), const Offset(0, -3000), 3000);
+        await tester.pumpAndSettle();
+
+        // Scrolling to the very end of a fully-loaded, single-page list must
+        // not trigger a second, pointless request.
+        expect(repository.requestedPages, [1]);
+      },
+    );
+
+    testWidgets(
+      'a page-2 failure is quiet — the list stays as-is, ready to retry on '
+      'the next scroll rather than showing a full error state',
+      (tester) async {
+        final page1 = List.generate(10, (i) => _order('order-$i', status: 'delivered'));
+        final repository = FakeVendorOrdersRepository()
+          ..ordersToReturn = page1
+          ..lastPage = 2
+          ..shouldThrowOnFetch = false;
+
+        await tester.pumpWidget(_buildTestable(repository));
+        await tester.pumpAndSettle();
+
+        repository.shouldThrowOnFetch = true;
+        await tester.fling(find.byType(ListView), const Offset(0, -3000), 3000);
+        await tester.pumpAndSettle();
+
+        // The already-loaded page 1 orders are all still there (checking the
+        // last one, since scrolling to the bottom means the first is off
+        // lazily-built ListView's viewport by now) — no error state took
+        // over the screen just because a background page-2 fetch failed.
+        expect(_orderNumberShowing('#order-9'), findsOneWidget);
+        expect(find.text("Couldn't Load Orders"), findsNothing);
+      },
+    );
+  });
+
+  testWidgets(
+    'shows the network-specific message for a transport failure, not the '
+    'generic one',
+    (tester) async {
+      final repository = FakeVendorOrdersRepository()..shouldThrowNetworkError = true;
+
+      await tester.pumpWidget(_buildTestable(repository));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('Unable to load your orders. Please check your connection and try again.'),
+        findsOneWidget,
+      );
+      expect(find.text('Something went wrong. Please try again.'), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'shows the generic message, not the network one, for a non-network failure',
+    (tester) async {
+      final repository = FakeVendorOrdersRepository()..shouldThrowOnFetch = true;
+
+      await tester.pumpWidget(_buildTestable(repository));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Something went wrong. Please try again.'), findsOneWidget);
+      expect(
+        find.text('Unable to load your orders. Please check your connection and try again.'),
+        findsNothing,
+      );
     },
   );
 

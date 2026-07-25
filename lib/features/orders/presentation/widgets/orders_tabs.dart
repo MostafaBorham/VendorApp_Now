@@ -24,6 +24,7 @@ class OrdersTabs extends StatefulWidget {
     required this.selectedIndex,
     required this.onSelected,
     required this.isStoreActive,
+    this.isStoreStatusLoading = false,
     this.inPreparationCount = 0,
     this.onInPreparationCountChanged,
   });
@@ -32,6 +33,13 @@ class OrdersTabs extends StatefulWidget {
   final ValueChanged<int> onSelected;
   final int inPreparationCount;
   final bool isStoreActive;
+
+  /// True until the vendor's real open/closed flag has arrived from the
+  /// backend — [isStoreActive] is just its caller's placeholder default
+  /// until then, so rendering it as a confirmed "closed" state would flash
+  /// the wrong content (and, once the real value lands and flips it to
+  /// active, make the order tabs appear to freshly "load" a moment later).
+  final bool isStoreStatusLoading;
 
   /// Reports the "In Progress" tab's real fetched order count back up to the
   /// parent, which owns [inPreparationCount] — the single source of truth
@@ -117,6 +125,11 @@ class _OrdersTabsState extends State<OrdersTabs>
   }
 
   Widget _buildContent() {
+    // The real open/closed flag hasn't arrived yet — show a neutral loading
+    // state rather than asserting "closed", which isn't confirmed true.
+    if (widget.isStoreStatusLoading) {
+      return const Center(child: CircularProgressIndicator());
+    }
     // While the store is closed no orders can arrive, so the closed-state view
     // takes over the whole content area for every tab.
     if (!widget.isStoreActive) {

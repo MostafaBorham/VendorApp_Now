@@ -111,6 +111,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get legalContentEmptyTitle => 'Nothing Here Yet';
 
   @override
+  String legalContentLastUpdated(String date) {
+    return 'Last updated: $date';
+  }
+
+  @override
   String get legalContentLoadErrorMessage =>
       'Unable to load this document. Please check your connection and try again.';
 
@@ -200,9 +205,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'No internet connection. Please check your network and try again.';
 
   @override
-  String get orderApproval => 'Approval';
-
-  @override
   String get orderApprove => 'Approve';
 
   @override
@@ -230,13 +232,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get orderReadyForDelivery => 'Ready For Delivery';
 
   @override
-  String get orderReadyForDeliveryAction => 'Ready for delivery';
-
-  @override
   String get orderReject => 'Reject';
-
-  @override
-  String get orderRejection => 'Rejection';
 
   @override
   String get orderStatusCancelled => 'Cancelled';
@@ -475,6 +471,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Unable to submit your message. Please try again.';
 
   @override
+  String get suggestionsSubmitFailedNetwork =>
+      'No internet connection. Please check your network and try again.';
+
+  @override
   String get suggestionsSubmitSuccess =>
       'Your message has been submitted successfully.';
 
@@ -484,6 +484,60 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get suggestionsTitle => 'Suggestions & Complaints';
+
+  @override
+  String get suggestionTypeLabel => 'What would you like to send?';
+
+  @override
+  String get suggestionTypeSuggestion => 'Suggestion';
+
+  @override
+  String get suggestionTypeComplaint => 'Complaint';
+
+  @override
+  String get mySubmissionsTitle => 'My Submissions';
+
+  @override
+  String get moreMySubmissionsSubtitle =>
+      'Track your suggestions and complaints';
+
+  @override
+  String get submissionStatusNew => 'New';
+
+  @override
+  String get submissionStatusInReview => 'In Review';
+
+  @override
+  String get submissionStatusResolved => 'Resolved';
+
+  @override
+  String get submissionReplyLabel => 'Reply from Support';
+
+  @override
+  String get submissionNoReplyYet =>
+      'No reply yet — we\'ll respond here once we do.';
+
+  @override
+  String get submissionsEmpty => 'You haven\'t submitted anything yet.';
+
+  @override
+  String get submissionsLoadErrorTitle => 'Couldn\'t Load Submissions';
+
+  @override
+  String get submissionsLoadErrorMessage =>
+      'Unable to load your submissions. Please check your connection and try again.';
+
+  @override
+  String get submissionDetailsTitle => 'Submission Details';
+
+  @override
+  String get submissionReferenceLabel => 'Reference';
+
+  @override
+  String get submissionMessageLabel => 'Your Message';
+
+  @override
+  String get submissionDateLabel => 'Submitted On';
 
   @override
   String get termsConditionsDesc => 'Rules and terms for using the NOW app';

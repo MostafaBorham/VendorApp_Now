@@ -110,6 +110,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get legalContentEmptyTitle => 'لا يوجد محتوى بعد';
 
   @override
+  String legalContentLastUpdated(String date) {
+    return 'آخر تحديث: $date';
+  }
+
+  @override
   String get legalContentLoadErrorMessage =>
       'تعذر تحميل هذا المستند. يرجى التحقق من اتصالك والمحاولة مرة أخرى.';
 
@@ -196,9 +201,6 @@ class AppLocalizationsAr extends AppLocalizations {
       'لا يوجد اتصال بالإنترنت. يرجى التحقق من الشبكة والمحاولة مرة أخرى.';
 
   @override
-  String get orderApproval => 'الموافقة';
-
-  @override
   String get orderApprove => 'موافقة';
 
   @override
@@ -226,13 +228,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get orderReadyForDelivery => 'جاهز للتسليم';
 
   @override
-  String get orderReadyForDeliveryAction => 'جاهز للتسليم';
-
-  @override
   String get orderReject => 'رفض';
-
-  @override
-  String get orderRejection => 'الرفض';
 
   @override
   String get orderStatusCancelled => 'ملغي';
@@ -469,6 +465,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'تعذر إرسال رسالتك. يرجى المحاولة مرة أخرى.';
 
   @override
+  String get suggestionsSubmitFailedNetwork =>
+      'لا يوجد اتصال بالإنترنت. يرجى التحقق من الشبكة والمحاولة مرة أخرى.';
+
+  @override
   String get suggestionsSubmitSuccess => 'تم إرسال رسالتك بنجاح.';
 
   @override
@@ -477,6 +477,58 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get suggestionsTitle => 'المقترحات والشكاوى';
+
+  @override
+  String get suggestionTypeLabel => 'ماذا تريد أن ترسل؟';
+
+  @override
+  String get suggestionTypeSuggestion => 'اقتراح';
+
+  @override
+  String get suggestionTypeComplaint => 'شكوى';
+
+  @override
+  String get mySubmissionsTitle => 'طلباتي';
+
+  @override
+  String get moreMySubmissionsSubtitle => 'تابع اقتراحاتك وشكاواك';
+
+  @override
+  String get submissionStatusNew => 'جديد';
+
+  @override
+  String get submissionStatusInReview => 'قيد المراجعة';
+
+  @override
+  String get submissionStatusResolved => 'تم الحل';
+
+  @override
+  String get submissionReplyLabel => 'رد الدعم';
+
+  @override
+  String get submissionNoReplyYet => 'لا يوجد رد بعد — سنرد هنا فور توفره.';
+
+  @override
+  String get submissionsEmpty => 'لم تقم بإرسال أي شيء بعد.';
+
+  @override
+  String get submissionsLoadErrorTitle => 'تعذر تحميل الطلبات';
+
+  @override
+  String get submissionsLoadErrorMessage =>
+      'تعذر تحميل طلباتك. يرجى التحقق من اتصالك والمحاولة مرة أخرى.';
+
+  @override
+  String get submissionDetailsTitle => 'تفاصيل الطلب';
+
+  @override
+  String get submissionReferenceLabel => 'الرقم المرجعي';
+
+  @override
+  String get submissionMessageLabel => 'رسالتك';
+
+  @override
+  String get submissionDateLabel => 'تاريخ الإرسال';
 
   @override
   String get termsConditionsDesc => 'قواعد وضوابط استخدام تطبيق NOW';

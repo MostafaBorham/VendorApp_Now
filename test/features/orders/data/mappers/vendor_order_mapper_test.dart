@@ -35,6 +35,58 @@ void main() {
       expect(model.items.single.price, 100);
     });
 
+    test('a discounted item gets oldPrice = totalPrice + discount', () {
+      final order = VendorOrder(
+        uuid: 'x',
+        orderNumber: '1',
+        status: 'pending',
+        deliveryAddress: null,
+        subtotal: 0,
+        deliveryFee: 0,
+        taxAmount: 0,
+        totalAmount: 0,
+        respondByAt: null,
+        items: const [
+          VendorOrderItem(
+            productName: 'Widget',
+            quantity: 1,
+            unitPrice: 80,
+            totalPrice: 80,
+            discount: 20,
+            imageUrl: 'https://cdn.example.com/widget.png',
+          ),
+        ],
+      );
+
+      final item = VendorOrderMapper.toOrderModel(order).items.single;
+
+      expect(item.price, 80);
+      expect(item.oldPrice, 100);
+      expect(item.imageUrl, 'https://cdn.example.com/widget.png');
+    });
+
+    test('an undiscounted item has no oldPrice', () {
+      final order = VendorOrder(
+        uuid: 'x',
+        orderNumber: '1',
+        status: 'pending',
+        deliveryAddress: null,
+        subtotal: 0,
+        deliveryFee: 0,
+        taxAmount: 0,
+        totalAmount: 0,
+        respondByAt: null,
+        items: const [
+          VendorOrderItem(productName: 'Widget', quantity: 1, unitPrice: 80, totalPrice: 80),
+        ],
+      );
+
+      final item = VendorOrderMapper.toOrderModel(order).items.single;
+
+      expect(item.oldPrice, isNull);
+      expect(item.imageUrl, isNull);
+    });
+
     test('remaining is Duration.zero when there is no response deadline', () {
       final order = VendorOrder(
         uuid: 'x',

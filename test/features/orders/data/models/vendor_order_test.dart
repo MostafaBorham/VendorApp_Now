@@ -90,6 +90,71 @@ void main() {
       expect(item.quantity, 0);
       expect(item.unitPrice, 0);
       expect(item.totalPrice, 0);
+      expect(item.discount, 0);
+      expect(item.imageUrl, isNull);
+    });
+
+    test('an item carries its discount and the product\'s primary image URL', () {
+      final order = VendorOrder.fromJson({
+        'uuid': 'x',
+        'order_number': 'ORD-5',
+        'status': 'pending',
+        'items': [
+          {
+            'product_name': 'Widget',
+            'quantity': 1,
+            'unit_price': 80,
+            'total_price': 80,
+            'discount': 20,
+            'product': {
+              'primary_image': {
+                'download_url': 'https://cdn.example.com/widget.png',
+              },
+            },
+          },
+        ],
+      });
+
+      final item = order.items.single;
+      expect(item.discount, 20);
+      expect(item.imageUrl, 'https://cdn.example.com/widget.png');
+    });
+
+    test('imageUrl is null when the product has no primary image', () {
+      final order = VendorOrder.fromJson({
+        'uuid': 'x',
+        'order_number': 'ORD-6',
+        'status': 'pending',
+        'items': [
+          {
+            'product_name': 'Widget',
+            'quantity': 1,
+            'unit_price': 80,
+            'total_price': 80,
+            'product': {'primary_image': null},
+          },
+        ],
+      });
+
+      expect(order.items.single.imageUrl, isNull);
+    });
+
+    test('imageUrl is null when the item has no product at all (deleted product)', () {
+      final order = VendorOrder.fromJson({
+        'uuid': 'x',
+        'order_number': 'ORD-7',
+        'status': 'pending',
+        'items': [
+          {
+            'product_name': 'Widget',
+            'quantity': 1,
+            'unit_price': 80,
+            'total_price': 80,
+          },
+        ],
+      });
+
+      expect(order.items.single.imageUrl, isNull);
     });
   });
 }

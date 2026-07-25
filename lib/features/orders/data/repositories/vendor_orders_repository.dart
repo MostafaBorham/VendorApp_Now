@@ -8,6 +8,18 @@ import '../datasources/vendor_orders_remote_data_source.dart';
 import '../models/order_timeline_entry.dart';
 import '../models/vendor_order.dart';
 
+/// One page of a vendor orders listing — just enough to drive infinite
+/// scroll: the page's own orders, and whether a further page exists.
+class VendorOrdersPage {
+  const VendorOrdersPage({required this.orders, required this.hasMore});
+
+  final List<VendorOrder> orders;
+
+  /// True when the backend's pagination block reports more pages beyond
+  /// this one.
+  final bool hasMore;
+}
+
 /// Fetches the authenticated vendor's own orders and drives their
 /// Accept/Reject lifecycle.
 ///
@@ -38,70 +50,91 @@ class VendorOrdersRepository {
   Future<List<VendorOrder>> fetchInProgressOrders() =>
       _fetch(statuses: const ['accepted', 'preparing', 'ready']);
 
-  /// The vendor's order history: every order they rejected, every order the
-  /// customer cancelled, plus every order a driver has confirmed picking up
-  /// (on_the_way and beyond).
-  Future<List<VendorOrder>> fetchOrdersLog() =>
-      _fetch(statuses: const ['rejected', 'cancelled', 'on_the_way', 'delivered']);
+  /// Statuses making up the vendor's order history: every order they
+  /// rejected, every order the customer cancelled, plus every order a driver
+  /// has confirmed picking up (on_the_way and beyond).
+  static const List<String> logStatuses = [
+    'rejected',
+    'cancelled',
+    'on_the_way',
+    'delivered',
+  ];
+
+  /// A single page of the vendor's order history, for the "Orders Log"
+  /// tab's infinite scroll.
+  ///
+  /// Unlike [fetchPendingOrders]/[fetchInProgressOrders] (naturally small —
+  /// a vendor only ever has so many orders actually in flight at once), this
+  /// feed only ever grows, so it is deliberately not eagerly aggregated like
+  /// those two: the tab pages through it on demand instead of paying for
+  /// however many round trips its whole history has grown to every time the
+  /// tab opens.
+  Future<VendorOrdersPage> fetchOrdersLogPage({required int page}) =>
+      _fetchPage(statuses: logStatuses, page: page);
 
   Future<List<VendorOrder>> _fetch({String? status, List<String>? statuses}) async {
+    final orders = <VendorOrder>[];
+    var page = 1;
+
+    while (page <= maxPages) {
+      final result = await _fetchPage(status: status, statuses: statuses, page: page);
+      orders.addAll(result.orders);
+
+      if (!result.hasMore) break;
+      page++;
+    }
+
+    return orders;
+  }
+
+  Future<VendorOrdersPage> _fetchPage({
+    String? status,
+    List<String>? statuses,
+    required int page,
+  }) async {
     final token = await _localStorage.getClientToken();
 
     if (token == null || token.isEmpty) {
       throw const VendorOrdersException();
     }
 
-    final orders = <VendorOrder>[];
-    var page = 1;
+    final response = await _remote.fetchOrders(
+      token: token,
+      status: status,
+      statuses: statuses,
+      page: page,
+    );
 
-    while (page <= maxPages) {
-      final response = await _remote.fetchOrders(
-        token: token,
-        status: status,
-        statuses: statuses,
-        page: page,
-      );
-
-      if (response.statusCode == 401) {
-        SessionExpiryBus.notifyExpired();
-        throw const VendorOrdersException();
-      }
-
-      if (!response.isSuccess) {
-        throw VendorOrdersException(
-          response.body['message'] as String?,
-          response.statusCode,
-        );
-      }
-
-      final data = response.body['data'];
-      final rawOrders = data is Map<String, dynamic> ? data['orders'] : null;
-
-      if (rawOrders is List) {
-        orders.addAll(
-          rawOrders.whereType<Map<String, dynamic>>().map(VendorOrder.fromJson),
-        );
-      }
-
-      final pagination = data is Map<String, dynamic> ? data['pagination'] : null;
-      // Falls back to the loop's own `page`, not a fixed value, so a
-      // malformed/missing pagination block can't be misread as "done" — it
-      // instead falls through to the `maxPages` backstop below.
-      final currentPage = pagination is Map<String, dynamic>
-          ? _toInt(pagination['current_page'], fallback: page)
-          : page;
-      final lastPage = pagination is Map<String, dynamic>
-          ? _toInt(pagination['last_page'], fallback: page)
-          : page;
-
-      if (currentPage >= lastPage) {
-        break;
-      }
-
-      page++;
+    if (response.statusCode == 401) {
+      SessionExpiryBus.notifyExpired();
+      throw const VendorOrdersException();
     }
 
-    return orders;
+    if (!response.isSuccess) {
+      throw VendorOrdersException(
+        response.body['message'] as String?,
+        response.statusCode,
+      );
+    }
+
+    final data = response.body['data'];
+    final rawOrders = data is Map<String, dynamic> ? data['orders'] : null;
+    final orders = rawOrders is List
+        ? rawOrders.whereType<Map<String, dynamic>>().map(VendorOrder.fromJson).toList()
+        : <VendorOrder>[];
+
+    final pagination = data is Map<String, dynamic> ? data['pagination'] : null;
+    // Falls back to this page's own number, not a fixed value, so a
+    // malformed/missing pagination block can't be misread as "there's more"
+    // — it instead reads as "this was the last page" and stops.
+    final currentPage = pagination is Map<String, dynamic>
+        ? _toInt(pagination['current_page'], fallback: page)
+        : page;
+    final lastPage = pagination is Map<String, dynamic>
+        ? _toInt(pagination['last_page'], fallback: page)
+        : page;
+
+    return VendorOrdersPage(orders: orders, hasMore: currentPage < lastPage);
   }
 
   /// Re-checks a single order's current status — used after its confirmation

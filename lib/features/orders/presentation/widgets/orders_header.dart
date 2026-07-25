@@ -177,7 +177,7 @@ class CommonAppBar2 extends StatelessWidget implements PreferredSizeWidget {
       ),
       centerTitle: false,
       flexibleSpace: SvgPicture.asset(
-        "assets/icons/header2.svg",
+        AppSvgIcons.headerIcon2,
         fit: BoxFit.fill,
       ),
     );
