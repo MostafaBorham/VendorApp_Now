@@ -8,6 +8,11 @@ import 'package:svg_flutter/svg.dart';
 import 'attachment_preview.dart';
 import 'ticket_chat_provider.dart';
 
+/// A bubble never spans the full screen width — leaving this fraction clear
+/// keeps a short message from looking like a wall of text and, more
+/// importantly, keeps the support avatar readable next to it.
+const double _maxBubbleWidthFraction = 0.72;
+
 /// A single chat bubble.
 ///
 ///  - [ChatSender.me] → green bubble aligned to the left, no avatar.
@@ -21,7 +26,8 @@ class ChatMessageBubble extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bool isMe = message.sender == ChatSender.me;
-    final double maxWidth = MediaQuery.of(context).size.width * 0.72;
+    final double maxWidth =
+        MediaQuery.of(context).size.width * _maxBubbleWidthFraction;
 
     final Widget bubble = Container(
       constraints: BoxConstraints(maxWidth: maxWidth),

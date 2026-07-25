@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -7,6 +8,7 @@ import 'package:nowdelivery_vendor_app/features/auth/data/contracts/vendor_sessi
 import 'package:nowdelivery_vendor_app/features/support_tickets/data/datasources/vendor_support_tickets_remote_data_source.dart';
 import 'package:nowdelivery_vendor_app/features/support_tickets/data/repositories/vendor_support_tickets_repository.dart';
 import 'package:nowdelivery_vendor_app/features/support_tickets/domain/exceptions/vendor_support_tickets_exception.dart';
+import 'package:nowdelivery_vendor_app/features/support_tickets/domain/models/pending_attachment.dart';
 import 'package:nowdelivery_vendor_app/features/support_tickets/domain/models/support_ticket.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -71,6 +73,39 @@ void main() {
       expect(page.hasMore, isTrue);
       expect(page.tickets, hasLength(1));
       expect(page.tickets.single.unreadCount, 2);
+      expect(page.stats, isNull);
+    });
+
+    test('parses the stats block when present', () async {
+      final client = MockClient(
+        (request) async => _jsonResponse({
+          'data': {
+            'tickets': [],
+            'meta': {'current_page': 1, 'last_page': 1},
+            'stats': {
+              'total': 10,
+              'pending': 3,
+              'processing': 2,
+              'under_review': 1,
+              'closed': 4,
+            },
+          },
+        }),
+      );
+
+      final repository = VendorSupportTicketsRepository(
+        remoteDataSource: VendorSupportTicketsRemoteDataSource(client: client),
+        localStorage: _FakeSessionStore(),
+      );
+
+      final page = await repository.listPage();
+
+      expect(page.stats, isNotNull);
+      expect(page.stats!.total, 10);
+      expect(page.stats!.pending, 3);
+      expect(page.stats!.processing, 2);
+      expect(page.stats!.underReview, 1);
+      expect(page.stats!.closed, 4);
     });
 
     test('forwards a non-empty search term and a status filter as query '
@@ -115,6 +150,124 @@ void main() {
         () => repository.listPage(),
         throwsA(isA<VendorSupportTicketsException>()),
       );
+    });
+  });
+
+  group('createTicket', () {
+    test(
+      'base64-encodes every attachment into the inline {file_data, '
+      'file_name} shape the backend expects, in order',
+      () async {
+        Map<String, dynamic>? capturedBody;
+        final client = MockClient((request) async {
+          capturedBody = jsonDecode(request.body) as Map<String, dynamic>;
+          return _jsonResponse({
+            'data': {
+              'ticket': {'id': 1, 'ticket_number': 'TKT-1', 'description': 'd'},
+            },
+          }, statusCode: 201);
+        });
+
+        final repository = VendorSupportTicketsRepository(
+          remoteDataSource: VendorSupportTicketsRemoteDataSource(client: client),
+          localStorage: _FakeSessionStore(),
+        );
+
+        await repository.createTicket(
+          title: 'title',
+          description: 'description',
+          attachments: [
+            PendingAttachment(
+              bytes: Uint8List.fromList([1, 2, 3]),
+              fileName: 'a.jpg',
+              mimeType: 'image/jpeg',
+            ),
+            PendingAttachment(
+              bytes: Uint8List.fromList([4, 5, 6]),
+              fileName: 'b.png',
+              mimeType: 'image/png',
+            ),
+          ],
+        );
+
+        final sentAttachments = capturedBody!['attachments'] as List;
+        expect(sentAttachments, hasLength(2));
+        expect(
+          sentAttachments[0],
+          {
+            'file_data': 'data:image/jpeg;base64,${base64Encode([1, 2, 3])}',
+            'file_name': 'a.jpg',
+          },
+        );
+        expect(
+          sentAttachments[1],
+          {
+            'file_data': 'data:image/png;base64,${base64Encode([4, 5, 6])}',
+            'file_name': 'b.png',
+          },
+        );
+      },
+    );
+
+    test('omits the attachments field entirely when there are none', () async {
+      Map<String, dynamic>? capturedBody;
+      final client = MockClient((request) async {
+        capturedBody = jsonDecode(request.body) as Map<String, dynamic>;
+        return _jsonResponse({
+          'data': {
+            'ticket': {'id': 1, 'ticket_number': 'TKT-1', 'description': 'd'},
+          },
+        }, statusCode: 201);
+      });
+
+      final repository = VendorSupportTicketsRepository(
+        remoteDataSource: VendorSupportTicketsRemoteDataSource(client: client),
+        localStorage: _FakeSessionStore(),
+      );
+
+      await repository.createTicket(title: 'title', description: 'description');
+
+      expect(capturedBody!.containsKey('attachments'), isFalse);
+    });
+  });
+
+  group('downloadAttachmentBytes', () {
+    test('rejects a URL whose host does not match the backend, without '
+        'ever attaching the bearer token to it', () async {
+      var requestWasSent = false;
+      final client = MockClient((request) async {
+        requestWasSent = true;
+        return http.Response.bytes([1, 2, 3], 200);
+      });
+
+      final repository = VendorSupportTicketsRepository(
+        remoteDataSource: VendorSupportTicketsRemoteDataSource(client: client),
+        localStorage: _FakeSessionStore(),
+      );
+
+      await expectLater(
+        () => repository.downloadAttachmentBytes(
+          'https://evil.example.com/steal-me.jpg',
+        ),
+        throwsA(isA<VendorSupportTicketsException>()),
+      );
+      expect(requestWasSent, isFalse);
+    });
+
+    test('allows a URL on the backend\'s own host', () async {
+      final client = MockClient(
+        (request) async => http.Response.bytes([9, 9, 9], 200),
+      );
+
+      final repository = VendorSupportTicketsRepository(
+        remoteDataSource: VendorSupportTicketsRemoteDataSource(client: client),
+        localStorage: _FakeSessionStore(),
+      );
+
+      final bytes = await repository.downloadAttachmentBytes(
+        'https://www.now-delivery.com/api/v1/vendor/support-tickets/1/attachments/2/download',
+      );
+      expect(bytes, [9, 9, 9]);
     });
   });
 

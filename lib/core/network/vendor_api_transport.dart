@@ -51,9 +51,10 @@ abstract class VendorApiTransport {
   Future<http.Response> send(
     Future<http.Response> Function() request, {
     required Never Function(String? message) onTransportFailure,
+    Duration? timeout,
   }) async {
     try {
-      return await request().timeout(requestTimeout);
+      return await request().timeout(timeout ?? requestTimeout);
     } on http.ClientException catch (error) {
       return onTransportFailure(error.message);
     } on TimeoutException {

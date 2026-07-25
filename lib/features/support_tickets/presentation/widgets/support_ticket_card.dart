@@ -7,6 +7,7 @@ import 'package:nowdelivery_vendor_app/core/widgets/common_text.dart';
 import 'package:svg_flutter/svg.dart';
 
 import '../../domain/models/support_ticket.dart';
+import 'ticket_category_picker.dart' show ticketCategoryLabel;
 import 'ticket_status_chip.dart';
 
 /// A tappable Support Tickets row: avatar placeholder, ticket number, status,
@@ -51,6 +52,13 @@ class SupportTicketCard extends StatelessWidget {
                       const Gap(8),
                       TicketStatusChip(status: ticket.status),
                     ],
+                  ),
+                  const Gap(4),
+                  CommonText(
+                    ticketCategoryLabel(context, ticket.category),
+                    fontSize: 11,
+                    weight: FontWeight.w600,
+                    color: AppColors.neutral500,
                   ),
                   const Gap(6),
                   CommonText(

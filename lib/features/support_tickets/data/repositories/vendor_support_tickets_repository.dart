@@ -4,10 +4,14 @@ import 'package:nowdelivery_vendor_app/core/services/local_storage.dart';
 
 import '../../../auth/data/contracts/vendor_session_store.dart';
 import '../../domain/exceptions/vendor_support_tickets_exception.dart';
+import '../../domain/models/pending_attachment.dart';
 import '../../domain/models/support_ticket.dart';
 import '../../domain/models/support_tickets_page.dart';
+import '../../domain/utils/support_ticket_text.dart';
 import '../datasources/vendor_support_tickets_remote_data_source.dart';
 import '../local/support_ticket_seen_store.dart';
+import 'attachment_payload_encoder.dart';
+import 'support_tickets_response_parser.dart';
 
 class VendorSupportTicketsRepository {
   VendorSupportTicketsRepository({
@@ -57,30 +61,12 @@ class VendorSupportTicketsRepository {
       );
     }
 
-    final data = response.body['data'];
-    final rawTickets = data is Map<String, dynamic> ? data['tickets'] : null;
-    final rawList = rawTickets is List
-        ? rawTickets
-        : rawTickets is Map<String, dynamic>
-        ? rawTickets['data']
-        : null;
-
-    final tickets = rawList is List
-        ? rawList
-              .whereType<Map<String, dynamic>>()
-              .map(SupportTicket.fromJson)
-              .toList()
-        : const <SupportTicket>[];
-
-    final meta = data is Map<String, dynamic> ? data['meta'] : null;
-    final hasMore = meta is Map<String, dynamic>
-        ? _asInt(meta['current_page']) < _asInt(meta['last_page'])
-        : false;
+    final parsed = parseTicketsListResponse(response.body['data']);
 
     final seenCounts = await _seenStore.lastSeenRepliesCounts(
-      tickets.map((ticket) => ticket.id),
+      parsed.tickets.map((ticket) => ticket.id),
     );
-    final decorated = tickets
+    final decorated = parsed.tickets
         .map(
           (ticket) => ticket.copyWith(
             unreadCount: (ticket.repliesCount - (seenCounts[ticket.id] ?? 0))
@@ -89,7 +75,11 @@ class VendorSupportTicketsRepository {
         )
         .toList();
 
-    return SupportTicketsPage(tickets: decorated, hasMore: hasMore);
+    return SupportTicketsPage(
+      tickets: decorated,
+      hasMore: parsed.hasMore,
+      stats: parsed.stats,
+    );
   }
 
   Future<Map<String, dynamic>> showTicket(int ticketId) async {
@@ -113,11 +103,7 @@ class VendorSupportTicketsRepository {
       );
     }
 
-    final data = response.body['data'];
-    final rawTicket = data is Map<String, dynamic> ? data['ticket'] : null;
-    if (rawTicket is! Map<String, dynamic>) {
-      throw const VendorSupportTicketsException();
-    }
+    final rawTicket = extractTicketPayload(response.body['data']);
 
     await _markSeen(ticketId, rawTicket);
     return rawTicket;
@@ -127,7 +113,7 @@ class VendorSupportTicketsRepository {
     required String title,
     required String description,
     String category = 'other',
-    List<Map<String, String>> attachments = const [],
+    List<PendingAttachment> attachments = const [],
   }) async {
     final token = await _localStorage.getClientToken();
 
@@ -135,13 +121,15 @@ class VendorSupportTicketsRepository {
       throw const VendorSupportTicketsException();
     }
 
+    final attachmentPayloads = await encodeAttachmentPayloads(attachments);
+
     final response = await _remote.create(
       token: token,
       payload: {
         'title': title.trim(),
         'description': description.trim(),
         'category': category,
-        if (attachments.isNotEmpty) 'attachments': attachments,
+        if (attachmentPayloads.isNotEmpty) 'attachments': attachmentPayloads,
       },
     );
 
@@ -157,13 +145,9 @@ class VendorSupportTicketsRepository {
       );
     }
 
-    final data = response.body['data'];
-    final rawTicket = data is Map<String, dynamic> ? data['ticket'] : null;
-    if (rawTicket is! Map<String, dynamic>) {
-      throw const VendorSupportTicketsException();
-    }
+    final rawTicket = extractTicketPayload(response.body['data']);
 
-    await _markSeen(_asInt(rawTicket['id']), rawTicket);
+    await _markSeen(asInt(rawTicket['id']), rawTicket);
     return rawTicket;
   }
 
@@ -195,11 +179,7 @@ class VendorSupportTicketsRepository {
       );
     }
 
-    final data = response.body['data'];
-    final rawTicket = data is Map<String, dynamic> ? data['ticket'] : null;
-    if (rawTicket is! Map<String, dynamic>) {
-      throw const VendorSupportTicketsException();
-    }
+    final rawTicket = extractTicketPayload(response.body['data']);
 
     await _markSeen(ticketId, rawTicket);
     return rawTicket;
@@ -229,13 +209,8 @@ class VendorSupportTicketsRepository {
   /// Records how many replies the vendor has now seen on [ticketId], so the
   /// ticket list's unread badge only counts replies added after this visit.
   Future<void> _markSeen(int ticketId, Map<String, dynamic> rawTicket) {
-    return _seenStore.markSeen(ticketId, _asInt(rawTicket['replies_count']));
+    return _seenStore.markSeen(ticketId, asInt(rawTicket['replies_count']));
   }
 
   void dispose() => _remote.dispose();
-}
-
-int _asInt(Object? value) {
-  if (value is int) return value;
-  return int.tryParse('$value') ?? 0;
 }

@@ -13,6 +13,11 @@ import '../../domain/models/support_ticket_attachment.dart';
 import '../providers/attachment_bytes_provider.dart';
 import '../providers/support_tickets_provider.dart';
 
+/// Side length of the inline image thumbnail — also reused as the
+/// placeholder size for its loading/error states so nothing shifts around
+/// once the real image resolves.
+const double _thumbnailSize = 160;
+
 /// Renders one attachment inside a chat bubble: an inline thumbnail for
 /// images (fetched through the authenticated download endpoint, since it
 /// requires a bearer token no plain image loader could supply), or a plain
@@ -49,8 +54,8 @@ class AttachmentPreview extends ConsumerWidget {
               borderRadius: BorderRadius.circular(10),
               child: Image.memory(
                 bytes,
-                width: 160,
-                height: 160,
+                width: _thumbnailSize,
+                height: _thumbnailSize,
                 fit: BoxFit.cover,
                 errorBuilder: (_, _, _) =>
                     _AttachmentFileChip(attachment: attachment, isMe: isMe),
@@ -58,8 +63,8 @@ class AttachmentPreview extends ConsumerWidget {
             ),
             if (isOpening)
               Container(
-                width: 160,
-                height: 160,
+                width: _thumbnailSize,
+                height: _thumbnailSize,
                 decoration: BoxDecoration(
                   color: Colors.black.withValues(alpha: 0.25),
                   borderRadius: BorderRadius.circular(10),
@@ -81,8 +86,8 @@ class AttachmentPreview extends ConsumerWidget {
       loading: () => ClipRRect(
         borderRadius: BorderRadius.circular(10),
         child: SizedBox(
-          width: 160,
-          height: 160,
+          width: _thumbnailSize,
+          height: _thumbnailSize,
           child: Center(
             child: SizedBox(
               width: 22,
@@ -134,9 +139,18 @@ class _OpenableAttachmentState extends ConsumerState<_OpenableAttachment> {
     setState(() => _isOpening = true);
 
     try {
-      final bytes = await ref
-          .read(vendorSupportTicketsRepositoryProvider)
-          .downloadAttachmentBytes(widget.attachment.downloadUrl);
+      // Images already have their bytes fetched (and cached) by
+      // `attachmentBytesProvider` for the inline thumbnail — reuse that
+      // same future instead of issuing a second, redundant network request
+      // for identical bytes. Only non-images (which never had a thumbnail
+      // fetch) go straight to the repository.
+      final bytes = widget.attachment.isImage
+          ? await ref.read(
+              attachmentBytesProvider(widget.attachment.downloadUrl).future,
+            )
+          : await ref
+                .read(vendorSupportTicketsRepositoryProvider)
+                .downloadAttachmentBytes(widget.attachment.downloadUrl);
       final path = await _writeToTempFile(widget.attachment, bytes);
       final result = await OpenFilex.open(path);
 
@@ -215,17 +229,38 @@ class _AttachmentFileChip extends StatelessWidget {
             Icon(Icons.insert_drive_file_outlined, size: 16, color: foreground),
           const Gap(6),
           Flexible(
-            child: CommonText(
-              attachment.originalName,
-              fontSize: 12,
-              weight: FontWeight.w500,
-              color: foreground,
-              maxlines: 1,
-              overflow: TextOverflow.ellipsis,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                CommonText(
+                  attachment.originalName,
+                  fontSize: 12,
+                  weight: FontWeight.w500,
+                  color: foreground,
+                  maxlines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                if (attachment.sizeInBytes != null)
+                  CommonText(
+                    _formatFileSize(attachment.sizeInBytes!),
+                    fontSize: 10,
+                    weight: FontWeight.w400,
+                    color: foreground.withValues(alpha: 0.75),
+                  ),
+              ],
             ),
           ),
         ],
       ),
     );
   }
+}
+
+/// A human-readable size ("245 KB", "3.1 MB") for the file chip — the
+/// backend's `size` field is always raw bytes.
+String _formatFileSize(int bytes) {
+  if (bytes < 1024) return '$bytes B';
+  if (bytes < 1024 * 1024) return '${(bytes / 1024).toStringAsFixed(0)} KB';
+  return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
 }

@@ -3,8 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nowdelivery_vendor_app/core/l10n/app_localizations.dart';
 import 'package:nowdelivery_vendor_app/features/support_tickets/data/repositories/vendor_support_tickets_repository.dart';
+import 'package:nowdelivery_vendor_app/features/support_tickets/domain/models/pending_attachment.dart';
 import 'package:nowdelivery_vendor_app/features/support_tickets/domain/models/support_ticket.dart';
 import 'package:nowdelivery_vendor_app/features/support_tickets/domain/models/support_tickets_page.dart';
+import 'package:nowdelivery_vendor_app/features/support_tickets/domain/models/support_tickets_stats.dart';
 import 'package:nowdelivery_vendor_app/features/support_tickets/presentation/pages/support_tickets_screen.dart';
 import 'package:nowdelivery_vendor_app/features/support_tickets/presentation/providers/support_tickets_provider.dart';
 
@@ -47,7 +49,7 @@ class _FakeVendorSupportTicketsRepository
     required String title,
     required String description,
     String category = 'other',
-    List<Map<String, String>> attachments = const [],
+    List<PendingAttachment> attachments = const [],
   }) async => {'id': 1, 'ticket_number': '1', 'description': description};
 
   @override
@@ -204,6 +206,63 @@ void main() {
         find.text("You haven't opened any support tickets yet."),
         findsNothing,
       );
+    },
+  );
+
+  testWidgets(
+    'keeps showing the last unfiltered stats snapshot on every pill once a '
+    'status filter is applied, instead of the filtered response that zeroes '
+    'out every status but the selected one '
+    "(VendorSupportTicketStatsQuery applies the same status filter as the "
+    'list query itself, so a filtered fetch is only ever accurate for the '
+    'one status requested)',
+    (tester) async {
+      final repository = _FakeVendorSupportTicketsRepository(
+        pageForFilters: (search, status) => SupportTicketsPage(
+          tickets: const [],
+          hasMore: false,
+          stats: status == null
+              ? const SupportTicketsStats(
+                  total: 5,
+                  pending: 2,
+                  processing: 1,
+                  underReview: 1,
+                  closed: 1,
+                )
+              // What the backend actually returns once filtered to one
+              // status: every other count comes back as 0.
+              : const SupportTicketsStats(
+                  total: 1,
+                  pending: 0,
+                  processing: 0,
+                  underReview: 0,
+                  closed: 1,
+                ),
+        ),
+      );
+
+      await tester.pumpWidget(_buildTestable(repository));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Pending (2)'), findsOneWidget);
+      expect(find.text('Closed (1)'), findsOneWidget);
+
+      // The count suffixes widen each pill enough to push "Closed" past the
+      // test viewport's edge inside the horizontally-scrolling filter bar —
+      // scroll it into view first, or the tap silently misses and this
+      // assertion would trivially "pass" without the filter ever changing.
+      await tester.ensureVisible(find.text('Closed (1)'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Closed (1)'));
+      await tester.pumpAndSettle();
+
+      // Confirms the tap actually registered and re-queried, rather than
+      // this test trivially passing because nothing happened.
+      expect(repository.calls.last.status, SupportTicketStatus.closed);
+
+      // Still 2, not 0 — the stale-but-accurate snapshot was kept.
+      expect(find.text('Pending (2)'), findsOneWidget);
+      expect(find.text('Pending (0)'), findsNothing);
     },
   );
 }

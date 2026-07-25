@@ -1,0 +1,118 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:nowdelivery_vendor_app/core/l10n/app_localizations.dart';
+import 'package:nowdelivery_vendor_app/features/support_tickets/data/repositories/vendor_support_tickets_repository.dart';
+import 'package:nowdelivery_vendor_app/features/support_tickets/domain/models/support_ticket.dart';
+import 'package:nowdelivery_vendor_app/features/support_tickets/domain/models/support_tickets_page.dart';
+import 'package:nowdelivery_vendor_app/features/support_tickets/presentation/pages/support_tickets_screen.dart';
+import 'package:nowdelivery_vendor_app/features/support_tickets/presentation/providers/support_tickets_provider.dart';
+
+/// The first page resolves immediately (with `hasMore: true`); every
+/// subsequent page waits on [loadMoreCompleter] — lets a test pop the
+/// screen while `loadMore()`'s request is still in flight, deterministically.
+class _SlowLoadMoreRepository implements VendorSupportTicketsRepository {
+  final Completer<SupportTicketsPage> loadMoreCompleter =
+      Completer<SupportTicketsPage>();
+
+  @override
+  Future<SupportTicketsPage> listPage({
+    int page = 1,
+    int perPage = 20,
+    String search = '',
+    SupportTicketStatus? status,
+  }) {
+    if (page == 1) {
+      return Future.value(
+        const SupportTicketsPage(
+          tickets: [SupportTicket(id: 1, number: '1001', preview: 'First')],
+          hasMore: true,
+        ),
+      );
+    }
+    return loadMoreCompleter.future;
+  }
+
+  @override
+  Future<Map<String, dynamic>> showTicket(int ticketId) async => {};
+
+  @override
+  Future<Map<String, dynamic>> createTicket({
+    required String title,
+    required String description,
+    String category = 'other',
+    List attachments = const [],
+  }) async => {};
+
+  @override
+  Future<Map<String, dynamic>> reply({
+    required int ticketId,
+    required String body,
+  }) async => {};
+
+  @override
+  Future<List<int>> downloadAttachmentBytes(String url) async => const [];
+
+  @override
+  void dispose() {}
+}
+
+void main() {
+  testWidgets(
+    'popping the ticket list while loadMore is still in flight does not '
+    'throw once the request later resolves '
+    '(regression: SupportTicketsNotifier.loadMore/refresh/updateSearch/'
+    'updateStatusFilter had the exact same missing-ref.mounted-guard bug '
+    'that was fixed in TicketChatNotifier.sendFromMe, just in the sibling '
+    "file — this is fire-and-forget from _onScroll, so there's no other "
+    'signal that the screen is gone)',
+    (tester) async {
+      final repository = _SlowLoadMoreRepository();
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            vendorSupportTicketsRepositoryProvider.overrideWith(
+              (ref) => repository,
+            ),
+          ],
+          child: MaterialApp(
+            locale: const Locale('en'),
+            supportedLocales: AppLocalizations.supportedLocales,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            home: const Scaffold(body: SizedBox.shrink()),
+          ),
+        ),
+      );
+
+      final navigator = tester.state<NavigatorState>(find.byType(Navigator));
+      navigator.push(
+        MaterialPageRoute(builder: (_) => const SupportTicketsScreen()),
+      );
+      await tester.pumpAndSettle();
+
+      // Fire-and-forget, exactly like `_onScroll` does — nothing awaits this.
+      final context = tester.element(find.byType(SupportTicketsScreen));
+      ProviderScope.containerOf(
+        context,
+      ).read(supportTicketsProvider.notifier).loadMore();
+      await tester.pump();
+
+      // Back out while the repository call is still unresolved — this
+      // disposes `supportTicketsProvider` (autoDispose, no more listeners).
+      navigator.pop();
+      await tester.pumpAndSettle();
+
+      // Resolve only now that the screen is gone. Without the `ref.mounted`
+      // guard, `loadMore` would try to write to a disposed notifier's
+      // `state` here and throw — flutter_test would surface that as a
+      // failing test via FlutterError.onError.
+      repository.loadMoreCompleter.complete(
+        const SupportTicketsPage(tickets: [], hasMore: false),
+      );
+      await tester.pumpAndSettle();
+    },
+  );
+}

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nowdelivery_vendor_app/core/l10n/app_localizations.dart';
 import 'package:nowdelivery_vendor_app/features/support_tickets/data/repositories/vendor_support_tickets_repository.dart';
+import 'package:nowdelivery_vendor_app/features/support_tickets/domain/models/pending_attachment.dart';
 import 'package:nowdelivery_vendor_app/features/support_tickets/domain/models/support_ticket.dart';
 import 'package:nowdelivery_vendor_app/features/support_tickets/domain/models/support_tickets_page.dart';
 import 'package:nowdelivery_vendor_app/features/support_tickets/presentation/pages/ticket_chat_screen.dart';
@@ -36,7 +37,7 @@ class _FakeVendorSupportTicketsRepository
     required String title,
     required String description,
     String category = 'other',
-    List<Map<String, String>> attachments = const [],
+    List<PendingAttachment> attachments = const [],
   }) async {
     final id = _nextId++;
     final ticketJson = {

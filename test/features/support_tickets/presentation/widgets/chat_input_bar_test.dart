@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -8,26 +9,41 @@ import 'package:nowdelivery_vendor_app/core/l10n/app_localizations.dart';
 import 'package:nowdelivery_vendor_app/features/support_tickets/data/repositories/vendor_support_tickets_repository.dart';
 import 'package:nowdelivery_vendor_app/features/support_tickets/domain/models/support_ticket.dart';
 import 'package:nowdelivery_vendor_app/features/support_tickets/domain/models/support_tickets_page.dart';
-import 'package:nowdelivery_vendor_app/features/support_tickets/presentation/pages/ticket_chat_screen.dart';
 import 'package:nowdelivery_vendor_app/features/support_tickets/presentation/providers/support_tickets_provider.dart';
+import 'package:nowdelivery_vendor_app/features/support_tickets/presentation/widgets/chat_input_bar.dart';
 import 'package:nowdelivery_vendor_app/features/support_tickets/presentation/widgets/ticket_chat_provider.dart';
 
 /// Records every `createTicket` call so tests can assert exactly which
 /// attachments reached the repository, without touching the real
 /// image_picker plugin (untestable in a widget test — pending attachments
 /// are seeded directly via [pendingAttachmentsProvider] instead of a real
-/// gallery pick).
+/// gallery pick). Base64 wire-encoding is the repository's own job now (see
+/// `attachment_payload_encoder.dart`), covered separately at that layer —
+/// this only needs to confirm the composer hands over the right, ordered,
+/// un-truncated list of picked attachments.
 class _RecordingRepository implements VendorSupportTicketsRepository {
-  final List<List<Map<String, String>>> createTicketAttachmentCalls = [];
+  final List<List<PendingAttachment>> createTicketAttachmentCalls = [];
+  final List<String> createTicketCategoryCalls = [];
+
+  /// When set, `createTicket` waits on this instead of resolving
+  /// immediately — lets a test hold a request "in flight" to exercise the
+  /// double-submit guard deterministically, rather than racing real gesture
+  /// timing.
+  Completer<Map<String, dynamic>>? pendingCreateTicketCompleter;
 
   @override
   Future<Map<String, dynamic>> createTicket({
     required String title,
     required String description,
     String category = 'other',
-    List<Map<String, String>> attachments = const [],
+    List<PendingAttachment> attachments = const [],
   }) async {
     createTicketAttachmentCalls.add(attachments);
+    createTicketCategoryCalls.add(category);
+    final completer = pendingCreateTicketCompleter;
+    if (completer != null) {
+      return completer.future;
+    }
     return {
       'id': 42,
       'ticket_number': 'TKT-42',
@@ -76,6 +92,19 @@ PendingAttachment _attachment(String name) {
   );
 }
 
+PendingAttachment _pdfAttachment(String name) {
+  return PendingAttachment(
+    bytes: Uint8List.fromList([0x25, 0x50, 0x44, 0x46]),
+    fileName: name,
+    mimeType: 'application/pdf',
+  );
+}
+
+/// Builds just [ChatInputBar] (not the full `TicketChatScreen`) — the screen
+/// scopes its own fresh, explicit overrides for these same providers (so no
+/// composer state can leak between visits), which would otherwise shadow
+/// whatever a test injects here. Every provider [ChatInputBar] reads is a
+/// plain top-level one, so it needs nothing else from `TicketChatScreen`.
 Widget _buildTestable({
   required _RecordingRepository repository,
   required List<PendingAttachment> initialAttachments,
@@ -84,12 +113,13 @@ Widget _buildTestable({
     overrides: [
       vendorSupportTicketsRepositoryProvider.overrideWith((ref) => repository),
       pendingAttachmentsProvider.overrideWith((ref) => initialAttachments),
+      ticketChatProvider.overrideWith(() => TicketChatNotifier()),
     ],
     child: MaterialApp(
       locale: const Locale('en'),
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
-      home: const TicketChatScreen(),
+      home: const Scaffold(body: ChatInputBar()),
     ),
   );
 }
@@ -139,8 +169,8 @@ void main() {
   });
 
   testWidgets(
-    'sending includes every remaining pending attachment, each base64-'
-    'encoded with its own file name',
+    'sending hands the repository every remaining pending attachment, in '
+    'order',
     (tester) async {
       final repository = _RecordingRepository();
 
@@ -159,12 +189,136 @@ void main() {
       expect(repository.createTicketAttachmentCalls, hasLength(1));
       final sent = repository.createTicketAttachmentCalls.single;
       expect(sent, hasLength(2));
-      expect(sent[0]['file_name'], 'a.jpg');
-      expect(sent[0]['file_data'], startsWith('data:image/jpeg;base64,'));
-      expect(sent[1]['file_name'], 'b.jpg');
+      expect(sent[0].fileName, 'a.jpg');
+      expect(sent[1].fileName, 'b.jpg');
 
       // The composer clears its pending attachments once the send succeeds.
       expect(find.byType(Image), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'a second send attempt while one is still in flight is a no-op, '
+    'preventing a duplicate ticket',
+    (tester) async {
+      final repository = _RecordingRepository()
+        ..pendingCreateTicketCompleter = Completer<Map<String, dynamic>>();
+
+      await tester.pumpWidget(
+        _buildTestable(repository: repository, initialAttachments: const []),
+      );
+      await tester.pump();
+
+      await tester.enterText(find.byType(TextField), 'Hello there');
+      await tester.testTextInput.receiveAction(TextInputAction.send);
+      await tester.pump(); // the request is now in flight, unresolved
+
+      // A second attempt — a rapid double-tap, or a retry after what looks
+      // like a timeout — must be ignored while the first is still pending.
+      await tester.testTextInput.receiveAction(TextInputAction.send);
+      await tester.pump();
+
+      expect(repository.createTicketAttachmentCalls, hasLength(1));
+
+      repository.pendingCreateTicketCompleter!.complete({
+        'id': 42,
+        'ticket_number': 'TKT-42',
+        'description': 'Hello there',
+        'replies': const [],
+      });
+      await tester.pumpAndSettle();
+
+      expect(repository.createTicketAttachmentCalls, hasLength(1));
+    },
+  );
+
+  testWidgets(
+    'tapping a category pill before sending reaches the repository as that '
+    "category, instead of always defaulting to 'other'",
+    (tester) async {
+      final repository = _RecordingRepository();
+
+      await tester.pumpWidget(
+        _buildTestable(repository: repository, initialAttachments: const []),
+      );
+      await tester.pump();
+
+      await tester.tap(find.text('Financial'));
+      await tester.pump();
+
+      await tester.enterText(find.byType(TextField), 'Billing question');
+      await tester.testTextInput.receiveAction(TextInputAction.send);
+      await tester.pumpAndSettle();
+
+      expect(repository.createTicketCategoryCalls, ['financial']);
+    },
+  );
+
+  testWidgets(
+    'sending is a no-op when the text field is empty, even with attachments '
+    'picked — the backend always requires description/reply text, never '
+    'attachments alone '
+    '(regression: the composer used to allow this, silently failing later '
+    'with a misleading generic error instead of just not sending)',
+    (tester) async {
+      final repository = _RecordingRepository();
+
+      await tester.pumpWidget(
+        _buildTestable(
+          repository: repository,
+          initialAttachments: [_attachment('a.jpg')],
+        ),
+      );
+      await tester.pump();
+
+      // Leave the text field empty and try to send anyway.
+      await tester.testTextInput.receiveAction(TextInputAction.send);
+      await tester.pumpAndSettle();
+
+      expect(repository.createTicketAttachmentCalls, isEmpty);
+      // The attachment is still there — nothing was silently discarded.
+      expect(find.byType(Image), findsOneWidget);
+    },
+  );
+
+  testWidgets('a PDF attachment shows a document icon, not an image preview', (
+    tester,
+  ) async {
+    final repository = _RecordingRepository();
+
+    await tester.pumpWidget(
+      _buildTestable(
+        repository: repository,
+        initialAttachments: [_pdfAttachment('invoice.pdf')],
+      ),
+    );
+    await tester.pump();
+
+    expect(find.byIcon(Icons.picture_as_pdf_outlined), findsOneWidget);
+    expect(find.byType(Image), findsNothing);
+  });
+
+  testWidgets(
+    'sending a PDF alongside text reaches the repository with the pdf mime '
+    'type intact',
+    (tester) async {
+      final repository = _RecordingRepository();
+
+      await tester.pumpWidget(
+        _buildTestable(
+          repository: repository,
+          initialAttachments: [_pdfAttachment('invoice.pdf')],
+        ),
+      );
+      await tester.pump();
+
+      await tester.enterText(find.byType(TextField), 'Please see invoice');
+      await tester.testTextInput.receiveAction(TextInputAction.send);
+      await tester.pumpAndSettle();
+
+      final sent = repository.createTicketAttachmentCalls.single.single;
+      expect(sent.fileName, 'invoice.pdf');
+      expect(sent.mimeType, 'application/pdf');
     },
   );
 }

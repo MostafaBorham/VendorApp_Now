@@ -3,18 +3,17 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gap/gap.dart';
-import 'package:nowdelivery_vendor_app/core/assets/app_icons.dart';
 import 'package:nowdelivery_vendor_app/core/extentions.dart';
 import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/common_appbar_with_back.dart';
-import 'package:nowdelivery_vendor_app/core/widgets/common_text.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/primary_action_button.dart';
-import 'package:skeletonizer/skeletonizer.dart';
-import 'package:svg_flutter/svg.dart';
 
 import '../../domain/models/support_ticket.dart';
 import '../providers/support_tickets_provider.dart';
 import '../widgets/support_ticket_card.dart';
+import '../widgets/support_tickets_empty_state.dart';
+import '../widgets/support_tickets_error_state.dart';
+import '../widgets/support_tickets_skeleton.dart';
 import '../widgets/ticket_search_field.dart';
 import '../widgets/ticket_status_filter_bar.dart';
 import 'ticket_chat_screen.dart';
@@ -129,6 +128,7 @@ class _SupportTicketsScreenState extends ConsumerState<SupportTicketsScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 18),
             child: TicketStatusFilterBar(
               selected: _selectedStatus,
+              stats: ticketsState.value?.stats,
               onSelected: (status) {
                 setState(() => _selectedStatus = status);
                 ref.read(supportTicketsProvider.notifier).updateStatusFilter(status);
@@ -139,8 +139,8 @@ class _SupportTicketsScreenState extends ConsumerState<SupportTicketsScreen> {
           Expanded(
             child: ticketsState.when(
               data: (state) => _buildList(context, state),
-              loading: () => const _SupportTicketsSkeleton(),
-              error: (error, stackTrace) => _SupportTicketsErrorState(
+              loading: () => const SupportTicketsSkeleton(),
+              error: (error, stackTrace) => SupportTicketsErrorState(
                 onRetry: () => ref.invalidate(supportTicketsProvider),
               ),
             ),
@@ -165,7 +165,7 @@ class _SupportTicketsScreenState extends ConsumerState<SupportTicketsScreen> {
 
   Widget _buildList(BuildContext context, SupportTicketsState state) {
     if (state.tickets.isEmpty) {
-      return _SupportTicketsEmptyState(
+      return SupportTicketsEmptyState(
         hasActiveFilter: state.search.isNotEmpty || state.statusFilter != null,
         onRefresh: () => ref.read(supportTicketsProvider.notifier).refresh(),
       );
@@ -200,129 +200,6 @@ class _SupportTicketsScreenState extends ConsumerState<SupportTicketsScreen> {
             onTap: () => widget._openTicket(context, ref, ticket),
           );
         },
-      ),
-    );
-  }
-}
-
-/// Shown when the vendor has no support tickets yet, once loading has
-/// finished — a pull-to-refresh wraps it so the empty state can still be
-/// re-checked without leaving the screen.
-class _SupportTicketsEmptyState extends StatelessWidget {
-  const _SupportTicketsEmptyState({
-    required this.hasActiveFilter,
-    required this.onRefresh,
-  });
-
-  /// True when a search term or status filter is currently applied — the
-  /// vendor may well have tickets, just none matching, so the message
-  /// shouldn't claim they've never opened one.
-  final bool hasActiveFilter;
-  final Future<void> Function() onRefresh;
-
-  @override
-  Widget build(BuildContext context) {
-    return RefreshIndicator(
-      color: AppColors.primary500Main,
-      onRefresh: onRefresh,
-      child: LayoutBuilder(
-        builder: (context, constraints) => SingleChildScrollView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          child: ConstrainedBox(
-            constraints: BoxConstraints(minHeight: constraints.maxHeight),
-            child: Center(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 32),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    SvgPicture.asset(AppSvgIcons.notFoundIcon),
-                    const Gap(16),
-                    CommonText(
-                      hasActiveFilter
-                          ? context.translate.supportTicketsNoResults
-                          : context.translate.supportTicketsEmpty,
-                      fontSize: 16,
-                      weight: FontWeight.w500,
-                      color: AppColors.neutral500,
-                      alignment: TextAlign.center,
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Shared centred title/message/retry layout for the load-error state —
-/// same shape as `_SubmissionsErrorState`/`OrderLoadErrorState` elsewhere.
-class _SupportTicketsErrorState extends StatelessWidget {
-  const _SupportTicketsErrorState({required this.onRetry});
-
-  final VoidCallback onRetry;
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            CommonText(
-              context.translate.supportTicketsLoadFailed,
-              fontSize: 15,
-              weight: FontWeight.w500,
-              color: AppColors.neutral600,
-              alignment: TextAlign.center,
-            ),
-            const Gap(12),
-            TextButton(
-              onPressed: onRetry,
-              child: CommonText(
-                context.translate.retryButtonLabel,
-                fontSize: 16,
-                weight: FontWeight.w600,
-                color: AppColors.primary500Main,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// Shown while the ticket list's first fetch is in flight — the real
-/// [SupportTicketCard] filled with placeholder content and shaded by
-/// [Skeletonizer], mirroring "My Submissions"'/"Orders Log"'s loading state.
-class _SupportTicketsSkeleton extends StatelessWidget {
-  const _SupportTicketsSkeleton();
-
-  static const int _itemCount = 5;
-
-  static const SupportTicket _placeholder = SupportTicket(
-    id: 0,
-    number: '00000',
-    preview: 'Sample ticket preview text used only for the loading skeleton.',
-  );
-
-  @override
-  Widget build(BuildContext context) {
-    return Skeletonizer(
-      child: ListView.separated(
-        padding: const EdgeInsets.symmetric(horizontal: 18),
-        itemCount: _itemCount,
-        separatorBuilder: (_, _) =>
-            const Divider(height: 1, thickness: 1, color: AppColors.neutral200),
-        itemBuilder: (_, _) => SupportTicketCard(
-          ticket: _placeholder,
-          onTap: () {},
-        ),
       ),
     );
   }

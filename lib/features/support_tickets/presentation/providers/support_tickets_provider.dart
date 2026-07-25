@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/repositories/vendor_support_tickets_repository.dart';
 import '../../domain/models/support_ticket.dart';
+import '../../domain/models/support_tickets_stats.dart';
 
 /// Deliberately NOT `autoDispose`: every call site below only ever
 /// `ref.read()`s this (never `ref.watch()`es it), since a `Notifier`'s async
@@ -29,6 +30,7 @@ class SupportTicketsState {
     this.isLoadingMore = false,
     this.search = '',
     this.statusFilter,
+    this.stats,
   });
 
   final List<SupportTicket> tickets;
@@ -48,6 +50,11 @@ class SupportTicketsState {
   /// requested from the backend.
   final SupportTicketStatus? statusFilter;
 
+  /// The last *unfiltered-by-status* stats snapshot — see
+  /// [SupportTicketsStats]'s own doc comment for why a snapshot taken while
+  /// a status filter is active can't be trusted for every status at once.
+  final SupportTicketsStats? stats;
+
   SupportTicketsState copyWith({
     List<SupportTicket>? tickets,
     bool? hasMore,
@@ -55,6 +62,7 @@ class SupportTicketsState {
     bool? isLoadingMore,
     String? search,
     SupportTicketStatus? statusFilter,
+    SupportTicketsStats? stats,
   }) {
     return SupportTicketsState(
       tickets: tickets ?? this.tickets,
@@ -63,6 +71,7 @@ class SupportTicketsState {
       isLoadingMore: isLoadingMore ?? this.isLoadingMore,
       search: search ?? this.search,
       statusFilter: statusFilter ?? this.statusFilter,
+      stats: stats ?? this.stats,
     );
   }
 }
@@ -79,12 +88,13 @@ class SupportTicketsNotifier extends AsyncNotifier<SupportTicketsState> {
 
   @override
   Future<SupportTicketsState> build() {
-    return _loadFirstPage(search: '', statusFilter: null);
+    return _loadFirstPage(search: '', statusFilter: null, previousStats: null);
   }
 
   Future<SupportTicketsState> _loadFirstPage({
     required String search,
     required SupportTicketStatus? statusFilter,
+    required SupportTicketsStats? previousStats,
   }) async {
     final page = await ref
         .read(vendorSupportTicketsRepositoryProvider)
@@ -96,6 +106,11 @@ class SupportTicketsNotifier extends AsyncNotifier<SupportTicketsState> {
       page: 1,
       search: search,
       statusFilter: statusFilter,
+      // Only an unfiltered-by-status fetch yields counts that are accurate
+      // for every status pill at once — otherwise keep showing the last
+      // snapshot that was, rather than a filtered response that would zero
+      // out every status but the selected one.
+      stats: statusFilter == null ? page.stats : previousStats,
     );
   }
 
@@ -118,29 +133,50 @@ class SupportTicketsNotifier extends AsyncNotifier<SupportTicketsState> {
             status: current.statusFilter,
           );
 
-      state = AsyncData(
-        current.copyWith(
-          tickets: [...current.tickets, ...page.tickets],
-          hasMore: page.hasMore,
-          page: nextPage,
-          isLoadingMore: false,
-        ),
-      );
+      // The vendor may have popped this screen while the request above was
+      // still in flight — `supportTicketsProvider` is `autoDispose`, and
+      // `_onScroll` fires this without awaiting it, so there's no other
+      // signal that the screen is gone. Writing to `state` after disposal
+      // throws `UnmountedRefException`; `ref.mounted` is the documented
+      // guard for exactly this "did I outlive my own async call" situation.
+      // The vendor may have popped this screen while the request above was
+      // still in flight — `supportTicketsProvider` is `autoDispose`, and
+      // `_onScroll` fires this without awaiting it, so there's no other
+      // signal that the screen is gone. Writing to `state` after disposal
+      // throws `UnmountedRefException`; `ref.mounted` is the documented
+      // guard for exactly this "did I outlive my own async call" situation.
+      if (ref.mounted) {
+        state = AsyncData(
+          current.copyWith(
+            tickets: [...current.tickets, ...page.tickets],
+            hasMore: page.hasMore,
+            page: nextPage,
+            isLoadingMore: false,
+            stats: current.statusFilter == null ? page.stats : current.stats,
+          ),
+        );
+      }
     } catch (_) {
       // Leave hasMore untouched so scrolling back to the end retries.
-      state = AsyncData(current.copyWith(isLoadingMore: false));
+      if (ref.mounted) {
+        state = AsyncData(current.copyWith(isLoadingMore: false));
+      }
     }
   }
 
   Future<void> refresh() async {
     final current = state.value;
     state = const AsyncLoading();
-    state = await AsyncValue.guard(
+    final next = await AsyncValue.guard(
       () => _loadFirstPage(
         search: current?.search ?? '',
         statusFilter: current?.statusFilter,
+        previousStats: current?.stats,
       ),
     );
+    if (ref.mounted) {
+      state = next;
+    }
   }
 
   /// Re-queries from page 1 with a new search term, keeping the current
@@ -148,9 +184,16 @@ class SupportTicketsNotifier extends AsyncNotifier<SupportTicketsState> {
   Future<void> updateSearch(String query) async {
     final current = state.value;
     state = const AsyncLoading();
-    state = await AsyncValue.guard(
-      () => _loadFirstPage(search: query, statusFilter: current?.statusFilter),
+    final next = await AsyncValue.guard(
+      () => _loadFirstPage(
+        search: query,
+        statusFilter: current?.statusFilter,
+        previousStats: current?.stats,
+      ),
     );
+    if (ref.mounted) {
+      state = next;
+    }
   }
 
   /// Re-queries from page 1 with a new status filter (null = every status),
@@ -158,9 +201,16 @@ class SupportTicketsNotifier extends AsyncNotifier<SupportTicketsState> {
   Future<void> updateStatusFilter(SupportTicketStatus? status) async {
     final current = state.value;
     state = const AsyncLoading();
-    state = await AsyncValue.guard(
-      () => _loadFirstPage(search: current?.search ?? '', statusFilter: status),
+    final next = await AsyncValue.guard(
+      () => _loadFirstPage(
+        search: current?.search ?? '',
+        statusFilter: status,
+        previousStats: current?.stats,
+      ),
     );
+    if (ref.mounted) {
+      state = next;
+    }
   }
 }
 

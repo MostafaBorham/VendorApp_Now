@@ -374,6 +374,54 @@ abstract class AppLocalizations {
   /// **'التقاط صورة'**
   String get attachmentSourceCamera;
 
+  /// No description provided for @attachmentSourceDocument.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختيار مستند (PDF)'**
+  String get attachmentSourceDocument;
+
+  /// No description provided for @attachmentUnsupportedFormat.
+  ///
+  /// In ar, this message translates to:
+  /// **'صيغة هذه الصورة غير مدعومة. يرجى اختيار صورة بصيغة JPEG أو PNG أو WEBP.'**
+  String get attachmentUnsupportedFormat;
+
+  /// No description provided for @ticketCategoryLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'نوع التذكرة'**
+  String get ticketCategoryLabel;
+
+  /// No description provided for @ticketCategoryTechnical.
+  ///
+  /// In ar, this message translates to:
+  /// **'فني'**
+  String get ticketCategoryTechnical;
+
+  /// No description provided for @ticketCategoryFinancial.
+  ///
+  /// In ar, this message translates to:
+  /// **'مالي'**
+  String get ticketCategoryFinancial;
+
+  /// No description provided for @ticketCategoryOrdersAndBanners.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطلبات والبانرات'**
+  String get ticketCategoryOrdersAndBanners;
+
+  /// No description provided for @ticketCategoryBranchesInventory.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفروع والمخزون'**
+  String get ticketCategoryBranchesInventory;
+
+  /// No description provided for @ticketCategoryOther.
+  ///
+  /// In ar, this message translates to:
+  /// **'أخرى'**
+  String get ticketCategoryOther;
+
   /// No description provided for @languageTitle.
   ///
   /// In ar, this message translates to:

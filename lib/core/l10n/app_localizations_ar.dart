@@ -160,6 +160,31 @@ class AppLocalizationsAr extends AppLocalizations {
   String get attachmentSourceCamera => 'التقاط صورة';
 
   @override
+  String get attachmentSourceDocument => 'اختيار مستند (PDF)';
+
+  @override
+  String get attachmentUnsupportedFormat =>
+      'صيغة هذه الصورة غير مدعومة. يرجى اختيار صورة بصيغة JPEG أو PNG أو WEBP.';
+
+  @override
+  String get ticketCategoryLabel => 'نوع التذكرة';
+
+  @override
+  String get ticketCategoryTechnical => 'فني';
+
+  @override
+  String get ticketCategoryFinancial => 'مالي';
+
+  @override
+  String get ticketCategoryOrdersAndBanners => 'الطلبات والبانرات';
+
+  @override
+  String get ticketCategoryBranchesInventory => 'الفروع والمخزون';
+
+  @override
+  String get ticketCategoryOther => 'أخرى';
+
+  @override
   String get languageTitle => 'اللغة';
 
   @override

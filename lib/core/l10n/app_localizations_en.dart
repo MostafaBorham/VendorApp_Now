@@ -163,6 +163,31 @@ class AppLocalizationsEn extends AppLocalizations {
   String get attachmentSourceCamera => 'Take a Photo';
 
   @override
+  String get attachmentSourceDocument => 'Choose a Document (PDF)';
+
+  @override
+  String get attachmentUnsupportedFormat =>
+      'This image format isn\'t supported. Please choose a JPEG, PNG, or WEBP image.';
+
+  @override
+  String get ticketCategoryLabel => 'Ticket Category';
+
+  @override
+  String get ticketCategoryTechnical => 'Technical';
+
+  @override
+  String get ticketCategoryFinancial => 'Financial';
+
+  @override
+  String get ticketCategoryOrdersAndBanners => 'Orders & Banners';
+
+  @override
+  String get ticketCategoryBranchesInventory => 'Branches & Inventory';
+
+  @override
+  String get ticketCategoryOther => 'Other';
+
+  @override
   String get languageTitle => 'Language';
 
   @override

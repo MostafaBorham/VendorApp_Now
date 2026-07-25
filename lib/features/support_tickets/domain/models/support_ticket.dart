@@ -1,3 +1,6 @@
+import '../utils/support_ticket_text.dart';
+import 'support_ticket_category.dart';
+
 /// Workflow status of a support ticket, mirroring the backend's
 /// `pending` / `processing` / `under_review` / `closed` states.
 enum SupportTicketStatus {
@@ -40,6 +43,7 @@ class SupportTicket {
     required this.number,
     required this.preview,
     this.status = SupportTicketStatus.pending,
+    this.category = SupportTicketCategory.other,
     this.repliesCount = 0,
     this.unreadCount = 0,
   });
@@ -48,6 +52,7 @@ class SupportTicket {
   final String number;
   final String preview;
   final SupportTicketStatus status;
+  final SupportTicketCategory category;
 
   /// Total replies on the ticket, as counted by the backend
   /// (`replies_count`) — used to derive [unreadCount] locally.
@@ -64,6 +69,7 @@ class SupportTicket {
       number: number,
       preview: preview,
       status: status,
+      category: category,
       repliesCount: repliesCount,
       unreadCount: unreadCount ?? this.unreadCount,
     );
@@ -82,18 +88,12 @@ class SupportTicket {
         : (title is String ? title : '');
 
     return SupportTicket(
-      id: id is int ? id : int.tryParse('$id') ?? 0,
+      id: asInt(id),
       number: ticketNumber is String ? ticketNumber : '$ticketNumber',
-      preview: _stripHtml(previewSource),
+      preview: sanitizeDescriptionText(previewSource),
       status: SupportTicketStatus.fromRaw(json['status']),
-      repliesCount: repliesCount is int
-          ? repliesCount
-          : int.tryParse('$repliesCount') ?? 0,
+      category: SupportTicketCategory.fromRaw(json['category']),
+      repliesCount: asInt(repliesCount),
     );
   }
-}
-
-String _stripHtml(String value) {
-  final stripped = value.replaceAll(RegExp(r'<[^>]*>'), ' ');
-  return stripped.replaceAll(RegExp(r'\s+'), ' ').trim();
 }
