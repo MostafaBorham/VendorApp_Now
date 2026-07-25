@@ -7,5 +7,4 @@ abstract class AppRoutes {
   static const String createNewPasswordScreen = 'create new password';
   static const String main = 'main';
   static const String suggestionsScreen = 'suggestions';
-  static const String helpCenterScreen = 'help center';
 }

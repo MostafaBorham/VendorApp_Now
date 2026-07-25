@@ -107,7 +107,57 @@ class AppLocalizationsAr extends AppLocalizations {
       'تعذر إرسال رسالتك. يرجى المحاولة مرة أخرى.';
 
   @override
+  String get supportTicketsEmpty => 'لم تقم بفتح أي تذاكر دعم حتى الآن.';
+
+  @override
+  String get supportTicketsNoResults =>
+      'لا توجد تذاكر مطابقة لبحثك أو الفلتر المحدد.';
+
+  @override
+  String get supportTicketsSearchHint => 'ابحث برقم التذكرة أو العنوان';
+
+  @override
+  String get ticketStatusFilterAll => 'الكل';
+
+  @override
   String get helpWriteMessageHint => 'اكتب رسالتك هنا..';
+
+  @override
+  String get ticketStatusPending => 'قيد الانتظار';
+
+  @override
+  String get ticketStatusProcessing => 'قيد المعالجة';
+
+  @override
+  String get ticketStatusUnderReview => 'قيد المراجعة';
+
+  @override
+  String get ticketStatusClosed => 'مغلقة';
+
+  @override
+  String get ticketClosedNotice =>
+      'هذه التذكرة مغلقة ولا يمكن إرسال المزيد من الردود عليها.';
+
+  @override
+  String get attachmentTooLarge =>
+      'هذه الصورة كبيرة جدًا. يرجى اختيار صورة أصغر من 8 ميجابايت.';
+
+  @override
+  String get attachmentLimitReached => 'يمكنك إرفاق حتى 5 صور لكل تذكرة.';
+
+  @override
+  String get attachmentPickFailed =>
+      'تعذر إرفاق هذه الصورة. يرجى المحاولة مرة أخرى.';
+
+  @override
+  String get attachmentOpenFailed =>
+      'تعذر فتح هذا المرفق. يرجى المحاولة مرة أخرى.';
+
+  @override
+  String get attachmentSourceGallery => 'اختيار من المعرض';
+
+  @override
+  String get attachmentSourceCamera => 'التقاط صورة';
 
   @override
   String get languageTitle => 'اللغة';

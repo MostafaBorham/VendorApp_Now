@@ -11,7 +11,7 @@ import 'package:nowdelivery_vendor_app/features/help_center/presentation/pages/f
 import 'package:nowdelivery_vendor_app/features/help_center/presentation/pages/legal_document_screen.dart';
 import 'package:nowdelivery_vendor_app/features/profile/presentation/pages/profile_screen.dart';
 import 'package:nowdelivery_vendor_app/features/suggestions_complaints/presentation/pages/my_submissions_screen.dart';
-import 'package:nowdelivery_vendor_app/features/supportTickets/presentation/pages/support_tickets_screen.dart';
+import 'package:nowdelivery_vendor_app/features/support_tickets/presentation/pages/support_tickets_screen.dart';
 
 import 'language_bottom_sheet.dart';
 import 'more_menu_tile.dart';

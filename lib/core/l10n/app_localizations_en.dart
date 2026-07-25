@@ -108,7 +108,59 @@ class AppLocalizationsEn extends AppLocalizations {
       'Unable to send your message. Please try again.';
 
   @override
+  String get supportTicketsEmpty =>
+      'You haven\'t opened any support tickets yet.';
+
+  @override
+  String get supportTicketsNoResults =>
+      'No tickets match your search or filter.';
+
+  @override
+  String get supportTicketsSearchHint => 'Search by ticket number or title';
+
+  @override
+  String get ticketStatusFilterAll => 'All';
+
+  @override
   String get helpWriteMessageHint => 'Write Your Message Here..';
+
+  @override
+  String get ticketStatusPending => 'Pending';
+
+  @override
+  String get ticketStatusProcessing => 'In Progress';
+
+  @override
+  String get ticketStatusUnderReview => 'Under Review';
+
+  @override
+  String get ticketStatusClosed => 'Closed';
+
+  @override
+  String get ticketClosedNotice =>
+      'This ticket is closed and can no longer receive replies.';
+
+  @override
+  String get attachmentTooLarge =>
+      'This image is too large. Please choose one under 8 MB.';
+
+  @override
+  String get attachmentLimitReached =>
+      'You can attach up to 5 images per ticket.';
+
+  @override
+  String get attachmentPickFailed =>
+      'Unable to attach that image. Please try again.';
+
+  @override
+  String get attachmentOpenFailed =>
+      'Unable to open this attachment. Please try again.';
+
+  @override
+  String get attachmentSourceGallery => 'Choose from Gallery';
+
+  @override
+  String get attachmentSourceCamera => 'Take a Photo';
 
   @override
   String get languageTitle => 'Language';

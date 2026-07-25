@@ -278,11 +278,101 @@ abstract class AppLocalizations {
   /// **'تعذر إرسال رسالتك. يرجى المحاولة مرة أخرى.'**
   String get supportTicketsSendFailed;
 
+  /// No description provided for @supportTicketsEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم تقم بفتح أي تذاكر دعم حتى الآن.'**
+  String get supportTicketsEmpty;
+
+  /// No description provided for @supportTicketsNoResults.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد تذاكر مطابقة لبحثك أو الفلتر المحدد.'**
+  String get supportTicketsNoResults;
+
+  /// No description provided for @supportTicketsSearchHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث برقم التذكرة أو العنوان'**
+  String get supportTicketsSearchHint;
+
+  /// No description provided for @ticketStatusFilterAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكل'**
+  String get ticketStatusFilterAll;
+
   /// No description provided for @helpWriteMessageHint.
   ///
   /// In ar, this message translates to:
   /// **'اكتب رسالتك هنا..'**
   String get helpWriteMessageHint;
+
+  /// No description provided for @ticketStatusPending.
+  ///
+  /// In ar, this message translates to:
+  /// **'قيد الانتظار'**
+  String get ticketStatusPending;
+
+  /// No description provided for @ticketStatusProcessing.
+  ///
+  /// In ar, this message translates to:
+  /// **'قيد المعالجة'**
+  String get ticketStatusProcessing;
+
+  /// No description provided for @ticketStatusUnderReview.
+  ///
+  /// In ar, this message translates to:
+  /// **'قيد المراجعة'**
+  String get ticketStatusUnderReview;
+
+  /// No description provided for @ticketStatusClosed.
+  ///
+  /// In ar, this message translates to:
+  /// **'مغلقة'**
+  String get ticketStatusClosed;
+
+  /// No description provided for @ticketClosedNotice.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذه التذكرة مغلقة ولا يمكن إرسال المزيد من الردود عليها.'**
+  String get ticketClosedNotice;
+
+  /// No description provided for @attachmentTooLarge.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذه الصورة كبيرة جدًا. يرجى اختيار صورة أصغر من 8 ميجابايت.'**
+  String get attachmentTooLarge;
+
+  /// No description provided for @attachmentLimitReached.
+  ///
+  /// In ar, this message translates to:
+  /// **'يمكنك إرفاق حتى 5 صور لكل تذكرة.'**
+  String get attachmentLimitReached;
+
+  /// No description provided for @attachmentPickFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر إرفاق هذه الصورة. يرجى المحاولة مرة أخرى.'**
+  String get attachmentPickFailed;
+
+  /// No description provided for @attachmentOpenFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر فتح هذا المرفق. يرجى المحاولة مرة أخرى.'**
+  String get attachmentOpenFailed;
+
+  /// No description provided for @attachmentSourceGallery.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختيار من المعرض'**
+  String get attachmentSourceGallery;
+
+  /// No description provided for @attachmentSourceCamera.
+  ///
+  /// In ar, this message translates to:
+  /// **'التقاط صورة'**
+  String get attachmentSourceCamera;
 
   /// No description provided for @languageTitle.
   ///
