@@ -76,7 +76,6 @@ class MyApp extends ConsumerWidget {
           CountryLocalizations.delegate,
           ...AppLocalizations.localizationsDelegates,
         ],
-        useInheritedMediaQuery: true,
         locale: data.appLocale,
         debugShowCheckedModeBanner: false,
         theme: ThemeData(

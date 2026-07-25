@@ -8,12 +8,12 @@ import 'package:svg_flutter/svg.dart';
 class SplashScreen extends StatefulWidget {
   const SplashScreen({
     super.key,
-    VendorAuthRepository? authRepository,
+    this.authRepository,
     this.bootstrapDelay = const Duration(seconds: 2),
     this.logoOverride,
-  }) : _authRepository = authRepository;
+  });
 
-  final VendorAuthRepository? _authRepository;
+  final VendorAuthRepository? authRepository;
   final Duration bootstrapDelay;
   final Widget? logoOverride;
 
@@ -23,7 +23,7 @@ class SplashScreen extends StatefulWidget {
 
 class _SplashScreenState extends State<SplashScreen> {
   late final VendorAuthRepository _authRepository =
-      widget._authRepository ?? VendorAuthRepository();
+      widget.authRepository ?? VendorAuthRepository();
 
   @override
   void initState() {

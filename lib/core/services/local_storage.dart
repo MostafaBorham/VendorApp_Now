@@ -66,6 +66,7 @@ class LocalStorageService implements VendorSessionStore {
     }
   }
 
+  @override
   Future<String?> getClientToken() async {
     final secureToken = await _secureStorage.read(key: _clientTokenKey);
     if (secureToken != null && secureToken.isNotEmpty) {
@@ -91,6 +92,7 @@ class LocalStorageService implements VendorSessionStore {
     }
   }
 
+  @override
   Future<String?> getDashboardActorType() async {
     final secureActorType = await _secureStorage.read(
       key: _dashboardActorTypeKey,
@@ -113,6 +115,7 @@ class LocalStorageService implements VendorSessionStore {
     return legacyActorType;
   }
 
+  @override
   Future<void> storeDashboardSession({
     required String token,
     required String actorType,
@@ -156,6 +159,7 @@ class LocalStorageService implements VendorSessionStore {
     await pref.remove(_isMember);
   }
 
+  @override
   Future<void> deleteDashboardSession() async {
     final SharedPreferences pref = await SharedPreferences.getInstance();
     await _secureStorage.delete(key: _clientTokenKey);
