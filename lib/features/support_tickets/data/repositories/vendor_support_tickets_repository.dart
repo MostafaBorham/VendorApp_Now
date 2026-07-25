@@ -185,10 +185,6 @@ class VendorSupportTicketsRepository {
     return rawTicket;
   }
 
-  /// Fetches an attachment's bytes through the same authenticated transport
-  /// as every other call — the download endpoint requires the vendor's
-  /// bearer token, so it can't be loaded as a plain unauthenticated image
-  /// URL.
   Future<List<int>> downloadAttachmentBytes(String url) async {
     final token = await _localStorage.getClientToken();
 
@@ -206,8 +202,6 @@ class VendorSupportTicketsRepository {
     }
   }
 
-  /// Records how many replies the vendor has now seen on [ticketId], so the
-  /// ticket list's unread badge only counts replies added after this visit.
   Future<void> _markSeen(int ticketId, Map<String, dynamic> rawTicket) {
     return _seenStore.markSeen(ticketId, asInt(rawTicket['replies_count']));
   }

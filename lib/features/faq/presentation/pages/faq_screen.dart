@@ -14,11 +14,6 @@ import '../../../support_tickets/presentation/pages/support_tickets_screen.dart'
 import '../../domain/utils/faq_text.dart';
 import '../../../legal_document/presentation/providers/legal_content_provider.dart';
 
-/// Frequently Asked Questions screen: a searchable accordion of questions over
-/// the branded green header, fetched live from the backend's Application
-/// Information module (the same fetch/cache [legalContentProvider] already
-/// does for Privacy Policy/Terms & Conditions — this just also reads the
-/// `faqs` array from that same response).
 class FaqScreen extends ConsumerStatefulWidget {
   const FaqScreen({super.key});
 
@@ -30,8 +25,6 @@ class _FaqScreenState extends ConsumerState<FaqScreen> {
   final TextEditingController _searchController = TextEditingController();
   String _query = '';
 
-  /// Only one question is open at a time; the first is expanded by default to
-  /// match the design. Null means every question is collapsed.
   int? _expandedIndex = 0;
 
   @override

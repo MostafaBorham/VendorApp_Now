@@ -1,6 +1,3 @@
-/// JSON parsing/mapping for the vendor support tickets endpoints, kept out of
-/// [VendorSupportTicketsRepository] so it only has to own auth/error-mapping
-/// orchestration.
 library;
 
 import '../../domain/exceptions/vendor_support_tickets_exception.dart';
@@ -8,9 +5,6 @@ import '../../domain/models/support_ticket.dart';
 import '../../domain/models/support_tickets_stats.dart';
 import '../../domain/utils/support_ticket_text.dart';
 
-/// The parsed shape of a `listPage` response, before the repository decorates
-/// it with locally-tracked unread counts — that step needs an async
-/// seen-store lookup this parser has no access to.
 class ParsedTicketsListResponse {
   const ParsedTicketsListResponse({
     required this.tickets,
@@ -50,13 +44,13 @@ ParsedTicketsListResponse parseTicketsListResponse(Object? responseData) {
       ? SupportTicketsStats.fromJson(rawStats)
       : null;
 
-  return ParsedTicketsListResponse(tickets: tickets, hasMore: hasMore, stats: stats);
+  return ParsedTicketsListResponse(
+    tickets: tickets,
+    hasMore: hasMore,
+    stats: stats,
+  );
 }
 
-/// Unwraps a single-ticket response's `data.ticket` object, throwing the same
-/// exception the repository already throws on any other malformed response.
-/// Shared by `showTicket`/`createTicket`/`reply`, which all return this exact
-/// shape.
 Map<String, dynamic> extractTicketPayload(Object? responseData) {
   final data = responseData is Map<String, dynamic> ? responseData : null;
   final rawTicket = data?['ticket'];
