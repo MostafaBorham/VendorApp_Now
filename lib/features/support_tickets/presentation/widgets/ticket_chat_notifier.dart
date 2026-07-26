@@ -11,6 +11,7 @@ import 'package:nowdelivery_vendor_app/core/value_objects.dart';
 import '../../application/support_tickets_providers.dart';
 import '../../application/support_tickets_queries.dart';
 import '../../domain/models/pending_attachment.dart';
+import '../../domain/models/support_ticket_attachment.dart';
 import '../../domain/models/support_ticket.dart';
 import '../../domain/models/support_ticket_category.dart';
 import '../../domain/models/support_ticket_thread.dart';
@@ -27,12 +28,6 @@ class TicketChatNotifier extends Notifier<TicketChatState>
   Timer? _pollTimer;
   bool _pollSuspendedForLifecycle = false;
 
-  // Generated once per "not yet created" compose attempt and reused across
-  // retries of the *same* attempt (until a ticket id is actually obtained),
-  // so a client-perceived timeout followed by the vendor retrying sends the
-  // same key both times. The backend doesn't check this yet — full
-  // duplicate-ticket protection needs it to — but this is the client half
-  // of the fix, ready for the backend to opt in.
   String? _pendingCreateIdempotencyKey;
 
   String _createIdempotencyKey() {
@@ -89,14 +84,6 @@ class TicketChatNotifier extends Notifier<TicketChatState>
     state = previous.copyWith(
       messages: [...previous.messages, optimisticMessage],
     );
-
-    // Suspend the background poll for the duration of this call. Without
-    // this, a poll tick landing between the optimistic append above and
-    // this call's own resolution could bring in a new admin reply, only for
-    // that update to be silently lost if this call then fails — the
-    // failure path below only ever removes the specific message that
-    // failed (by identity), never blindly reassigns `previous`, precisely
-    // so a poll update that arrived in between survives.
     _pollTimer?.cancel();
     _pollTimer = null;
 
@@ -139,7 +126,7 @@ class TicketChatNotifier extends Notifier<TicketChatState>
       }
 
       if (ref.mounted) {
-        state = _mapConversation(ticket);
+        _replaceStateIfChanged(_mapConversation(ticket));
       }
       return TicketChatSendResult.success();
     } on AppFailure catch (error) {
@@ -173,10 +160,6 @@ class TicketChatNotifier extends Notifier<TicketChatState>
     }
   }
 
-  /// Unlike the background poll, a manual refresh's failure is surfaced to
-  /// the caller instead of swallowed — silently doing nothing when the
-  /// vendor explicitly asked for a refresh is indistinguishable from
-  /// "already up to date".
   Future<void> refresh() async {
     final ticketId = _ticketId;
     if (ticketId == null || ticketId == 0) {
@@ -207,9 +190,6 @@ class TicketChatNotifier extends Notifier<TicketChatState>
       case AppLifecycleState.inactive:
       case AppLifecycleState.hidden:
       case AppLifecycleState.paused:
-        // Otherwise a chat screen left open on the nav stack keeps polling
-        // — and burning battery/data — for as long as the app is
-        // backgrounded.
         if (_pollTimer == null) return;
         _pollSuspendedForLifecycle = true;
         _pollTimer?.cancel();
@@ -226,7 +206,7 @@ class TicketChatNotifier extends Notifier<TicketChatState>
           .call(ShowSupportTicketQuery(TicketId.parse(ticketId)));
       final ticket = await result.asFuture();
       if (ref.mounted) {
-        state = _mapConversation(ticket);
+        _replaceStateIfChanged(_mapConversation(ticket));
       }
     } catch (error, stack) {
       if (silent) return;
@@ -237,6 +217,13 @@ class TicketChatNotifier extends Notifier<TicketChatState>
       );
       rethrow;
     }
+  }
+
+  void _replaceStateIfChanged(TicketChatState next) {
+    if (_sameTicketChatState(state, next)) {
+      return;
+    }
+    state = next;
   }
 }
 
@@ -252,6 +239,55 @@ TicketChatState _mapConversation(SupportTicketThread ticket) {
     category: ticket.category,
     hasTicket: true,
   );
+}
+
+bool _sameTicketChatState(TicketChatState a, TicketChatState b) {
+  if (!identical(a, b) &&
+      (a.status != b.status ||
+          a.category != b.category ||
+          a.hasTicket != b.hasTicket ||
+          a.messages.length != b.messages.length)) {
+    return false;
+  }
+
+  if (identical(a, b)) {
+    return true;
+  }
+
+  for (var i = 0; i < a.messages.length; i++) {
+    final left = a.messages[i];
+    final right = b.messages[i];
+    if (left.text != right.text ||
+        left.sender != right.sender ||
+        !_sameAttachments(left.attachments, right.attachments)) {
+      return false;
+    }
+  }
+
+  return true;
+}
+
+bool _sameAttachments(
+  List<SupportTicketAttachment> left,
+  List<SupportTicketAttachment> right,
+) {
+  if (left.length != right.length) {
+    return false;
+  }
+
+  for (var i = 0; i < left.length; i++) {
+    final leftItem = left[i];
+    final rightItem = right[i];
+    if (leftItem.id != rightItem.id ||
+        leftItem.originalName != rightItem.originalName ||
+        leftItem.mimeType != rightItem.mimeType ||
+        leftItem.downloadUrl != rightItem.downloadUrl ||
+        leftItem.sizeInBytes != rightItem.sizeInBytes) {
+      return false;
+    }
+  }
+
+  return true;
 }
 
 String _truncateForTitle(String value) {

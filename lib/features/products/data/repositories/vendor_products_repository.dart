@@ -1,5 +1,6 @@
-// ignore_for_file: prefer_initializing_formals
+import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:nowdelivery_vendor_app/core/network/vendor_api_transport.dart';
 import 'package:nowdelivery_vendor_app/core/services/crash_reporter.dart';
@@ -20,11 +21,10 @@ class VendorProductsRepository implements VendorProductsRepositoryContract {
     VendorProductsRemoteDataSource? remoteDataSource,
     http.Client? client,
     VendorSessionStore? localStorage,
-    SessionExpiryHandler? onSessionExpired,
+    this._onSessionExpired,
   }) : _remote =
            remoteDataSource ?? VendorProductsRemoteDataSource(client: client),
-       _localStorage = localStorage ?? LocalStorageService(),
-       _onSessionExpired = onSessionExpired;
+       _localStorage = localStorage ?? LocalStorageService();
 
   static const int maxPages = 50;
 
@@ -33,10 +33,13 @@ class VendorProductsRepository implements VendorProductsRepositoryContract {
   static List<VendorProduct>? _cachedProducts;
   static String? _cachedToken;
   static DateTime? _cachedAt;
+  static Timer? _cacheExpiryTimer;
+  static Duration _effectiveCacheTtl = cacheTtl;
 
   static bool get _isCacheFresh {
     final cachedAt = _cachedAt;
-    return cachedAt != null && DateTime.now().difference(cachedAt) < cacheTtl;
+    return cachedAt != null &&
+        DateTime.now().difference(cachedAt) < _effectiveCacheTtl;
   }
 
   final VendorProductsRemoteDataSource _remote;
@@ -164,9 +167,7 @@ class VendorProductsRepository implements VendorProductsRepositoryContract {
     // fresh catalog — the next fetch should retry for completeness rather
     // than treat a truncated list as authoritative for `cacheTtl`.
     if (!isPartial) {
-      _cachedProducts = products;
-      _cachedToken = token;
-      _cachedAt = DateTime.now();
+      _storeCache(products, token);
     }
 
     return VendorProductsFetchResult(
@@ -228,10 +229,47 @@ class VendorProductsRepository implements VendorProductsRepositoryContract {
     }
   }
 
+  static void _storeCache(List<VendorProduct> products, String token) {
+    _cachedProducts = products;
+    _cachedToken = token;
+    _cachedAt = DateTime.now();
+    _scheduleCacheEviction();
+  }
+
+  static void _scheduleCacheEviction() {
+    _cacheExpiryTimer?.cancel();
+    if (_cachedProducts == null) {
+      _cacheExpiryTimer = null;
+      return;
+    }
+
+    if (_effectiveCacheTtl <= Duration.zero) {
+      invalidateCache();
+      return;
+    }
+
+    _cacheExpiryTimer = Timer(_effectiveCacheTtl, invalidateCache);
+  }
+
   static void invalidateCache() {
+    _cacheExpiryTimer?.cancel();
+    _cacheExpiryTimer = null;
     _cachedProducts = null;
     _cachedToken = null;
     _cachedAt = null;
+  }
+
+  @visibleForTesting
+  static void debugSetCacheTtl(Duration ttl) {
+    _effectiveCacheTtl = ttl;
+    if (_cachedProducts != null) {
+      _scheduleCacheEviction();
+    }
+  }
+
+  @visibleForTesting
+  static void debugResetCacheTtl() {
+    debugSetCacheTtl(cacheTtl);
   }
 
   void dispose() => _remote.dispose();

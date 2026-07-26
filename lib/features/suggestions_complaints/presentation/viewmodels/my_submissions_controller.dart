@@ -21,6 +21,7 @@ class MySubmissionsController extends ChangeNotifier {
   MySubmissionsState get state => _state;
 
   int _generation = 0;
+  bool _isDisposed = false;
   String _loadMoreFailedMessage;
 
   void updateMessages({required String loadMoreFailedMessage}) {
@@ -41,7 +42,7 @@ class MySubmissionsController extends ChangeNotifier {
       final result = await _fetchComplaintsPage(
         const FetchVendorComplaintsPageQuery(page: 1),
       );
-      if (generation != _generation) {
+      if (_shouldIgnore(generation)) {
         return;
       }
 
@@ -60,7 +61,7 @@ class MySubmissionsController extends ChangeNotifier {
 
       _replacePage(page, currentPage: 1, isLoading: false);
     } catch (error) {
-      if (generation != _generation) {
+      if (_shouldIgnore(generation)) {
         return;
       }
 
@@ -90,7 +91,7 @@ class MySubmissionsController extends ChangeNotifier {
       final result = await _fetchComplaintsPage(
         FetchVendorComplaintsPageQuery(page: nextPage),
       );
-      if (generation != _generation) {
+      if (_shouldIgnore(generation)) {
         return;
       }
 
@@ -110,7 +111,7 @@ class MySubmissionsController extends ChangeNotifier {
         isLoadingMore: false,
       );
     } catch (_) {
-      if (generation != _generation) {
+      if (_shouldIgnore(generation)) {
         return;
       }
 
@@ -144,7 +145,26 @@ class MySubmissionsController extends ChangeNotifier {
   }
 
   void _emit(MySubmissionsState nextState) {
+    if (_isDisposed) {
+      return;
+    }
+
     _state = nextState;
     notifyListeners();
+  }
+
+  bool _shouldIgnore(int generation) {
+    return _isDisposed || generation != _generation;
+  }
+
+  @override
+  void dispose() {
+    if (_isDisposed) {
+      return;
+    }
+
+    _isDisposed = true;
+    _generation++;
+    super.dispose();
   }
 }

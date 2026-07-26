@@ -7,6 +7,7 @@ import 'package:nowdelivery_vendor_app/features/orders/presentation/widgets/orde
 Widget _buildTestable({
   required int selectedIndex,
   required ValueChanged<int> onSelected,
+  required ValueNotifier<int> inPreparationCount,
 }) {
   return MaterialApp(
     locale: const Locale('en'),
@@ -18,6 +19,7 @@ Widget _buildTestable({
           selectedIndex: selectedIndex,
           onSelected: onSelected,
           isStoreActive: true,
+          inPreparationCountListenable: inPreparationCount,
         ),
       ),
     ),
@@ -33,9 +35,15 @@ void main() {
     'tab without the parent ever finding out)',
     (tester) async {
       final selections = <int>[];
+      final inPreparationCount = ValueNotifier<int>(0);
+      addTearDown(inPreparationCount.dispose);
 
       await tester.pumpWidget(
-        _buildTestable(selectedIndex: 0, onSelected: selections.add),
+        _buildTestable(
+          selectedIndex: 0,
+          onSelected: selections.add,
+          inPreparationCount: inPreparationCount,
+        ),
       );
       // A bounded pump, not pumpAndSettle: the tabs beneath make their own
       // real (unmocked) network calls in this test and never truly go idle.

@@ -7,6 +7,7 @@ import 'package:nowdelivery_vendor_app/core/session/session_cleanup_task.dart';
 import 'package:nowdelivery_vendor_app/features/auth/domain/contracts/vendor_session_store.dart';
 import 'package:nowdelivery_vendor_app/features/products/data/repositories/vendor_products_repository.dart';
 import 'package:nowdelivery_vendor_app/features/support_tickets/data/local/support_ticket_seen_store.dart';
+import 'package:nowdelivery_vendor_app/features/support_tickets/presentation/providers/attachment_bytes_provider.dart';
 
 final sessionStoreProvider = Provider<VendorSessionStore>((ref) {
   return LocalStorageService();
@@ -20,12 +21,21 @@ final cacheManagerProvider = Provider<DefaultCacheManager>((ref) {
   return DefaultCacheManager();
 });
 
+final attachmentBytesCacheProviderForSession = Provider<AttachmentBytesCache>((
+  ref,
+) {
+  return ref.watch(attachmentBytesCacheProvider);
+});
+
 final sessionCleanupTasksProvider = Provider<List<SessionCleanupTask>>((ref) {
   return [
     _DashboardSessionCleanupTask(ref.watch(sessionStoreProvider)),
     const _VendorProductsCacheCleanupTask(),
     _SupportTicketSeenStoreCleanupTask(
       ref.watch(supportTicketSeenStoreProvider),
+    ),
+    _AttachmentBytesCacheCleanupTask(
+      ref.watch(attachmentBytesCacheProviderForSession),
     ),
     _CacheManagerCleanupTask(ref.watch(cacheManagerProvider)),
   ];
@@ -94,5 +104,19 @@ class _CacheManagerCleanupTask implements SessionCleanupTask {
   @override
   Future<void> clear() {
     return _cacheManager.emptyCache();
+  }
+}
+
+class _AttachmentBytesCacheCleanupTask implements SessionCleanupTask {
+  const _AttachmentBytesCacheCleanupTask(this._cache);
+
+  final AttachmentBytesCache _cache;
+
+  @override
+  String get debugLabel => 'AttachmentBytesCache.clear';
+
+  @override
+  Future<void> clear() async {
+    _cache.clear();
   }
 }

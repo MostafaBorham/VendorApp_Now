@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter/foundation.dart' show compute;
 
@@ -15,13 +16,23 @@ Future<List<Map<String, String>>> encodeAttachmentPayloads(
 }
 
 List<Map<String, String>> _encode(List<PendingAttachment> attachments) {
-  return [
-    for (final attachment in attachments)
-      {
-        'file_data':
-            'data:${attachment.mimeType};base64,'
-            '${base64Encode(attachment.bytes)}',
-        'file_name': attachment.fileName,
-      },
-  ];
+  return attachments.map(_encodeOne).toList(growable: false);
+}
+
+Map<String, String> _encodeOne(PendingAttachment attachment) {
+  final bytes = attachment.bytes;
+  final encodedBytes = bytes ?? _readBytesFromFile(attachment.filePath);
+  return {
+    'file_data':
+        'data:${attachment.mimeType};base64,${base64Encode(encodedBytes)}',
+    'file_name': attachment.fileName,
+  };
+}
+
+List<int> _readBytesFromFile(String? filePath) {
+  if (filePath == null || filePath.trim().isEmpty) {
+    throw StateError('PendingAttachment requires bytes or a valid filePath.');
+  }
+
+  return File(filePath).readAsBytesSync();
 }

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nowdelivery_vendor_app/core/assets/app_icons.dart';
@@ -40,6 +41,9 @@ class ProductsList extends ConsumerStatefulWidget {
 
 class _ProductsListState extends ConsumerState<ProductsList> {
   late ProductsListController _controller;
+  List<ProductListItemVm>? _cachedVisibleSource;
+  String _cachedVisibleQuery = '';
+  List<ProductListItemVm> _cachedVisibleProducts = const [];
 
   @override
   void initState() {
@@ -137,12 +141,25 @@ class _ProductsListState extends ConsumerState<ProductsList> {
 
   List<ProductListItemVm> _visibleProducts(ProductsListState state) {
     final query = widget.query.trim().toLowerCase();
-    if (query.isEmpty) {
-      return state.products;
+    if (identical(_cachedVisibleSource, state.products) &&
+        _cachedVisibleQuery == query) {
+      return _cachedVisibleProducts;
     }
-    return state.products
+
+    final products = state.products;
+    if (query.isEmpty) {
+      _cachedVisibleSource = products;
+      _cachedVisibleQuery = query;
+      _cachedVisibleProducts = products;
+      return products;
+    }
+    final visibleProducts = products
         .where((product) => product.name.toLowerCase().contains(query))
-        .toList();
+        .toList(growable: false);
+    _cachedVisibleSource = products;
+    _cachedVisibleQuery = query;
+    _cachedVisibleProducts = visibleProducts;
+    return visibleProducts;
   }
 
   @override
@@ -228,15 +245,42 @@ class _ProductsListState extends ConsumerState<ProductsList> {
           const Divider(height: 1, thickness: 1, color: AppColors.neutral200),
       itemBuilder: (context, index) {
         final product = products[index];
-        return ProductListItem(
+        return _ProductListRow(
           key: ValueKey(product.slug.isNotEmpty ? product.slug : product.id),
-          name: product.name,
-          imageUrl: product.imageUrl,
+          listenable: _controller.listenableFor(product),
           authToken: _controller.state.authToken,
-          isAvailable: product.isAvailable,
-          isUpdating: product.isUpdating,
-          onAvailabilityChanged: (value) =>
-              _onAvailabilityChanged(product, value),
+          onAvailabilityChanged: _onAvailabilityChanged,
+        );
+      },
+    );
+  }
+}
+
+class _ProductListRow extends StatelessWidget {
+  const _ProductListRow({
+    super.key,
+    required this.listenable,
+    required this.authToken,
+    required this.onAvailabilityChanged,
+  });
+
+  final ValueListenable<ProductListItemVm> listenable;
+  final String? authToken;
+  final Future<void> Function(ProductListItemVm item, bool value)
+  onAvailabilityChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<ProductListItemVm>(
+      valueListenable: listenable,
+      builder: (context, item, _) {
+        return ProductListItem(
+          name: item.name,
+          imageUrl: item.imageUrl,
+          authToken: authToken,
+          isAvailable: item.isAvailable,
+          isUpdating: item.isUpdating,
+          onAvailabilityChanged: (value) => onAvailabilityChanged(item, value),
         );
       },
     );

@@ -19,7 +19,12 @@ class ChatInputBar extends ConsumerWidget {
     final composer = ref.watch(ticketChatComposerProvider);
     final composerController = ref.read(ticketChatComposerProvider.notifier);
     final controller = composerController.inputController;
-    final chatState = ref.watch(ticketChatProvider);
+    final isClosed = ref.watch(
+      ticketChatProvider.select((state) => state.isClosed),
+    );
+    final canAttach = ref.watch(
+      ticketChatProvider.select((state) => state.canAttach),
+    );
     final pendingAttachments = composer.pendingAttachments;
     final isPickingAttachment = composer.isPickingAttachment;
     final isSending = composer.isSending;
@@ -63,7 +68,7 @@ class ChatInputBar extends ConsumerWidget {
       }
     }
 
-    if (chatState.isClosed) {
+    if (isClosed) {
       return SafeArea(
         top: false,
         child: Container(
@@ -103,7 +108,7 @@ class ChatInputBar extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            if (chatState.canAttach) ...[
+            if (canAttach) ...[
               TicketCategoryPicker(
                 selected: selectedCategory,
                 onSelected: composerController.selectCategory,
@@ -119,7 +124,7 @@ class ChatInputBar extends ConsumerWidget {
             ],
             Row(
               children: [
-                if (chatState.canAttach) ...[
+                if (canAttach) ...[
                   ChatAttachButton(
                     isLoading: isPickingAttachment,
                     onTap: () => pickAttachment(context, ref),

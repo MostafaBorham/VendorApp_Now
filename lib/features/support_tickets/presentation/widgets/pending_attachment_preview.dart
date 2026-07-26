@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 import 'package:nowdelivery_vendor_app/core/extentions.dart';
@@ -57,8 +59,20 @@ class _PendingAttachmentThumbnail extends StatelessWidget {
                   builder: (context) {
                     final cacheDimension =
                         (56 * MediaQuery.of(context).devicePixelRatio).round();
+                    final filePath = attachment.filePath;
+                    if (filePath != null && filePath.trim().isNotEmpty) {
+                      return Image.file(
+                        File(filePath),
+                        width: 56,
+                        height: 56,
+                        cacheWidth: cacheDimension,
+                        cacheHeight: cacheDimension,
+                        fit: BoxFit.cover,
+                      );
+                    }
+
                     return Image.memory(
-                      attachment.bytes,
+                      attachment.bytes!,
                       width: 56,
                       height: 56,
                       cacheWidth: cacheDimension,

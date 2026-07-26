@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:nowdelivery_vendor_app/features/products/domain/models/vendor_product.dart';
 
 class ProductListItemVm {
@@ -33,6 +34,17 @@ class ProductListItemVm {
       product: product ?? this.product,
       isUpdating: isUpdating ?? this.isUpdating,
     );
+  }
+}
+
+class ProductListItemNotifier extends ValueNotifier<ProductListItemVm> {
+  ProductListItemNotifier(super.value);
+
+  void replace(ProductListItemVm next) {
+    if (identical(value, next)) {
+      return;
+    }
+    value = next;
   }
 }
 

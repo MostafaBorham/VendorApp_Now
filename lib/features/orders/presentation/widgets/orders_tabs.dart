@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:nowdelivery_vendor_app/core/extentions.dart';
 import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
@@ -14,15 +15,15 @@ class OrdersTabs extends StatefulWidget {
     required this.selectedIndex,
     required this.onSelected,
     required this.isStoreActive,
+    required this.inPreparationCountListenable,
     this.isVisible = true,
     this.isStoreStatusLoading = false,
-    this.inPreparationCount = 0,
     this.onInPreparationCountChanged,
   });
 
   final int selectedIndex;
   final ValueChanged<int> onSelected;
-  final int inPreparationCount;
+  final ValueListenable<int> inPreparationCountListenable;
   final bool isStoreActive;
   final bool isVisible;
   final bool isStoreStatusLoading;
@@ -85,12 +86,13 @@ class _OrdersTabsState extends State<OrdersTabs>
               tabLabel: context.translate.ordersTabNew,
               isTabSelected: ifTapSelected(0),
             ),
-            TapWithCount(
-              tabLabel: context.translate.ordersTabInPreparation,
-              isTabSelected: ifTapSelected(1),
-              count: widget.inPreparationCount > 0
-                  ? widget.inPreparationCount
-                  : null,
+            ValueListenableBuilder<int>(
+              valueListenable: widget.inPreparationCountListenable,
+              builder: (context, count, _) => TapWithCount(
+                tabLabel: context.translate.ordersTabInPreparation,
+                isTabSelected: ifTapSelected(1),
+                count: count > 0 ? count : null,
+              ),
             ),
             TapWithCount(
               tabLabel: context.translate.ordersTabLog,

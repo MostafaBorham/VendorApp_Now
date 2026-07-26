@@ -14,7 +14,9 @@ class ChatMessageList extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final messages = ref.watch(ticketChatProvider).messages;
+    final messages = ref.watch(
+      ticketChatProvider.select((state) => state.messages),
+    );
 
     return ListView.separated(
       reverse: true,

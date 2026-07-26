@@ -82,47 +82,55 @@ class _StepTile extends StatelessWidget {
     final Color accent = step.status == StepStatus.pending
         ? AppColors.neutral400
         : step.accentColor;
+    final double nodeSize = step.status == StepStatus.completed ? 24 : 14;
 
-    return IntrinsicHeight(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+    return CustomPaint(
+      painter: _StepTilePainter(
+        status: step.status,
+        topColor: topColor,
+        bottomColor: bottomColor,
+      ),
+      child: Stack(
         children: [
-          _StepRail(
-            status: step.status,
-            topColor: topColor,
-            bottomColor: bottomColor,
-          ),
-          const Gap(14),
-          Expanded(
-            child: Padding(
-              padding: EdgeInsetsDirectional.only(bottom: isLast ? 0 : 28),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _StepIconBox(icon: step.icon, color: accent),
-                  const Gap(12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        CommonText(
-                          step.title,
-                          fontSize: 16,
-                          weight: FontWeight.w700,
-                          color: AppColors.neutral1200,
-                        ),
-                        const Gap(4),
-                        CommonText(
-                          step.description,
-                          fontSize: 14,
-                          weight: FontWeight.w400,
-                          color: AppColors.neutral500,
-                        ),
-                      ],
-                    ),
+          Padding(
+            padding: EdgeInsetsDirectional.only(
+              start: 38,
+              bottom: isLast ? 0 : 28,
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _StepIconBox(icon: step.icon, color: accent),
+                const Gap(12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      CommonText(
+                        step.title,
+                        fontSize: 16,
+                        weight: FontWeight.w700,
+                        color: AppColors.neutral1200,
+                      ),
+                      const Gap(4),
+                      CommonText(
+                        step.description,
+                        fontSize: 14,
+                        weight: FontWeight.w400,
+                        color: AppColors.neutral500,
+                      ),
+                    ],
                   ),
-                ],
-              ),
+                ),
+              ],
+            ),
+          ),
+          PositionedDirectional(
+            start: 0,
+            top: _StepTilePainter._nodeCenterY - nodeSize / 2,
+            child: SizedBox(
+              width: 24,
+              child: Center(child: _StepNode(status: step.status)),
             ),
           ),
         ],
@@ -131,8 +139,8 @@ class _StepTile extends StatelessWidget {
   }
 }
 
-class _StepRail extends StatelessWidget {
-  const _StepRail({
+class _StepTilePainter extends CustomPainter {
+  const _StepTilePainter({
     required this.status,
     required this.topColor,
     required this.bottomColor,
@@ -142,23 +150,38 @@ class _StepRail extends StatelessWidget {
   final Color topColor;
   final Color bottomColor;
 
-  static const double _iconBoxCenter = 22;
+  static const double _railX = 12;
+  static const double _nodeCenterY = 22;
 
   @override
-  Widget build(BuildContext context) {
-    final double nodeSize = status == StepStatus.completed ? 24 : 14;
-    final double topGap = _iconBoxCenter - nodeSize / 2;
+  void paint(Canvas canvas, Size size) {
+    final linePaint = Paint()
+      ..style = PaintingStyle.fill
+      ..strokeWidth = 2;
 
-    return SizedBox(
-      width: 24,
-      child: Column(
-        children: [
-          Container(width: 2, height: topGap, color: topColor),
-          _StepNode(status: status),
-          Expanded(child: Container(width: 2, color: bottomColor)),
-        ],
-      ),
-    );
+    final nodeSize = status == StepStatus.completed ? 24.0 : 14.0;
+    final topEnd = _nodeCenterY - nodeSize / 2;
+    final bottomStart = _nodeCenterY + nodeSize / 2;
+
+    if (topEnd > 0) {
+      linePaint.color = topColor;
+      canvas.drawRect(Rect.fromLTWH(_railX - 1, 0, 2, topEnd), linePaint);
+    }
+
+    if (size.height > bottomStart) {
+      linePaint.color = bottomColor;
+      canvas.drawRect(
+        Rect.fromLTWH(_railX - 1, bottomStart, 2, size.height - bottomStart),
+        linePaint,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _StepTilePainter oldDelegate) {
+    return oldDelegate.status != status ||
+        oldDelegate.topColor != topColor ||
+        oldDelegate.bottomColor != bottomColor;
   }
 }
 

@@ -31,7 +31,7 @@ class OrdersBody extends ConsumerStatefulWidget {
 class _OrdersBodyState extends ConsumerState<OrdersBody> {
   bool _isStoreActive = true;
   int _selectedTab = 0;
-  int _inPreparationCount = 0;
+  final ValueNotifier<int> _inPreparationCountNotifier = ValueNotifier<int>(0);
   bool _isUpdatingStoreStatus = false;
 
   bool? _lastAppliedInitialIsOpen;
@@ -40,6 +40,12 @@ class _OrdersBodyState extends ConsumerState<OrdersBody> {
   void initState() {
     super.initState();
     _applyInitialIsOpenIfChanged();
+  }
+
+  @override
+  void dispose() {
+    _inPreparationCountNotifier.dispose();
+    super.dispose();
   }
 
   @override
@@ -99,8 +105,8 @@ class _OrdersBodyState extends ConsumerState<OrdersBody> {
   void _onTabSelected(int index) => setState(() => _selectedTab = index);
 
   void _onInPreparationCountChanged(int count) {
-    if (!mounted) return;
-    setState(() => _inPreparationCount = count);
+    if (!mounted || _inPreparationCountNotifier.value == count) return;
+    _inPreparationCountNotifier.value = count;
   }
 
   @override
@@ -126,7 +132,7 @@ class _OrdersBodyState extends ConsumerState<OrdersBody> {
                     isStoreStatusLoading: widget.isStoreStatusLoading,
                     selectedIndex: _selectedTab,
                     onSelected: _onTabSelected,
-                    inPreparationCount: _inPreparationCount,
+                    inPreparationCountListenable: _inPreparationCountNotifier,
                     onInPreparationCountChanged: _onInPreparationCountChanged,
                   ),
                 ),

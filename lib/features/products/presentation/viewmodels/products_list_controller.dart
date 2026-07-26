@@ -21,15 +21,23 @@ class ProductsListController extends ChangeNotifier {
   final FetchVendorProductsUseCase _fetchVendorProducts;
   final SetProductAvailabilityUseCase _setProductAvailability;
   final ValueChanged<String> _onMessage;
+  final Map<String, ProductListItemNotifier> _itemNotifiers = {};
+
+  List<ProductListItemVm> _products = const [];
 
   ProductsListState _state = ProductsListState.initial();
   ProductsListState get state => _state;
 
   int _fetchGeneration = 0;
+  bool _isDisposed = false;
   String _languageCode;
   String _unnamedProductLabel;
   String _loadErrorMessage;
   String _partialLoadMessage;
+
+  ValueListenable<ProductListItemVm> listenableFor(ProductListItemVm item) {
+    return _itemNotifiers[_itemKey(item)]!;
+  }
 
   void updateLocalization({
     required String languageCode,
@@ -50,19 +58,24 @@ class ProductsListController extends ChangeNotifier {
     _unnamedProductLabel = unnamedProductLabel;
     _loadErrorMessage = loadErrorMessage;
     _partialLoadMessage = partialLoadMessage;
-    if (_state.products.isEmpty) {
+    if (_products.isEmpty) {
       return;
     }
 
-    _emit(
-      _state.copyWith(
-        products: _state.products
-            .map(
-              (product) =>
-                  _mapProduct(product.product, isUpdating: product.isUpdating),
-            )
-            .toList(),
-      ),
+    if (_isDisposed) {
+      return;
+    }
+
+    _replaceProducts(
+      _products
+          .map(
+            (product) =>
+                _mapProduct(product.product, isUpdating: product.isUpdating),
+          )
+          .toList(growable: false),
+      authToken: _state.authToken,
+      isLoading: _state.isLoading,
+      hasError: _state.hasError,
     );
   }
 
@@ -78,12 +91,13 @@ class ProductsListController extends ChangeNotifier {
       final result = await _fetchVendorProducts(
         FetchVendorProductsQuery(forceRefresh: forceRefresh),
       );
+      if (_shouldIgnore(generation)) {
+        return;
+      }
+
       final data = result.dataOrNull;
       final failure = result.failureOrNull;
       if (data == null) {
-        if (generation != _fetchGeneration) {
-          return;
-        }
         if (isInitialLoad) {
           _emit(_state.copyWith(isLoading: false, hasError: true));
         } else {
@@ -96,26 +110,19 @@ class ProductsListController extends ChangeNotifier {
         return;
       }
 
-      if (generation != _fetchGeneration) {
-        return;
-      }
-
-      _emit(
-        _state.copyWith(
-          authToken: data.token,
-          products: data.products
-              .map((product) => _mapProduct(product))
-              .toList(),
-          isLoading: false,
-          hasError: false,
-        ),
+      _replaceProducts(
+        data.products
+            .map((product) => _mapProduct(product))
+            .toList(growable: false),
+        authToken: data.token,
+        isLoading: false,
+        hasError: false,
       );
-
       if (data.isPartial) {
         _onMessage(_partialLoadMessage);
       }
     } catch (error, stack) {
-      if (generation != _fetchGeneration) {
+      if (_shouldIgnore(generation)) {
         return;
       }
 
@@ -136,6 +143,10 @@ class ProductsListController extends ChangeNotifier {
     ProductListItemVm item,
     bool value,
   ) async {
+    if (_isDisposed) {
+      return const ProductAvailabilityFeedback.noop();
+    }
+
     if (item.isUpdating) {
       return const ProductAvailabilityFeedback.noop();
     }
@@ -165,6 +176,10 @@ class ProductsListController extends ChangeNotifier {
           isAvailable: value,
         ),
       );
+      if (_isDisposed) {
+        return const ProductAvailabilityFeedback.noop();
+      }
+
       final updated = result.dataOrNull;
       final failure = result.failureOrNull;
       if (updated == null) {
@@ -183,6 +198,10 @@ class ProductsListController extends ChangeNotifier {
       _replaceItem(item.slug, _mapProduct(updated, isUpdating: false));
       return const ProductAvailabilityFeedback.noop();
     } on AppFailure catch (error) {
+      if (_isDisposed) {
+        return const ProductAvailabilityFeedback.noop();
+      }
+
       _replaceItem(
         item.slug,
         item.copyWith(product: previous, isUpdating: false),
@@ -193,6 +212,10 @@ class ProductsListController extends ChangeNotifier {
         shouldShowGenericError: !error.isConflictFailure,
       );
     } catch (error, stack) {
+      if (_isDisposed) {
+        return const ProductAvailabilityFeedback.noop();
+      }
+
       CrashReporter.recordError(
         error,
         stack,
@@ -222,18 +245,89 @@ class ProductsListController extends ChangeNotifier {
   }
 
   void _replaceItem(String slug, ProductListItemVm item) {
+    if (_isDisposed) {
+      return;
+    }
+
+    final nextProducts = _products
+        .map((candidate) => candidate.slug == slug ? item : candidate)
+        .toList(growable: false);
+    _products = List<ProductListItemVm>.unmodifiable(nextProducts);
+    _itemNotifiers[_itemKey(item)]?.replace(item);
+  }
+
+  void _replaceProducts(
+    List<ProductListItemVm> products, {
+    required String? authToken,
+    required bool isLoading,
+    required bool hasError,
+  }) {
+    if (_isDisposed) {
+      return;
+    }
+
+    final nextProducts = List<ProductListItemVm>.unmodifiable(products);
+    final nextKeys = nextProducts.map(_itemKey).toSet();
+    final removedKeys = _itemNotifiers.keys
+        .where((key) => !nextKeys.contains(key))
+        .toList(growable: false);
+    for (final key in removedKeys) {
+      _itemNotifiers.remove(key)?.dispose();
+    }
+
+    for (final product in nextProducts) {
+      final key = _itemKey(product);
+      final notifier = _itemNotifiers[key];
+      if (notifier == null) {
+        _itemNotifiers[key] = ProductListItemNotifier(product);
+      } else {
+        notifier.replace(product);
+      }
+    }
+
+    _products = nextProducts;
     _emit(
       _state.copyWith(
-        products: _state.products
-            .map((candidate) => candidate.slug == slug ? item : candidate)
-            .toList(),
+        products: nextProducts,
+        authToken: authToken,
+        clearAuthToken: authToken == null,
+        isLoading: isLoading,
+        hasError: hasError,
       ),
     );
   }
 
+  String _itemKey(ProductListItemVm item) {
+    return item.slug.isNotEmpty ? item.slug : 'id:${item.id}';
+  }
+
   void _emit(ProductsListState nextState) {
+    if (_isDisposed) {
+      return;
+    }
+
     _state = nextState;
     notifyListeners();
+  }
+
+  bool _shouldIgnore(int generation) {
+    return _isDisposed || generation != _fetchGeneration;
+  }
+
+  @override
+  void dispose() {
+    if (_isDisposed) {
+      return;
+    }
+
+    _isDisposed = true;
+    _fetchGeneration++;
+    _products = const [];
+    for (final notifier in _itemNotifiers.values) {
+      notifier.dispose();
+    }
+    _itemNotifiers.clear();
+    super.dispose();
   }
 }
 

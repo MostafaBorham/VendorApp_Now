@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -154,60 +155,51 @@ void main() {
   });
 
   group('createTicket', () {
-    test(
-      'base64-encodes every attachment into the inline {file_data, '
-      'file_name} shape the backend expects, in order',
-      () async {
-        Map<String, dynamic>? capturedBody;
-        final client = MockClient((request) async {
-          capturedBody = jsonDecode(request.body) as Map<String, dynamic>;
-          return _jsonResponse({
-            'data': {
-              'ticket': {'id': 1, 'ticket_number': 'TKT-1', 'description': 'd'},
-            },
-          }, statusCode: 201);
-        });
-
-        final repository = VendorSupportTicketsRepository(
-          remoteDataSource: VendorSupportTicketsRemoteDataSource(client: client),
-          localStorage: _FakeSessionStore(),
-        );
-
-        await repository.createTicket(
-          title: 'title',
-          description: 'description',
-          attachments: [
-            PendingAttachment(
-              bytes: Uint8List.fromList([1, 2, 3]),
-              fileName: 'a.jpg',
-              mimeType: 'image/jpeg',
-            ),
-            PendingAttachment(
-              bytes: Uint8List.fromList([4, 5, 6]),
-              fileName: 'b.png',
-              mimeType: 'image/png',
-            ),
-          ],
-        );
-
-        final sentAttachments = capturedBody!['attachments'] as List;
-        expect(sentAttachments, hasLength(2));
-        expect(
-          sentAttachments[0],
-          {
-            'file_data': 'data:image/jpeg;base64,${base64Encode([1, 2, 3])}',
-            'file_name': 'a.jpg',
+    test('base64-encodes every attachment into the inline {file_data, '
+        'file_name} shape the backend expects, in order', () async {
+      Map<String, dynamic>? capturedBody;
+      final client = MockClient((request) async {
+        capturedBody = jsonDecode(request.body) as Map<String, dynamic>;
+        return _jsonResponse({
+          'data': {
+            'ticket': {'id': 1, 'ticket_number': 'TKT-1', 'description': 'd'},
           },
-        );
-        expect(
-          sentAttachments[1],
-          {
-            'file_data': 'data:image/png;base64,${base64Encode([4, 5, 6])}',
-            'file_name': 'b.png',
-          },
-        );
-      },
-    );
+        }, statusCode: 201);
+      });
+
+      final repository = VendorSupportTicketsRepository(
+        remoteDataSource: VendorSupportTicketsRemoteDataSource(client: client),
+        localStorage: _FakeSessionStore(),
+      );
+
+      await repository.createTicket(
+        title: 'title',
+        description: 'description',
+        attachments: [
+          PendingAttachment(
+            bytes: Uint8List.fromList([1, 2, 3]),
+            fileName: 'a.jpg',
+            mimeType: 'image/jpeg',
+          ),
+          PendingAttachment(
+            bytes: Uint8List.fromList([4, 5, 6]),
+            fileName: 'b.png',
+            mimeType: 'image/png',
+          ),
+        ],
+      );
+
+      final sentAttachments = capturedBody!['attachments'] as List;
+      expect(sentAttachments, hasLength(2));
+      expect(sentAttachments[0], {
+        'file_data': 'data:image/jpeg;base64,${base64Encode([1, 2, 3])}',
+        'file_name': 'a.jpg',
+      });
+      expect(sentAttachments[1], {
+        'file_data': 'data:image/png;base64,${base64Encode([4, 5, 6])}',
+        'file_name': 'b.png',
+      });
+    });
 
     test('omits the attachments field entirely when there are none', () async {
       Map<String, dynamic>? capturedBody;
@@ -229,6 +221,56 @@ void main() {
 
       expect(capturedBody!.containsKey('attachments'), isFalse);
     });
+
+    test(
+      'encodes file-backed attachments without requiring in-memory bytes',
+      () async {
+        Map<String, dynamic>? capturedBody;
+        final client = MockClient((request) async {
+          capturedBody = jsonDecode(request.body) as Map<String, dynamic>;
+          return _jsonResponse({
+            'data': {
+              'ticket': {'id': 1, 'ticket_number': 'TKT-1', 'description': 'd'},
+            },
+          }, statusCode: 201);
+        });
+
+        final file = File(
+          '${Directory.systemTemp.path}/vendor_support_ticket_attachment_test.bin',
+        );
+        await file.writeAsBytes([7, 8, 9], flush: true);
+        addTearDown(() async {
+          if (await file.exists()) {
+            await file.delete();
+          }
+        });
+
+        final repository = VendorSupportTicketsRepository(
+          remoteDataSource: VendorSupportTicketsRemoteDataSource(
+            client: client,
+          ),
+          localStorage: _FakeSessionStore(),
+        );
+
+        await repository.createTicket(
+          title: 'title',
+          description: 'description',
+          attachments: [
+            PendingAttachment(
+              filePath: file.path,
+              fileName: 'proof.jpg',
+              mimeType: 'image/jpeg',
+            ),
+          ],
+        );
+
+        final sentAttachment = (capturedBody!['attachments'] as List).single;
+        expect(sentAttachment, {
+          'file_data': 'data:image/jpeg;base64,${base64Encode([7, 8, 9])}',
+          'file_name': 'proof.jpg',
+        });
+      },
+    );
   });
 
   group('downloadAttachmentBytes', () {

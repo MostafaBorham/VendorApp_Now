@@ -95,8 +95,6 @@ class _SupportTicketsScreenState extends ConsumerState<SupportTicketsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final ticketsState = ref.watch(supportTicketsProvider);
-
     return Scaffold(
       appBar: CommonAppBarWithBackButton(
         title: context.translate.helpSupportTicketsTitle,
@@ -113,25 +111,37 @@ class _SupportTicketsScreenState extends ConsumerState<SupportTicketsScreen> {
           ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 18),
-            child: TicketStatusFilterBar(
-              selected: _selectedStatus,
-              stats: ticketsState.value?.stats,
-              onSelected: (status) {
-                setState(() => _selectedStatus = status);
-                ref
-                    .read(supportTicketsProvider.notifier)
-                    .updateStatusFilter(status);
+            child: Consumer(
+              builder: (context, ref, _) {
+                final stats = ref.watch(
+                  supportTicketsProvider.select((state) => state.value?.stats),
+                );
+                return TicketStatusFilterBar(
+                  selected: _selectedStatus,
+                  stats: stats,
+                  onSelected: (status) {
+                    setState(() => _selectedStatus = status);
+                    ref
+                        .read(supportTicketsProvider.notifier)
+                        .updateStatusFilter(status);
+                  },
+                );
               },
             ),
           ),
           const Gap(8),
           Expanded(
-            child: ticketsState.when(
-              data: (state) => _buildList(context, state),
-              loading: () => const SupportTicketsSkeleton(),
-              error: (error, stackTrace) => SupportTicketsErrorState(
-                onRetry: () => ref.invalidate(supportTicketsProvider),
-              ),
+            child: Consumer(
+              builder: (context, ref, _) {
+                final ticketsState = ref.watch(supportTicketsProvider);
+                return ticketsState.when(
+                  data: (state) => _buildList(context, state),
+                  loading: () => const SupportTicketsSkeleton(),
+                  error: (error, stackTrace) => SupportTicketsErrorState(
+                    onRetry: () => ref.invalidate(supportTicketsProvider),
+                  ),
+                );
+              },
             ),
           ),
         ],

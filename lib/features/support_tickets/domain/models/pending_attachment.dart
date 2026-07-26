@@ -1,18 +1,21 @@
 import 'dart:typed_data';
 
-/// An image the vendor picked but hasn't sent yet, held by the composer.
-///
-/// Lives in the domain layer (not presentation) so the repository can accept
-/// it directly and own the wire-format encoding — see
-/// `data/repositories/attachment_payload_encoder.dart`.
 class PendingAttachment {
   const PendingAttachment({
-    required this.bytes,
+    this.bytes,
+    this.filePath,
     required this.fileName,
     required this.mimeType,
-  });
+  }) : assert(
+         bytes != null || filePath != null,
+         'PendingAttachment requires bytes or filePath.',
+       );
 
-  final Uint8List bytes;
+  final Uint8List? bytes;
+  final String? filePath;
   final String fileName;
   final String mimeType;
+
+  bool get hasInMemoryBytes => bytes != null;
+  bool get hasFilePath => filePath != null && filePath!.trim().isNotEmpty;
 }

@@ -1,4 +1,5 @@
 import 'dart:typed_data';
+import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
@@ -22,23 +23,46 @@ class _RawPick {
   const _RawPick._({
     required this.name,
     required this.isDocument,
+    this.path,
     this.imageFile,
     this.documentBytes,
   });
 
-  factory _RawPick.image(XFile file) =>
-      _RawPick._(name: file.name, isDocument: false, imageFile: file);
+  factory _RawPick.image(XFile file) => _RawPick._(
+    name: file.name,
+    isDocument: false,
+    path: file.path,
+    imageFile: file,
+  );
 
-  factory _RawPick.document(PlatformFile file) =>
-      _RawPick._(name: file.name, isDocument: true, documentBytes: file.bytes);
+  factory _RawPick.document(PlatformFile file) => _RawPick._(
+    name: file.name,
+    isDocument: true,
+    path: file.path,
+    documentBytes: file.bytes,
+  );
 
   final String name;
   final bool isDocument;
+  final String? path;
   final XFile? imageFile;
   final Uint8List? documentBytes;
 
-  Future<Uint8List?> readBytes() {
-    return isDocument ? Future.value(documentBytes) : imageFile!.readAsBytes();
+  Future<Uint8List?> readBytes() async {
+    if (isDocument) {
+      final bytes = documentBytes;
+      if (bytes != null) {
+        return bytes;
+      }
+
+      final localPath = path;
+      if (localPath == null || localPath.trim().isEmpty) {
+        return null;
+      }
+      return Uint8List.fromList(await File(localPath).readAsBytes());
+    }
+
+    return imageFile!.readAsBytes();
   }
 }
 
@@ -76,7 +100,7 @@ Future<void> pickAttachment(BuildContext context, WidgetRef ref) async {
         final result = await FilePicker.pickFiles(
           type: FileType.custom,
           allowedExtensions: const ['pdf'],
-          withData: true,
+          withData: false,
           allowMultiple: remainingSlots > 1,
         );
         picked = result == null
@@ -113,7 +137,8 @@ Future<void> pickAttachment(BuildContext context, WidgetRef ref) async {
           }
           readAttachments.add(
             PendingAttachment(
-              bytes: bytes,
+              filePath: item.path,
+              bytes: item.path == null ? bytes : null,
               fileName: item.name,
               mimeType: pdfAttachmentMimeType,
             ),
@@ -135,7 +160,8 @@ Future<void> pickAttachment(BuildContext context, WidgetRef ref) async {
 
         readAttachments.add(
           PendingAttachment(
-            bytes: bytes,
+            filePath: item.path,
+            bytes: item.path == null ? bytes : null,
             fileName: item.name,
             mimeType: sniffedMimeType,
           ),
