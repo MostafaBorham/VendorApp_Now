@@ -25,30 +25,57 @@ class ParsedTicketsListResponse {
 
 ParsedTicketsListResponse parseTicketsListResponse(Object? responseData) {
   final data = responseData is Map<String, dynamic> ? responseData : null;
+  if (data == null) {
+    throw const VendorSupportTicketsException(
+      'Invalid support tickets response.',
+      500,
+    );
+  }
 
-  final rawTickets = data?['tickets'];
+  final rawTickets = data['tickets'];
   final rawList = rawTickets is List
       ? rawTickets
       : rawTickets is Map<String, dynamic>
       ? rawTickets['data']
       : null;
+  if (rawList is! List) {
+    throw const VendorSupportTicketsException(
+      'Invalid support tickets response.',
+      500,
+    );
+  }
 
-  final tickets = rawList is List
-      ? rawList
-            .whereType<Map<String, dynamic>>()
-            .map(SupportTicketPayloadMapper.ticketFromMap)
-            .toList()
-      : const <SupportTicket>[];
+  final tickets = rawList
+      .map<Map<String, dynamic>>((item) {
+        if (item is! Map<String, dynamic>) {
+          throw const VendorSupportTicketsException(
+            'Invalid support tickets response.',
+            500,
+          );
+        }
+        return item;
+      })
+      .map(SupportTicketPayloadMapper.ticketFromMap)
+      .toList();
 
-  final meta = data?['meta'];
-  final hasMore = meta is Map<String, dynamic>
-      ? asInt(meta['current_page']) < asInt(meta['last_page'])
-      : false;
+  final meta = data['meta'];
+  if (meta is! Map<String, dynamic>) {
+    throw const VendorSupportTicketsException(
+      'Invalid support tickets response.',
+      500,
+    );
+  }
+  final hasMore = asInt(meta['current_page']) < asInt(meta['last_page']);
 
-  final rawStats = data?['stats'];
-  final stats = rawStats is Map<String, dynamic>
+  final rawStats = data['stats'];
+  final stats = rawStats == null
+      ? null
+      : rawStats is Map<String, dynamic>
       ? SupportTicketPayloadMapper.statsFromMap(rawStats)
-      : null;
+      : throw const VendorSupportTicketsException(
+          'Invalid support tickets response.',
+          500,
+        );
 
   return ParsedTicketsListResponse(
     tickets: tickets,

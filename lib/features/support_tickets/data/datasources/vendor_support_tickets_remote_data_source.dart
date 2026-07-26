@@ -43,7 +43,8 @@ class VendorSupportTicketsRemoteDataSource extends VendorApiTransport {
     final response = await send(
       () => client.get(uri, headers: buildHeaders(token)),
       onTransportFailure: (message) =>
-          throw VendorSupportTicketsException(message),
+          throw VendorSupportTicketsException.transportFailure(message),
+      retries: 2,
     );
 
     return VendorSupportTicketsApiResponse(
@@ -63,7 +64,8 @@ class VendorSupportTicketsRemoteDataSource extends VendorApiTransport {
     final response = await send(
       () => client.get(uri, headers: buildHeaders(token)),
       onTransportFailure: (message) =>
-          throw VendorSupportTicketsException(message),
+          throw VendorSupportTicketsException.transportFailure(message),
+      retries: 2,
     );
 
     return VendorSupportTicketsApiResponse(
@@ -88,7 +90,7 @@ class VendorSupportTicketsRemoteDataSource extends VendorApiTransport {
         body: jsonEncode(payload),
       ),
       onTransportFailure: (message) =>
-          throw VendorSupportTicketsException(message),
+          throw VendorSupportTicketsException.transportFailure(message),
       timeout: hasAttachments ? _uploadTimeout : null,
     );
 
@@ -114,7 +116,7 @@ class VendorSupportTicketsRemoteDataSource extends VendorApiTransport {
         body: jsonEncode({'body': body}),
       ),
       onTransportFailure: (message) =>
-          throw VendorSupportTicketsException(message),
+          throw VendorSupportTicketsException.transportFailure(message),
     );
 
     return VendorSupportTicketsApiResponse(
@@ -136,7 +138,8 @@ class VendorSupportTicketsRemoteDataSource extends VendorApiTransport {
     final response = await send(
       () => client.get(Uri.parse(url), headers: buildHeaders(token)),
       onTransportFailure: (message) =>
-          throw VendorSupportTicketsException(message),
+          throw VendorSupportTicketsException.transportFailure(message),
+      retries: 2,
     );
 
     if (response.statusCode == 401) {

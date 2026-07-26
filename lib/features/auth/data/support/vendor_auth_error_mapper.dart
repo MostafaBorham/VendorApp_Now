@@ -7,7 +7,7 @@ abstract final class VendorAuthErrorMapper {
 
     switch (statusCode) {
       case 404:
-        throw VendorAuthException.network(message);
+        throw VendorAuthException.server(message);
       case 401:
         throw VendorAuthException.invalidCredentials(message);
       case 409:

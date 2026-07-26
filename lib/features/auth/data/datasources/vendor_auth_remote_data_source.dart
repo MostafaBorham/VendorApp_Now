@@ -23,6 +23,8 @@ class VendorApiResponse {
 class VendorAuthRemoteDataSource extends VendorApiTransport {
   VendorAuthRemoteDataSource({super.client});
 
+  static const Duration _uploadTimeout = Duration(seconds: 45);
+
   /// Name of the HttpOnly cookie carrying the vendor dashboard bearer token.
   static const String dashboardTokenCookie = 'vendor_dashboard_token';
 
@@ -79,7 +81,7 @@ class VendorAuthRemoteDataSource extends VendorApiTransport {
 
       final streamedResponse = await client.send(request);
       return http.Response.fromStream(streamedResponse);
-    });
+    }, timeout: _uploadTimeout);
   }
 
   Future<VendorApiResponse> requestPasswordResetOtp(String email) {
@@ -147,6 +149,7 @@ class VendorAuthRemoteDataSource extends VendorApiTransport {
         BackendApiConfig.buildUri(path),
         headers: buildHeaders(token, lang: lang),
       ),
+      retries: 2,
     );
   }
 
@@ -180,12 +183,16 @@ class VendorAuthRemoteDataSource extends VendorApiTransport {
   }
 
   Future<VendorApiResponse> _wrap(
-    Future<http.Response> Function() request,
-  ) async {
+    Future<http.Response> Function() request, {
+    int retries = 0,
+    Duration? timeout,
+  }) async {
     final response = await send(
       request,
       onTransportFailure: (message) =>
           throw VendorAuthException.network(message),
+      retries: retries,
+      timeout: timeout,
     );
 
     return VendorApiResponse(

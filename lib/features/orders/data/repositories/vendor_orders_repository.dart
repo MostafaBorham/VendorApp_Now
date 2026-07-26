@@ -1,5 +1,3 @@
-// ignore_for_file: prefer_initializing_formals
-
 import 'package:http/http.dart' as http;
 import 'package:nowdelivery_vendor_app/core/network/vendor_api_transport.dart';
 import 'package:nowdelivery_vendor_app/core/services/crash_reporter.dart';
@@ -22,11 +20,10 @@ class VendorOrdersRepository implements VendorOrdersRepositoryContract {
     VendorOrdersRemoteDataSource? remoteDataSource,
     http.Client? client,
     VendorSessionStore? localStorage,
-    SessionExpiryHandler? onSessionExpired,
+    this._onSessionExpired,
   }) : _remote =
            remoteDataSource ?? VendorOrdersRemoteDataSource(client: client),
-       _localStorage = localStorage ?? LocalStorageService(),
-       _onSessionExpired = onSessionExpired;
+       _localStorage = localStorage ?? LocalStorageService();
 
   static const int maxPages = 20;
 
@@ -128,68 +125,104 @@ class VendorOrdersRepository implements VendorOrdersRepositoryContract {
 
   @override
   Future<VendorOrder?> fetchOrder(String uuid) async {
-    try {
-      final token = await _localStorage.getClientToken();
-      if (token == null || token.isEmpty) return null;
+    final token = await _sessionGuard.requireToken(
+      const VendorOrdersException(),
+    );
 
+    try {
       final response = await _remote.fetchOrder(token: token, uuid: uuid);
 
       if (response.statusCode == 401) {
         await _sessionGuard.notifySessionExpired();
-        return null;
+        throw const VendorOrdersException();
       }
 
-      if (!response.isSuccess) return null;
+      if (!response.isSuccess) {
+        throw VendorOrdersException(
+          VendorApiTransport.safeStringField(response.body, 'message'),
+          response.statusCode,
+        );
+      }
 
-      final data = response.body['data'];
-      final rawOrder = data is Map<String, dynamic> ? data['order'] : null;
+      final data = _requireResponseDataMap(
+        response.body,
+        message: 'Invalid order response.',
+      );
+      final rawOrder = _requireResponseMap(
+        data['order'],
+        message: 'Invalid order response.',
+      );
 
-      return rawOrder is Map<String, dynamic>
-          ? VendorOrderMapper.fromMap(rawOrder)
-          : null;
+      return VendorOrderMapper.fromMap(rawOrder);
+    } on VendorOrdersException {
+      rethrow;
     } catch (error, stack) {
       CrashReporter.recordError(
         error,
         stack,
         reason: 'VendorOrdersRepository.fetchOrder',
       );
-      return null;
+      throw const VendorOrdersException('Invalid order response.', 500);
     }
   }
 
   @override
   Future<List<OrderTimelineEntry>> fetchTimeline(String uuid) async {
-    try {
-      final token = await _localStorage.getClientToken();
-      if (token == null || token.isEmpty) return const [];
+    final token = await _sessionGuard.requireToken(
+      const VendorOrdersException(),
+    );
 
+    try {
       final response = await _remote.fetchTimeline(token: token, uuid: uuid);
 
       if (response.statusCode == 401) {
         await _sessionGuard.notifySessionExpired();
-        return const [];
+        throw const VendorOrdersException();
       }
 
-      if (!response.isSuccess) return const [];
+      if (!response.isSuccess) {
+        throw VendorOrdersException(
+          VendorApiTransport.safeStringField(response.body, 'message'),
+          response.statusCode,
+        );
+      }
 
-      final data = response.body['data'];
-      final rawTimeline = data is Map<String, dynamic>
-          ? data['timeline']
-          : null;
+      final data = _requireResponseDataMap(
+        response.body,
+        message: 'Invalid order timeline response.',
+      );
+      final rawTimeline = data['timeline'];
+      if (rawTimeline is! List) {
+        throw const VendorOrdersException(
+          'Invalid order timeline response.',
+          500,
+        );
+      }
 
-      return rawTimeline is List
-          ? rawTimeline
-                .whereType<Map<String, dynamic>>()
-                .map(OrderTimelineMapper.fromMap)
-                .toList()
-          : const [];
+      return rawTimeline
+          .map<Map<String, dynamic>>((entry) {
+            if (entry is! Map<String, dynamic>) {
+              throw const VendorOrdersException(
+                'Invalid order timeline response.',
+                500,
+              );
+            }
+            return entry;
+          })
+          .map(OrderTimelineMapper.fromMap)
+          .toList();
+    } on VendorOrdersException {
+      rethrow;
     } catch (error, stack) {
       CrashReporter.recordError(
         error,
         stack,
         reason: 'VendorOrdersRepository.fetchTimeline',
       );
-      return const [];
+      throw const VendorOrdersException(
+        'Invalid order timeline response.',
+        500,
+      );
     }
   }
 
@@ -239,4 +272,25 @@ class VendorOrdersRepository implements VendorOrdersRepositoryContract {
 int _toInt(Object? raw, {required int fallback}) {
   if (raw is int) return raw;
   return int.tryParse('$raw') ?? fallback;
+}
+
+Map<String, dynamic> _requireResponseDataMap(
+  Map<String, dynamic> body, {
+  required String message,
+}) {
+  final data = body['data'];
+  if (data is! Map<String, dynamic>) {
+    throw VendorOrdersException(message, 500);
+  }
+  return data;
+}
+
+Map<String, dynamic> _requireResponseMap(
+  Object? value, {
+  required String message,
+}) {
+  if (value is! Map<String, dynamic>) {
+    throw VendorOrdersException(message, 500);
+  }
+  return value;
 }

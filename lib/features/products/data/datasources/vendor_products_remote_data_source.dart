@@ -33,7 +33,9 @@ class VendorProductsRemoteDataSource extends VendorApiTransport {
 
     final response = await send(
       () => client.get(uri, headers: buildHeaders(token)),
-      onTransportFailure: (message) => throw VendorProductsException(message),
+      onTransportFailure: (message) =>
+          throw VendorProductsException.transportFailure(message),
+      retries: 2,
     );
 
     return VendorProductsApiResponse(
@@ -58,7 +60,8 @@ class VendorProductsRemoteDataSource extends VendorApiTransport {
         headers: buildHeaders(token),
         body: jsonEncode({'lock_version': lockVersion, 'status': status}),
       ),
-      onTransportFailure: (message) => throw VendorProductsException(message),
+      onTransportFailure: (message) =>
+          throw VendorProductsException.transportFailure(message),
     );
 
     return VendorProductsApiResponse(

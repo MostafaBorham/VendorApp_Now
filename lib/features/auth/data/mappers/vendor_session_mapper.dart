@@ -27,11 +27,18 @@ abstract final class VendorSessionMapper {
   static Map<String, dynamic> _vendorData(Map<String, dynamic> payload) {
     final data = payload['data'] is Map<String, dynamic>
         ? payload['data'] as Map<String, dynamic>
-        : const <String, dynamic>{};
+        : null;
 
-    return data['vendor'] is Map<String, dynamic>
-        ? data['vendor'] as Map<String, dynamic>
-        : const <String, dynamic>{};
+    if (data == null) {
+      throw VendorAuthException.server();
+    }
+
+    final vendor = data['vendor'];
+    if (vendor is! Map<String, dynamic>) {
+      throw VendorAuthException.server();
+    }
+
+    return vendor;
   }
 
   static int _vendorId(Map<String, dynamic> vendor) {
@@ -52,12 +59,12 @@ abstract final class VendorSessionMapper {
     return parsed;
   }
 
-  static String _vendorEmail(
-    Map<String, dynamic> vendor, {
-    String fallback = '',
-  }) {
+  static String _vendorEmail(Map<String, dynamic> vendor) {
     final email = vendor['email'];
-    return email is String && email.isNotEmpty ? email : fallback;
+    if (email is String && email.isNotEmpty) {
+      return email;
+    }
+    throw VendorAuthException.server();
   }
 
   static String? _storeName(Map<String, dynamic> vendor) {

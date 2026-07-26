@@ -63,12 +63,12 @@ class VendorSupportTicketsRepository
 
     if (response.statusCode == 401) {
       await _sessionGuard.notifySessionExpired();
-      throw const VendorSupportTicketsException();
+      throw const VendorSupportTicketsException(null, 401);
     }
 
     if (!response.isSuccess) {
       throw VendorSupportTicketsException(
-        response.body['message'] as String?,
+        _responseMessage(response.body),
         response.statusCode,
       );
     }
@@ -104,12 +104,12 @@ class VendorSupportTicketsRepository
 
     if (response.statusCode == 401) {
       await _sessionGuard.notifySessionExpired();
-      throw const VendorSupportTicketsException();
+      throw const VendorSupportTicketsException(null, 401);
     }
 
     if (!response.isSuccess) {
       throw VendorSupportTicketsException(
-        response.body['message'] as String?,
+        _responseMessage(response.body),
         response.statusCode,
       );
     }
@@ -153,12 +153,12 @@ class VendorSupportTicketsRepository
 
     if (response.statusCode == 401) {
       await _sessionGuard.notifySessionExpired();
-      throw const VendorSupportTicketsException();
+      throw const VendorSupportTicketsException(null, 401);
     }
 
     if (!response.isSuccess) {
       throw VendorSupportTicketsException(
-        response.body['message'] as String?,
+        _responseMessage(response.body),
         response.statusCode,
       );
     }
@@ -185,12 +185,12 @@ class VendorSupportTicketsRepository
 
     if (response.statusCode == 401) {
       await _sessionGuard.notifySessionExpired();
-      throw const VendorSupportTicketsException();
+      throw const VendorSupportTicketsException(null, 401);
     }
 
     if (!response.isSuccess) {
       throw VendorSupportTicketsException(
-        response.body['message'] as String?,
+        _responseMessage(response.body),
         response.statusCode,
       );
     }
@@ -218,6 +218,11 @@ class VendorSupportTicketsRepository
 
   Future<void> _markSeen(int ticketId, int repliesCount) {
     return _seenStore.markSeen(ticketId, repliesCount);
+  }
+
+  String? _responseMessage(Map<String, dynamic> body) {
+    final message = body['message'];
+    return message is String ? message : null;
   }
 
   void dispose() => _remote.dispose();

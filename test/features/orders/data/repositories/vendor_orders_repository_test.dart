@@ -94,26 +94,32 @@ void main() {
       expect(orders.map((o) => o.uuid), ['o1', 'o2']);
     });
 
-    test('throws without calling the backend when there is no stored token', () async {
-      final repository = VendorOrdersRepository(
-        localStorage: _StubSessionStore(token: null),
-        client: MockClient((request) async {
-          fail('should not reach the network without a token');
-        }),
-      );
+    test(
+      'throws without calling the backend when there is no stored token',
+      () async {
+        final repository = VendorOrdersRepository(
+          localStorage: _StubSessionStore(token: null),
+          client: MockClient((request) async {
+            fail('should not reach the network without a token');
+          }),
+        );
 
-      await expectLater(
-        repository.fetchPendingOrders(),
-        throwsA(isA<VendorOrdersException>()),
-      );
-    });
+        await expectLater(
+          repository.fetchPendingOrders(),
+          throwsA(isA<VendorOrdersException>()),
+        );
+      },
+    );
 
     test('throws and signals session expiry on a 401 response', () async {
       final initialTicks = SessionExpiryBus.ticks.value;
       final repository = VendorOrdersRepository(
         localStorage: _StubSessionStore(token: 'expired-token'),
         client: MockClient((request) async {
-          return http.Response(jsonEncode({'message': 'Unauthenticated.'}), 401);
+          return http.Response(
+            jsonEncode({'message': 'Unauthenticated.'}),
+            401,
+          );
         }),
       );
 
@@ -138,27 +144,24 @@ void main() {
       );
     });
 
-    test(
-      'stops after maxPages if pagination never converges, returning '
-      'whatever was fetched so far',
-      () async {
-        var requestCount = 0;
-        final repository = VendorOrdersRepository(
-          localStorage: _StubSessionStore(token: 'vendor-token'),
-          client: MockClient((request) async {
-            requestCount++;
-            final page = int.parse(request.url.queryParameters['page']!);
-            // A misbehaving backend that never advances current_page.
-            return _pageResponse(['o$page'], currentPage: 1, lastPage: 2);
-          }),
-        );
+    test('stops after maxPages if pagination never converges, returning '
+        'whatever was fetched so far', () async {
+      var requestCount = 0;
+      final repository = VendorOrdersRepository(
+        localStorage: _StubSessionStore(token: 'vendor-token'),
+        client: MockClient((request) async {
+          requestCount++;
+          final page = int.parse(request.url.queryParameters['page']!);
+          // A misbehaving backend that never advances current_page.
+          return _pageResponse(['o$page'], currentPage: 1, lastPage: 2);
+        }),
+      );
 
-        final orders = await repository.fetchPendingOrders();
+      final orders = await repository.fetchPendingOrders();
 
-        expect(requestCount, VendorOrdersRepository.maxPages);
-        expect(orders.length, VendorOrdersRepository.maxPages);
-      },
-    );
+      expect(requestCount, VendorOrdersRepository.maxPages);
+      expect(orders.length, VendorOrdersRepository.maxPages);
+    });
   });
 
   group('VendorOrdersRepository multi-status feeds', () {
@@ -166,7 +169,10 @@ void main() {
       final repository = VendorOrdersRepository(
         localStorage: _StubSessionStore(token: 'vendor-token'),
         client: MockClient((request) async {
-          expect(request.url.queryParameters['statuses'], 'accepted,preparing,ready');
+          expect(
+            request.url.queryParameters['statuses'],
+            'accepted,preparing,ready',
+          );
           expect(request.url.queryParameters.containsKey('status'), isFalse);
           return _pageResponse([], currentPage: 1, lastPage: 1);
         }),
@@ -175,38 +181,44 @@ void main() {
       await repository.fetchInProgressOrders();
     });
 
-    test('fetchOrdersLogPage requests rejected,cancelled,on_the_way,delivered', () async {
-      final repository = VendorOrdersRepository(
-        localStorage: _StubSessionStore(token: 'vendor-token'),
-        client: MockClient((request) async {
-          expect(
-            request.url.queryParameters['statuses'],
-            'rejected,cancelled,on_the_way,delivered',
-          );
-          return _pageResponse([], currentPage: 1, lastPage: 1);
-        }),
-      );
+    test(
+      'fetchOrdersLogPage requests rejected,cancelled,on_the_way,delivered',
+      () async {
+        final repository = VendorOrdersRepository(
+          localStorage: _StubSessionStore(token: 'vendor-token'),
+          client: MockClient((request) async {
+            expect(
+              request.url.queryParameters['statuses'],
+              'rejected,cancelled,on_the_way,delivered',
+            );
+            return _pageResponse([], currentPage: 1, lastPage: 1);
+          }),
+        );
 
-      await repository.fetchOrdersLogPage(page: 1);
-    });
+        await repository.fetchOrdersLogPage(page: 1);
+      },
+    );
   });
 
   group('VendorOrdersRepository.fetchOrdersLogPage', () {
-    test('requests the given page and reports hasMore from the pagination block', () async {
-      final repository = VendorOrdersRepository(
-        localStorage: _StubSessionStore(token: 'vendor-token'),
-        client: MockClient((request) async {
-          expect(request.url.queryParameters['page'], '2');
-          return _pageResponse(['order-2'], currentPage: 2, lastPage: 3);
-        }),
-      );
+    test(
+      'requests the given page and reports hasMore from the pagination block',
+      () async {
+        final repository = VendorOrdersRepository(
+          localStorage: _StubSessionStore(token: 'vendor-token'),
+          client: MockClient((request) async {
+            expect(request.url.queryParameters['page'], '2');
+            return _pageResponse(['order-2'], currentPage: 2, lastPage: 3);
+          }),
+        );
 
-      final result = await repository.fetchOrdersLogPage(page: 2);
+        final result = await repository.fetchOrdersLogPage(page: 2);
 
-      expect(result.orders, hasLength(1));
-      expect(result.orders.single.uuid, 'order-2');
-      expect(result.hasMore, isTrue);
-    });
+        expect(result.orders, hasLength(1));
+        expect(result.orders.single.uuid, 'order-2');
+        expect(result.hasMore, isTrue);
+      },
+    );
 
     test('hasMore is false once currentPage reaches lastPage', () async {
       final repository = VendorOrdersRepository(
@@ -221,20 +233,23 @@ void main() {
       expect(result.hasMore, isFalse);
     });
 
-    test('does not aggregate further pages itself — only the requested page is fetched', () async {
-      var requestCount = 0;
-      final repository = VendorOrdersRepository(
-        localStorage: _StubSessionStore(token: 'vendor-token'),
-        client: MockClient((request) async {
-          requestCount++;
-          return _pageResponse([], currentPage: 1, lastPage: 5);
-        }),
-      );
+    test(
+      'does not aggregate further pages itself — only the requested page is fetched',
+      () async {
+        var requestCount = 0;
+        final repository = VendorOrdersRepository(
+          localStorage: _StubSessionStore(token: 'vendor-token'),
+          client: MockClient((request) async {
+            requestCount++;
+            return _pageResponse([], currentPage: 1, lastPage: 5);
+          }),
+        );
 
-      await repository.fetchOrdersLogPage(page: 1);
+        await repository.fetchOrdersLogPage(page: 1);
 
-      expect(requestCount, 1);
-    });
+        expect(requestCount, 1);
+      },
+    );
   });
 
   group('VendorOrdersRepository status-update actions', () {
@@ -299,7 +314,10 @@ void main() {
       final repository = VendorOrdersRepository(
         localStorage: _StubSessionStore(token: 'expired-token'),
         client: MockClient((request) async {
-          return http.Response(jsonEncode({'message': 'Unauthenticated.'}), 401);
+          return http.Response(
+            jsonEncode({'message': 'Unauthenticated.'}),
+            401,
+          );
         }),
       );
 
@@ -315,7 +333,10 @@ void main() {
         localStorage: _StubSessionStore(token: 'vendor-token'),
         client: MockClient((request) async {
           return http.Response(
-            jsonEncode({'message': 'Cannot change order status from "delivered" to "accepted".'}),
+            jsonEncode({
+              'message':
+                  'Cannot change order status from "delivered" to "accepted".',
+            }),
             400,
           );
         }),
@@ -327,18 +348,131 @@ void main() {
       );
     });
 
-    test('throws without calling the backend when there is no stored token', () async {
-      final repository = VendorOrdersRepository(
-        localStorage: _StubSessionStore(token: null),
-        client: MockClient((request) async {
-          fail('should not reach the network without a token');
-        }),
-      );
+    test(
+      'throws without calling the backend when there is no stored token',
+      () async {
+        final repository = VendorOrdersRepository(
+          localStorage: _StubSessionStore(token: null),
+          client: MockClient((request) async {
+            fail('should not reach the network without a token');
+          }),
+        );
 
-      await expectLater(
-        repository.acceptOrder('order-1'),
-        throwsA(isA<VendorOrdersException>()),
-      );
-    });
+        await expectLater(
+          repository.acceptOrder('order-1'),
+          throwsA(isA<VendorOrdersException>()),
+        );
+      },
+    );
+  });
+
+  group('VendorOrdersRepository order details endpoints', () {
+    test(
+      'fetchOrder throws on backend failure instead of returning null',
+      () async {
+        final repository = VendorOrdersRepository(
+          localStorage: _StubSessionStore(token: 'vendor-token'),
+          client: MockClient(
+            (request) async =>
+                http.Response(jsonEncode({'message': 'Server error'}), 500),
+          ),
+        );
+
+        await expectLater(
+          repository.fetchOrder('order-1'),
+          throwsA(
+            isA<VendorOrdersException>().having(
+              (e) => e.kind,
+              'kind',
+              VendorOrdersFailureKind.server,
+            ),
+          ),
+        );
+      },
+    );
+
+    test(
+      'fetchOrder throws a server-classified exception when a 200 response has an invalid order shape',
+      () async {
+        final repository = VendorOrdersRepository(
+          localStorage: _StubSessionStore(token: 'vendor-token'),
+          client: MockClient(
+            (request) async => http.Response(
+              jsonEncode({
+                'success': true,
+                'data': {'order': []},
+              }),
+              200,
+            ),
+          ),
+        );
+
+        await expectLater(
+          repository.fetchOrder('order-1'),
+          throwsA(
+            isA<VendorOrdersException>()
+                .having((e) => e.message, 'message', 'Invalid order response.')
+                .having((e) => e.kind, 'kind', VendorOrdersFailureKind.server),
+          ),
+        );
+      },
+    );
+
+    test(
+      'fetchTimeline throws on backend failure instead of returning an empty list',
+      () async {
+        final repository = VendorOrdersRepository(
+          localStorage: _StubSessionStore(token: 'vendor-token'),
+          client: MockClient(
+            (request) async =>
+                http.Response(jsonEncode({'message': 'Server error'}), 500),
+          ),
+        );
+
+        await expectLater(
+          repository.fetchTimeline('order-1'),
+          throwsA(
+            isA<VendorOrdersException>().having(
+              (e) => e.kind,
+              'kind',
+              VendorOrdersFailureKind.server,
+            ),
+          ),
+        );
+      },
+    );
+
+    test(
+      'fetchTimeline throws a server-classified exception when a 200 response has an invalid timeline shape',
+      () async {
+        final repository = VendorOrdersRepository(
+          localStorage: _StubSessionStore(token: 'vendor-token'),
+          client: MockClient(
+            (request) async => http.Response(
+              jsonEncode({
+                'success': true,
+                'data': {
+                  'timeline': {'unexpected': true},
+                },
+              }),
+              200,
+            ),
+          ),
+        );
+
+        await expectLater(
+          repository.fetchTimeline('order-1'),
+          throwsA(
+            isA<VendorOrdersException>()
+                .having(
+                  (e) => e.message,
+                  'message',
+                  'Invalid order timeline response.',
+                )
+                .having((e) => e.kind, 'kind', VendorOrdersFailureKind.server),
+          ),
+        );
+      },
+    );
   });
 }

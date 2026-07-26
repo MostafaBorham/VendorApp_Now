@@ -111,7 +111,7 @@ void main() {
     });
 
     test(
-      'falls back to cached legal content when the remote request fails',
+      'falls back to cached legal content only for transport failures',
       () async {
         final cache = LegalContentCacheDataSource();
         await cache.write(
@@ -132,7 +132,7 @@ void main() {
           remote: ApplicationInformationRemoteDataSource(
             connectivity: const _AlwaysOnline(),
             client: MockClient((request) async {
-              return http.Response('{"message":"server error"}', 500);
+              throw http.ClientException('offline');
             }),
           ),
           cache: cache,
@@ -147,10 +147,7 @@ void main() {
       },
     );
 
-    test('falls back to cached content even when the backend rejects the '
-        'request (4xx) — a persistent 4xx (e.g. a mis-scoped request shipped '
-        'in a release) should not strand a vendor with a cached copy behind '
-        'an error screen forever', () async {
+    test('does not hide a backend 4xx behind cached legal content', () async {
       final cache = LegalContentCacheDataSource();
       await cache.write(
         const LegalDocumentContent(
@@ -169,10 +166,16 @@ void main() {
         cache: cache,
       );
 
-      final content = await repository.fetch();
-
-      expect(content.privacy.en, 'Cached privacy');
-      expect(content.terms.ar, 'شروط محلية');
+      await expectLater(
+        repository.fetch(),
+        throwsA(
+          isA<LegalContentException>().having(
+            (error) => error.statusCode,
+            'statusCode',
+            404,
+          ),
+        ),
+      );
     });
 
     test(
@@ -196,8 +199,7 @@ void main() {
     );
 
     test(
-      'falls back to cached content when the backend returns a malformed '
-      '200 response — a backend-side bug, not a legitimate rejection',
+      'does not hide a malformed 200 response behind cached legal content',
       () async {
         final cache = LegalContentCacheDataSource();
         await cache.write(
@@ -223,10 +225,16 @@ void main() {
           cache: cache,
         );
 
-        final content = await repository.fetch();
-
-        expect(content.privacy.en, 'Cached privacy');
-        expect(content.terms.ar, 'شروط محلية');
+        await expectLater(
+          repository.fetch(),
+          throwsA(
+            isA<LegalContentException>().having(
+              (error) => error.isServerFailure,
+              'isServerFailure',
+              true,
+            ),
+          ),
+        );
       },
     );
 

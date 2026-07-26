@@ -152,6 +152,61 @@ void main() {
         throwsA(isA<VendorSupportTicketsException>()),
       );
     });
+
+    test(
+      'throws when a 200 response contains an invalid tickets list shape instead of returning an empty page',
+      () async {
+        final repository = VendorSupportTicketsRepository(
+          remoteDataSource: VendorSupportTicketsRemoteDataSource(
+            client: MockClient(
+              (_) async => _jsonResponse({
+                'data': {
+                  'tickets': {'unexpected': true},
+                  'meta': {'current_page': 1, 'last_page': 1},
+                },
+              }),
+            ),
+          ),
+          localStorage: _FakeSessionStore(),
+        );
+
+        await expectLater(
+          repository.listPage(),
+          throwsA(
+            isA<VendorSupportTicketsException>().having(
+              (e) => e.message,
+              'message',
+              'Invalid support tickets response.',
+            ),
+          ),
+        );
+      },
+    );
+
+    test(
+      'surfaces a non-success response even when the backend message is not a string',
+      () async {
+        final repository = VendorSupportTicketsRepository(
+          remoteDataSource: VendorSupportTicketsRemoteDataSource(
+            client: MockClient(
+              (_) async => _jsonResponse({
+                'message': {'text': 'broken'},
+              }, statusCode: 500),
+            ),
+          ),
+          localStorage: _FakeSessionStore(),
+        );
+
+        await expectLater(
+          repository.listPage(),
+          throwsA(
+            isA<VendorSupportTicketsException>()
+                .having((e) => e.statusCode, 'statusCode', 500)
+                .having((e) => e.message, 'message', isNull),
+          ),
+        );
+      },
+    );
   });
 
   group('createTicket', () {

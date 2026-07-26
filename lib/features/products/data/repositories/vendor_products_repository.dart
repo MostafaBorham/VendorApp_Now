@@ -82,7 +82,7 @@ class VendorProductsRepository implements VendorProductsRepositoryContract {
         if (response.statusCode == 401) {
           await _sessionGuard.notifySessionExpired();
           if (products.isEmpty) {
-            throw const VendorProductsException();
+            throw const VendorProductsException(null, 401);
           }
           isPartial = true;
           break;
@@ -196,7 +196,7 @@ class VendorProductsRepository implements VendorProductsRepositoryContract {
 
     if (response.statusCode == 401) {
       await _sessionGuard.notifySessionExpired();
-      throw const VendorProductsException();
+      throw const VendorProductsException(null, 401);
     }
 
     if (!response.isSuccess) {

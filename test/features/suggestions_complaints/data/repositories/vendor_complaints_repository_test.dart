@@ -77,22 +77,31 @@ void main() {
       );
     });
 
-    test('throws without calling the backend when there is no stored token', () async {
-      var wasCalled = false;
-      final repository = VendorComplaintsRepository(
-        localStorage: _StubSessionStore(token: null),
-        client: MockClient((request) async {
-          wasCalled = true;
-          return http.Response('{}', 200);
-        }),
-      );
+    test(
+      'throws without calling the backend when there is no stored token',
+      () async {
+        var wasCalled = false;
+        final repository = VendorComplaintsRepository(
+          localStorage: _StubSessionStore(token: null),
+          client: MockClient((request) async {
+            wasCalled = true;
+            return http.Response('{}', 200);
+          }),
+        );
 
-      await expectLater(
-        repository.submit(name: 'a', phone: 'b', email: 'c', type: 'suggestion', message: 'd'),
-        throwsA(isA<VendorComplaintsException>()),
-      );
-      expect(wasCalled, isFalse);
-    });
+        await expectLater(
+          repository.submit(
+            name: 'a',
+            phone: 'b',
+            email: 'c',
+            type: 'suggestion',
+            message: 'd',
+          ),
+          throwsA(isA<VendorComplaintsException>()),
+        );
+        expect(wasCalled, isFalse);
+      },
+    );
 
     test('throws and signals session expiry on a 401 response', () async {
       final initialTicks = SessionExpiryBus.ticks.value;
@@ -103,97 +112,183 @@ void main() {
       );
 
       await expectLater(
-        repository.submit(name: 'a', phone: 'b', email: 'c', type: 'suggestion', message: 'd'),
+        repository.submit(
+          name: 'a',
+          phone: 'b',
+          email: 'c',
+          type: 'suggestion',
+          message: 'd',
+        ),
         throwsA(isA<VendorComplaintsException>()),
       );
       expect(SessionExpiryBus.ticks.value, initialTicks + 1);
     });
 
-    test('surfaces the backend\'s first validation error message on a 422', () async {
-      final repository = VendorComplaintsRepository(
-        localStorage: _StubSessionStore(token: 'vendor-token'),
-        client: MockClient((request) async {
-          return http.Response(
-            jsonEncode({
-              'success': false,
-              'message': 'Validation failed.',
-              'errors': {
-                'email': ['The email field must be a valid email address.'],
-              },
-            }),
-            422,
-          );
-        }),
-      );
+    test(
+      'surfaces the backend\'s first validation error message on a 422',
+      () async {
+        final repository = VendorComplaintsRepository(
+          localStorage: _StubSessionStore(token: 'vendor-token'),
+          client: MockClient((request) async {
+            return http.Response(
+              jsonEncode({
+                'success': false,
+                'message': 'Validation failed.',
+                'errors': {
+                  'email': ['The email field must be a valid email address.'],
+                },
+              }),
+              422,
+            );
+          }),
+        );
 
-      await expectLater(
-        repository.submit(name: 'a', phone: 'b', email: 'c', type: 'suggestion', message: 'd'),
-        throwsA(
-          isA<VendorComplaintsException>()
-              .having((e) => e.message, 'message', 'The email field must be a valid email address.')
-              .having((e) => e.isValidationFailure, 'isValidationFailure', true),
-        ),
-      );
-    });
+        await expectLater(
+          repository.submit(
+            name: 'a',
+            phone: 'b',
+            email: 'c',
+            type: 'suggestion',
+            message: 'd',
+          ),
+          throwsA(
+            isA<VendorComplaintsException>()
+                .having(
+                  (e) => e.message,
+                  'message',
+                  'The email field must be a valid email address.',
+                )
+                .having(
+                  (e) => e.isValidationFailure,
+                  'isValidationFailure',
+                  true,
+                ),
+          ),
+        );
+      },
+    );
 
     test('a transport failure classifies as a network failure', () async {
       final repository = VendorComplaintsRepository(
         localStorage: _StubSessionStore(token: 'vendor-token'),
-        client: MockClient((request) async => throw http.ClientException('offline')),
+        client: MockClient(
+          (request) async => throw http.ClientException('offline'),
+        ),
       );
 
       await expectLater(
-        repository.submit(name: 'a', phone: 'b', email: 'c', type: 'suggestion', message: 'd'),
-        throwsA(isA<VendorComplaintsException>().having((e) => e.isNetworkFailure, 'isNetworkFailure', true)),
+        repository.submit(
+          name: 'a',
+          phone: 'b',
+          email: 'c',
+          type: 'suggestion',
+          message: 'd',
+        ),
+        throwsA(
+          isA<VendorComplaintsException>().having(
+            (e) => e.isNetworkFailure,
+            'isNetworkFailure',
+            true,
+          ),
+        ),
       );
     });
   });
 
   group('VendorComplaintsRepository.fetchMySubmissionsPage', () {
-    test('requests the given page and reports hasMore from the pagination block', () async {
-      final repository = VendorComplaintsRepository(
-        localStorage: _StubSessionStore(token: 'vendor-token'),
-        client: MockClient((request) async {
-          expect(request.method, 'GET');
-          expect(request.url.queryParameters['page'], '2');
-          return _pageResponse(['CMP-00002'], hasMore: true);
-        }),
-      );
+    test(
+      'requests the given page and reports hasMore from the pagination block',
+      () async {
+        final repository = VendorComplaintsRepository(
+          localStorage: _StubSessionStore(token: 'vendor-token'),
+          client: MockClient((request) async {
+            expect(request.method, 'GET');
+            expect(request.url.queryParameters['page'], '2');
+            return _pageResponse(['CMP-00002'], hasMore: true);
+          }),
+        );
 
-      final result = await repository.fetchMySubmissionsPage(page: 2);
+        final result = await repository.fetchMySubmissionsPage(page: 2);
 
-      expect(result.submissions, hasLength(1));
-      expect(result.submissions.single.reference, 'CMP-00002');
-      expect(result.hasMore, isTrue);
-    });
+        expect(result.submissions, hasLength(1));
+        expect(result.submissions.single.reference, 'CMP-00002');
+        expect(result.hasMore, isTrue);
+      },
+    );
 
-    test('hasMore is false once the backend reports no further pages', () async {
-      final repository = VendorComplaintsRepository(
-        localStorage: _StubSessionStore(token: 'vendor-token'),
-        client: MockClient((request) async => _pageResponse([], hasMore: false)),
-      );
+    test(
+      'hasMore is false once the backend reports no further pages',
+      () async {
+        final repository = VendorComplaintsRepository(
+          localStorage: _StubSessionStore(token: 'vendor-token'),
+          client: MockClient(
+            (request) async => _pageResponse([], hasMore: false),
+          ),
+        );
 
-      final result = await repository.fetchMySubmissionsPage(page: 1);
+        final result = await repository.fetchMySubmissionsPage(page: 1);
 
-      expect(result.submissions, isEmpty);
-      expect(result.hasMore, isFalse);
-    });
+        expect(result.submissions, isEmpty);
+        expect(result.hasMore, isFalse);
+      },
+    );
 
-    test('throws without calling the backend when there is no stored token', () async {
-      var wasCalled = false;
-      final repository = VendorComplaintsRepository(
-        localStorage: _StubSessionStore(token: null),
-        client: MockClient((request) async {
-          wasCalled = true;
-          return http.Response('{}', 200);
-        }),
-      );
+    test(
+      'throws without calling the backend when there is no stored token',
+      () async {
+        var wasCalled = false;
+        final repository = VendorComplaintsRepository(
+          localStorage: _StubSessionStore(token: null),
+          client: MockClient((request) async {
+            wasCalled = true;
+            return http.Response('{}', 200);
+          }),
+        );
 
-      await expectLater(
-        repository.fetchMySubmissionsPage(page: 1),
-        throwsA(isA<VendorComplaintsException>()),
-      );
-      expect(wasCalled, isFalse);
-    });
+        await expectLater(
+          repository.fetchMySubmissionsPage(page: 1),
+          throwsA(isA<VendorComplaintsException>()),
+        );
+        expect(wasCalled, isFalse);
+      },
+    );
+
+    test(
+      'throws a server-classified exception when a 200 response has an invalid complaints list shape',
+      () async {
+        final repository = VendorComplaintsRepository(
+          localStorage: _StubSessionStore(token: 'vendor-token'),
+          client: MockClient(
+            (request) async => http.Response(
+              jsonEncode({
+                'success': true,
+                'data': {
+                  'complaints': {'unexpected': true},
+                  'pagination': {'has_more': false},
+                },
+              }),
+              200,
+            ),
+          ),
+        );
+
+        await expectLater(
+          repository.fetchMySubmissionsPage(page: 1),
+          throwsA(
+            isA<VendorComplaintsException>()
+                .having(
+                  (e) => e.message,
+                  'message',
+                  'Invalid complaints response.',
+                )
+                .having(
+                  (e) => e.kind,
+                  'kind',
+                  VendorComplaintsFailureKind.server,
+                ),
+          ),
+        );
+      },
+    );
   });
 }

@@ -3,6 +3,7 @@
 import 'dart:async';
 
 import 'package:http/http.dart' as http;
+import 'package:nowdelivery_vendor_app/core/network/vendor_api_transport.dart';
 import 'package:nowdelivery_vendor_app/core/network/session_expiry_bus.dart';
 import 'package:nowdelivery_vendor_app/core/services/crash_reporter.dart';
 import 'package:nowdelivery_vendor_app/core/services/local_storage.dart';
@@ -53,7 +54,7 @@ class VendorAuthRepository implements VendorAuthRepositoryContract {
 
     final bodyData = response.body['data'];
     final bodyToken = bodyData is Map<String, dynamic>
-        ? bodyData['token'] as String?
+        ? VendorApiTransport.safeStringField(bodyData, 'token')
         : null;
     final token =
         response.cookies[VendorAuthRemoteDataSource.dashboardTokenCookie] ??
@@ -206,6 +207,10 @@ class VendorAuthRepository implements VendorAuthRepositoryContract {
         response.body,
       );
     }
+
+    if (!_hasRecognizedSuccessPayload(response.body)) {
+      throw VendorAuthException.server();
+    }
   }
 
   @override
@@ -329,7 +334,7 @@ class VendorAuthRepository implements VendorAuthRepositoryContract {
     }
 
     if (!response.isSuccess) {
-      throw VendorAuthException.server(response.body['message'] as String?);
+      _throwUpdateStoreStatusFailure(response);
     }
   }
 
@@ -373,6 +378,41 @@ class VendorAuthRepository implements VendorAuthRepositoryContract {
     }
     await clearSession();
     SessionExpiryBus.notifyExpired();
+  }
+
+  Never _throwUpdateStoreStatusFailure(VendorApiResponse response) {
+    final message = VendorApiTransport.safeStringField(
+      response.body,
+      'message',
+    );
+    switch (response.statusCode) {
+      case 422:
+        throw VendorAuthException.validation(message);
+      case 423:
+        throw VendorAuthException.suspended(message);
+      case 429:
+        throw VendorAuthException.rateLimited(message);
+      default:
+        throw VendorAuthException.server(message);
+    }
+  }
+
+  bool _hasRecognizedSuccessPayload(Map<String, dynamic> body) {
+    if (body.isEmpty) {
+      return false;
+    }
+
+    final message = VendorApiTransport.safeStringField(body, 'message');
+    if (message != null && message.trim().isNotEmpty) {
+      return true;
+    }
+
+    if (body['success'] is bool) {
+      return true;
+    }
+
+    final data = body['data'];
+    return data is Map<String, dynamic> && data.isNotEmpty;
   }
 
   void dispose() {

@@ -115,6 +115,9 @@ AppFailure mapToAppFailure(Object error) {
   }
 
   if (error is VendorProductsException) {
+    if (error.isNetworkFailure) {
+      return NetworkFailure(message: error.message);
+    }
     if (error.statusCode == 409) {
       return ConflictFailure(message: error.message, statusCode: 409);
     }
@@ -156,6 +159,9 @@ AppFailure mapToAppFailure(Object error) {
   }
 
   if (error is VendorSupportTicketsException) {
+    if (error.isNetworkFailure) {
+      return NetworkFailure(message: error.message);
+    }
     if (error.statusCode == 401) {
       return UnauthorizedFailure(message: error.message, statusCode: 401);
     }

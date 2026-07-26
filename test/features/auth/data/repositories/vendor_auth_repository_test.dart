@@ -125,6 +125,47 @@ void main() {
     });
 
     test(
+      'login throws a server error when the body token is not a string',
+      () async {
+        final store = InMemoryVendorSessionStore();
+        final repository = VendorAuthRepository(
+          localStorage: store,
+          client: MockClient((request) async {
+            expect(request.url.path, '/api/v1/auth/vendor/login');
+
+            return http.Response(
+              jsonEncode({
+                'data': {
+                  'vendor': {
+                    'id': 12,
+                    'email': 'owner@vendor.test',
+                    'must_change_password': false,
+                  },
+                  'token': {'value': 'body-token'},
+                },
+              }),
+              200,
+            );
+          }),
+        );
+
+        await expectLater(
+          repository.login(
+            email: 'owner@vendor.test',
+            password: 'VendorPass123',
+          ),
+          throwsA(
+            isA<VendorAuthException>().having(
+              (error) => error.code,
+              'code',
+              VendorAuthException.serverCode,
+            ),
+          ),
+        );
+      },
+    );
+
+    test(
       'restoreSession clears the local session when the backend returns 401',
       () async {
         final store = InMemoryVendorSessionStore()
@@ -181,6 +222,108 @@ void main() {
 
         expect(store.token, isNull);
         expect(store.actorType, isNull);
+      },
+    );
+
+    test(
+      'restoreSession maps a backend 404 to a server error, not a network error',
+      () async {
+        final store = InMemoryVendorSessionStore()
+          ..token = 'dashboard-token'
+          ..actorType = 'vendor';
+        final repository = VendorAuthRepository(
+          localStorage: store,
+          client: MockClient((request) async {
+            expect(request.url.path, '/api/v1/vendor/profile');
+            return http.Response(
+              jsonEncode({'message': 'Route not found.'}),
+              404,
+            );
+          }),
+        );
+
+        await expectLater(
+          repository.restoreSession(),
+          throwsA(
+            isA<VendorAuthException>().having(
+              (error) => error.code,
+              'code',
+              VendorAuthException.serverCode,
+            ),
+          ),
+        );
+      },
+    );
+
+    test(
+      'restoreSession retries transient profile GET transport failures before succeeding',
+      () async {
+        var attempts = 0;
+        final store = InMemoryVendorSessionStore()
+          ..token = 'dashboard-token'
+          ..actorType = 'vendor';
+        final repository = VendorAuthRepository(
+          localStorage: store,
+          client: MockClient((request) async {
+            expect(request.url.path, '/api/v1/vendor/profile');
+            attempts++;
+            if (attempts < 3) {
+              throw http.ClientException('temporary offline');
+            }
+            return http.Response(
+              jsonEncode({
+                'data': {
+                  'vendor': {
+                    'id': 12,
+                    'email': 'owner@vendor.test',
+                    'must_change_password': false,
+                  },
+                },
+              }),
+              200,
+            );
+          }),
+        );
+
+        final session = await repository.restoreSession();
+
+        expect(attempts, 3);
+        expect(session, isNotNull);
+        expect(session!.vendorId, 12);
+      },
+    );
+
+    test(
+      'restoreSession rejects a 200 profile payload that does not contain data.vendor',
+      () async {
+        final store = InMemoryVendorSessionStore()
+          ..token = 'dashboard-token'
+          ..actorType = 'vendor';
+        final repository = VendorAuthRepository(
+          localStorage: store,
+          client: MockClient((request) async {
+            expect(request.url.path, '/api/v1/vendor/profile');
+            return http.Response(
+              jsonEncode({
+                'data': {
+                  'profile': {'id': 12},
+                },
+              }),
+              200,
+            );
+          }),
+        );
+
+        await expectLater(
+          repository.restoreSession(),
+          throwsA(
+            isA<VendorAuthException>().having(
+              (error) => error.code,
+              'code',
+              VendorAuthException.serverCode,
+            ),
+          ),
+        );
       },
     );
 
@@ -472,6 +615,33 @@ void main() {
     );
 
     test(
+      'requestPasswordResetOtp rejects an empty 200 body as a malformed success response',
+      () async {
+        final repository = VendorAuthRepository(
+          localStorage: InMemoryVendorSessionStore(),
+          client: MockClient((request) async {
+            expect(
+              request.url.path,
+              '/api/v1/auth/vendor/password/reset/request-otp',
+            );
+            return http.Response('', 200);
+          }),
+        );
+
+        await expectLater(
+          repository.requestPasswordResetOtp(email: 'owner@vendor.test'),
+          throwsA(
+            isA<VendorAuthException>().having(
+              (error) => error.code,
+              'code',
+              VendorAuthException.serverCode,
+            ),
+          ),
+        );
+      },
+    );
+
+    test(
       'updateStoreStatus PUTs is_open to the store-status endpoint',
       () async {
         late String requestPath;
@@ -522,9 +692,7 @@ void main() {
     );
 
     test(
-      'updateStoreStatus maps a non-401 failure to a generic server error, '
-      'never to an auth-specific code like must-change-password/suspended/'
-      'vendor-only that the login-oriented mapper would otherwise produce',
+      'updateStoreStatus keeps unrelated statuses like 409 as a generic server error',
       () async {
         final store = InMemoryVendorSessionStore()
           ..token = 'dashboard-token'
@@ -556,6 +724,126 @@ void main() {
                   'message',
                   'Store cannot be opened right now.',
                 ),
+          ),
+        );
+      },
+    );
+
+    test(
+      'updateStoreStatus maps a 422 response to a validation error',
+      () async {
+        final store = InMemoryVendorSessionStore()
+          ..token = 'dashboard-token'
+          ..actorType = 'vendor';
+        final repository = VendorAuthRepository(
+          localStorage: store,
+          client: MockClient((request) async {
+            return http.Response(
+              jsonEncode({'message': 'Store status is invalid.'}),
+              422,
+            );
+          }),
+        );
+
+        await expectLater(
+          repository.updateStoreStatus(true),
+          throwsA(
+            isA<VendorAuthException>().having(
+              (error) => error.code,
+              'code',
+              VendorAuthException.validationCode,
+            ),
+          ),
+        );
+      },
+    );
+
+    test(
+      'updateStoreStatus maps a 423 response to a suspended error',
+      () async {
+        final store = InMemoryVendorSessionStore()
+          ..token = 'dashboard-token'
+          ..actorType = 'vendor';
+        final repository = VendorAuthRepository(
+          localStorage: store,
+          client: MockClient((request) async {
+            return http.Response(
+              jsonEncode({'message': 'Vendor account is suspended.'}),
+              423,
+            );
+          }),
+        );
+
+        await expectLater(
+          repository.updateStoreStatus(true),
+          throwsA(
+            isA<VendorAuthException>().having(
+              (error) => error.code,
+              'code',
+              VendorAuthException.suspendedCode,
+            ),
+          ),
+        );
+      },
+    );
+
+    test(
+      'updateStoreStatus maps a 429 response to a rate-limited error',
+      () async {
+        final store = InMemoryVendorSessionStore()
+          ..token = 'dashboard-token'
+          ..actorType = 'vendor';
+        final repository = VendorAuthRepository(
+          localStorage: store,
+          client: MockClient((request) async {
+            return http.Response(
+              jsonEncode({'message': 'Too many attempts.'}),
+              429,
+            );
+          }),
+        );
+
+        await expectLater(
+          repository.updateStoreStatus(true),
+          throwsA(
+            isA<VendorAuthException>().having(
+              (error) => error.code,
+              'code',
+              VendorAuthException.rateLimitedCode,
+            ),
+          ),
+        );
+      },
+    );
+
+    test(
+      'updateStoreStatus ignores a non-string backend message instead of throwing a TypeError',
+      () async {
+        final store = InMemoryVendorSessionStore()
+          ..token = 'dashboard-token'
+          ..actorType = 'vendor';
+        final repository = VendorAuthRepository(
+          localStorage: store,
+          client: MockClient((request) async {
+            return http.Response(
+              jsonEncode({
+                'message': {'text': 'Store cannot be opened right now.'},
+              }),
+              500,
+            );
+          }),
+        );
+
+        await expectLater(
+          repository.updateStoreStatus(true),
+          throwsA(
+            isA<VendorAuthException>()
+                .having(
+                  (error) => error.code,
+                  'code',
+                  VendorAuthException.serverCode,
+                )
+                .having((error) => error.message, 'message', isNull),
           ),
         );
       },
@@ -777,6 +1065,56 @@ void main() {
       expect(contentType, contains('multipart/form-data'));
       expect(session.logoUrl, 'https://cdn.test/logo.png');
     });
+
+    test(
+      'uploadLogo allows slow multipart responses that exceed the default request timeout',
+      () async {
+        final store = InMemoryVendorSessionStore()
+          ..token = 'dashboard-token'
+          ..actorType = 'vendor';
+        final repository = VendorAuthRepository(
+          localStorage: store,
+          client: MockClient.streaming((request, bodyStream) async {
+            expect(request.url.path, '/api/v1/vendor/profile/logo');
+            await bodyStream.drain<void>();
+            await Future<void>.delayed(const Duration(seconds: 16));
+
+            return http.StreamedResponse(
+              Stream.value(
+                utf8.encode(
+                  jsonEncode({
+                    'data': {
+                      'vendor': {
+                        'id': 12,
+                        'email': 'owner@vendor.test',
+                        'must_change_password': false,
+                        'profile_img_url': {
+                          'download_url': 'https://cdn.test/slow-logo.png',
+                        },
+                      },
+                    },
+                  }),
+                ),
+              ),
+              200,
+            );
+          }),
+        );
+
+        final tempFile = await File(
+          '${Directory.systemTemp.path}/vendor_logo_slow_test.png',
+        ).writeAsBytes([0, 1, 2, 3]);
+        addTearDown(() => tempFile.delete());
+
+        final session = await repository.uploadLogo(
+          imagePath: tempFile.path,
+          lang: 'en',
+        );
+
+        expect(session.logoUrl, 'https://cdn.test/slow-logo.png');
+      },
+      timeout: const Timeout(Duration(seconds: 25)),
+    );
 
     test('login forwards the remember flag to the backend', () async {
       late String requestBody;

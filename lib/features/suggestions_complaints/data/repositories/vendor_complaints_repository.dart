@@ -1,5 +1,3 @@
-// ignore_for_file: prefer_initializing_formals
-
 import 'package:http/http.dart' as http;
 import 'package:nowdelivery_vendor_app/core/services/local_storage.dart';
 import 'package:nowdelivery_vendor_app/core/session/session_expiry_handler.dart';
@@ -8,7 +6,6 @@ import 'package:nowdelivery_vendor_app/core/session/vendor_session_guard.dart';
 import '../../../auth/domain/contracts/vendor_session_store.dart';
 import '../../domain/contracts/vendor_complaints_repository.dart';
 import '../../domain/exceptions/vendor_complaints_exception.dart';
-import '../../domain/models/vendor_complaint.dart';
 import '../../domain/models/vendor_complaints_page.dart';
 import '../datasources/vendor_complaints_remote_data_source.dart';
 import '../mappers/vendor_complaint_payload_mapper.dart';
@@ -18,11 +15,10 @@ class VendorComplaintsRepository implements VendorComplaintsRepositoryContract {
     VendorComplaintsRemoteDataSource? remoteDataSource,
     http.Client? client,
     VendorSessionStore? localStorage,
-    SessionExpiryHandler? onSessionExpired,
+    this._onSessionExpired,
   }) : _remote =
            remoteDataSource ?? VendorComplaintsRemoteDataSource(client: client),
-       _localStorage = localStorage ?? LocalStorageService(),
-       _onSessionExpired = onSessionExpired;
+       _localStorage = localStorage ?? LocalStorageService();
 
   static const int defaultPerPage = 20;
 
@@ -62,19 +58,41 @@ class VendorComplaintsRepository implements VendorComplaintsRepositoryContract {
     }
 
     final data = response.body['data'];
-    final rawSubmissions = data is Map<String, dynamic>
-        ? data['complaints']
-        : null;
-    final submissions = rawSubmissions is List
-        ? rawSubmissions
-              .whereType<Map<String, dynamic>>()
-              .map(VendorComplaintPayloadMapper.fromMap)
-              .toList()
-        : <VendorComplaint>[];
+    if (data is! Map<String, dynamic>) {
+      throw const VendorComplaintsException(
+        'Invalid complaints response.',
+        500,
+      );
+    }
 
-    final pagination = data is Map<String, dynamic> ? data['pagination'] : null;
-    final hasMore =
-        pagination is Map<String, dynamic> && pagination['has_more'] == true;
+    final rawSubmissions = data['complaints'];
+    if (rawSubmissions is! List) {
+      throw const VendorComplaintsException(
+        'Invalid complaints response.',
+        500,
+      );
+    }
+    final submissions = rawSubmissions
+        .map<Map<String, dynamic>>((submission) {
+          if (submission is! Map<String, dynamic>) {
+            throw const VendorComplaintsException(
+              'Invalid complaints response.',
+              500,
+            );
+          }
+          return submission;
+        })
+        .map(VendorComplaintPayloadMapper.fromMap)
+        .toList();
+
+    final pagination = data['pagination'];
+    if (pagination is! Map<String, dynamic>) {
+      throw const VendorComplaintsException(
+        'Invalid complaints response.',
+        500,
+      );
+    }
+    final hasMore = pagination['has_more'] == true;
 
     return VendorComplaintsPage(submissions: submissions, hasMore: hasMore);
   }

@@ -12,9 +12,6 @@ class _FakeConnectivity implements NetworkConnectivity {
   Future<bool> get isOnline async => online;
 }
 
-/// [VendorApiTransport] is abstract only to force each `Vendor*RemoteDataSource`
-/// to own its endpoints — `send` itself is fully concrete, so this bare
-/// subclass is enough to exercise it directly.
 class _TestTransport extends VendorApiTransport {
   _TestTransport({super.connectivity});
 }
@@ -80,6 +77,21 @@ void main() {
 
         expect(attempts, 3);
         expect(response.body, 'ok');
+      },
+    );
+
+    test(
+      'rethrows unexpected request-construction errors instead of mapping them as transport failures',
+      () async {
+        final transport = _TestTransport();
+
+        await expectLater(
+          transport.send(
+            () async => throw StateError('broken request setup'),
+            onTransportFailure: (message) => throw _RetryFailure(),
+          ),
+          throwsA(isA<StateError>()),
+        );
       },
     );
   });
