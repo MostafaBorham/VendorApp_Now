@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
+import 'package:nowdelivery_vendor_app/core/extentions.dart';
 import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/common_text.dart';
 
@@ -73,33 +74,43 @@ class _TypePillSwitch extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: () => onChanged(!isComplaint),
-      child: AnimatedContainer(
-        duration: _duration,
-        curve: Curves.easeInOut,
-        width: 44,
-        height: 24,
-        padding: const EdgeInsets.all(3),
-        decoration: BoxDecoration(
-          color: isComplaint
-              ? AppColors.errorLight
-              : AppColors.surfaceGreenLight,
-          borderRadius: BorderRadius.circular(24),
-        ),
-        child: AnimatedAlign(
-          duration: _duration,
-          curve: Curves.easeInOut,
-          alignment: isComplaint ? Alignment.centerRight : Alignment.centerLeft,
-          child: Container(
-            width: 18,
-            height: 18,
+    final tooltip = context.translate.suggestionTypeToggleTooltip;
+
+    return Tooltip(
+      message: tooltip,
+      child: Material(
+        color: Colors.transparent,
+        child: InkResponse(
+          onTap: () => onChanged(!isComplaint),
+          radius: 24,
+          child: AnimatedContainer(
+            duration: _duration,
+            curve: Curves.easeInOut,
+            width: 44,
+            height: 24,
+            padding: const EdgeInsets.all(3),
             decoration: BoxDecoration(
               color: isComplaint
-                  ? AppColors.notAvailColor
-                  : AppColors.primary500Main,
-              shape: BoxShape.circle,
+                  ? AppColors.errorLight
+                  : AppColors.surfaceGreenLight,
+              borderRadius: BorderRadius.circular(24),
+            ),
+            child: AnimatedAlign(
+              duration: _duration,
+              curve: Curves.easeInOut,
+              alignment: isComplaint
+                  ? Alignment.centerRight
+                  : Alignment.centerLeft,
+              child: Container(
+                width: 18,
+                height: 18,
+                decoration: BoxDecoration(
+                  color: isComplaint
+                      ? AppColors.notAvailColor
+                      : AppColors.primary500Main,
+                  shape: BoxShape.circle,
+                ),
+              ),
             ),
           ),
         ),

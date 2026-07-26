@@ -19,9 +19,14 @@ Widget _buildTestable({
 }
 
 void main() {
-  testWidgets('shows both labels regardless of which is currently selected', (tester) async {
+  testWidgets('shows both labels regardless of which is currently selected', (
+    tester,
+  ) async {
     await tester.pumpWidget(
-      _buildTestable(type: ComplaintSubmissionType.suggestion, onChanged: (_) {}),
+      _buildTestable(
+        type: ComplaintSubmissionType.suggestion,
+        onChanged: (_) {},
+      ),
     );
 
     expect(find.text('Suggestion'), findsOneWidget);
@@ -35,7 +40,10 @@ void main() {
       final semantics = tester.ensureSemantics();
 
       await tester.pumpWidget(
-        _buildTestable(type: ComplaintSubmissionType.complaint, onChanged: (_) {}),
+        _buildTestable(
+          type: ComplaintSubmissionType.complaint,
+          onChanged: (_) {},
+        ),
       );
 
       expect(
@@ -53,11 +61,16 @@ void main() {
     },
   );
 
-  testWidgets('reflects "Suggestion" in its semantics when not a complaint', (tester) async {
+  testWidgets('reflects "Suggestion" in its semantics when not a complaint', (
+    tester,
+  ) async {
     final semantics = tester.ensureSemantics();
 
     await tester.pumpWidget(
-      _buildTestable(type: ComplaintSubmissionType.suggestion, onChanged: (_) {}),
+      _buildTestable(
+        type: ComplaintSubmissionType.suggestion,
+        onChanged: (_) {},
+      ),
     );
 
     expect(
@@ -74,40 +87,45 @@ void main() {
     semantics.dispose();
   });
 
-  testWidgets('tapping the visible pill switch while on suggestion selects complaint', (
-    tester,
-  ) async {
-    ComplaintSubmissionType? selected;
+  testWidgets(
+    'tapping the visible pill switch while on suggestion selects complaint',
+    (tester) async {
+      ComplaintSubmissionType? selected;
 
-    await tester.pumpWidget(
-      _buildTestable(
-        type: ComplaintSubmissionType.suggestion,
-        onChanged: (value) => selected = value,
-      ),
-    );
+      await tester.pumpWidget(
+        _buildTestable(
+          type: ComplaintSubmissionType.suggestion,
+          onChanged: (value) => selected = value,
+        ),
+      );
 
-    // The pill switch is the only GestureDetector in this widget.
-    await tester.tap(find.byType(GestureDetector));
-    await tester.pump();
+      expect(find.byTooltip('Switch submission type'), findsOneWidget);
 
-    expect(selected, ComplaintSubmissionType.complaint);
-  });
+      await tester.tap(find.byType(InkResponse));
+      await tester.pump();
 
-  testWidgets('tapping the visible pill switch while on complaint selects suggestion', (
-    tester,
-  ) async {
-    ComplaintSubmissionType? selected;
+      expect(selected, ComplaintSubmissionType.complaint);
+    },
+  );
 
-    await tester.pumpWidget(
-      _buildTestable(
-        type: ComplaintSubmissionType.complaint,
-        onChanged: (value) => selected = value,
-      ),
-    );
+  testWidgets(
+    'tapping the visible pill switch while on complaint selects suggestion',
+    (tester) async {
+      ComplaintSubmissionType? selected;
 
-    await tester.tap(find.byType(GestureDetector));
-    await tester.pump();
+      await tester.pumpWidget(
+        _buildTestable(
+          type: ComplaintSubmissionType.complaint,
+          onChanged: (value) => selected = value,
+        ),
+      );
 
-    expect(selected, ComplaintSubmissionType.suggestion);
-  });
+      expect(find.byTooltip('Switch submission type'), findsOneWidget);
+
+      await tester.tap(find.byType(InkResponse));
+      await tester.pump();
+
+      expect(selected, ComplaintSubmissionType.suggestion);
+    },
+  );
 }

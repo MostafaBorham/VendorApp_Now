@@ -26,39 +26,34 @@ class ForgotPasswordScreen extends ConsumerStatefulWidget {
 
 class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
   final TextEditingController _emailController = TextEditingController();
+  final ValueNotifier<bool> _isSubmittingNotifier = ValueNotifier(false);
+  final ValueNotifier<String?> _errorMessageNotifier = ValueNotifier(null);
 
   bool get _isFormValid => _emailController.text.trim().isNotEmpty;
   final _emailFormKey = GlobalKey<FormState>();
-  bool _isSubmitting = false;
-  String? _errorMessage;
 
   @override
   void initState() {
     super.initState();
-    _emailController.addListener(_onFormChanged);
+    _emailController.addListener(_clearErrorMessage);
   }
 
-  void _onFormChanged() {
-    if (!mounted) {
-      return;
+  void _clearErrorMessage() {
+    if (_errorMessageNotifier.value != null) {
+      _errorMessageNotifier.value = null;
     }
-
-    setState(() {
-      _errorMessage = null;
-    });
   }
 
   Future<void> _onRequestOtpPressed() async {
     FocusScope.of(context).unfocus();
 
-    if (!(_emailFormKey.currentState?.validate() ?? false) || _isSubmitting) {
+    if (!(_emailFormKey.currentState?.validate() ?? false) ||
+        _isSubmittingNotifier.value) {
       return;
     }
 
-    setState(() {
-      _isSubmitting = true;
-      _errorMessage = null;
-    });
+    _isSubmittingNotifier.value = true;
+    _errorMessageNotifier.value = null;
 
     try {
       final result = await ref
@@ -69,11 +64,9 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
         if (!mounted) {
           return;
         }
-        setState(() {
-          _errorMessage = _mapErrorMessage(
-            result.failureOrNull ?? const UnknownFailure(),
-          );
-        });
+        _errorMessageNotifier.value = _mapErrorMessage(
+          result.failureOrNull ?? const UnknownFailure(),
+        );
         return;
       }
 
@@ -93,14 +86,10 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
         return;
       }
 
-      setState(() {
-        _errorMessage = _mapErrorMessage(mapToAppFailure(error));
-      });
+      _errorMessageNotifier.value = _mapErrorMessage(mapToAppFailure(error));
     } finally {
       if (mounted) {
-        setState(() {
-          _isSubmitting = false;
-        });
+        _isSubmittingNotifier.value = false;
       }
     }
   }
@@ -108,57 +97,95 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
   @override
   Widget build(BuildContext context) {
     return AppAuthScaffold(
-      body: Padding(
-        padding: EdgeInsetsGeometry.only(top: 48, right: 20, left: 20),
-        child: Column(
-          spacing: 20,
-          children: [
-            Column(
-              children: [
-                Text(
-                  context.translate.forgotPasswordTitle,
-                  textAlign: TextAlign.center,
-                  style: AppTextStyles.style28Bold,
-                ),
-                const SizedBox(height: 15),
-                Text(
-                  context.translate.forgotPasswordSubtitle,
-                  textAlign: TextAlign.center,
-                  maxLines: 2,
-                  style: AppTextStyles.style18Medium.copyWith(
-                    color: AppColors.buttonDisabled,
-                  ),
-                ),
-              ],
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          return SingleChildScrollView(
+            padding: EdgeInsets.only(
+              bottom: MediaQuery.viewInsetsOf(context).bottom,
             ),
-            Form(
-              key: _emailFormKey,
-              child: ForgotPasswordEmailSection(
-                controller: _emailController,
-                onValidate: (value) {
-                  if (value == null || value.isEmpty) {
-                    return context.translate.commonEmailRequired;
-                  } else if (!isValidEmail(value)) {
-                    return context.translate.commonInvalidEmail;
-                  }
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: constraints.maxHeight),
+              child: AnimatedBuilder(
+                animation: Listenable.merge([
+                  _emailController,
+                  _isSubmittingNotifier,
+                  _errorMessageNotifier,
+                ]),
+                builder: (context, _) {
+                  final isSubmitting = _isSubmittingNotifier.value;
+                  final errorMessage = _errorMessageNotifier.value;
 
-                  return null;
+                  return Padding(
+                    padding: const EdgeInsets.only(
+                      top: 48,
+                      right: 20,
+                      left: 20,
+                    ),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Column(
+                          children: [
+                            Text(
+                              context.translate.forgotPasswordTitle,
+                              textAlign: TextAlign.center,
+                              style: AppTextStyles.style28Bold,
+                            ),
+                            const SizedBox(height: 15),
+                            Text(
+                              context.translate.forgotPasswordSubtitle,
+                              textAlign: TextAlign.center,
+                              maxLines: 2,
+                              style: AppTextStyles.style18Medium.copyWith(
+                                color: AppColors.buttonDisabled,
+                              ),
+                            ),
+                            const SizedBox(height: 20),
+                            Form(
+                              key: _emailFormKey,
+                              child: ForgotPasswordEmailSection(
+                                controller: _emailController,
+                                onValidate: (value) {
+                                  if (value == null || value.isEmpty) {
+                                    return context
+                                        .translate
+                                        .commonEmailRequired;
+                                  } else if (!isValidEmail(value)) {
+                                    return context.translate.commonInvalidEmail;
+                                  }
+
+                                  return null;
+                                },
+                              ),
+                            ),
+                            AuthErrorBanner(message: errorMessage),
+                          ],
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.only(top: 20),
+                          child: Column(
+                            children: [
+                              PrimaryActionButton(
+                                label:
+                                    context.translate.forgotPasswordRequestOtp,
+                                isEnabled: _isFormValid && !isSubmitting,
+                                isLoading: isSubmitting,
+                                onPressed: _onRequestOtpPressed,
+                                height: 55,
+                                borderRadius: 12,
+                              ),
+                              const SizedBox(height: 50),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
                 },
               ),
             ),
-            AuthErrorBanner(message: _errorMessage),
-            const Spacer(),
-            PrimaryActionButton(
-              label: context.translate.forgotPasswordRequestOtp,
-              isEnabled: _isFormValid && !_isSubmitting,
-              isLoading: _isSubmitting,
-              onPressed: _onRequestOtpPressed,
-              height: 55,
-              borderRadius: 12,
-            ),
-            const SizedBox(height: 50),
-          ],
-        ),
+          );
+        },
       ),
     );
   }
@@ -170,8 +197,10 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
   @override
   void dispose() {
     _emailController
-      ..removeListener(_onFormChanged)
+      ..removeListener(_clearErrorMessage)
       ..dispose();
+    _isSubmittingNotifier.dispose();
+    _errorMessageNotifier.dispose();
     super.dispose();
   }
 }

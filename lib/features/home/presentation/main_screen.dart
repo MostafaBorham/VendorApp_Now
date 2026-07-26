@@ -8,14 +8,17 @@ import 'package:nowdelivery_vendor_app/features/products/presentation/pages/prod
 
 class MainScreen extends ConsumerWidget {
   const MainScreen({super.key});
-  static const List<Widget> _screens = [
-    OrdersScreen(),
-    ProductsScreen(),
-    MoreScreen(),
-  ];
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final currentIndex = ref.watch(bottomNavIndexProvider);
-    return IndexedStack(index: currentIndex, children: _screens);
+    return IndexedStack(
+      index: currentIndex,
+      children: [
+        OrdersScreen(isVisible: currentIndex == 0),
+        const ProductsScreen(),
+        const MoreScreen(),
+      ],
+    );
   }
 }

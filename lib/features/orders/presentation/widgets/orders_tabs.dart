@@ -14,6 +14,7 @@ class OrdersTabs extends StatefulWidget {
     required this.selectedIndex,
     required this.onSelected,
     required this.isStoreActive,
+    this.isVisible = true,
     this.isStoreStatusLoading = false,
     this.inPreparationCount = 0,
     this.onInPreparationCountChanged,
@@ -23,6 +24,7 @@ class OrdersTabs extends StatefulWidget {
   final ValueChanged<int> onSelected;
   final int inPreparationCount;
   final bool isStoreActive;
+  final bool isVisible;
   final bool isStoreStatusLoading;
   final ValueChanged<int>? onInPreparationCountChanged;
 
@@ -75,11 +77,8 @@ class _OrdersTabsState extends State<OrdersTabs>
           indicatorColor: AppColors.primary500Main,
           indicatorWeight: 1,
           indicatorSize: TabBarIndicatorSize.tab,
-          // indicatorPadding: EdgeInsetsDirectional.zero,
-          // Thin full-width baseline beneath the tabs.
           dividerColor: AppColors.neutral200,
           dividerHeight: 1,
-          // Flat look to match the design — no ink ripple.
           overlayColor: const WidgetStatePropertyAll(Colors.transparent),
           tabs: [
             TapWithCount(
@@ -116,10 +115,10 @@ class _OrdersTabsState extends State<OrdersTabs>
       controller: _controller,
       physics: const NeverScrollableScrollPhysics(),
       children: [
-        NewOrdersTab(isActive: widget.selectedIndex == 0),
+        NewOrdersTab(isActive: widget.isVisible && widget.selectedIndex == 0),
         InPreparationTab(
           onCountChanged: widget.onInPreparationCountChanged,
-          isActive: widget.selectedIndex == 1,
+          isActive: widget.isVisible && widget.selectedIndex == 1,
         ),
         const OrdersLogTab(),
       ],

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nowdelivery_vendor_app/core/failures/app_failure.dart';
 import 'package:nowdelivery_vendor_app/core/extentions.dart';
+import 'package:nowdelivery_vendor_app/core/widgets/action_toast.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/primary_action_button.dart';
 
 import '../../domain/exceptions/vendor_complaints_exception.dart';
@@ -65,9 +66,7 @@ class SubmitProposalButton extends ConsumerWidget {
 }
 
 void _showMessage(BuildContext context, String message) {
-  ScaffoldMessenger.of(context)
-    ..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(content: Text(message)));
+  ActionToast.show(context, message);
 }
 
 String _errorMessage(BuildContext context, Object? error) {

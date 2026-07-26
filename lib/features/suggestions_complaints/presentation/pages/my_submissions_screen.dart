@@ -3,18 +3,19 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gap/gap.dart';
 import 'package:nowdelivery_vendor_app/core/extentions.dart';
 import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
+import 'package:nowdelivery_vendor_app/core/widgets/action_toast.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/common_appbar_with_back.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/common_text.dart';
 import 'package:nowdelivery_vendor_app/features/suggestions_complaints/application/complaints_providers.dart';
-import 'package:nowdelivery_vendor_app/features/suggestions_complaints/application/complaints_queries.dart';
 import 'package:nowdelivery_vendor_app/features/suggestions_complaints/domain/contracts/vendor_complaints_repository.dart';
 import 'package:nowdelivery_vendor_app/features/suggestions_complaints/domain/usecases/complaints_use_cases.dart';
+import 'package:nowdelivery_vendor_app/features/suggestions_complaints/presentation/viewmodels/my_submissions_controller.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
 import '../../domain/constants/complaint_status.dart';
 import '../../domain/constants/complaint_submission_type.dart';
-import '../../domain/exceptions/vendor_complaints_exception.dart';
 import '../../domain/models/vendor_complaint.dart';
+import '../viewmodels/my_submissions_state.dart';
 import '../widgets/submission_card.dart';
 import 'submission_details_screen.dart';
 
@@ -32,14 +33,7 @@ class _MySubmissionsScreenState extends ConsumerState<MySubmissionsScreen> {
   static const double _loadMoreThreshold = 300;
 
   final ScrollController _scrollController = ScrollController();
-
-  List<VendorComplaint> _submissions = [];
-  int _currentPage = 1;
-  bool _hasMore = false;
-  bool _isLoading = true;
-  bool _isLoadingMore = false;
-  bool _hasError = false;
-  bool _isNetworkError = false;
+  late MySubmissionsController _controller;
 
   FetchVendorComplaintsPageUseCase get _fetchComplaintsPageUseCase {
     final repository = widget.repository;
@@ -52,106 +46,60 @@ class _MySubmissionsScreenState extends ConsumerState<MySubmissionsScreen> {
   @override
   void initState() {
     super.initState();
+    _controller = _createController();
     _scrollController.addListener(_onScroll);
-    _loadSubmissions();
+    _controller.initialize();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _controller.updateMessages(
+      loadMoreFailedMessage: context.translate.submissionsLoadMoreFailedMessage,
+    );
+  }
+
+  @override
+  void didUpdateWidget(covariant MySubmissionsScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.repository == widget.repository) {
+      return;
+    }
+
+    _controller.dispose();
+    _controller = _createController();
+    _controller.initialize();
+  }
+
+  MySubmissionsController _createController() {
+    return MySubmissionsController(
+      fetchComplaintsPage: _fetchComplaintsPageUseCase,
+      loadMoreFailedMessage: '',
+      onMessage: _showMessage,
+    );
   }
 
   @override
   void dispose() {
     _scrollController.removeListener(_onScroll);
     _scrollController.dispose();
+    _controller.dispose();
     super.dispose();
   }
 
   void _onScroll() {
-    if (!_scrollController.hasClients) return;
+    if (!_scrollController.hasClients) {
+      return;
+    }
+
     final position = _scrollController.position;
     if (position.pixels >= position.maxScrollExtent - _loadMoreThreshold) {
-      _loadMore();
+      _controller.loadMore();
     }
   }
 
-  Future<void> _loadSubmissions() async {
-    setState(() {
-      _isLoading = true;
-      _hasError = false;
-    });
-
-    try {
-      final result = await _fetchComplaintsPageUseCase(
-        const FetchVendorComplaintsPageQuery(page: 1),
-      );
-      final page = result.dataOrNull;
-      final failure = result.failureOrNull;
-      if (page == null) {
-        if (!mounted) return;
-        setState(() {
-          _hasError = true;
-          _isNetworkError = failure?.isNetworkFailure ?? false;
-          _isLoading = false;
-        });
-        return;
-      }
-
-      if (!mounted) return;
-      setState(() {
-        _submissions = page.submissions;
-        _currentPage = 1;
-        _hasMore = page.hasMore;
-        _isLoading = false;
-      });
-    } on VendorComplaintsException catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _hasError = true;
-        _isNetworkError = e.isNetworkFailure;
-        _isLoading = false;
-      });
-    }
-  }
-
-  Future<void> _loadMore() async {
-    if (_isLoading || _isLoadingMore || _hasError || !_hasMore) return;
-
-    setState(() => _isLoadingMore = true);
-
-    final nextPage = _currentPage + 1;
-    try {
-      final result = await _fetchComplaintsPageUseCase(
-        FetchVendorComplaintsPageQuery(page: nextPage),
-      );
-      final page = result.dataOrNull;
-      if (page == null) {
-        if (!mounted) return;
-        setState(() => _isLoadingMore = false);
-        ScaffoldMessenger.of(context)
-          ..hideCurrentSnackBar()
-          ..showSnackBar(
-            SnackBar(
-              content: Text(context.translate.submissionsLoadMoreFailedMessage),
-            ),
-          );
-        return;
-      }
-
-      if (!mounted) return;
-      setState(() {
-        _submissions.addAll(page.submissions);
-        _currentPage = nextPage;
-        _hasMore = page.hasMore;
-        _isLoadingMore = false;
-      });
-    } catch (_) {
-      if (!mounted) return;
-      setState(() => _isLoadingMore = false);
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(
-          SnackBar(
-            content: Text(context.translate.submissionsLoadMoreFailedMessage),
-          ),
-        );
-    }
+  void _showMessage(String message) {
+    ActionToast.show(context, message);
   }
 
   void _openDetails(VendorComplaint submission) {
@@ -169,23 +117,26 @@ class _MySubmissionsScreenState extends ConsumerState<MySubmissionsScreen> {
         title: context.translate.mySubmissionsTitle,
       ),
       backgroundColor: AppColors.white,
-      body: _buildBody(context),
+      body: AnimatedBuilder(
+        animation: _controller,
+        builder: (context, _) => _buildBody(_controller.state),
+      ),
     );
   }
 
-  Widget _buildBody(BuildContext context) {
-    if (_isLoading) {
+  Widget _buildBody(MySubmissionsState state) {
+    if (state.isLoading) {
       return const _SubmissionsSkeleton();
     }
 
-    if (_hasError) {
+    if (state.hasError) {
       return _SubmissionsErrorState(
-        isNetworkError: _isNetworkError,
-        onRetry: _loadSubmissions,
+        isNetworkError: state.isNetworkError,
+        onRetry: _controller.loadSubmissions,
       );
     }
 
-    if (_submissions.isEmpty) {
+    if (state.submissions.isEmpty) {
       return Center(
         child: CommonText(
           context.translate.submissionsEmpty,
@@ -199,14 +150,14 @@ class _MySubmissionsScreenState extends ConsumerState<MySubmissionsScreen> {
 
     return RefreshIndicator(
       color: AppColors.primary500Main,
-      onRefresh: _loadSubmissions,
+      onRefresh: _controller.loadSubmissions,
       child: ListView.separated(
         controller: _scrollController,
         padding: const EdgeInsets.all(18),
-        itemCount: _submissions.length + (_isLoadingMore ? 1 : 0),
+        itemCount: state.submissions.length + (state.isLoadingMore ? 1 : 0),
         separatorBuilder: (_, _) => const Gap(12),
         itemBuilder: (context, index) {
-          if (index >= _submissions.length) {
+          if (index >= state.submissions.length) {
             return const Padding(
               padding: EdgeInsets.symmetric(vertical: 8),
               child: Center(
@@ -219,7 +170,7 @@ class _MySubmissionsScreenState extends ConsumerState<MySubmissionsScreen> {
             );
           }
 
-          final submission = _submissions[index];
+          final submission = state.submissions[index];
           return SubmissionCard(
             key: ValueKey(submission.id),
             submission: submission,

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gap/gap.dart';
 import 'package:nowdelivery_vendor_app/core/extentions.dart';
 import 'package:nowdelivery_vendor_app/core/result/app_result.dart';
+import 'package:nowdelivery_vendor_app/core/widgets/action_toast.dart';
 import 'package:nowdelivery_vendor_app/features/auth/application/auth_providers.dart';
 import 'package:nowdelivery_vendor_app/features/auth/domain/contracts/vendor_auth_repository.dart';
 import 'package:nowdelivery_vendor_app/features/auth/domain/usecases/auth_use_cases.dart';
@@ -16,10 +17,12 @@ class OrdersBody extends ConsumerStatefulWidget {
     this.authRepository,
     this.initialIsOpen,
     this.isStoreStatusLoading = false,
+    this.isVisible = true,
   });
   final VendorAuthRepositoryContract? authRepository;
   final bool? initialIsOpen;
   final bool isStoreStatusLoading;
+  final bool isVisible;
 
   @override
   ConsumerState<OrdersBody> createState() => _OrdersBodyState();
@@ -78,11 +81,7 @@ class _OrdersBodyState extends ConsumerState<OrdersBody> {
           _isStoreActive = previous;
           _isUpdatingStoreStatus = false;
         });
-        ScaffoldMessenger.of(context)
-          ..hideCurrentSnackBar()
-          ..showSnackBar(
-            SnackBar(content: Text(context.translate.orderActionErrorMessage)),
-          );
+        ActionToast.show(context, context.translate.orderActionErrorMessage);
         return;
       }
       if (!mounted) return;
@@ -93,11 +92,7 @@ class _OrdersBodyState extends ConsumerState<OrdersBody> {
         _isStoreActive = previous;
         _isUpdatingStoreStatus = false;
       });
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(
-          SnackBar(content: Text(context.translate.orderActionErrorMessage)),
-        );
+      ActionToast.show(context, context.translate.orderActionErrorMessage);
     }
   }
 
@@ -126,6 +121,7 @@ class _OrdersBodyState extends ConsumerState<OrdersBody> {
                 const Gap(16),
                 Expanded(
                   child: OrdersTabs(
+                    isVisible: widget.isVisible,
                     isStoreActive: _isStoreActive,
                     isStoreStatusLoading: widget.isStoreStatusLoading,
                     selectedIndex: _selectedTab,

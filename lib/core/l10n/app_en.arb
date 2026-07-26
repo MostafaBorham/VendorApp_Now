@@ -259,6 +259,22 @@
   "@attachmentUnsupportedFormat": {
     "description": "Metadata for attachmentUnsupportedFormat"
   },
+  "supportTicketsAttachButtonTooltip": "Attach file",
+  "@supportTicketsAttachButtonTooltip": {
+    "description": "Tooltip for the support ticket attachment button"
+  },
+  "supportTicketsSendButtonTooltip": "Send message",
+  "@supportTicketsSendButtonTooltip": {
+    "description": "Tooltip for the support ticket send button"
+  },
+  "supportTicketsRemoveAttachmentTooltip": "Remove attachment",
+  "@supportTicketsRemoveAttachmentTooltip": {
+    "description": "Tooltip for removing a pending support ticket attachment"
+  },
+  "supportTicketsOpenAttachmentTooltip": "Open attachment",
+  "@supportTicketsOpenAttachmentTooltip": {
+    "description": "Tooltip for opening a support ticket attachment"
+  },
   "ticketCategoryLabel": "Ticket Category",
   "@ticketCategoryLabel": {
     "description": "Metadata for ticketCategoryLabel"
@@ -861,6 +877,10 @@
   "suggestionTypeComplaint": "Complaint",
   "@suggestionTypeComplaint": {
     "description": "Metadata for suggestionTypeComplaint"
+  },
+  "suggestionTypeToggleTooltip": "Switch submission type",
+  "@suggestionTypeToggleTooltip": {
+    "description": "Tooltip for switching between suggestion and complaint"
   },
   "mySubmissionsTitle": "My Submissions",
   "@mySubmissionsTitle": {

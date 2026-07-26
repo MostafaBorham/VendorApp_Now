@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nowdelivery_vendor_app/core/extentions.dart';
 import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
+import 'package:nowdelivery_vendor_app/core/widgets/action_toast.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/common_appbar_with_back.dart';
 
 import 'package:nowdelivery_vendor_app/core/widgets/common_text.dart';
@@ -12,21 +13,7 @@ import '../widgets/ticket_category_picker.dart' show ticketCategoryLabel;
 import '../widgets/ticket_chat_provider.dart';
 import '../widgets/ticket_status_chip.dart';
 import '../../domain/models/support_ticket.dart';
-import '../../domain/models/support_ticket_category.dart';
 
-/// A support-ticket conversation: a scrollable message thread with a composer
-/// pinned to the bottom. Reuses the branded back-button header.
-///
-/// [ticket] is null when starting a brand-new ticket (no history yet);
-/// otherwise its own preview seeds the conversation, via a nested
-/// [ProviderScope] override, so each ticket keeps its own messages instead
-/// of every ticket sharing one static seed.
-///
-/// Every composer-scoped UI provider is overridden here explicitly — not
-/// just [ticketChatProvider] — so a screen visit is a single, self-contained
-/// unit: nothing about picked-but-unsent attachments, the chosen category, or
-/// an in-flight send can leak into whatever the vendor opens next, even if
-/// navigation ever changes to keep more than one chat screen alive at once.
 class TicketChatScreen extends StatelessWidget {
   const TicketChatScreen({super.key, this.ticket});
 
@@ -41,11 +28,8 @@ class TicketChatScreen extends StatelessWidget {
     return ProviderScope(
       overrides: [
         ticketChatProvider.overrideWith(() => TicketChatNotifier(ticket)),
-        pendingAttachmentsProvider.overrideWith((ref) => const []),
-        isPickingAttachmentProvider.overrideWith((ref) => false),
-        isSendingProvider.overrideWith((ref) => false),
-        selectedTicketCategoryProvider.overrideWith(
-          (ref) => SupportTicketCategory.other,
+        ticketChatComposerProvider.overrideWith(
+          TicketChatComposerController.new,
         ),
       ],
       child: Scaffold(
@@ -63,13 +47,6 @@ class TicketChatScreen extends StatelessWidget {
   }
 }
 
-/// Slim status strip shown once the ticket exists, so its workflow status is
-/// visible for the whole conversation — not only after a failed reply. Also
-/// carries the manual refresh affordance: the conversation already polls
-/// every [ticketChatPollInterval] in the background, but a `reverse: true`
-/// message list makes a pull-to-refresh gesture ambiguous (the "start" of a
-/// reversed scroll view is visually the bottom, where the newest message
-/// already is), so a plain button is the clearer, more honest control here.
 class _TicketStatusBar extends ConsumerStatefulWidget {
   const _TicketStatusBar();
 
@@ -87,13 +64,7 @@ class _TicketStatusBarState extends ConsumerState<_TicketStatusBar> {
       await ref.read(ticketChatProvider.notifier).refresh();
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context)
-          ..hideCurrentSnackBar()
-          ..showSnackBar(
-            SnackBar(
-              content: Text(context.translate.ticketRefreshFailedMessage),
-            ),
-          );
+        ActionToast.show(context, context.translate.ticketRefreshFailedMessage);
       }
     } finally {
       if (mounted) setState(() => _isRefreshing = false);

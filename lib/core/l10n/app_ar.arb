@@ -259,6 +259,22 @@
   "@attachmentUnsupportedFormat": {
     "description": "Metadata for attachmentUnsupportedFormat"
   },
+  "supportTicketsAttachButtonTooltip": "إرفاق ملف",
+  "@supportTicketsAttachButtonTooltip": {
+    "description": "Tooltip for the support ticket attachment button"
+  },
+  "supportTicketsSendButtonTooltip": "إرسال الرسالة",
+  "@supportTicketsSendButtonTooltip": {
+    "description": "Tooltip for the support ticket send button"
+  },
+  "supportTicketsRemoveAttachmentTooltip": "إزالة المرفق",
+  "@supportTicketsRemoveAttachmentTooltip": {
+    "description": "Tooltip for removing a pending support ticket attachment"
+  },
+  "supportTicketsOpenAttachmentTooltip": "فتح المرفق",
+  "@supportTicketsOpenAttachmentTooltip": {
+    "description": "Tooltip for opening a support ticket attachment"
+  },
   "ticketCategoryLabel": "نوع التذكرة",
   "@ticketCategoryLabel": {
     "description": "Metadata for ticketCategoryLabel"
@@ -861,6 +877,10 @@
   "suggestionTypeComplaint": "شكوى",
   "@suggestionTypeComplaint": {
     "description": "Metadata for suggestionTypeComplaint"
+  },
+  "suggestionTypeToggleTooltip": "تبديل نوع الرسالة",
+  "@suggestionTypeToggleTooltip": {
+    "description": "Tooltip for switching between suggestion and complaint"
   },
   "mySubmissionsTitle": "طلباتي",
   "@mySubmissionsTitle": {

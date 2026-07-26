@@ -43,12 +43,24 @@ class _BackButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: () => Navigator.of(context).maybePop(),
-      child: Padding(
-        padding: EdgeInsetsDirectional.only(top: 5),
-        child: SvgPicture.asset(AppSvgIcons.arrowBack),
+    final backTooltip = MaterialLocalizations.of(context).backButtonTooltip;
+
+    return Tooltip(
+      message: backTooltip,
+      child: Semantics(
+        button: true,
+        label: backTooltip,
+        child: Material(
+          color: Colors.transparent,
+          child: InkResponse(
+            onTap: () => Navigator.of(context).maybePop(),
+            radius: 24,
+            child: Padding(
+              padding: EdgeInsetsDirectional.only(top: 5),
+              child: SvgPicture.asset(AppSvgIcons.arrowBack),
+            ),
+          ),
+        ),
       ),
     );
   }

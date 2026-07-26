@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nowdelivery_vendor_app/core/l10n/app_localizations.dart';
 import 'package:nowdelivery_vendor_app/features/auth/data/repositories/vendor_auth_repository.dart';
@@ -43,11 +44,13 @@ Widget _buildTestable(
     locale: const Locale('en'),
     supportedLocales: AppLocalizations.supportedLocales,
     localizationsDelegates: AppLocalizations.localizationsDelegates,
-    home: Scaffold(
-      body: OrdersBody(
-        authRepository: repository,
-        initialIsOpen: initialIsOpen,
-        isStoreStatusLoading: isStoreStatusLoading,
+    home: ProviderScope(
+      child: Scaffold(
+        body: OrdersBody(
+          authRepository: repository,
+          initialIsOpen: initialIsOpen,
+          isStoreStatusLoading: isStoreStatusLoading,
+        ),
       ),
     ),
   );

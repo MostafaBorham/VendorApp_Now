@@ -4,11 +4,50 @@ import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
 
 import 'auth_top_banner.dart';
 
+typedef AuthScaffoldSectionBuilder =
+    Widget Function(BuildContext context, BoxConstraints constraints);
+
 class AppAuthScaffold extends StatelessWidget {
-  const AppAuthScaffold({super.key, required this.body});
-  final Widget body;
+  const AppAuthScaffold({
+    super.key,
+    this.body,
+    this.bodyBuilder,
+    this.headerBuilder,
+    this.backgroundColor = AppColors.white,
+    this.useSafeArea = false,
+    this.safeAreaBottom = false,
+  }) : assert(
+         body != null || bodyBuilder != null,
+         'Either body or bodyBuilder must be provided.',
+       );
+
+  final Widget? body;
+  final AuthScaffoldSectionBuilder? bodyBuilder;
+  final AuthScaffoldSectionBuilder? headerBuilder;
+  final Color backgroundColor;
+  final bool useSafeArea;
+  final bool safeAreaBottom;
+
   @override
   Widget build(BuildContext context) {
+    Widget content = LayoutBuilder(
+      builder: (context, constraints) {
+        return Column(
+          children: [
+            headerBuilder?.call(context, constraints) ??
+                AuthTopBanner(
+                  onBackPressed: () => Navigator.of(context).maybePop(),
+                ),
+            Expanded(child: bodyBuilder?.call(context, constraints) ?? body!),
+          ],
+        );
+      },
+    );
+
+    if (useSafeArea) {
+      content = SafeArea(bottom: safeAreaBottom, child: content);
+    }
+
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(
         statusBarColor: AppColors.primaryGreen,
@@ -16,16 +55,9 @@ class AppAuthScaffold extends StatelessWidget {
         statusBarBrightness: Brightness.dark,
       ),
       child: Scaffold(
-        backgroundColor: AppColors.white,
-        resizeToAvoidBottomInset: false,
-        body: Column(
-          children: [
-            AuthTopBanner(
-              onBackPressed: () => Navigator.of(context).maybePop(),
-            ),
-            Expanded(child: body),
-          ],
-        ),
+        backgroundColor: backgroundColor,
+        resizeToAvoidBottomInset: true,
+        body: content,
       ),
     );
   }

@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
+import 'package:nowdelivery_vendor_app/core/extentions.dart';
 import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
 
 import 'ticket_chat_provider.dart';
 
-/// Horizontally scrollable strip of thumbnails for every file picked but not
-/// yet sent, each with its own remove button.
 class PendingAttachmentsPreview extends StatelessWidget {
   const PendingAttachmentsPreview({
     super.key,
@@ -46,6 +45,8 @@ class _PendingAttachmentThumbnail extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final tooltip = context.translate.supportTicketsRemoveAttachmentTooltip;
+
     return Stack(
       clipBehavior: Clip.none,
       children: [
@@ -54,9 +55,6 @@ class _PendingAttachmentThumbnail extends StatelessWidget {
           child: _isImage
               ? Builder(
                   builder: (context) {
-                    // Same full-resolution-decode concern as the sent-message
-                    // preview: without cacheWidth/Height, a picked photo up to
-                    // the 8 MB cap is fully decoded just for this 56x56 tile.
                     final cacheDimension =
                         (56 * MediaQuery.of(context).devicePixelRatio).round();
                     return Image.memory(
@@ -84,17 +82,32 @@ class _PendingAttachmentThumbnail extends StatelessWidget {
         Positioned(
           top: -6,
           right: -6,
-          child: GestureDetector(
-            onTap: onRemove,
-            child: Container(
-              width: 20,
-              height: 20,
-              alignment: Alignment.center,
-              decoration: const BoxDecoration(
-                color: AppColors.neutral1000,
-                shape: BoxShape.circle,
+          child: Tooltip(
+            message: tooltip,
+            child: Semantics(
+              button: true,
+              label: tooltip,
+              child: Material(
+                color: Colors.transparent,
+                child: InkResponse(
+                  onTap: onRemove,
+                  radius: 16,
+                  child: Container(
+                    width: 20,
+                    height: 20,
+                    alignment: Alignment.center,
+                    decoration: const BoxDecoration(
+                      color: AppColors.neutral1000,
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(
+                      Icons.close,
+                      size: 13,
+                      color: AppColors.white,
+                    ),
+                  ),
+                ),
               ),
-              child: const Icon(Icons.close, size: 13, color: AppColors.white),
             ),
           ),
         ),

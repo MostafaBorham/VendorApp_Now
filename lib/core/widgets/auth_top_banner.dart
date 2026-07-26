@@ -11,6 +11,8 @@ class AuthTopBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final backTooltip = MaterialLocalizations.of(context).backButtonTooltip;
+
     return Container(
       height: MediaQuery.sizeOf(context).width * 0.3,
       decoration: const BoxDecoration(
@@ -32,18 +34,30 @@ class AuthTopBanner extends StatelessWidget {
           PositionedDirectional(
             bottom: 12,
             start: 20,
-            child: InkWell(
-              onTap: onBackPressed,
-              child: Container(
-                padding: EdgeInsets.all(10),
-                decoration: const BoxDecoration(
-                  color: AppColors.white,
-                  shape: BoxShape.circle,
-                  border: Border.fromBorderSide(
-                    BorderSide(color: AppColors.buttonEnabled, width: 1),
+            child: Tooltip(
+              message: backTooltip,
+              child: Semantics(
+                button: true,
+                label: backTooltip,
+                child: Material(
+                  color: Colors.transparent,
+                  child: InkResponse(
+                    onTap: onBackPressed,
+                    radius: 24,
+                    customBorder: const CircleBorder(),
+                    child: Container(
+                      padding: const EdgeInsets.all(10),
+                      decoration: const BoxDecoration(
+                        color: AppColors.white,
+                        shape: BoxShape.circle,
+                        border: Border.fromBorderSide(
+                          BorderSide(color: AppColors.buttonEnabled, width: 1),
+                        ),
+                      ),
+                      child: SvgPicture.asset(AppSvgIcons.brokenArrowIcon),
+                    ),
                   ),
                 ),
-                child: SvgPicture.asset(AppSvgIcons.brokenArrowIcon),
               ),
             ),
           ),

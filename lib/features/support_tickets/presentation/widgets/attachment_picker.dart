@@ -7,26 +7,17 @@ import 'package:gap/gap.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:nowdelivery_vendor_app/core/extentions.dart';
 import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
+import 'package:nowdelivery_vendor_app/core/widgets/action_toast.dart';
 
 import '../../domain/utils/attachment_signature_sniffer.dart';
 import 'ticket_chat_provider.dart';
 
-/// Largest image the composer will attach — a client-side sanity limit well
-/// under the backend's 30,000,000-character base64 cap (~22 MB raw), so a
-/// huge photo fails fast locally instead of after a slow upload.
 const int _maxImageAttachmentBytes = 8 * 1024 * 1024;
 
-/// Documents (PDFs) are allowed a more generous limit — a multi-page scanned
-/// invoice is legitimately larger than a phone photo — while staying safely
-/// under the same backend cap.
 const int _maxDocumentAttachmentBytes = 15 * 1024 * 1024;
 
-/// Where an attachment came from, so the read/validation step downstream can
-/// apply the right size limit and signature check.
 enum _AttachmentSource { gallery, camera, document }
 
-/// A picked file before it's been read/validated, unifying `image_picker`'s
-/// `XFile` and `file_picker`'s `PlatformFile` behind one shape.
 class _RawPick {
   const _RawPick._({
     required this.name,
@@ -51,34 +42,21 @@ class _RawPick {
   }
 }
 
-/// Lets the vendor pick one or more images/a PDF, validates every one of
-/// them, and appends the survivors to [pendingAttachmentsProvider] — the
-/// single entry point [ChatInputBar]'s attach button calls, so the composer
-/// widget itself doesn't need to know anything about `image_picker` vs
-/// `file_picker` or how a pick gets validated.
-///
-/// Gallery/document picks allow selecting several files at once (up to
-/// whatever's left of [maxTicketAttachments]); a camera capture only ever
-/// yields one. Reading every picked file into memory can take a moment, so
-/// [isPickingAttachmentProvider] is toggled around the whole operation to
-/// drive the attach button's spinner.
 Future<void> pickAttachment(BuildContext context, WidgetRef ref) async {
   final source = await _chooseAttachmentSource(context);
   if (source == null) return;
   if (!context.mounted) return;
 
-  final current = ref.read(pendingAttachmentsProvider);
+  final composer = ref.read(ticketChatComposerProvider);
+  final composerController = ref.read(ticketChatComposerProvider.notifier);
+  final current = composer.pendingAttachments;
   final remainingSlots = maxTicketAttachments - current.length;
   if (remainingSlots <= 0) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(content: Text(context.translate.attachmentLimitReached)),
-      );
+    ActionToast.show(context, context.translate.attachmentLimitReached);
     return;
   }
 
-  ref.read(isPickingAttachmentProvider.notifier).state = true;
+  composerController.setIsPickingAttachment(true);
   try {
     final List<_RawPick> picked;
     switch (source) {
@@ -116,10 +94,6 @@ Future<void> pickAttachment(BuildContext context, WidgetRef ref) async {
     var anyUnsupportedFormat = false;
 
     for (final item in toProcess) {
-      // Each item is validated independently — one unreadable file (a
-      // revoked permission, a cloud-only photo not yet downloaded, a
-      // momentarily locked file) must not throw away every other file in
-      // the same batch that had already been read and validated fine.
       try {
         final bytes = await item.readBytes();
         if (bytes == null) {
@@ -132,8 +106,7 @@ Future<void> pickAttachment(BuildContext context, WidgetRef ref) async {
             anyTooLarge = true;
             continue;
           }
-          // The OS picker's extension filter is only a UI-level suggestion —
-          // confirm the bytes are actually a PDF before trusting them.
+
           if (!looksLikePdf(bytes)) {
             anyUnsupportedFormat = true;
             continue;
@@ -153,10 +126,6 @@ Future<void> pickAttachment(BuildContext context, WidgetRef ref) async {
           continue;
         }
 
-        // Never trust the file name/extension for the wire format — image
-        // compression frequently re-encodes the source (e.g. HEIC → JPEG)
-        // without renaming it. Reject anything whose actual bytes aren't one
-        // of the backend's supported types instead of mislabeling it.
         final sniffedMimeType = sniffImageMimeType(bytes);
         if (sniffedMimeType == null ||
             !supportedAttachmentMimeTypes.contains(sniffedMimeType)) {
@@ -176,47 +145,24 @@ Future<void> pickAttachment(BuildContext context, WidgetRef ref) async {
       }
     }
 
-    ref.read(pendingAttachmentsProvider.notifier).state = [
-      ...current,
-      ...readAttachments,
-    ];
+    composerController.addPendingAttachments(readAttachments);
 
     if (!context.mounted) return;
     if (anyUnsupportedFormat) {
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(
-          SnackBar(
-            content: Text(context.translate.attachmentUnsupportedFormat),
-          ),
-        );
+      ActionToast.show(context, context.translate.attachmentUnsupportedFormat);
     } else if (anyTooLarge) {
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(
-          SnackBar(content: Text(context.translate.attachmentTooLarge)),
-        );
+      ActionToast.show(context, context.translate.attachmentTooLarge);
     } else if (wasTruncated) {
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(
-          SnackBar(content: Text(context.translate.attachmentLimitReached)),
-        );
+      ActionToast.show(context, context.translate.attachmentLimitReached);
     }
   } catch (_) {
     if (!context.mounted) return;
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(content: Text(context.translate.attachmentPickFailed)),
-      );
+    ActionToast.show(context, context.translate.attachmentPickFailed);
   } finally {
-    ref.read(isPickingAttachmentProvider.notifier).state = false;
+    composerController.setIsPickingAttachment(false);
   }
 }
 
-/// Bottom sheet letting the vendor pick where the attachment comes from.
-/// Returns null if dismissed without a choice.
 Future<_AttachmentSource?> _chooseAttachmentSource(BuildContext context) {
   return showModalBottomSheet<_AttachmentSource>(
     context: context,

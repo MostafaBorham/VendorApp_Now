@@ -1,6 +1,8 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nowdelivery_vendor_app/core/di/session_providers.dart';
 import 'package:nowdelivery_vendor_app/core/l10n/app_localizations.dart';
 import 'package:nowdelivery_vendor_app/features/auth/data/contracts/vendor_session_store.dart';
 import 'package:nowdelivery_vendor_app/features/orders/domain/models/order_timeline_entry.dart';
@@ -64,16 +66,22 @@ Widget _buildTestable(
   bool waitingForCourier = false,
   VendorSessionStore? sessionStore,
 }) {
-  return MaterialApp(
-    locale: const Locale('en'),
-    supportedLocales: AppLocalizations.supportedLocales,
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
-    home: OrderDetailsScreen(
-      order: order,
-      inPreparation: inPreparation,
-      waitingForCourier: waitingForCourier,
-      repository: repository,
-      sessionStore: sessionStore ?? FakeVendorSessionStore(),
+  return ProviderScope(
+    overrides: [
+      sessionStoreProvider.overrideWith(
+        (ref) => sessionStore ?? FakeVendorSessionStore(),
+      ),
+    ],
+    child: MaterialApp(
+      locale: const Locale('en'),
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      home: OrderDetailsScreen(
+        order: order,
+        inPreparation: inPreparation,
+        waitingForCourier: waitingForCourier,
+        repository: repository,
+      ),
     ),
   );
 }
@@ -84,7 +92,9 @@ void main() {
   ) async {
     final repository = FakeVendorOrdersRepository();
 
-    await tester.pumpWidget(_buildTestable(_order(status: 'pending'), repository));
+    await tester.pumpWidget(
+      _buildTestable(_order(status: 'pending'), repository),
+    );
     await tester.pumpAndSettle();
 
     expect(repository.fetchTimelineCallCount, 0);
@@ -96,11 +106,19 @@ void main() {
   ) async {
     final repository = FakeVendorOrdersRepository()
       ..timelineToReturn = [
-        OrderTimelineEntry(status: 'pending', occurredAt: DateTime(2026, 1, 1, 10)),
-        OrderTimelineEntry(status: 'accepted', occurredAt: DateTime(2026, 1, 1, 10, 5)),
+        OrderTimelineEntry(
+          status: 'pending',
+          occurredAt: DateTime(2026, 1, 1, 10),
+        ),
+        OrderTimelineEntry(
+          status: 'accepted',
+          occurredAt: DateTime(2026, 1, 1, 10, 5),
+        ),
       ];
 
-    await tester.pumpWidget(_buildTestable(_order(status: 'accepted'), repository));
+    await tester.pumpWidget(
+      _buildTestable(_order(status: 'accepted'), repository),
+    );
     await tester.pumpAndSettle();
 
     expect(repository.fetchTimelineCallCount, 1);
@@ -109,19 +127,24 @@ void main() {
     expect(find.text('Accepted'), findsOneWidget);
   });
 
-  testWidgets('an order with no timeline history yet shows no tracking section', (
+  testWidgets(
+    'an order with no timeline history yet shows no tracking section',
+    (tester) async {
+      final repository = FakeVendorOrdersRepository();
+
+      await tester.pumpWidget(
+        _buildTestable(_order(status: 'accepted'), repository),
+      );
+      await tester.pumpAndSettle();
+
+      expect(repository.fetchTimelineCallCount, 1);
+      expect(find.text('Order Tracking'), findsNothing);
+    },
+  );
+
+  testWidgets('tapping Approval pops with the approved decision', (
     tester,
   ) async {
-    final repository = FakeVendorOrdersRepository();
-
-    await tester.pumpWidget(_buildTestable(_order(status: 'accepted'), repository));
-    await tester.pumpAndSettle();
-
-    expect(repository.fetchTimelineCallCount, 1);
-    expect(find.text('Order Tracking'), findsNothing);
-  });
-
-  testWidgets('tapping Approval pops with the approved decision', (tester) async {
     final repository = FakeVendorOrdersRepository();
     OrderDecision? capturedDecision;
 
@@ -133,15 +156,22 @@ void main() {
         home: Builder(
           builder: (context) => ElevatedButton(
             onPressed: () async {
-              capturedDecision = await Navigator.of(context).push<OrderDecision>(
-                MaterialPageRoute(
-                  builder: (_) => OrderDetailsScreen(
-                    order: _order(status: 'pending'),
-                    repository: repository,
-                    sessionStore: FakeVendorSessionStore(),
-                  ),
-                ),
-              );
+              capturedDecision = await Navigator.of(context)
+                  .push<OrderDecision>(
+                    MaterialPageRoute(
+                      builder: (_) => ProviderScope(
+                        overrides: [
+                          sessionStoreProvider.overrideWith(
+                            (ref) => FakeVendorSessionStore(),
+                          ),
+                        ],
+                        child: OrderDetailsScreen(
+                          order: _order(status: 'pending'),
+                          repository: repository,
+                        ),
+                      ),
+                    ),
+                  );
             },
             child: const Text('open'),
           ),
@@ -164,7 +194,11 @@ void main() {
     final repository = FakeVendorOrdersRepository();
 
     await tester.pumpWidget(
-      _buildTestable(_order(status: 'preparing'), repository, inPreparation: true),
+      _buildTestable(
+        _order(status: 'preparing'),
+        repository,
+        inPreparation: true,
+      ),
     );
     await tester.pumpAndSettle();
 
@@ -184,27 +218,7 @@ void main() {
       );
     }
 
-    testWidgets('shows the placeholder icon when the item has no image', (tester) async {
-      final repository = FakeVendorOrdersRepository();
-
-      await tester.pumpWidget(
-        _buildTestable(
-          orderWithItem(const OrderLineItem(name: 'Widget', quantity: 1, price: 100)),
-          repository,
-        ),
-      );
-      await tester.pumpAndSettle();
-
-      expect(
-        find.byWidgetPredicate(
-          (w) => w is Image && w.image is AssetImage,
-        ),
-        findsOneWidget,
-      );
-      expect(find.byType(CachedNetworkImage), findsNothing);
-    });
-
-    testWidgets('renders a CachedNetworkImage with the auth token when the item has an image', (
+    testWidgets('shows the placeholder icon when the item has no image', (
       tester,
     ) async {
       final repository = FakeVendorOrdersRepository();
@@ -212,22 +226,47 @@ void main() {
       await tester.pumpWidget(
         _buildTestable(
           orderWithItem(
-            const OrderLineItem(
-              name: 'Widget',
-              quantity: 1,
-              price: 100,
-              imageUrl: 'https://cdn.example.com/widget.png',
-            ),
+            const OrderLineItem(name: 'Widget', quantity: 1, price: 100),
           ),
           repository,
-          sessionStore: FakeVendorSessionStore(token: 'test-token'),
         ),
       );
-      await tester.pump();
+      await tester.pumpAndSettle();
 
-      final image = tester.widget<CachedNetworkImage>(find.byType(CachedNetworkImage));
-      expect(image.imageUrl, 'https://cdn.example.com/widget.png');
-      expect(image.httpHeaders, {'Authorization': 'Bearer test-token'});
+      expect(
+        find.byWidgetPredicate((w) => w is Image && w.image is AssetImage),
+        findsOneWidget,
+      );
+      expect(find.byType(CachedNetworkImage), findsNothing);
     });
+
+    testWidgets(
+      'renders a CachedNetworkImage with the auth token when the item has an image',
+      (tester) async {
+        final repository = FakeVendorOrdersRepository();
+
+        await tester.pumpWidget(
+          _buildTestable(
+            orderWithItem(
+              const OrderLineItem(
+                name: 'Widget',
+                quantity: 1,
+                price: 100,
+                imageUrl: 'https://cdn.example.com/widget.png',
+              ),
+            ),
+            repository,
+            sessionStore: FakeVendorSessionStore(token: 'test-token'),
+          ),
+        );
+        await tester.pump();
+
+        final image = tester.widget<CachedNetworkImage>(
+          find.byType(CachedNetworkImage),
+        );
+        expect(image.imageUrl, 'https://cdn.example.com/widget.png');
+        expect(image.httpHeaders, {'Authorization': 'Bearer test-token'});
+      },
+    );
   });
 }

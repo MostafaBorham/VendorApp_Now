@@ -28,20 +28,10 @@ class _ProductSearchFieldState extends State<ProductSearchField> {
   static const double _fieldHeight = 50;
 
   @override
-  void initState() {
-    super.initState();
-    _focusNode.addListener(_onFocusChanged);
-  }
-
-  @override
   void dispose() {
-    _focusNode
-      ..removeListener(_onFocusChanged)
-      ..dispose();
+    _focusNode.dispose();
     super.dispose();
   }
-
-  void _onFocusChanged() => setState(() {});
 
   void _clear() {
     widget.controller?.clear();
@@ -55,25 +45,32 @@ class _ProductSearchFieldState extends State<ProductSearchField> {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        AnimatedSize(
-          duration: _animationDuration,
-          curve: Curves.easeInOut,
-          alignment: Alignment.centerLeft,
-          child: _focusNode.hasFocus
-              ? Padding(
-                  padding: const EdgeInsetsDirectional.only(end: 12),
-                  child: _BackButton(onTap: _back),
-                )
-              : const SizedBox(height: _fieldHeight),
-        ),
-        Expanded(child: _buildField()),
-      ],
+    return AnimatedBuilder(
+      animation: _focusNode,
+      builder: (context, _) {
+        return Row(
+          children: [
+            AnimatedSize(
+              duration: _animationDuration,
+              curve: Curves.easeInOut,
+              alignment: Alignment.centerLeft,
+              child: _focusNode.hasFocus
+                  ? Padding(
+                      padding: const EdgeInsetsDirectional.only(end: 12),
+                      child: _BackButton(onTap: _back),
+                    )
+                  : const SizedBox(height: _fieldHeight),
+            ),
+            Expanded(child: _buildField(context)),
+          ],
+        );
+      },
     );
   }
 
-  Widget _buildField() {
+  Widget _buildField(BuildContext context) {
+    final clearTooltip = MaterialLocalizations.of(context).clearButtonTooltip;
+
     return TextField(
       focusNode: _focusNode,
       controller: widget.controller,
@@ -105,17 +102,23 @@ class _ProductSearchFieldState extends State<ProductSearchField> {
           ),
         ),
         prefixIconConstraints: const BoxConstraints(minWidth: 0, minHeight: 0),
-        // In-field reset (clear) control — shown while focused.
         suffixIcon: _focusNode.hasFocus
-            ? GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: _clear,
-                child: const Padding(
-                  padding: EdgeInsetsDirectional.only(start: 12, end: 14),
-                  child: Icon(
-                    Icons.highlight_off,
-                    size: 22,
-                    color: AppColors.neutral500,
+            ? Tooltip(
+                message: clearTooltip,
+                child: Semantics(
+                  button: true,
+                  label: clearTooltip,
+                  child: InkResponse(
+                    onTap: _clear,
+                    radius: 18,
+                    child: const Padding(
+                      padding: EdgeInsetsDirectional.only(start: 12, end: 14),
+                      child: Icon(
+                        Icons.highlight_off,
+                        size: 22,
+                        color: AppColors.neutral500,
+                      ),
+                    ),
                   ),
                 ),
               )
@@ -144,10 +147,23 @@ class _BackButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: onTap,
-      child: SvgPicture.asset(AppSvgIcons.inputBackIcon, width: 48, height: 50),
+    final backTooltip = MaterialLocalizations.of(context).backButtonTooltip;
+
+    return Tooltip(
+      message: backTooltip,
+      child: Semantics(
+        button: true,
+        label: backTooltip,
+        child: InkResponse(
+          onTap: onTap,
+          radius: 28,
+          child: SvgPicture.asset(
+            AppSvgIcons.inputBackIcon,
+            width: 48,
+            height: 50,
+          ),
+        ),
+      ),
     );
   }
 }

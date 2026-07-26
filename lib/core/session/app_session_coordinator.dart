@@ -1,8 +1,6 @@
-// ignore_for_file: prefer_initializing_formals
-
-import 'package:flutter/material.dart';
 import 'package:nowdelivery_vendor_app/core/route/app_navigation.dart';
 import 'package:nowdelivery_vendor_app/core/route/app_routes.dart';
+import 'package:nowdelivery_vendor_app/core/widgets/action_toast.dart';
 
 import 'session_cleanup_service.dart';
 
@@ -34,8 +32,6 @@ class AppSessionCoordinator {
   }
 
   void showLogoutFailure(String message) {
-    rootScaffoldMessengerKey.currentState?.showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+    ActionToast.showGlobal(message);
   }
 }

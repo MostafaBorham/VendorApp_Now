@@ -8,9 +8,6 @@ import '../../domain/models/support_ticket.dart';
 import '../../domain/models/support_tickets_stats.dart';
 import 'ticket_status_chip.dart';
 
-/// Horizontally scrollable row of status filter pills — "All" plus one per
-/// [SupportTicketStatus] — reusing [ticketStatusPresentation] so the colors
-/// match the read-only [TicketStatusChip] shown elsewhere.
 class TicketStatusFilterBar extends StatelessWidget {
   const TicketStatusFilterBar({
     super.key,
@@ -19,14 +16,8 @@ class TicketStatusFilterBar extends StatelessWidget {
     this.stats,
   });
 
-  /// Null means "every status" (the "All" pill).
   final SupportTicketStatus? selected;
   final ValueChanged<SupportTicketStatus?> onSelected;
-
-  /// Per-status counts from the backend — see [SupportTicketsStats]'s doc
-  /// comment for why this may be a slightly stale snapshot rather than the
-  /// very latest response. Null simply hides every count (e.g. before the
-  /// first load resolves).
   final SupportTicketsStats? stats;
 
   @override
@@ -101,18 +92,21 @@ class _FilterPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
+    return Semantics(
+      button: true,
+      selected: isSelected,
+      child: FilterChip(
+        showCheckmark: false,
+        labelPadding: EdgeInsets.zero,
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-        decoration: BoxDecoration(
-          color: isSelected ? color : color.withValues(alpha: 0.1),
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: color.withValues(alpha: isSelected ? 1 : 0.3),
-          ),
-        ),
-        child: CommonText(
+        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        side: BorderSide(color: color.withValues(alpha: isSelected ? 1 : 0.3)),
+        backgroundColor: color.withValues(alpha: 0.1),
+        selectedColor: color,
+        selected: isSelected,
+        onSelected: (_) => onTap(),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        label: CommonText(
           count == null ? label : '$label ($count)',
           fontSize: 12,
           weight: FontWeight.w700,

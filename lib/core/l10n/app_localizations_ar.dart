@@ -193,6 +193,18 @@ class AppLocalizationsAr extends AppLocalizations {
       'صيغة هذه الصورة غير مدعومة. يرجى اختيار صورة بصيغة JPEG أو PNG أو WEBP.';
 
   @override
+  String get supportTicketsAttachButtonTooltip => 'إرفاق ملف';
+
+  @override
+  String get supportTicketsSendButtonTooltip => 'إرسال الرسالة';
+
+  @override
+  String get supportTicketsRemoveAttachmentTooltip => 'إزالة المرفق';
+
+  @override
+  String get supportTicketsOpenAttachmentTooltip => 'فتح المرفق';
+
+  @override
   String get ticketCategoryLabel => 'نوع التذكرة';
 
   @override
@@ -690,6 +702,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get suggestionTypeComplaint => 'شكوى';
+
+  @override
+  String get suggestionTypeToggleTooltip => 'تبديل نوع الرسالة';
 
   @override
   String get mySubmissionsTitle => 'طلباتي';

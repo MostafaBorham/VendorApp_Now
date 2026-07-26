@@ -3,7 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nowdelivery_vendor_app/core/services/local_storage.dart';
 import 'package:nowdelivery_vendor_app/core/session/app_session_coordinator.dart';
 import 'package:nowdelivery_vendor_app/core/session/session_cleanup_service.dart';
+import 'package:nowdelivery_vendor_app/core/session/session_cleanup_task.dart';
 import 'package:nowdelivery_vendor_app/features/auth/domain/contracts/vendor_session_store.dart';
+import 'package:nowdelivery_vendor_app/features/products/data/repositories/vendor_products_repository.dart';
 import 'package:nowdelivery_vendor_app/features/support_tickets/data/local/support_ticket_seen_store.dart';
 
 final sessionStoreProvider = Provider<VendorSessionStore>((ref) {
@@ -18,11 +20,20 @@ final cacheManagerProvider = Provider<DefaultCacheManager>((ref) {
   return DefaultCacheManager();
 });
 
+final sessionCleanupTasksProvider = Provider<List<SessionCleanupTask>>((ref) {
+  return [
+    _DashboardSessionCleanupTask(ref.watch(sessionStoreProvider)),
+    const _VendorProductsCacheCleanupTask(),
+    _SupportTicketSeenStoreCleanupTask(
+      ref.watch(supportTicketSeenStoreProvider),
+    ),
+    _CacheManagerCleanupTask(ref.watch(cacheManagerProvider)),
+  ];
+});
+
 final sessionCleanupServiceProvider = Provider<SessionCleanupService>((ref) {
   return SessionCleanupService(
-    sessionStore: ref.watch(sessionStoreProvider),
-    supportTicketSeenStore: ref.watch(supportTicketSeenStoreProvider),
-    cacheManager: ref.watch(cacheManagerProvider),
+    cleanupTasks: ref.watch(sessionCleanupTasksProvider),
   );
 });
 
@@ -31,3 +42,57 @@ final appSessionCoordinatorProvider = Provider<AppSessionCoordinator>((ref) {
     cleanupService: ref.watch(sessionCleanupServiceProvider),
   );
 });
+
+class _DashboardSessionCleanupTask implements SessionCleanupTask {
+  const _DashboardSessionCleanupTask(this._sessionStore);
+
+  final VendorSessionStore _sessionStore;
+
+  @override
+  String get debugLabel => 'VendorSessionStore.deleteDashboardSession';
+
+  @override
+  Future<void> clear() {
+    return _sessionStore.deleteDashboardSession();
+  }
+}
+
+class _VendorProductsCacheCleanupTask implements SessionCleanupTask {
+  const _VendorProductsCacheCleanupTask();
+
+  @override
+  String get debugLabel => 'VendorProductsRepository.invalidateCache';
+
+  @override
+  Future<void> clear() async {
+    VendorProductsRepository.invalidateCache();
+  }
+}
+
+class _SupportTicketSeenStoreCleanupTask implements SessionCleanupTask {
+  const _SupportTicketSeenStoreCleanupTask(this._store);
+
+  final SupportTicketSeenStore _store;
+
+  @override
+  String get debugLabel => 'SupportTicketSeenStore.clearAll';
+
+  @override
+  Future<void> clear() {
+    return _store.clearAll();
+  }
+}
+
+class _CacheManagerCleanupTask implements SessionCleanupTask {
+  const _CacheManagerCleanupTask(this._cacheManager);
+
+  final DefaultCacheManager _cacheManager;
+
+  @override
+  String get debugLabel => 'DefaultCacheManager.emptyCache';
+
+  @override
+  Future<void> clear() {
+    return _cacheManager.emptyCache();
+  }
+}

@@ -30,23 +30,20 @@ class VerificationScreen extends ConsumerStatefulWidget {
 class _VerificationScreenState extends ConsumerState<VerificationScreen> {
   static const int _codeLength = 5;
 
-  /// Matches the backend `otp.resend_after` cooldown (seconds) before a new
-  /// code may be requested.
   static const int _resendCooldownSeconds = 60;
 
   static final RegExp _singleDigit = RegExp(r'^[0-9]$');
 
   String _email = '';
   bool _isPasswordResetFlow = false;
-  bool _isSubmitting = false;
-  String? _errorMessage;
   int _resendRemaining = 0;
   Timer? _resendTimer;
   late final List<TextEditingController> _controllers;
   late final List<FocusNode> _focusNodes;
+  final ValueNotifier<bool> _isSubmittingNotifier = ValueNotifier(false);
+  final ValueNotifier<String?> _errorMessageNotifier = ValueNotifier(null);
+  final ValueNotifier<int> _resendRemainingNotifier = ValueNotifier(0);
 
-  /// Every box must hold exactly one digit — guards against whitespace or
-  /// stray non-numeric input slipping through as "complete".
   bool get _isCodeComplete => _controllers.every(
     (controller) => _singleDigit.hasMatch(controller.text.trim()),
   );
@@ -57,12 +54,6 @@ class _VerificationScreenState extends ConsumerState<VerificationScreen> {
     _controllers = List.generate(_codeLength, (_) => TextEditingController());
     _focusNodes = List.generate(_codeLength, (_) => FocusNode());
 
-    for (final focusNode in _focusNodes) {
-      focusNode.addListener(_onFocusChanged);
-    }
-
-    // A code was just dispatched before this screen opened, so start the
-    // resend cooldown immediately.
     _startResendCooldown();
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -74,7 +65,8 @@ class _VerificationScreenState extends ConsumerState<VerificationScreen> {
 
   void _startResendCooldown() {
     _resendTimer?.cancel();
-    setState(() => _resendRemaining = _resendCooldownSeconds);
+    _resendRemaining = _resendCooldownSeconds;
+    _resendRemainingNotifier.value = _resendCooldownSeconds;
     _resendTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
       if (!mounted) {
         timer.cancel();
@@ -82,9 +74,11 @@ class _VerificationScreenState extends ConsumerState<VerificationScreen> {
       }
       if (_resendRemaining <= 1) {
         timer.cancel();
-        setState(() => _resendRemaining = 0);
+        _resendRemaining = 0;
+        _resendRemainingNotifier.value = 0;
       } else {
-        setState(() => _resendRemaining--);
+        _resendRemaining--;
+        _resendRemainingNotifier.value = _resendRemaining;
       }
     });
   }
@@ -99,10 +93,6 @@ class _VerificationScreenState extends ConsumerState<VerificationScreen> {
     _isPasswordResetFlow = args[AppKeys.passwordResetFlowKey] as bool? ?? false;
   }
 
-  void _onFocusChanged() {
-    setState(() {});
-  }
-
   void _onCodeChanged(int index, String value) {
     if (value.isNotEmpty && index < _focusNodes.length - 1) {
       _focusNodes[index + 1].requestFocus();
@@ -110,9 +100,7 @@ class _VerificationScreenState extends ConsumerState<VerificationScreen> {
       _focusNodes[index - 1].requestFocus();
     }
 
-    setState(() {
-      _errorMessage = null;
-    });
+    _errorMessageNotifier.value = null;
   }
 
   Future<void> _pasteCode() async {
@@ -132,27 +120,17 @@ class _VerificationScreenState extends ConsumerState<VerificationScreen> {
         ? _codeLength - 1
         : digits.length;
     _focusNodes[nextIndex].requestFocus();
-    setState(() {
-      _errorMessage = null;
-    });
+    _errorMessageNotifier.value = null;
   }
 
   Future<void> _onConfirmPressed() async {
-    if (_isSubmitting || !_isCodeComplete) {
+    if (_isSubmittingNotifier.value || !_isCodeComplete) {
       return;
     }
 
     final code = _controllers
         .map((controller) => controller.text.trim())
         .join();
-
-    // Without a password-reset context there is no code to verify against
-    // the backend at all. This currently can't happen (the only entry point
-    // to this screen always sets both), but if a future caller ever reaches
-    // here without them (a missing/typo'd navigation argument), fail
-    // closed — send the vendor back to request a fresh code rather than
-    // silently letting them through to change their password with zero
-    // server-side OTP check.
     if (!_isPasswordResetFlow || _email.isEmpty) {
       Navigator.of(context).pushNamedAndRemoveUntil(
         AppRoutes.forgotPasswordScreen,
@@ -161,14 +139,10 @@ class _VerificationScreenState extends ConsumerState<VerificationScreen> {
       return;
     }
 
-    setState(() {
-      _isSubmitting = true;
-      _errorMessage = null;
-    });
+    _isSubmittingNotifier.value = true;
+    _errorMessageNotifier.value = null;
 
     try {
-      // Exchange the OTP for a single-use reset token; the reset endpoint
-      // requires the token, not the raw code.
       final result = await ref
           .read(verifyPasswordResetOtpUseCaseProvider)
           .call(email: EmailAddress.parse(_email), code: code);
@@ -177,11 +151,9 @@ class _VerificationScreenState extends ConsumerState<VerificationScreen> {
         if (!mounted) {
           return;
         }
-        setState(() {
-          _errorMessage = _mapErrorMessage(
-            result.failureOrNull ?? const UnknownFailure(),
-          );
-        });
+        _errorMessageNotifier.value = _mapErrorMessage(
+          result.failureOrNull ?? const UnknownFailure(),
+        );
         return;
       }
 
@@ -204,14 +176,10 @@ class _VerificationScreenState extends ConsumerState<VerificationScreen> {
         return;
       }
 
-      setState(() {
-        _errorMessage = _mapErrorMessage(mapToAppFailure(error));
-      });
+      _errorMessageNotifier.value = _mapErrorMessage(mapToAppFailure(error));
     } finally {
       if (mounted) {
-        setState(() {
-          _isSubmitting = false;
-        });
+        _isSubmittingNotifier.value = false;
       }
     }
   }
@@ -219,50 +187,100 @@ class _VerificationScreenState extends ConsumerState<VerificationScreen> {
   @override
   Widget build(BuildContext context) {
     return AppAuthScaffold(
-      body: Padding(
-        padding: const EdgeInsets.fromLTRB(18, 34, 18, 14),
-        child: Column(
-          children: [
-            VerificationHeader(
-              email: _email,
-              onChangeEmail: () => Navigator.pop(context),
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          return SingleChildScrollView(
+            padding: EdgeInsets.only(
+              bottom: MediaQuery.viewInsetsOf(context).bottom,
             ),
-            const SizedBox(height: 22),
-            VerificationCodeRow(
-              controllers: _controllers,
-              focusNodes: _focusNodes,
-              onCodeChanged: _onCodeChanged,
-            ),
-            const SizedBox(height: 10),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: VerificationResendSection(
-                onResendPressed: _onResendPressed,
-                remainingSeconds: _resendRemaining,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: constraints.maxHeight),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(18, 34, 18, 14),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Column(
+                      children: [
+                        VerificationHeader(
+                          email: _email,
+                          onChangeEmail: () => Navigator.pop(context),
+                        ),
+                        const SizedBox(height: 22),
+                        AnimatedBuilder(
+                          animation: Listenable.merge([
+                            ..._controllers,
+                            ..._focusNodes,
+                          ]),
+                          builder: (context, _) {
+                            return VerificationCodeRow(
+                              controllers: _controllers,
+                              focusNodes: _focusNodes,
+                              onCodeChanged: _onCodeChanged,
+                            );
+                          },
+                        ),
+                        const SizedBox(height: 10),
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: ValueListenableBuilder<int>(
+                            valueListenable: _resendRemainingNotifier,
+                            builder: (context, resendRemaining, _) {
+                              return VerificationResendSection(
+                                onResendPressed: _onResendPressed,
+                                remainingSeconds: resendRemaining,
+                              );
+                            },
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: VerificationPasteCodeChip(
+                            onPressed: _pasteCode,
+                          ),
+                        ),
+                      ],
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.only(top: 20),
+                      child: AnimatedBuilder(
+                        animation: Listenable.merge([
+                          ..._controllers,
+                          _isSubmittingNotifier,
+                          _errorMessageNotifier,
+                        ]),
+                        builder: (context, _) {
+                          final isSubmitting = _isSubmittingNotifier.value;
+                          final errorMessage = _errorMessageNotifier.value;
+
+                          return Column(
+                            children: [
+                              if (errorMessage != null) ...[
+                                AuthErrorBanner(message: errorMessage),
+                                const SizedBox(height: 12),
+                              ],
+                              PrimaryActionButton(
+                                label: context.translate.commonConfirm,
+                                isEnabled: _isCodeComplete && !isSubmitting,
+                                isLoading: isSubmitting,
+                                onPressed: _onConfirmPressed,
+                                height: 55,
+                                borderRadius: 8,
+                              ),
+                              const SizedBox(height: 18),
+                              const ScreenHomeIndicator(),
+                            ],
+                          );
+                        },
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
-            const SizedBox(height: 12),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: VerificationPasteCodeChip(onPressed: _pasteCode),
-            ),
-            const Spacer(),
-            if (_errorMessage != null) ...[
-              AuthErrorBanner(message: _errorMessage),
-              const SizedBox(height: 12),
-            ],
-            PrimaryActionButton(
-              label: context.translate.commonConfirm,
-              isEnabled: _isCodeComplete && !_isSubmitting,
-              isLoading: _isSubmitting,
-              onPressed: _onConfirmPressed,
-              height: 55,
-              borderRadius: 8,
-            ),
-            const SizedBox(height: 18),
-            const ScreenHomeIndicator(),
-          ],
-        ),
+          );
+        },
       ),
     );
   }
@@ -270,15 +288,13 @@ class _VerificationScreenState extends ConsumerState<VerificationScreen> {
   Future<void> _onResendPressed() async {
     if (!_isPasswordResetFlow ||
         _email.isEmpty ||
-        _isSubmitting ||
+        _isSubmittingNotifier.value ||
         _resendRemaining > 0) {
       return;
     }
 
-    setState(() {
-      _isSubmitting = true;
-      _errorMessage = null;
-    });
+    _isSubmittingNotifier.value = true;
+    _errorMessageNotifier.value = null;
 
     try {
       final result = await ref
@@ -289,11 +305,9 @@ class _VerificationScreenState extends ConsumerState<VerificationScreen> {
         if (!mounted) {
           return;
         }
-        setState(() {
-          _errorMessage = _mapErrorMessage(
-            result.failureOrNull ?? const UnknownFailure(),
-          );
-        });
+        _errorMessageNotifier.value = _mapErrorMessage(
+          result.failureOrNull ?? const UnknownFailure(),
+        );
         return;
       }
 
@@ -307,14 +321,10 @@ class _VerificationScreenState extends ConsumerState<VerificationScreen> {
         return;
       }
 
-      setState(() {
-        _errorMessage = _mapErrorMessage(mapToAppFailure(error));
-      });
+      _errorMessageNotifier.value = _mapErrorMessage(mapToAppFailure(error));
     } finally {
       if (mounted) {
-        setState(() {
-          _isSubmitting = false;
-        });
+        _isSubmittingNotifier.value = false;
       }
     }
   }
@@ -326,14 +336,15 @@ class _VerificationScreenState extends ConsumerState<VerificationScreen> {
   @override
   void dispose() {
     _resendTimer?.cancel();
+    _isSubmittingNotifier.dispose();
+    _errorMessageNotifier.dispose();
+    _resendRemainingNotifier.dispose();
     for (final controller in _controllers) {
       controller.dispose();
     }
 
     for (final focusNode in _focusNodes) {
-      focusNode
-        ..removeListener(_onFocusChanged)
-        ..dispose();
+      focusNode.dispose();
     }
 
     super.dispose();

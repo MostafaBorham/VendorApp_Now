@@ -37,7 +37,6 @@ class _OrdersLogTabState extends ConsumerState<OrdersLogTab>
   bool _isLoadingMore = false;
   bool _hasError = false;
   bool _isNetworkError = false;
-  bool _didFetchInitialOrders = false;
 
   FetchOrdersLogPageUseCase get _fetchOrdersLogPage {
     final repository = widget.repository;
@@ -48,13 +47,10 @@ class _OrdersLogTabState extends ConsumerState<OrdersLogTab>
   }
 
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (!_didFetchInitialOrders) {
-      _didFetchInitialOrders = true;
-      _scrollController.addListener(_onScroll);
-      _loadOrders();
-    }
+  void initState() {
+    super.initState();
+    _scrollController.addListener(_onScroll);
+    _loadOrders();
   }
 
   @override

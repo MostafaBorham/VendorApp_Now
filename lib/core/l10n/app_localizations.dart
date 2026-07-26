@@ -434,6 +434,30 @@ abstract class AppLocalizations {
   /// **'صيغة هذه الصورة غير مدعومة. يرجى اختيار صورة بصيغة JPEG أو PNG أو WEBP.'**
   String get attachmentUnsupportedFormat;
 
+  /// Tooltip for the support ticket attachment button
+  ///
+  /// In ar, this message translates to:
+  /// **'إرفاق ملف'**
+  String get supportTicketsAttachButtonTooltip;
+
+  /// Tooltip for the support ticket send button
+  ///
+  /// In ar, this message translates to:
+  /// **'إرسال الرسالة'**
+  String get supportTicketsSendButtonTooltip;
+
+  /// Tooltip for removing a pending support ticket attachment
+  ///
+  /// In ar, this message translates to:
+  /// **'إزالة المرفق'**
+  String get supportTicketsRemoveAttachmentTooltip;
+
+  /// Tooltip for opening a support ticket attachment
+  ///
+  /// In ar, this message translates to:
+  /// **'فتح المرفق'**
+  String get supportTicketsOpenAttachmentTooltip;
+
   /// Metadata for ticketCategoryLabel
   ///
   /// In ar, this message translates to:
@@ -1351,6 +1375,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'شكوى'**
   String get suggestionTypeComplaint;
+
+  /// Tooltip for switching between suggestion and complaint
+  ///
+  /// In ar, this message translates to:
+  /// **'تبديل نوع الرسالة'**
+  String get suggestionTypeToggleTooltip;
 
   /// Metadata for mySubmissionsTitle
   ///

@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -15,22 +14,10 @@ import 'package:nowdelivery_vendor_app/features/support_tickets/presentation/pro
 import 'package:nowdelivery_vendor_app/features/support_tickets/presentation/widgets/chat_input_bar.dart';
 import 'package:nowdelivery_vendor_app/features/support_tickets/presentation/widgets/ticket_chat_provider.dart';
 
-/// Records every `createTicket` call so tests can assert exactly which
-/// attachments reached the repository, without touching the real
-/// image_picker plugin (untestable in a widget test — pending attachments
-/// are seeded directly via [pendingAttachmentsProvider] instead of a real
-/// gallery pick). Base64 wire-encoding is the repository's own job now (see
-/// `attachment_payload_encoder.dart`), covered separately at that layer —
-/// this only needs to confirm the composer hands over the right, ordered,
-/// un-truncated list of picked attachments.
 class _RecordingRepository implements VendorSupportTicketsRepository {
   final List<List<PendingAttachment>> createTicketAttachmentCalls = [];
   final List<String> createTicketCategoryCalls = [];
 
-  /// When set, `createTicket` waits on this instead of resolving
-  /// immediately — lets a test hold a request "in flight" to exercise the
-  /// double-submit guard deterministically, rather than racing real gesture
-  /// timing.
   Completer<SupportTicketThread>? pendingCreateTicketCompleter;
 
   @override
@@ -90,9 +77,20 @@ SupportTicketThread _thread({
   );
 }
 
-/// A real (if tiny) 1x1 transparent PNG — [Image.memory] must be able to
-/// actually decode it, or Flutter's binding logs an async "invalid image
-/// data" error that bleeds into whichever test happens to be running next.
+class _SeededTicketChatComposerController extends TicketChatComposerController {
+  _SeededTicketChatComposerController({required this.initialAttachments});
+
+  final List<PendingAttachment> initialAttachments;
+
+  @override
+  TicketChatComposerState build() {
+    super.build();
+    return TicketChatComposerState(
+      pendingAttachments: List.unmodifiable(initialAttachments),
+    );
+  }
+}
+
 final Uint8List _onePixelPng = base64Decode(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUB'
   'AScY42YAAAAASUVORK5CYII=',
@@ -114,11 +112,6 @@ PendingAttachment _pdfAttachment(String name) {
   );
 }
 
-/// Builds just [ChatInputBar] (not the full `TicketChatScreen`) — the screen
-/// scopes its own fresh, explicit overrides for these same providers (so no
-/// composer state can leak between visits), which would otherwise shadow
-/// whatever a test injects here. Every provider [ChatInputBar] reads is a
-/// plain top-level one, so it needs nothing else from `TicketChatScreen`.
 Widget _buildTestable({
   required _RecordingRepository repository,
   required List<PendingAttachment> initialAttachments,
@@ -126,8 +119,12 @@ Widget _buildTestable({
   return ProviderScope(
     overrides: [
       vendorSupportTicketsRepositoryProvider.overrideWith((ref) => repository),
-      pendingAttachmentsProvider.overrideWith((ref) => initialAttachments),
       ticketChatProvider.overrideWith(() => TicketChatNotifier()),
+      ticketChatComposerProvider.overrideWith(
+        () => _SeededTicketChatComposerController(
+          initialAttachments: initialAttachments,
+        ),
+      ),
     ],
     child: MaterialApp(
       locale: const Locale('en'),
@@ -139,6 +136,20 @@ Widget _buildTestable({
 }
 
 void main() {
+  testWidgets('attach and send controls expose localized tooltips', (
+    tester,
+  ) async {
+    final repository = _RecordingRepository();
+
+    await tester.pumpWidget(
+      _buildTestable(repository: repository, initialAttachments: const []),
+    );
+    await tester.pump();
+
+    expect(find.byTooltip('Attach file'), findsOneWidget);
+    expect(find.byTooltip('Send message'), findsOneWidget);
+  });
+
   testWidgets(
     'renders a thumbnail for every pending attachment picked from the '
     'gallery',
@@ -206,7 +217,6 @@ void main() {
       expect(sent[0].fileName, 'a.jpg');
       expect(sent[1].fileName, 'b.jpg');
 
-      // The composer clears its pending attachments once the send succeeds.
       expect(find.byType(Image), findsNothing);
     },
   );
@@ -225,8 +235,6 @@ void main() {
     await tester.testTextInput.receiveAction(TextInputAction.send);
     await tester.pump(); // the request is now in flight, unresolved
 
-    // A second attempt — a rapid double-tap, or a retry after what looks
-    // like a timeout — must be ignored while the first is still pending.
     await tester.testTextInput.receiveAction(TextInputAction.send);
     await tester.pump();
 
@@ -279,12 +287,10 @@ void main() {
       );
       await tester.pump();
 
-      // Leave the text field empty and try to send anyway.
       await tester.testTextInput.receiveAction(TextInputAction.send);
       await tester.pumpAndSettle();
 
       expect(repository.createTicketAttachmentCalls, isEmpty);
-      // The attachment is still there — nothing was silently discarded.
       expect(find.byType(Image), findsOneWidget);
     },
   );

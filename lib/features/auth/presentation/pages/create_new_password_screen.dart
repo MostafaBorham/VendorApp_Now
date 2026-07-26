@@ -27,14 +27,16 @@ class _CreateNewPasswordScreenState
   final TextEditingController _passwordController = TextEditingController();
   final TextEditingController _confirmPasswordController =
       TextEditingController();
+  final ValueNotifier<bool> _obscurePasswordNotifier = ValueNotifier(true);
+  final ValueNotifier<bool> _obscureConfirmPasswordNotifier = ValueNotifier(
+    true,
+  );
+  final ValueNotifier<bool> _isSubmittingNotifier = ValueNotifier(false);
+  final ValueNotifier<String?> _errorMessageNotifier = ValueNotifier(null);
 
-  bool _obscurePassword = true;
-  bool _obscureConfirmPassword = true;
-  bool _isSubmitting = false;
   String? _email;
   String? _resetToken;
   bool _isPasswordResetFlow = false;
-  String? _errorMessage;
 
   String get _password => _passwordController.text.trim();
   String get _confirmPassword => _confirmPasswordController.text.trim();
@@ -58,18 +60,14 @@ class _CreateNewPasswordScreenState
   @override
   void initState() {
     super.initState();
-    _passwordController.addListener(_onFormChanged);
-    _confirmPasswordController.addListener(_onFormChanged);
+    _passwordController.addListener(_clearErrorMessage);
+    _confirmPasswordController.addListener(_clearErrorMessage);
   }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    // Read synchronously here (as VerificationScreen already does) rather
-    // than via a postFrameCallback: ModalRoute is already available by this
-    // point, and a postFrameCallback that fires after this widget is
-    // unmounted (e.g. a race with a forced-logout redirect) would call
-    // ModalRoute.of(context) on a disposed State's context.
+
     final args =
         ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>? ??
         const <String, dynamic>{};
@@ -78,33 +76,28 @@ class _CreateNewPasswordScreenState
     _isPasswordResetFlow = args[AppKeys.passwordResetFlowKey] as bool? ?? false;
   }
 
-  void _onFormChanged() {
-    setState(() {
-      _errorMessage = null;
-    });
+  void _clearErrorMessage() {
+    if (_errorMessageNotifier.value != null) {
+      _errorMessageNotifier.value = null;
+    }
   }
 
   void _togglePasswordVisibility() {
-    setState(() {
-      _obscurePassword = !_obscurePassword;
-    });
+    _obscurePasswordNotifier.value = !_obscurePasswordNotifier.value;
   }
 
   void _toggleConfirmPasswordVisibility() {
-    setState(() {
-      _obscureConfirmPassword = !_obscureConfirmPassword;
-    });
+    _obscureConfirmPasswordNotifier.value =
+        !_obscureConfirmPasswordNotifier.value;
   }
 
   Future<void> _onConfirmPressed() async {
-    if (!_isFormValid || _isSubmitting) {
+    if (!_isFormValid || _isSubmittingNotifier.value) {
       return;
     }
 
-    setState(() {
-      _isSubmitting = true;
-      _errorMessage = null;
-    });
+    _isSubmittingNotifier.value = true;
+    _errorMessageNotifier.value = null;
 
     try {
       final result = await ref
@@ -121,11 +114,9 @@ class _CreateNewPasswordScreenState
         if (!mounted) {
           return;
         }
-        setState(() {
-          _errorMessage = _mapErrorMessage(
-            result.failureOrNull ?? const UnknownFailure(),
-          );
-        });
+        _errorMessageNotifier.value = _mapErrorMessage(
+          result.failureOrNull ?? const UnknownFailure(),
+        );
         return;
       }
 
@@ -144,14 +135,10 @@ class _CreateNewPasswordScreenState
         return;
       }
 
-      setState(() {
-        _errorMessage = _mapErrorMessage(mapToAppFailure(error));
-      });
+      _errorMessageNotifier.value = _mapErrorMessage(mapToAppFailure(error));
     } finally {
       if (mounted) {
-        setState(() {
-          _isSubmitting = false;
-        });
+        _isSubmittingNotifier.value = false;
       }
     }
   }
@@ -159,43 +146,90 @@ class _CreateNewPasswordScreenState
   @override
   Widget build(BuildContext context) {
     return AppAuthScaffold(
-      body: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 48, horizontal: 16),
-        child: Column(
-          children: [
-            AuthIntroText(
-              title: context.translate.createPasswordTitle,
-              description: context.translate.createPasswordSubtitle,
-              bottomSpacing: 18,
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          return SingleChildScrollView(
+            padding: EdgeInsets.only(
+              bottom: MediaQuery.viewInsetsOf(context).bottom,
             ),
-            CreatePasswordForm(
-              passwordController: _passwordController,
-              confirmPasswordController: _confirmPasswordController,
-              obscurePassword: _obscurePassword,
-              obscureConfirmPassword: _obscureConfirmPassword,
-              onTogglePasswordVisibility: _togglePasswordVisibility,
-              onToggleConfirmPasswordVisibility:
-                  _toggleConfirmPasswordVisibility,
-              hasMinLength: _hasPassword ? _hasMinLength : null,
-              hasNumber: _hasPassword ? _hasNumber : null,
-              hasUpperAndLower: _hasPassword ? _hasUpperAndLower : null,
-              passwordsMatch: _hasPassword ? _passwordsMatch : null,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: constraints.maxHeight),
+              child: AnimatedBuilder(
+                animation: Listenable.merge([
+                  _passwordController,
+                  _confirmPasswordController,
+                  _obscurePasswordNotifier,
+                  _obscureConfirmPasswordNotifier,
+                  _isSubmittingNotifier,
+                  _errorMessageNotifier,
+                ]),
+                builder: (context, _) {
+                  final isSubmitting = _isSubmittingNotifier.value;
+                  final obscurePassword = _obscurePasswordNotifier.value;
+                  final obscureConfirmPassword =
+                      _obscureConfirmPasswordNotifier.value;
+                  final errorMessage = _errorMessageNotifier.value;
+
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(
+                      vertical: 48,
+                      horizontal: 16,
+                    ),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Column(
+                          children: [
+                            AuthIntroText(
+                              title: context.translate.createPasswordTitle,
+                              description:
+                                  context.translate.createPasswordSubtitle,
+                              bottomSpacing: 18,
+                            ),
+                            CreatePasswordForm(
+                              passwordController: _passwordController,
+                              confirmPasswordController:
+                                  _confirmPasswordController,
+                              obscurePassword: obscurePassword,
+                              obscureConfirmPassword: obscureConfirmPassword,
+                              onTogglePasswordVisibility:
+                                  _togglePasswordVisibility,
+                              onToggleConfirmPasswordVisibility:
+                                  _toggleConfirmPasswordVisibility,
+                              hasMinLength: _hasPassword ? _hasMinLength : null,
+                              hasNumber: _hasPassword ? _hasNumber : null,
+                              hasUpperAndLower: _hasPassword
+                                  ? _hasUpperAndLower
+                                  : null,
+                              passwordsMatch: _hasPassword
+                                  ? _passwordsMatch
+                                  : null,
+                            ),
+                            if (errorMessage != null) ...[
+                              const SizedBox(height: 16),
+                              AuthErrorBanner(message: errorMessage),
+                            ],
+                          ],
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.only(top: 20),
+                          child: PrimaryActionButton(
+                            label: context.translate.commonConfirm,
+                            isEnabled: _isFormValid && !isSubmitting,
+                            isLoading: isSubmitting,
+                            onPressed: _onConfirmPressed,
+                            height: 55,
+                            borderRadius: 8,
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                },
+              ),
             ),
-            if (_errorMessage != null) ...[
-              const SizedBox(height: 16),
-              AuthErrorBanner(message: _errorMessage),
-            ],
-            const Spacer(),
-            PrimaryActionButton(
-              label: context.translate.commonConfirm,
-              isEnabled: _isFormValid && !_isSubmitting,
-              isLoading: _isSubmitting,
-              onPressed: _onConfirmPressed,
-              height: 55,
-              borderRadius: 8,
-            ),
-          ],
-        ),
+          );
+        },
       ),
     );
   }
@@ -207,11 +241,15 @@ class _CreateNewPasswordScreenState
   @override
   void dispose() {
     _passwordController
-      ..removeListener(_onFormChanged)
+      ..removeListener(_clearErrorMessage)
       ..dispose();
     _confirmPasswordController
-      ..removeListener(_onFormChanged)
+      ..removeListener(_clearErrorMessage)
       ..dispose();
+    _obscurePasswordNotifier.dispose();
+    _obscureConfirmPasswordNotifier.dispose();
+    _isSubmittingNotifier.dispose();
+    _errorMessageNotifier.dispose();
     super.dispose();
   }
 }

@@ -1,18 +1,24 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nowdelivery_vendor_app/core/l10n/app_localizations.dart';
 import 'package:nowdelivery_vendor_app/features/orders/presentation/widgets/orders_tabs.dart';
 
-Widget _buildTestable({required int selectedIndex, required ValueChanged<int> onSelected}) {
+Widget _buildTestable({
+  required int selectedIndex,
+  required ValueChanged<int> onSelected,
+}) {
   return MaterialApp(
     locale: const Locale('en'),
     supportedLocales: AppLocalizations.supportedLocales,
     localizationsDelegates: AppLocalizations.localizationsDelegates,
-    home: Scaffold(
-      body: OrdersTabs(
-        selectedIndex: selectedIndex,
-        onSelected: onSelected,
-        isStoreActive: true,
+    home: ProviderScope(
+      child: Scaffold(
+        body: OrdersTabs(
+          selectedIndex: selectedIndex,
+          onSelected: onSelected,
+          isStoreActive: true,
+        ),
       ),
     ),
   );
@@ -38,10 +44,7 @@ void main() {
       // Repeatedly drag the content area leftward, the way a continued
       // mouse-wheel/trackpad scroll or an accidental swipe would.
       for (var i = 0; i < 5; i++) {
-        await tester.drag(
-          find.byType(TabBarView),
-          const Offset(-400, 0),
-        );
+        await tester.drag(find.byType(TabBarView), const Offset(-400, 0));
         await tester.pump(const Duration(milliseconds: 50));
       }
 

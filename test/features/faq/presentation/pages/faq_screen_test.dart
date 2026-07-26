@@ -114,7 +114,7 @@ void main() {
     await tester.pump();
 
     await tester.enterText(find.byType(TextField), 'support');
-    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
 
     expect(find.text('How do I contact support?'), findsOneWidget);
     expect(find.text('How do I track my order?'), findsNothing);
@@ -128,7 +128,7 @@ void main() {
       await tester.pump();
 
       await tester.enterText(find.byType(TextField), 'SUPPORT');
-      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
 
       expect(find.text('How do I contact support?'), findsOneWidget);
       expect(find.text('How do I track my order?'), findsNothing);
@@ -142,7 +142,7 @@ void main() {
     await tester.pump();
 
     await tester.enterText(find.byType(TextField), 'nonexistent');
-    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
 
     expect(find.text('No questions match your search.'), findsOneWidget);
   });

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:nowdelivery_vendor_app/core/extentions.dart';
 import 'package:nowdelivery_vendor_app/features/products/domain/contracts/vendor_products_repository.dart';
 
 import 'product_search_field.dart';
@@ -19,13 +20,14 @@ class _ProductsBodyState extends State<ProductsBody> {
   static const Duration _searchDebounce = Duration(milliseconds: 300);
 
   final TextEditingController _searchController = TextEditingController();
-  String _query = '';
+  final ValueNotifier<String> _queryNotifier = ValueNotifier<String>('');
   Timer? _debounceTimer;
 
   @override
   void dispose() {
     _debounceTimer?.cancel();
     _searchController.dispose();
+    _queryNotifier.dispose();
     super.dispose();
   }
 
@@ -33,13 +35,13 @@ class _ProductsBodyState extends State<ProductsBody> {
     _debounceTimer?.cancel();
 
     if (value.isEmpty) {
-      setState(() => _query = value);
+      _queryNotifier.value = value;
       return;
     }
 
     _debounceTimer = Timer(_searchDebounce, () {
       if (mounted) {
-        setState(() => _query = value);
+        _queryNotifier.value = value;
       }
     });
   }
@@ -47,11 +49,13 @@ class _ProductsBodyState extends State<ProductsBody> {
   void _resetToDefault() {
     _debounceTimer?.cancel();
     _searchController.clear();
-    setState(() => _query = '');
+    _queryNotifier.value = '';
   }
 
   @override
   Widget build(BuildContext context) {
+    final localization = context.translate;
+
     return Column(
       children: [
         ProductSearchField(
@@ -61,7 +65,19 @@ class _ProductsBodyState extends State<ProductsBody> {
         ),
         const SizedBox(height: 8),
         Expanded(
-          child: ProductsList(query: _query, repository: widget.repository),
+          child: ValueListenableBuilder<String>(
+            valueListenable: _queryNotifier,
+            builder: (context, query, _) {
+              return ProductsList(
+                query: query,
+                repository: widget.repository,
+                languageCode: Localizations.localeOf(context).languageCode,
+                unnamedProductLabel: localization.productsUnnamedProduct,
+                loadErrorMessage: localization.productsLoadErrorMessage,
+                partialLoadMessage: localization.productsPartialLoadMessage,
+              );
+            },
+          ),
         ),
       ],
     );

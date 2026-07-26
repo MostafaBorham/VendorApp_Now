@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gap/gap.dart';
 import 'package:nowdelivery_vendor_app/core/extentions.dart';
 import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
+import 'package:nowdelivery_vendor_app/core/widgets/action_toast.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/common_appbar_with_back.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/primary_action_button.dart';
 
@@ -18,17 +19,11 @@ import '../widgets/ticket_search_field.dart';
 import '../widgets/ticket_status_filter_bar.dart';
 import 'ticket_chat_screen.dart';
 
-/// How close to the bottom (in pixels) the vendor must scroll before the
-/// next page is requested — mirrors "My Submissions"'/"Orders Log"'s
-/// identical threshold and reasoning elsewhere in the app.
 const double _loadMoreThreshold = 300;
 
-/// Lists the vendor's support tickets and offers a "Create New Ticket" action.
 class SupportTicketsScreen extends ConsumerStatefulWidget {
   const SupportTicketsScreen({super.key});
 
-  /// [ticket] is null for "Create New Ticket" — a brand-new conversation
-  /// with no history yet, as opposed to reopening an existing one.
   Future<void> _openTicket(
     BuildContext context,
     WidgetRef ref,
@@ -37,7 +32,8 @@ class SupportTicketsScreen extends ConsumerStatefulWidget {
     await Navigator.of(
       context,
     ).push(MaterialPageRoute(builder: (_) => TicketChatScreen(ticket: ticket)));
-    ref.invalidate(supportTicketsProvider);
+    if (!context.mounted) return;
+    await ref.read(supportTicketsProvider.notifier).refresh();
   }
 
   @override
@@ -52,9 +48,6 @@ class _SupportTicketsScreenState extends ConsumerState<SupportTicketsScreen> {
   final TextEditingController _searchController = TextEditingController();
   Timer? _debounceTimer;
 
-  /// Mirrors the filter just tapped so the bar highlights it instantly,
-  /// rather than waiting on the async reload (which briefly has no value
-  /// while its own [AsyncLoading] is in flight).
   SupportTicketStatus? _selectedStatus;
 
   @override
@@ -63,10 +56,7 @@ class _SupportTicketsScreenState extends ConsumerState<SupportTicketsScreen> {
     _scrollController.addListener(_onScroll);
     ref.listenManual(supportTicketsProvider, (previous, next) {
       if (next.hasError && previous?.hasError != true) {
-        final message = context.translate.supportTicketsLoadFailed;
-        ScaffoldMessenger.of(context)
-          ..hideCurrentSnackBar()
-          ..showSnackBar(SnackBar(content: Text(message)));
+        ActionToast.show(context, context.translate.supportTicketsLoadFailed);
       }
     });
   }
@@ -88,9 +78,6 @@ class _SupportTicketsScreenState extends ConsumerState<SupportTicketsScreen> {
     }
   }
 
-  /// Debounced so a fast typist doesn't re-query on every keystroke — only
-  /// once typing pauses. Clearing the field applies immediately, since a
-  /// deliberate clear should feel instant.
   void _onSearchChanged(String value) {
     _debounceTimer?.cancel();
 

@@ -6,11 +6,6 @@ import 'package:nowdelivery_vendor_app/core/widgets/common_text.dart';
 
 import '../../domain/models/support_ticket_category.dart';
 
-/// Lets the vendor classify a brand-new ticket before sending its first
-/// message — the backend uses `category` to route/filter tickets
-/// (`StoreVendorSupportTicketRequest` accepts exactly these 5 values), but
-/// nothing in the composer surfaced it before, so every ticket silently
-/// defaulted to "other".
 class TicketCategoryPicker extends StatelessWidget {
   const TicketCategoryPicker({
     super.key,
@@ -70,19 +65,23 @@ class _CategoryPill extends StatelessWidget {
   Widget build(BuildContext context) {
     final label = ticketCategoryLabel(context, category);
 
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
+    return Semantics(
+      button: true,
+      selected: isSelected,
+      child: ChoiceChip(
+        showCheckmark: false,
+        labelPadding: EdgeInsets.zero,
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: isSelected ? AppColors.primary500Main : AppColors.surface,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: isSelected ? AppColors.primary500Main : AppColors.neutral200,
-          ),
+        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        side: BorderSide(
+          color: isSelected ? AppColors.primary500Main : AppColors.neutral200,
         ),
-        child: CommonText(
+        selectedColor: AppColors.primary500Main,
+        backgroundColor: AppColors.surface,
+        selected: isSelected,
+        onSelected: (_) => onTap(),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        label: CommonText(
           label,
           fontSize: 12,
           weight: FontWeight.w600,
@@ -93,9 +92,6 @@ class _CategoryPill extends StatelessWidget {
   }
 }
 
-/// The localized label for a ticket category — shared by [TicketCategoryPicker]
-/// and anywhere else a ticket's category is displayed (the list, the chat
-/// screen's status bar), so all three agree on the same wording.
 String ticketCategoryLabel(
   BuildContext context,
   SupportTicketCategory category,

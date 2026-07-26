@@ -2,10 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:nowdelivery_vendor_app/core/extentions.dart';
 import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
 
-/// Search field for narrowing the ticket list by ticket number or title.
-/// Wrapped in [AnimatedBuilder] so the clear ("x") button appears/disappears
-/// as the controller's text changes, even though this widget itself is
-/// stateless.
 class TicketSearchField extends StatelessWidget {
   const TicketSearchField({
     super.key,
@@ -18,6 +14,8 @@ class TicketSearchField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final clearTooltip = MaterialLocalizations.of(context).clearButtonTooltip;
+
     return AnimatedBuilder(
       animation: controller,
       builder: (context, _) {
@@ -42,13 +40,14 @@ class TicketSearchField extends StatelessWidget {
               color: AppColors.neutral400,
             ),
             suffixIcon: controller.text.isNotEmpty
-                ? GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTap: () {
+                ? IconButton(
+                    tooltip: clearTooltip,
+                    onPressed: () {
                       controller.clear();
                       onChanged('');
                     },
-                    child: const Icon(
+                    splashRadius: 18,
+                    icon: const Icon(
                       Icons.close,
                       size: 18,
                       color: AppColors.neutral400,

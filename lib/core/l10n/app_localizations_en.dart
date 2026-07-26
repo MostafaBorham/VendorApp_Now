@@ -196,6 +196,18 @@ class AppLocalizationsEn extends AppLocalizations {
       'This image format isn\'t supported. Please choose a JPEG, PNG, or WEBP image.';
 
   @override
+  String get supportTicketsAttachButtonTooltip => 'Attach file';
+
+  @override
+  String get supportTicketsSendButtonTooltip => 'Send message';
+
+  @override
+  String get supportTicketsRemoveAttachmentTooltip => 'Remove attachment';
+
+  @override
+  String get supportTicketsOpenAttachmentTooltip => 'Open attachment';
+
+  @override
   String get ticketCategoryLabel => 'Ticket Category';
 
   @override
@@ -700,6 +712,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get suggestionTypeComplaint => 'Complaint';
+
+  @override
+  String get suggestionTypeToggleTooltip => 'Switch submission type';
 
   @override
   String get mySubmissionsTitle => 'My Submissions';

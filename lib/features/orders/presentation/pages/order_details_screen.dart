@@ -1,13 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gap/gap.dart';
-import 'package:nowdelivery_vendor_app/core/di/session_providers.dart';
 import 'package:nowdelivery_vendor_app/core/extentions.dart';
 import 'package:nowdelivery_vendor_app/core/value_objects.dart';
 import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/common_appbar_with_back.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/common_text.dart';
-import 'package:nowdelivery_vendor_app/features/auth/domain/contracts/vendor_session_store.dart';
 import 'package:nowdelivery_vendor_app/features/orders/application/orders_providers.dart';
 import 'package:nowdelivery_vendor_app/features/orders/application/orders_queries.dart';
 import 'package:nowdelivery_vendor_app/features/orders/domain/contracts/vendor_orders_repository.dart';
@@ -30,14 +28,12 @@ class OrderDetailsScreen extends ConsumerStatefulWidget {
     this.inPreparation = false,
     this.waitingForCourier = false,
     this.repository,
-    this.sessionStore,
   });
 
   final OrderModel order;
   final bool inPreparation;
   final bool waitingForCourier;
   final VendorOrdersRepositoryContract? repository;
-  final VendorSessionStore? sessionStore;
 
   @override
   ConsumerState<OrderDetailsScreen> createState() => _OrderDetailsScreenState();
@@ -50,7 +46,6 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
   List<OrderTimelineEntry> _timeline = [];
   bool _isLoadingTimeline = false;
 
-  String? _authToken;
   FetchOrderTimelineUseCase get _fetchOrderTimelineUseCase {
     final repository = widget.repository;
     if (repository != null) {
@@ -65,17 +60,6 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
     if (_hasTimeline) {
       _loadTimeline();
     }
-    _loadAuthToken();
-  }
-
-  Future<void> _loadAuthToken() async {
-    try {
-      final VendorSessionStore sessionStore =
-          widget.sessionStore ?? ref.read(sessionStoreProvider);
-      final token = await sessionStore.getClientToken();
-      if (!mounted) return;
-      setState(() => _authToken = token);
-    } catch (_) {}
   }
 
   Future<void> _loadTimeline() async {
@@ -119,10 +103,7 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
                     ),
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 16),
-                    child: OrderDetailLineItem(
-                      item: items[i],
-                      authToken: _authToken,
-                    ),
+                    child: OrderDetailLineItem(item: items[i]),
                   ),
                 ],
               ),

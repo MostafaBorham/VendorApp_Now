@@ -1,5 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gap/gap.dart';
 import 'package:intl/intl.dart';
 import 'package:nowdelivery_vendor_app/core/assets/app_icons.dart';
@@ -8,21 +9,21 @@ import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/common_text.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
+import 'package:nowdelivery_vendor_app/features/orders/application/orders_providers.dart';
 import 'order_model.dart';
 import 'riyal_price.dart';
 
 const double _imageSize = 60;
 
-class OrderDetailLineItem extends StatelessWidget {
-  const OrderDetailLineItem({super.key, required this.item, this.authToken});
+class OrderDetailLineItem extends ConsumerWidget {
+  const OrderDetailLineItem({super.key, required this.item});
 
   final OrderLineItem item;
 
-  final String? authToken;
-
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final bool discounted = item.oldPrice != null;
+    final imageHeaders = ref.watch(orderImageHeadersProvider).asData?.value;
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -30,7 +31,7 @@ class OrderDetailLineItem extends StatelessWidget {
         ExcludeSemantics(
           child: ClipRRect(
             borderRadius: BorderRadius.circular(8),
-            child: _ItemImage(url: item.imageUrl, authToken: authToken),
+            child: _ItemImage(url: item.imageUrl, httpHeaders: imageHeaders),
           ),
         ),
         const Gap(14),
@@ -117,10 +118,10 @@ class _Price extends StatelessWidget {
 }
 
 class _ItemImage extends StatelessWidget {
-  const _ItemImage({required this.url, required this.authToken});
+  const _ItemImage({required this.url, required this.httpHeaders});
 
   final String? url;
-  final String? authToken;
+  final Map<String, String>? httpHeaders;
 
   @override
   Widget build(BuildContext context) {
@@ -130,9 +131,6 @@ class _ItemImage extends StatelessWidget {
       return _placeholder();
     }
 
-    // Without memCacheWidth/Height, a full-resolution product photo is
-    // decoded into memory just to render this 60x60 thumbnail — real OOM
-    // risk on low-end devices for an order with many line items.
     final cacheDimension =
         (_imageSize * MediaQuery.of(context).devicePixelRatio).round();
 
@@ -144,9 +142,7 @@ class _ItemImage extends StatelessWidget {
       memCacheWidth: cacheDimension,
       memCacheHeight: cacheDimension,
       fit: BoxFit.cover,
-      httpHeaders: authToken != null && authToken!.isNotEmpty
-          ? {'Authorization': 'Bearer $authToken'}
-          : null,
+      httpHeaders: httpHeaders,
       fadeInDuration: const Duration(milliseconds: 150),
       placeholder: (context, url) => _shimmerPlaceholder(),
       errorWidget: (context, url, error) => _placeholder(),
