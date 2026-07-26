@@ -3,8 +3,7 @@ import 'package:nowdelivery_vendor_app/core/services/crash_reporter.dart';
 import 'session_cleanup_task.dart';
 
 class SessionCleanupService {
-  const SessionCleanupService({required List<SessionCleanupTask> cleanupTasks})
-    : _cleanupTasks = cleanupTasks;
+  const SessionCleanupService({required this._cleanupTasks});
 
   final List<SessionCleanupTask> _cleanupTasks;
 

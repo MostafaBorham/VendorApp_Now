@@ -9,20 +9,14 @@ import 'products_list_state.dart';
 
 class ProductsListController extends ChangeNotifier {
   ProductsListController({
-    required FetchVendorProductsUseCase fetchVendorProducts,
-    required SetProductAvailabilityUseCase setProductAvailability,
-    required String languageCode,
-    required String unnamedProductLabel,
-    required String loadErrorMessage,
-    required String partialLoadMessage,
-    required ValueChanged<String> onMessage,
-  }) : _fetchVendorProducts = fetchVendorProducts,
-       _setProductAvailability = setProductAvailability,
-       _languageCode = languageCode,
-       _unnamedProductLabel = unnamedProductLabel,
-       _loadErrorMessage = loadErrorMessage,
-       _partialLoadMessage = partialLoadMessage,
-       _onMessage = onMessage;
+    required this._fetchVendorProducts,
+    required this._setProductAvailability,
+    required this._languageCode,
+    required this._unnamedProductLabel,
+    required this._loadErrorMessage,
+    required this._partialLoadMessage,
+    required this._onMessage,
+  });
 
   final FetchVendorProductsUseCase _fetchVendorProducts;
   final SetProductAvailabilityUseCase _setProductAvailability;

@@ -5,8 +5,7 @@ import 'package:nowdelivery_vendor_app/core/widgets/action_toast.dart';
 import 'session_cleanup_service.dart';
 
 class AppSessionCoordinator {
-  AppSessionCoordinator({required SessionCleanupService cleanupService})
-    : _cleanupService = cleanupService;
+  AppSessionCoordinator({required this._cleanupService});
 
   final SessionCleanupService _cleanupService;
 

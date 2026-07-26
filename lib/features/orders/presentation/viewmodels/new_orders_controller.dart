@@ -11,18 +11,14 @@ import 'polling_orders_controller.dart';
 
 class NewOrdersController extends PollingOrdersController {
   NewOrdersController({
-    required FetchPendingOrdersUseCase fetchPendingOrders,
-    required FetchOrderUseCase fetchOrder,
-    required AcceptOrderUseCase acceptOrder,
-    required RejectOrderUseCase rejectOrder,
+    required this._fetchPendingOrders,
+    required this._fetchOrder,
+    required this._acceptOrder,
+    required this._rejectOrder,
     required super.actionErrorMessage,
     required super.networkActionErrorMessage,
     required super.onMessage,
-  }) : _fetchPendingOrders = fetchPendingOrders,
-       _fetchOrder = fetchOrder,
-       _acceptOrder = acceptOrder,
-       _rejectOrder = rejectOrder,
-       super(pollInterval: _pollInterval);
+  }) : super(pollInterval: _pollInterval);
 
   static const Duration _pollInterval = Duration(seconds: 20);
   static const Duration _expiryRecheckInterval = Duration(seconds: 15);

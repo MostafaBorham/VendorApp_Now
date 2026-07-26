@@ -9,12 +9,10 @@ import 'my_submissions_state.dart';
 
 class MySubmissionsController extends ChangeNotifier {
   MySubmissionsController({
-    required FetchVendorComplaintsPageUseCase fetchComplaintsPage,
-    required String loadMoreFailedMessage,
-    required ValueChanged<String> onMessage,
-  }) : _fetchComplaintsPage = fetchComplaintsPage,
-       _loadMoreFailedMessage = loadMoreFailedMessage,
-       _onMessage = onMessage;
+    required this._fetchComplaintsPage,
+    required this._loadMoreFailedMessage,
+    required this._onMessage,
+  });
 
   final FetchVendorComplaintsPageUseCase _fetchComplaintsPage;
   final ValueChanged<String> _onMessage;
