@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nowdelivery_vendor_app/core/services/crash_reporter.dart';
 import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/nav_bar.dart';
 
@@ -12,11 +13,23 @@ class OrdersScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final vendor = ref.watch(vendorProfileProvider).when(
-      data: (session) => session,
-      loading: () => null,
-      error: (_, _) => null,
-    );
+    final vendor = ref
+        .watch(vendorProfileProvider)
+        .when(
+          data: (session) => session,
+          loading: () => null,
+          // A load failure renders identically to "still loading" (blank
+          // header) rather than a distinguishable error state — at minimum,
+          // make the failure observable instead of silently discarding it.
+          error: (error, stack) {
+            CrashReporter.recordError(
+              error,
+              stack,
+              reason: 'OrdersScreen: vendorProfileProvider failed',
+            );
+            return null;
+          },
+        );
 
     return Scaffold(
       appBar: CommonAppBar2(

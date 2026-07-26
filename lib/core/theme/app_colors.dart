@@ -23,6 +23,13 @@ class AppColors {
   static const Color neutral300 = Color(0xFFCFCFCF);
   static const Color neutral500 = Color(0xFFA3A3A3);
   static const Color neutral600 = Color(0xFF8B8B8B);
+
+  /// A darker muted gray than [neutral400]/[neutral600] — ~4.5:1 contrast
+  /// against a white background, meeting the WCAG AA minimum for normal-size
+  /// text. Use this (not neutral400/600) for any small/regular-weight text
+  /// on a white/near-white surface that needs to stay readable, such as menu
+  /// subtitles or form field labels.
+  static const Color neutral700 = Color(0xFF767676);
   static const Color neutral200 = Color(0xFFE5E5E5);
   static const Color neutral100 = Color(0xFFFCFCFC);
   static const Color mutedText = Color(0xFFC9C9C9);

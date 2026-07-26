@@ -6,6 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:nowdelivery_vendor_app/core/l10n/app_localizations.dart';
 import 'package:nowdelivery_vendor_app/features/support_tickets/data/repositories/vendor_support_tickets_repository.dart';
 import 'package:nowdelivery_vendor_app/features/support_tickets/domain/models/support_ticket.dart';
+import 'package:nowdelivery_vendor_app/features/support_tickets/domain/models/support_ticket_category.dart';
+import 'package:nowdelivery_vendor_app/features/support_tickets/domain/models/support_ticket_thread.dart';
 import 'package:nowdelivery_vendor_app/features/support_tickets/domain/models/support_tickets_page.dart';
 import 'package:nowdelivery_vendor_app/features/support_tickets/presentation/pages/support_tickets_screen.dart';
 import 'package:nowdelivery_vendor_app/features/support_tickets/presentation/providers/support_tickets_provider.dart';
@@ -36,27 +38,44 @@ class _SlowLoadMoreRepository implements VendorSupportTicketsRepository {
   }
 
   @override
-  Future<Map<String, dynamic>> showTicket(int ticketId) async => {};
+  Future<SupportTicketThread> showTicket(int ticketId) async =>
+      _thread(id: ticketId);
 
   @override
-  Future<Map<String, dynamic>> createTicket({
+  Future<SupportTicketThread> createTicket({
     required String title,
     required String description,
     String category = 'other',
     List attachments = const [],
-  }) async => {};
+    String? idempotencyKey,
+  }) async => _thread(id: 1, description: description);
 
   @override
-  Future<Map<String, dynamic>> reply({
+  Future<SupportTicketThread> reply({
     required int ticketId,
     required String body,
-  }) async => {};
+  }) async => _thread(id: ticketId);
 
   @override
   Future<List<int>> downloadAttachmentBytes(String url) async => const [];
 
   @override
   void dispose() {}
+}
+
+SupportTicketThread _thread({
+  required int id,
+  String number = '',
+  String description = '',
+}) {
+  return SupportTicketThread(
+    id: id,
+    number: number,
+    description: description,
+    status: SupportTicketStatus.pending,
+    category: SupportTicketCategory.other,
+    repliesCount: 0,
+  );
 }
 
 void main() {

@@ -27,10 +27,8 @@ class SupportTicketsSkeleton extends StatelessWidget {
         itemCount: _itemCount,
         separatorBuilder: (_, _) =>
             const Divider(height: 1, thickness: 1, color: AppColors.neutral200),
-        itemBuilder: (_, _) => SupportTicketCard(
-          ticket: _placeholder,
-          onTap: () {},
-        ),
+        itemBuilder: (_, _) =>
+            SupportTicketCard(ticket: _placeholder, onTap: () {}),
       ),
     );
   }

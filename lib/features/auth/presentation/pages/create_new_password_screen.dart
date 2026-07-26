@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nowdelivery_vendor_app/core/failures/app_failure.dart';
 import 'package:nowdelivery_vendor_app/core/constants/app_keys.dart';
 import 'package:nowdelivery_vendor_app/core/extentions.dart';
 import 'package:nowdelivery_vendor_app/core/route/app_routes.dart';
+import 'package:nowdelivery_vendor_app/core/value_objects.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/app_auth_scaffold.dart';
-import 'package:nowdelivery_vendor_app/features/auth/data/repositories/vendor_auth_repository.dart';
-import 'package:nowdelivery_vendor_app/features/auth/domain/exceptions/vendor_auth_exception.dart';
+import 'package:nowdelivery_vendor_app/features/auth/application/auth_providers.dart';
 import 'package:nowdelivery_vendor_app/features/auth/presentation/support/vendor_auth_message_mapper.dart';
 
 import '../../../../core/widgets/auth_intro_text.dart';
@@ -12,19 +14,19 @@ import '../../../../core/widgets/primary_action_button.dart';
 import '../widgets/auth_error_banner.dart';
 import '../widgets/create_password_form.dart';
 
-class CreateNewPasswordScreen extends StatefulWidget {
+class CreateNewPasswordScreen extends ConsumerStatefulWidget {
   const CreateNewPasswordScreen({super.key});
 
   @override
-  State<CreateNewPasswordScreen> createState() =>
+  ConsumerState<CreateNewPasswordScreen> createState() =>
       _CreateNewPasswordScreenState();
 }
 
-class _CreateNewPasswordScreenState extends State<CreateNewPasswordScreen> {
+class _CreateNewPasswordScreenState
+    extends ConsumerState<CreateNewPasswordScreen> {
   final TextEditingController _passwordController = TextEditingController();
   final TextEditingController _confirmPasswordController =
       TextEditingController();
-  final VendorAuthRepository _authRepository = VendorAuthRepository();
 
   bool _obscurePassword = true;
   bool _obscureConfirmPassword = true;
@@ -58,15 +60,22 @@ class _CreateNewPasswordScreenState extends State<CreateNewPasswordScreen> {
     super.initState();
     _passwordController.addListener(_onFormChanged);
     _confirmPasswordController.addListener(_onFormChanged);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final args =
-          ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>? ??
-          const <String, dynamic>{};
-      _email = args[AppKeys.authEmailKey] as String?;
-      _resetToken = args[AppKeys.authResetTokenKey] as String?;
-      _isPasswordResetFlow =
-          args[AppKeys.passwordResetFlowKey] as bool? ?? false;
-    });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Read synchronously here (as VerificationScreen already does) rather
+    // than via a postFrameCallback: ModalRoute is already available by this
+    // point, and a postFrameCallback that fires after this widget is
+    // unmounted (e.g. a race with a forced-logout redirect) would call
+    // ModalRoute.of(context) on a disposed State's context.
+    final args =
+        ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>? ??
+        const <String, dynamic>{};
+    _email = args[AppKeys.authEmailKey] as String?;
+    _resetToken = args[AppKeys.authResetTokenKey] as String?;
+    _isPasswordResetFlow = args[AppKeys.passwordResetFlowKey] as bool? ?? false;
   }
 
   void _onFormChanged() {
@@ -98,11 +107,27 @@ class _CreateNewPasswordScreenState extends State<CreateNewPasswordScreen> {
     });
 
     try {
-      await _authRepository.changePassword(
-        password: _password,
-        email: _isPasswordResetFlow ? _email : null,
-        resetToken: _isPasswordResetFlow ? _resetToken : null,
-      );
+      final result = await ref
+          .read(changeVendorPasswordUseCaseProvider)
+          .call(
+            password: _password,
+            email: _isPasswordResetFlow && _email != null
+                ? EmailAddress.parse(_email!)
+                : null,
+            resetToken: _isPasswordResetFlow ? _resetToken : null,
+          );
+
+      if (!result.isSuccess) {
+        if (!mounted) {
+          return;
+        }
+        setState(() {
+          _errorMessage = _mapErrorMessage(
+            result.failureOrNull ?? const UnknownFailure(),
+          );
+        });
+        return;
+      }
 
       if (!mounted) {
         return;
@@ -114,21 +139,13 @@ class _CreateNewPasswordScreenState extends State<CreateNewPasswordScreen> {
       Navigator.of(
         context,
       ).pushNamedAndRemoveUntil(targetRoute, (route) => false);
-    } on VendorAuthException catch (error) {
+    } catch (error) {
       if (!mounted) {
         return;
       }
 
       setState(() {
-        _errorMessage = _mapErrorMessage(error);
-      });
-    } catch (_) {
-      if (!mounted) {
-        return;
-      }
-
-      setState(() {
-        _errorMessage = _mapErrorMessage(VendorAuthException.server());
+        _errorMessage = _mapErrorMessage(mapToAppFailure(error));
       });
     } finally {
       if (mounted) {
@@ -183,13 +200,12 @@ class _CreateNewPasswordScreenState extends State<CreateNewPasswordScreen> {
     );
   }
 
-  String _mapErrorMessage(VendorAuthException error) {
+  String _mapErrorMessage(Object error) {
     return VendorAuthMessageMapper.createPassword(context.translate, error);
   }
 
   @override
   void dispose() {
-    _authRepository.dispose();
     _passwordController
       ..removeListener(_onFormChanged)
       ..dispose();

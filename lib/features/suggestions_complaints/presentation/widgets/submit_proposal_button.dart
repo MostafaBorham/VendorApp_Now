@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nowdelivery_vendor_app/core/failures/app_failure.dart';
 import 'package:nowdelivery_vendor_app/core/extentions.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/primary_action_button.dart';
 
@@ -70,6 +71,18 @@ void _showMessage(BuildContext context, String message) {
 }
 
 String _errorMessage(BuildContext context, Object? error) {
+  if (error is AppFailure) {
+    if (error.isNetworkFailure) {
+      return context.translate.suggestionsSubmitFailedNetwork;
+    }
+
+    if (error.hasMessage) {
+      return error.message!;
+    }
+
+    return context.translate.suggestionsSubmitFailed;
+  }
+
   if (error is! VendorComplaintsException) {
     return context.translate.suggestionsSubmitFailed;
   }

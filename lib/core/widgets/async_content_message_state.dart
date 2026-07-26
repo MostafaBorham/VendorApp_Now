@@ -5,10 +5,6 @@ import '../extentions.dart';
 import '../theme/app_colors.dart';
 import 'common_text.dart';
 
-/// Shared centred title/message/retry layout for a screen's load-error and
-/// empty-content states — previously duplicated near-verbatim between
-/// `LegalDocumentScreen`'s `_LegalMessageState` and `FaqScreen`'s
-/// `_FaqMessageState`.
 class AsyncContentMessageState extends StatelessWidget {
   const AsyncContentMessageState({
     super.key,
@@ -60,9 +56,6 @@ class AsyncContentMessageState extends StatelessWidget {
   }
 }
 
-/// Centred spinner for the loading branch of an `AsyncValue.when` — shared
-/// between `FaqScreen` and `LegalDocumentScreen`, which both show the exact
-/// same indicator while [legalContentProvider] resolves.
 class AsyncContentLoading extends StatelessWidget {
   const AsyncContentLoading({super.key});
 

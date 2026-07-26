@@ -39,7 +39,7 @@ class ProductListItem extends StatelessWidget {
           ExcludeSemantics(
             child: ClipRRect(
               borderRadius: BorderRadius.circular(8),
-              child: _buildImage(),
+              child: _buildImage(context),
             ),
           ),
           const SizedBox(width: 14),
@@ -75,18 +75,27 @@ class ProductListItem extends StatelessWidget {
     );
   }
 
-  Widget _buildImage() {
+  Widget _buildImage(BuildContext context) {
     final url = imageUrl;
 
     if (url == null || url.isEmpty) {
       return _placeholder();
     }
 
+    // Without memCacheWidth/Height, a full-resolution vendor photo is
+    // decoded into memory for every row just to render this 64x64
+    // thumbnail — real OOM risk scrolling a catalog of a few hundred
+    // products on a low-end device.
+    final cacheDimension =
+        (_imageSize * MediaQuery.of(context).devicePixelRatio).round();
+
     return CachedNetworkImage(
       imageUrl: url,
       cacheKey: url,
       width: _imageSize,
       height: _imageSize,
+      memCacheWidth: cacheDimension,
+      memCacheHeight: cacheDimension,
       fit: BoxFit.cover,
       httpHeaders: authToken != null && authToken!.isNotEmpty
           ? {'Authorization': 'Bearer $authToken'}

@@ -37,69 +37,71 @@ class SuggestionField extends StatelessWidget {
     final Color borderColor = isFilled ? AppColors.black : AppColors.neutral300;
     final String iconAsset = isFilled ? focusedIcon : unfocusedIcon;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        CommonText(
-          label,
-          fontSize: 16,
-          weight: FontWeight.w600,
-          color: AppColors.black,
-        ),
-        const Gap(10),
-        Container(
-          padding: EdgeInsets.symmetric(
-            horizontal: 14,
-            vertical: multiline ? 16 : 14,
+    return MergeSemantics(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          CommonText(
+            label,
+            fontSize: 16,
+            weight: FontWeight.w600,
+            color: AppColors.black,
           ),
-          decoration: BoxDecoration(
-            color: AppColors.white,
-            borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: borderColor),
-          ),
-          child: Row(
-            crossAxisAlignment: multiline
-                ? CrossAxisAlignment.start
-                : CrossAxisAlignment.center,
-            children: [
-              Padding(
-                padding: EdgeInsets.only(top: multiline ? 2 : 0),
-                child: SvgPicture.asset(iconAsset, width: 22, height: 22),
-              ),
-              const Gap(12),
-              Expanded(
-                child: TextField(
-                  controller: controller,
-                  onChanged: onChanged,
-                  keyboardType: keyboardType,
-                  minLines: multiline ? 5 : 1,
-                  maxLines: multiline ? 6 : 1,
-                  textInputAction: multiline
-                      ? TextInputAction.newline
-                      : TextInputAction.next,
-                  onTapOutside: (_) => FocusScope.of(context).unfocus(),
-                  cursorColor: AppColors.primaryGreen,
-                  style: const TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w500,
-                    color: AppColors.neutral1000,
-                  ),
-                  decoration: InputDecoration(
-                    isCollapsed: true,
-                    border: InputBorder.none,
-                    hintText: hint,
-                    hintStyle: const TextStyle(
+          const Gap(10),
+          Container(
+            padding: EdgeInsets.symmetric(
+              horizontal: 14,
+              vertical: multiline ? 16 : 14,
+            ),
+            decoration: BoxDecoration(
+              color: AppColors.white,
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: borderColor),
+            ),
+            child: Row(
+              crossAxisAlignment: multiline
+                  ? CrossAxisAlignment.start
+                  : CrossAxisAlignment.center,
+              children: [
+                Padding(
+                  padding: EdgeInsets.only(top: multiline ? 2 : 0),
+                  child: SvgPicture.asset(iconAsset, width: 22, height: 22),
+                ),
+                const Gap(12),
+                Expanded(
+                  child: TextField(
+                    controller: controller,
+                    onChanged: onChanged,
+                    keyboardType: keyboardType,
+                    minLines: multiline ? 5 : 1,
+                    maxLines: multiline ? 6 : 1,
+                    textInputAction: multiline
+                        ? TextInputAction.newline
+                        : TextInputAction.next,
+                    onTapOutside: (_) => FocusScope.of(context).unfocus(),
+                    cursorColor: AppColors.primaryGreen,
+                    style: const TextStyle(
                       fontSize: 15,
-                      fontWeight: FontWeight.w400,
-                      color: AppColors.neutral400,
+                      fontWeight: FontWeight.w500,
+                      color: AppColors.neutral1000,
+                    ),
+                    decoration: InputDecoration(
+                      isCollapsed: true,
+                      border: InputBorder.none,
+                      hintText: hint,
+                      hintStyle: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w400,
+                        color: AppColors.neutral400,
+                      ),
                     ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

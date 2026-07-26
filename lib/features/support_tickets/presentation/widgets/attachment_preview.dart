@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -9,9 +10,10 @@ import 'package:nowdelivery_vendor_app/core/widgets/common_text.dart';
 import 'package:open_filex/open_filex.dart';
 import 'package:path_provider/path_provider.dart';
 
+import '../../application/support_tickets_providers.dart';
+import '../../application/support_tickets_queries.dart';
 import '../../domain/models/support_ticket_attachment.dart';
 import '../providers/attachment_bytes_provider.dart';
-import '../providers/support_tickets_provider.dart';
 
 /// Side length of the inline image thumbnail — also reused as the
 /// placeholder size for its loading/error states so nothing shifts around
@@ -25,7 +27,11 @@ const double _thumbnailSize = 160;
 /// hands them to the OS's own viewer/share sheet via [OpenFilex], since the
 /// download endpoint can't be opened directly by an external app.
 class AttachmentPreview extends ConsumerWidget {
-  const AttachmentPreview({super.key, required this.attachment, this.isMe = true});
+  const AttachmentPreview({
+    super.key,
+    required this.attachment,
+    this.isMe = true,
+  });
 
   final SupportTicketAttachment attachment;
   final bool isMe;
@@ -36,12 +42,17 @@ class AttachmentPreview extends ConsumerWidget {
       return _OpenableAttachment(
         attachment: attachment,
         isMe: isMe,
-        child: (isOpening) =>
-            _AttachmentFileChip(attachment: attachment, isMe: isMe, isBusy: isOpening),
+        child: (isOpening) => _AttachmentFileChip(
+          attachment: attachment,
+          isMe: isMe,
+          isBusy: isOpening,
+        ),
       );
     }
 
-    final bytesAsync = ref.watch(attachmentBytesProvider(attachment.downloadUrl));
+    final bytesAsync = ref.watch(
+      attachmentBytesProvider(attachment.downloadUrl),
+    );
 
     return bytesAsync.when(
       data: (bytes) => _OpenableAttachment(
@@ -52,13 +63,26 @@ class AttachmentPreview extends ConsumerWidget {
           children: [
             ClipRRect(
               borderRadius: BorderRadius.circular(10),
-              child: Image.memory(
-                bytes,
-                width: _thumbnailSize,
-                height: _thumbnailSize,
-                fit: BoxFit.cover,
-                errorBuilder: (_, _, _) =>
-                    _AttachmentFileChip(attachment: attachment, isMe: isMe),
+              child: Builder(
+                builder: (context) {
+                  // Without cacheWidth/Height, a full-resolution photo
+                  // (up to the 8 MB attachment cap — easily 4000x3000+ px)
+                  // is fully decoded into memory just to render this
+                  // 160x160 thumbnail.
+                  final cacheDimension =
+                      (_thumbnailSize * MediaQuery.of(context).devicePixelRatio)
+                          .round();
+                  return Image.memory(
+                    bytes,
+                    width: _thumbnailSize,
+                    height: _thumbnailSize,
+                    cacheWidth: cacheDimension,
+                    cacheHeight: cacheDimension,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, _, _) =>
+                        _AttachmentFileChip(attachment: attachment, isMe: isMe),
+                  );
+                },
               ),
             ),
             if (isOpening)
@@ -75,7 +99,9 @@ class AttachmentPreview extends ConsumerWidget {
                     height: 22,
                     child: CircularProgressIndicator(
                       strokeWidth: 2.2,
-                      valueColor: AlwaysStoppedAnimation<Color>(AppColors.white),
+                      valueColor: AlwaysStoppedAnimation<Color>(
+                        AppColors.white,
+                      ),
                     ),
                   ),
                 ),
@@ -105,8 +131,11 @@ class AttachmentPreview extends ConsumerWidget {
       error: (_, _) => _OpenableAttachment(
         attachment: attachment,
         isMe: isMe,
-        child: (isOpening) =>
-            _AttachmentFileChip(attachment: attachment, isMe: isMe, isBusy: isOpening),
+        child: (isOpening) => _AttachmentFileChip(
+          attachment: attachment,
+          isMe: isMe,
+          isBusy: isOpening,
+        ),
       ),
     );
   }
@@ -128,7 +157,8 @@ class _OpenableAttachment extends ConsumerStatefulWidget {
   final Widget Function(bool isOpening) child;
 
   @override
-  ConsumerState<_OpenableAttachment> createState() => _OpenableAttachmentState();
+  ConsumerState<_OpenableAttachment> createState() =>
+      _OpenableAttachmentState();
 }
 
 class _OpenableAttachmentState extends ConsumerState<_OpenableAttachment> {
@@ -148,11 +178,27 @@ class _OpenableAttachmentState extends ConsumerState<_OpenableAttachment> {
           ? await ref.read(
               attachmentBytesProvider(widget.attachment.downloadUrl).future,
             )
-          : await ref
-                .read(vendorSupportTicketsRepositoryProvider)
-                .downloadAttachmentBytes(widget.attachment.downloadUrl);
+          : (await ref
+                  .read(downloadSupportTicketAttachmentUseCaseProvider)
+                  .call(
+                    DownloadSupportTicketAttachmentQuery(
+                      widget.attachment.downloadUrl,
+                    ),
+                  ))
+              .dataOrNull;
+      if (bytes == null) {
+        throw StateError('Failed to download attachment bytes.');
+      }
       final path = await _writeToTempFile(widget.attachment, bytes);
       final result = await OpenFilex.open(path);
+
+      // The external viewer has its own handle on the file by now (or
+      // failed to get one) — nothing further reads it through this path, so
+      // it doesn't need to survive. Left alone, opening attachments across
+      // many different tickets over weeks accumulates an ever-growing set
+      // of files in the temp directory with no user-facing way to reclaim
+      // the space.
+      unawaited(_deleteQuietly(path));
 
       if (!mounted) return;
       if (result.type != ResultType.done) {
@@ -185,10 +231,22 @@ Future<String> _writeToTempFile(
   List<int> bytes,
 ) async {
   final directory = await getTemporaryDirectory();
-  final safeName = attachment.originalName.replaceAll(RegExp(r'[\\/\x00]'), '_');
+  final safeName = attachment.originalName.replaceAll(
+    RegExp(r'[\\/\x00]'),
+    '_',
+  );
   final file = File('${directory.path}/attachment_${attachment.id}_$safeName');
   await file.writeAsBytes(bytes, flush: true);
   return file.path;
+}
+
+Future<void> _deleteQuietly(String path) async {
+  try {
+    await File(path).delete();
+  } catch (_) {
+    // Best-effort cleanup — a failure here just means the OS temp-dir
+    // sweep cleans it up eventually instead.
+  }
 }
 
 class _AttachmentFileChip extends StatelessWidget {

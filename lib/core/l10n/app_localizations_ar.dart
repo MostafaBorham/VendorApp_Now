@@ -9,6 +9,9 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
+  String get commonCancel => 'إلغاء';
+
+  @override
   String get commonConfirm => 'تأكيد';
 
   @override
@@ -31,6 +34,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get commonOrderDetails => 'تفاصيل الطلب';
+
+  @override
+  String get commonShowPassword => 'إظهار كلمة المرور';
+
+  @override
+  String get commonHidePassword => 'إخفاء كلمة المرور';
 
   @override
   String get commonPasswordLabel => 'كلمة المرور';
@@ -276,6 +285,17 @@ class AppLocalizationsAr extends AppLocalizations {
       'سوف يتطلب منك تسجيل معلومات الدخول مرة أخري';
 
   @override
+  String get moreLogoutConfirmTitle => 'تسجيل الخروج؟';
+
+  @override
+  String get moreLogoutConfirmMessage =>
+      'سوف يتطلب منك إدخال معلومات تسجيل الدخول مرة أخرى.';
+
+  @override
+  String get moreLogoutFailedMessage =>
+      'تعذر الاتصال بالخادم لتسجيل الخروج، لكن تم تسجيل خروجك من هذا الجهاز.';
+
+  @override
   String get moreHelpCenterSubtitle =>
       'تذاكر الدعم، سياسة الخصوصية - الشروط والأحكام';
 
@@ -348,6 +368,19 @@ class AppLocalizationsAr extends AppLocalizations {
   String get profilePhotoSourceCamera => 'التقط صورة';
 
   @override
+  String get profileChangePhoto => 'تغيير الصورة';
+
+  @override
+  String get profileDiscardChangesTitle => 'تجاهل التغييرات؟';
+
+  @override
+  String get profileDiscardChangesMessage =>
+      'لديك تغييرات غير محفوظة سيتم فقدانها.';
+
+  @override
+  String get profileDiscardButton => 'تجاهل';
+
+  @override
   String get moreSuggestionsSubtitle =>
       ' شاركنا أفكارك وساعد في تطوير مجتمع ناو دليفري';
 
@@ -384,7 +417,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get orderNumberLabel => 'رقم الطلب :';
 
   @override
-  String orderQuantityLabel(Object count) {
+  String orderQuantityLabel(String count) {
     return 'الكمية: $count';
   }
 
@@ -542,7 +575,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String get productsLoadErrorTitle => 'تعذر تحميل المنتجات';
 
   @override
+  String get productsUnnamedProduct => 'منتج بدون اسم';
+
+  @override
   String get productsManagementTitle => 'أدارة المنتجات';
+
+  @override
+  String get productsPartialLoadMessage =>
+      'تعذر تحميل بعض المنتجات. يتم عرض النتائج المتاحة حالياً.';
 
   @override
   String get productsSearchHint => 'البحث عن منتج..';
@@ -683,6 +723,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'تعذر تحميل طلباتك. يرجى التحقق من اتصالك والمحاولة مرة أخرى.';
 
   @override
+  String get submissionsLoadMoreFailedMessage =>
+      'تعذر تحميل المزيد من الطلبات. يرجى المحاولة مرة أخرى.';
+
+  @override
   String get submissionDetailsTitle => 'تفاصيل الطلب';
 
   @override
@@ -704,10 +748,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String get ticketCreateNew => 'فتح تذكرة جديده';
 
   @override
+  String get ticketRefreshFailedMessage =>
+      'تعذر تحديث هذه التذكرة. يرجى المحاولة مرة أخرى.';
+
+  @override
   String get ticketNew => 'تذكرة جديده';
 
   @override
-  String ticketNumber(Object number) {
+  String ticketNumber(String number) {
     return 'تذكرة رقم $number#';
   }
 

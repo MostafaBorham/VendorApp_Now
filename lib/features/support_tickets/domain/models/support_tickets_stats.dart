@@ -1,4 +1,3 @@
-import '../utils/support_ticket_text.dart';
 import 'support_ticket.dart';
 
 /// Per-status ticket counts, as returned by the backend's `index` endpoint
@@ -33,14 +32,4 @@ class SupportTicketsStats {
     SupportTicketStatus.underReview => underReview,
     SupportTicketStatus.closed => closed,
   };
-
-  factory SupportTicketsStats.fromJson(Map<String, dynamic> json) {
-    return SupportTicketsStats(
-      total: asInt(json['total']),
-      pending: asInt(json['pending']),
-      processing: asInt(json['processing']),
-      underReview: asInt(json['under_review']),
-      closed: asInt(json['closed']),
-    );
-  }
 }

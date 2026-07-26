@@ -1,34 +1,43 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nowdelivery_vendor_app/core/failures/app_failure.dart';
 import 'package:nowdelivery_vendor_app/core/extentions.dart';
-import 'package:nowdelivery_vendor_app/features/orders/data/mappers/vendor_order_mapper.dart';
-import 'package:nowdelivery_vendor_app/features/orders/data/models/vendor_order.dart';
-import 'package:nowdelivery_vendor_app/features/orders/data/repositories/vendor_orders_repository.dart';
+import 'package:nowdelivery_vendor_app/core/value_objects.dart';
+import 'package:nowdelivery_vendor_app/features/orders/application/orders_providers.dart';
+import 'package:nowdelivery_vendor_app/features/orders/application/orders_queries.dart';
+import 'package:nowdelivery_vendor_app/features/orders/domain/contracts/vendor_orders_repository.dart';
+import 'package:nowdelivery_vendor_app/features/orders/domain/usecases/orders_use_cases.dart';
+import 'package:nowdelivery_vendor_app/features/orders/domain/models/vendor_order.dart';
 import 'package:nowdelivery_vendor_app/features/orders/domain/exceptions/vendor_orders_exception.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
 import 'package:nowdelivery_vendor_app/features/orders/presentation/pages/order_details_screen.dart';
+import 'package:nowdelivery_vendor_app/features/orders/presentation/mappers/vendor_order_view_mapper.dart';
 import 'in_preparation_order_card.dart';
 import 'order_model.dart';
 import 'orders_tab_views.dart';
 
-class InPreparationTab extends StatefulWidget {
-  const InPreparationTab({super.key, this.repository, this.onCountChanged});
+class InPreparationTab extends ConsumerStatefulWidget {
+  const InPreparationTab({
+    super.key,
+    this.repository,
+    this.onCountChanged,
+    this.isActive = true,
+  });
 
-  final VendorOrdersRepository? repository;
-
+  final VendorOrdersRepositoryContract? repository;
   final ValueChanged<int>? onCountChanged;
 
+  final bool isActive;
+
   @override
-  State<InPreparationTab> createState() => _InPreparationTabState();
+  ConsumerState<InPreparationTab> createState() => _InPreparationTabState();
 }
 
-class _InPreparationTabState extends State<InPreparationTab>
+class _InPreparationTabState extends ConsumerState<InPreparationTab>
     with AutomaticKeepAliveClientMixin, WidgetsBindingObserver {
-  late final VendorOrdersRepository _repository =
-      widget.repository ?? VendorOrdersRepository();
-
   static const Duration _pollInterval = Duration(seconds: 20);
   Timer? _pollTimer;
 
@@ -45,11 +54,27 @@ class _InPreparationTabState extends State<InPreparationTab>
       _didFetchInitialOrders = true;
       WidgetsBinding.instance.addObserver(this);
       _loadOrders();
+      if (widget.isActive) {
+        _startPolling();
+      }
+    }
+  }
+
+  @override
+  void didUpdateWidget(InPreparationTab oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.isActive == oldWidget.isActive) return;
+
+    if (widget.isActive) {
       _startPolling();
+      unawaited(_pollForUpdates());
+    } else {
+      _stopPolling();
     }
   }
 
   void _startPolling() {
+    if (!widget.isActive) return;
     _pollTimer ??= Timer.periodic(_pollInterval, (_) => _pollForUpdates());
   }
 
@@ -77,32 +102,62 @@ class _InPreparationTabState extends State<InPreparationTab>
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _stopPolling();
-    if (widget.repository == null) {
-      _repository.dispose();
-    }
     super.dispose();
   }
 
+  int _fetchGeneration = 0;
+
+  FetchInProgressOrdersUseCase get _fetchInProgressOrders {
+    final repository = widget.repository;
+    if (repository != null) {
+      return FetchInProgressOrdersUseCase(repository);
+    }
+    return ref.read(fetchInProgressOrdersUseCaseProvider);
+  }
+
+  MarkOrderReadyUseCase get _markOrderReadyUseCase {
+    final repository = widget.repository;
+    if (repository != null) {
+      return MarkOrderReadyUseCase(repository);
+    }
+    return ref.read(markOrderReadyUseCaseProvider);
+  }
+
   Future<void> _loadOrders() async {
+    final generation = ++_fetchGeneration;
+
     setState(() {
       _isLoading = true;
       _hasError = false;
     });
 
     try {
-      final orders = await _repository.fetchInProgressOrders();
+      final result = await _fetchInProgressOrders();
+      final orders = result.dataOrNull;
+      final failure = result.failureOrNull;
+      if (orders == null) {
+        if (!mounted || generation != _fetchGeneration) return;
+        setState(() {
+          _hasError = true;
+          _isNetworkError = failure?.isNetworkFailure ?? false;
+          _isLoading = false;
+        });
+        return;
+      }
 
-      if (!mounted) return;
+      if (!mounted || generation != _fetchGeneration) return;
       setState(() {
-        _orders = orders.map(VendorOrderMapper.toOrderModel).toList();
+        _orders = orders.map(VendorOrderViewMapper.toOrderModel).toList();
         _isLoading = false;
       });
       widget.onCountChanged?.call(_orders.length);
     } catch (e) {
-      if (!mounted) return;
+      if (!mounted || generation != _fetchGeneration) return;
       setState(() {
         _hasError = true;
-        _isNetworkError = e is VendorOrdersException && e.isNetworkFailure;
+        _isNetworkError =
+            (e is VendorOrdersException && e.isNetworkFailure) ||
+            (e is AppFailure && e.isNetworkFailure);
         _isLoading = false;
       });
     }
@@ -110,15 +165,20 @@ class _InPreparationTabState extends State<InPreparationTab>
 
   Future<void> _pollForUpdates() async {
     if (!mounted || _isLoading) return;
+    final generation = ++_fetchGeneration;
 
     List<VendorOrder> fresh;
     try {
-      fresh = await _repository.fetchInProgressOrders();
+      final result = await _fetchInProgressOrders();
+      fresh = result.dataOrNull ?? const <VendorOrder>[];
+      if (result.failureOrNull != null) {
+        return;
+      }
     } catch (_) {
       return;
     }
 
-    if (!mounted) return;
+    if (!mounted || generation != _fetchGeneration) return;
 
     final freshByUuid = {for (final order in fresh) order.uuid: order};
 
@@ -132,7 +192,7 @@ class _InPreparationTabState extends State<InPreparationTab>
       final knownUuids = _orders.map((order) => order.uuid).toSet();
       for (final entry in freshByUuid.entries) {
         if (!knownUuids.contains(entry.key)) {
-          _orders.add(VendorOrderMapper.toOrderModel(entry.value));
+          _orders.add(VendorOrderViewMapper.toOrderModel(entry.value));
         }
       }
     });
@@ -152,7 +212,9 @@ class _InPreparationTabState extends State<InPreparationTab>
   }
 
   void _showActionError(Object error) {
-    final isNetwork = error is VendorOrdersException && error.isNetworkFailure;
+    final isNetwork =
+        (error is VendorOrdersException && error.isNetworkFailure) ||
+        (error is AppFailure && error.isNetworkFailure);
     _showMessage(
       isNetwork
           ? context.translate.orderActionErrorMessageNetwork
@@ -165,7 +227,16 @@ class _InPreparationTabState extends State<InPreparationTab>
     setState(() => _processingOrderUuids.add(order.uuid));
 
     try {
-      await _repository.markReady(order.uuid);
+      final result = await _markOrderReadyUseCase(
+        UpdateOrderStatusCommand(orderId: OrderId.parse(order.uuid)),
+      );
+      final failure = result.failureOrNull;
+      if (failure != null) {
+        if (!mounted) return;
+        setState(() => _processingOrderUuids.remove(order.uuid));
+        _showActionError(failure);
+        return;
+      }
       if (!mounted) return;
       setState(() {
         final index = _orders.indexWhere((o) => o.uuid == order.uuid);
@@ -181,19 +252,28 @@ class _InPreparationTabState extends State<InPreparationTab>
     }
   }
 
+  final Set<String> _openingDetailsUuids = {};
+
   Future<void> _openDetails(
     OrderModel order, {
     required bool waitingForCourier,
   }) async {
-    final decision = await Navigator.of(context).push<OrderDecision>(
-      MaterialPageRoute(
-        builder: (_) => OrderDetailsScreen(
-          order: order,
-          inPreparation: true,
-          waitingForCourier: waitingForCourier,
+    if (!_openingDetailsUuids.add(order.uuid)) return;
+
+    final OrderDecision? decision;
+    try {
+      decision = await Navigator.of(context).push<OrderDecision>(
+        MaterialPageRoute(
+          builder: (_) => OrderDetailsScreen(
+            order: order,
+            inPreparation: true,
+            waitingForCourier: waitingForCourier,
+          ),
         ),
-      ),
-    );
+      );
+    } finally {
+      _openingDetailsUuids.remove(order.uuid);
+    }
     if (!mounted || decision != OrderDecision.approved) return;
 
     await _markReady(order);

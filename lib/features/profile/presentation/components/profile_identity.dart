@@ -2,6 +2,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 import 'package:nowdelivery_vendor_app/core/assets/app_icons.dart';
+import 'package:nowdelivery_vendor_app/core/extentions.dart';
 import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/common_text.dart';
 import 'package:svg_flutter/svg.dart';
@@ -106,13 +107,25 @@ class _ProfileAvatar extends StatelessWidget {
               ],
             ),
             child: hasPhoto
-                ? CachedNetworkImage(
-                    imageUrl: photoUrl!,
-                    fit: BoxFit.cover,
-                    errorWidget: (_, _, _) => SvgPicture.asset(
-                      AppSvgIcons.profileAvatarIcon,
-                      fit: BoxFit.cover,
-                    ),
+                ? Builder(
+                    builder: (context) {
+                      // Without memCacheWidth/Height, a full-resolution
+                      // uploaded logo (accepted up to 8 MB) is decoded at
+                      // native size just to render this 80x80 circle.
+                      final cacheDimension =
+                          (80 * MediaQuery.of(context).devicePixelRatio)
+                              .round();
+                      return CachedNetworkImage(
+                        imageUrl: photoUrl!,
+                        fit: BoxFit.cover,
+                        memCacheWidth: cacheDimension,
+                        memCacheHeight: cacheDimension,
+                        errorWidget: (_, _, _) => SvgPicture.asset(
+                          AppSvgIcons.profileAvatarIcon,
+                          fit: BoxFit.cover,
+                        ),
+                      );
+                    },
                   )
                 : SvgPicture.asset(
                     AppSvgIcons.profileAvatarIcon,
@@ -140,13 +153,27 @@ class _ProfileAvatar extends StatelessWidget {
             ),
           if (showCameraButton)
             Positioned(
-              bottom: 0,
-              child: GestureDetector(
-                onTap: isUploadingPhoto ? null : onPickPhoto,
-                child: SvgPicture.asset(
-                  AppSvgIcons.profilePickPhotoIcon,
-                  width: 24,
-                  height: 24,
+              bottom: -6,
+              child: Semantics(
+                button: true,
+                label: context.translate.profileChangePhoto,
+                child: GestureDetector(
+                  onTap: isUploadingPhoto ? null : onPickPhoto,
+                  behavior: HitTestBehavior.opaque,
+                  child: SizedBox(
+                    // A bare 24x24 icon is well under the ~48dp minimum
+                    // recommended touch target — this keeps the icon's
+                    // visual size but expands the actual tappable area.
+                    width: 44,
+                    height: 44,
+                    child: Center(
+                      child: SvgPicture.asset(
+                        AppSvgIcons.profilePickPhotoIcon,
+                        width: 24,
+                        height: 24,
+                      ),
+                    ),
+                  ),
                 ),
               ),
             ),

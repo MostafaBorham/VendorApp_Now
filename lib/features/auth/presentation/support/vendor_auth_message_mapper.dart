@@ -1,9 +1,10 @@
 import 'package:nowdelivery_vendor_app/core/l10n/app_localizations.dart';
+import 'package:nowdelivery_vendor_app/core/failures/app_failure.dart';
 import 'package:nowdelivery_vendor_app/features/auth/domain/exceptions/vendor_auth_exception.dart';
 
 abstract final class VendorAuthMessageMapper {
-  static String login(AppLocalizations l10n, VendorAuthException error) {
-    switch (error.code) {
+  static String login(AppLocalizations l10n, Object error) {
+    switch (_codeOf(error)) {
       case VendorAuthException.invalidCredentialsCode:
         return l10n.loginInvalidCredentials;
       case VendorAuthException.vendorOnlyCode:
@@ -13,8 +14,8 @@ abstract final class VendorAuthMessageMapper {
         // too many failed attempts. The backend sends the precise, localized
         // message (e.g. "try again in N minutes"), so prefer it and only fall
         // back to the generic suspended text when it's absent.
-        return error.message?.isNotEmpty == true
-            ? error.message!
+        return _messageOf(error)?.isNotEmpty == true
+            ? _messageOf(error)!
             : l10n.loginSuspendedError;
       case VendorAuthException.rateLimitedCode:
         return l10n.authTooManyAttemptsError;
@@ -25,18 +26,15 @@ abstract final class VendorAuthMessageMapper {
     }
   }
 
-  static String forgotPassword(
-    AppLocalizations l10n,
-    VendorAuthException error,
-  ) {
-    switch (error.code) {
+  static String forgotPassword(AppLocalizations l10n, Object error) {
+    switch (_codeOf(error)) {
       case VendorAuthException.suspendedCode:
         return l10n.loginSuspendedError;
       case VendorAuthException.invalidCredentialsCode:
       case VendorAuthException.invalidOtpCode:
       case VendorAuthException.validationCode:
-        return error.message?.isNotEmpty == true
-            ? error.message!
+        return _messageOf(error)?.isNotEmpty == true
+            ? _messageOf(error)!
             : l10n.forgotPasswordRequestError;
       case VendorAuthException.rateLimitedCode:
         return l10n.authTooManyAttemptsError;
@@ -47,8 +45,8 @@ abstract final class VendorAuthMessageMapper {
     }
   }
 
-  static String verification(AppLocalizations l10n, VendorAuthException error) {
-    switch (error.code) {
+  static String verification(AppLocalizations l10n, Object error) {
+    switch (_codeOf(error)) {
       case VendorAuthException.suspendedCode:
         return l10n.loginSuspendedError;
       case VendorAuthException.rateLimitedCode:
@@ -64,11 +62,8 @@ abstract final class VendorAuthMessageMapper {
     }
   }
 
-  static String createPassword(
-    AppLocalizations l10n,
-    VendorAuthException error,
-  ) {
-    switch (error.code) {
+  static String createPassword(AppLocalizations l10n, Object error) {
+    switch (_codeOf(error)) {
       case VendorAuthException.suspendedCode:
         return l10n.loginSuspendedError;
       case VendorAuthException.rateLimitedCode:
@@ -83,4 +78,16 @@ abstract final class VendorAuthMessageMapper {
         return l10n.loginUnexpectedError;
     }
   }
+
+  static String? _messageOf(Object error) => switch (error) {
+    AppFailure failure => failure.message,
+    VendorAuthException exception => exception.message,
+    _ => null,
+  };
+
+  static String _codeOf(Object error) => switch (error) {
+    AppFailure failure => failure.code,
+    VendorAuthException exception => exception.code,
+    _ => 'unknown',
+  };
 }

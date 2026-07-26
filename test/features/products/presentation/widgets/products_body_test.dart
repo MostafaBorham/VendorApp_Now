@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nowdelivery_vendor_app/core/l10n/app_localizations.dart';
-import 'package:nowdelivery_vendor_app/features/products/data/models/vendor_product.dart';
+import 'package:nowdelivery_vendor_app/features/products/data/mappers/vendor_product_payload_mapper.dart';
+import 'package:nowdelivery_vendor_app/features/products/domain/models/vendor_products_fetch_result.dart';
+import 'package:nowdelivery_vendor_app/features/products/domain/models/vendor_product.dart';
 import 'package:nowdelivery_vendor_app/features/products/data/repositories/vendor_products_repository.dart';
 import 'package:nowdelivery_vendor_app/features/products/presentation/widgets/products_body.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -15,7 +17,7 @@ const _secureStorageChannel = MethodChannel(
 );
 
 VendorProduct _product(int id, String name) {
-  return VendorProduct.fromJson({
+  return VendorProductPayloadMapper.fromMap({
     'id': id,
     'slug': 'product-$id',
     'lock_version': 1,
@@ -35,7 +37,11 @@ class FakeVendorProductsRepository extends VendorProductsRepository {
   @override
   Future<VendorProductsFetchResult> fetchAllProducts({
     bool forceRefresh = false,
-  }) async => (products: products, token: 'fake-token');
+  }) async => VendorProductsFetchResult(
+    products: products,
+    token: 'fake-token',
+    isPartial: false,
+  );
 
   @override
   void dispose() {}

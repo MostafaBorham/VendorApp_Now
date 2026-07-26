@@ -57,8 +57,30 @@ abstract class AppRouter {
       default:
         return MaterialPageRoute(
           settings: settings,
-          builder: (_) => const SizedBox.shrink(),
+          builder: (_) => _UnknownRouteScreen(routeName: settings.name),
         );
     }
+  }
+}
+
+class _UnknownRouteScreen extends StatelessWidget {
+  const _UnknownRouteScreen({required this.routeName});
+
+  final String? routeName;
+
+  @override
+  Widget build(BuildContext context) {
+    final label = routeName == null || routeName!.isEmpty ? 'unknown' : routeName!;
+    return Scaffold(
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Text(
+            'Unknown route: $label',
+            textAlign: TextAlign.center,
+          ),
+        ),
+      ),
+    );
   }
 }

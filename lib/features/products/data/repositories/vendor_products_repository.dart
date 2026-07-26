@@ -1,25 +1,30 @@
+// ignore_for_file: prefer_initializing_formals
+
 import 'package:http/http.dart' as http;
-import 'package:nowdelivery_vendor_app/core/network/session_expiry_bus.dart';
+import 'package:nowdelivery_vendor_app/core/network/vendor_api_transport.dart';
+import 'package:nowdelivery_vendor_app/core/services/crash_reporter.dart';
 import 'package:nowdelivery_vendor_app/core/services/local_storage.dart';
+import 'package:nowdelivery_vendor_app/core/session/session_expiry_handler.dart';
+import 'package:nowdelivery_vendor_app/core/session/vendor_session_guard.dart';
 
-import '../../../auth/data/contracts/vendor_session_store.dart';
+import '../../../auth/domain/contracts/vendor_session_store.dart';
+import '../../domain/contracts/vendor_products_repository.dart';
 import '../../domain/exceptions/vendor_products_exception.dart';
+import '../../domain/models/vendor_products_fetch_result.dart';
+import '../../domain/models/vendor_product.dart';
 import '../datasources/vendor_products_remote_data_source.dart';
-import '../models/vendor_product.dart';
+import '../mappers/vendor_product_payload_mapper.dart';
 
-typedef VendorProductsFetchResult = ({
-  List<VendorProduct> products,
-  String token,
-});
-
-class VendorProductsRepository {
+class VendorProductsRepository implements VendorProductsRepositoryContract {
   VendorProductsRepository({
     VendorProductsRemoteDataSource? remoteDataSource,
     http.Client? client,
     VendorSessionStore? localStorage,
+    SessionExpiryHandler? onSessionExpired,
   }) : _remote =
            remoteDataSource ?? VendorProductsRemoteDataSource(client: client),
-       _localStorage = localStorage ?? LocalStorageService();
+       _localStorage = localStorage ?? LocalStorageService(),
+       _onSessionExpired = onSessionExpired;
 
   static const int maxPages = 50;
 
@@ -36,88 +41,150 @@ class VendorProductsRepository {
 
   final VendorProductsRemoteDataSource _remote;
   final VendorSessionStore _localStorage;
+  final SessionExpiryHandler? _onSessionExpired;
+  VendorSessionGuard get _sessionGuard => VendorSessionGuard(
+    sessionStore: _localStorage,
+    onSessionExpired: _onSessionExpired,
+  );
 
+  @override
   Future<VendorProductsFetchResult> fetchAllProducts({
     bool forceRefresh = false,
   }) async {
+    final token = await _sessionGuard.requireToken(
+      const VendorProductsException(),
+    );
+
     final cachedProducts = _cachedProducts;
-    final cachedToken = _cachedToken;
 
     if (!forceRefresh &&
         cachedProducts != null &&
-        cachedToken != null &&
+        _cachedToken == token &&
         _isCacheFresh) {
-      return (products: cachedProducts, token: cachedToken);
-    }
-
-    final token = await _localStorage.getClientToken();
-
-    if (token == null || token.isEmpty) {
-      throw const VendorProductsException();
+      return VendorProductsFetchResult(
+        products: cachedProducts,
+        token: token,
+        isPartial: false,
+      );
     }
 
     final products = <VendorProduct>[];
     var page = 1;
+    var isPartial = false;
 
     while (page <= maxPages) {
-      final response = await _remote.fetchProducts(token: token, page: page);
+      try {
+        final response = await _remote.fetchProducts(token: token, page: page);
 
-      if (response.statusCode == 401) {
-        SessionExpiryBus.notifyExpired();
-        throw const VendorProductsException();
-      }
+        if (response.statusCode == 401) {
+          await _sessionGuard.notifySessionExpired();
+          if (products.isEmpty) {
+            throw const VendorProductsException();
+          }
+          isPartial = true;
+          break;
+        }
 
-      if (!response.isSuccess) {
-        throw VendorProductsException(
-          response.body['message'] as String?,
-          response.statusCode,
+        if (!response.isSuccess) {
+          if (products.isEmpty) {
+            throw VendorProductsException(
+              VendorApiTransport.safeStringField(response.body, 'message'),
+              response.statusCode,
+            );
+          }
+          isPartial = true;
+          break;
+        }
+
+        final data = response.body['data'];
+        final rawProducts = data is Map<String, dynamic>
+            ? data['products']
+            : null;
+
+        if (rawProducts is List) {
+          products.addAll(
+            rawProducts.whereType<Map<String, dynamic>>().map(
+              VendorProductPayloadMapper.fromMap,
+            ),
+          );
+        }
+
+        final pagination = data is Map<String, dynamic>
+            ? data['pagination']
+            : null;
+
+        if (pagination is! Map<String, dynamic>) {
+          // A completely absent pagination block on the very first page is
+          // a plausible "single unwrapped page" response shape, not an
+          // error. Any other page missing it is an unexpected schema drift
+          // that used to silently stop paging with zero signal.
+          if (page > 1) {
+            CrashReporter.recordError(
+              StateError(
+                'Unexpected/missing "pagination" on page $page of vendor '
+                'products response',
+              ),
+              StackTrace.current,
+              reason: 'VendorProductsRepository.fetchAllProducts',
+            );
+            isPartial = true;
+          }
+          break;
+        }
+
+        if (pagination['has_more'] != true) break;
+
+        page++;
+      } on VendorProductsException {
+        rethrow;
+      } catch (error, stack) {
+        if (products.isEmpty) rethrow;
+        CrashReporter.recordError(
+          error,
+          stack,
+          reason:
+              'VendorProductsRepository.fetchAllProducts: page $page failed '
+              'after $page prior page(s) already succeeded',
         );
-      }
-
-      final data = response.body['data'];
-      final rawProducts = data is Map<String, dynamic>
-          ? data['products']
-          : null;
-
-      if (rawProducts is List) {
-        products.addAll(
-          rawProducts.whereType<Map<String, dynamic>>().map(
-            VendorProduct.fromJson,
-          ),
-        );
-      }
-
-      final pagination = data is Map<String, dynamic>
-          ? data['pagination']
-          : null;
-      final hasMore = pagination is Map<String, dynamic>
-          ? pagination['has_more'] == true
-          : false;
-
-      if (!hasMore) {
+        isPartial = true;
         break;
       }
-
-      page++;
     }
 
-    _cachedProducts = products;
-    _cachedToken = token;
-    _cachedAt = DateTime.now();
+    if (page > maxPages && !isPartial) {
+      CrashReporter.recordError(
+        StateError('Vendor product catalog truncated at $maxPages pages'),
+        StackTrace.current,
+        reason: 'VendorProductsRepository.fetchAllProducts',
+      );
+      isPartial = true;
+    }
 
-    return (products: products, token: token);
+    // Partial results are never cached as if they were the complete,
+    // fresh catalog — the next fetch should retry for completeness rather
+    // than treat a truncated list as authoritative for `cacheTtl`.
+    if (!isPartial) {
+      _cachedProducts = products;
+      _cachedToken = token;
+      _cachedAt = DateTime.now();
+    }
+
+    return VendorProductsFetchResult(
+      products: products,
+      token: token,
+      isPartial: isPartial,
+    );
   }
 
+  @override
   Future<VendorProduct> setAvailability({
     required String slug,
     required int lockVersion,
     required bool isAvailable,
   }) async {
-    final token = await _localStorage.getClientToken();
-
-    if (token == null || token.isEmpty) {
-      throw const VendorProductsException();
-    }
+    final token = await _sessionGuard.requireToken(
+      const VendorProductsException(),
+    );
 
     final response = await _remote.setStatus(
       token: token,
@@ -127,13 +194,13 @@ class VendorProductsRepository {
     );
 
     if (response.statusCode == 401) {
-      SessionExpiryBus.notifyExpired();
+      await _sessionGuard.notifySessionExpired();
       throw const VendorProductsException();
     }
 
     if (!response.isSuccess) {
       throw VendorProductsException(
-        response.body['message'] as String?,
+        VendorApiTransport.safeStringField(response.body, 'message'),
         response.statusCode,
       );
     }
@@ -145,7 +212,7 @@ class VendorProductsRepository {
       throw const VendorProductsException();
     }
 
-    final updated = VendorProduct.fromJson(rawProduct);
+    final updated = VendorProductPayloadMapper.fromMap(rawProduct);
     _replaceCachedProduct(updated);
 
     return updated;

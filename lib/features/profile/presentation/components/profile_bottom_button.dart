@@ -35,12 +35,16 @@ class ProfileBottomButton extends StatelessWidget {
           ),
         ),
         child: isLoading
-            ? const SizedBox(
-                width: 22,
-                height: 22,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2.4,
-                  valueColor: AlwaysStoppedAnimation<Color>(AppColors.white),
+            ? Semantics(
+                label: label,
+                value: 'Loading',
+                child: const SizedBox(
+                  width: 22,
+                  height: 22,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2.4,
+                    valueColor: AlwaysStoppedAnimation<Color>(AppColors.white),
+                  ),
                 ),
               )
             : CommonText(

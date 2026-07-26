@@ -6,7 +6,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:nowdelivery_vendor_app/core/l10n/app_localizations.dart';
 import 'package:nowdelivery_vendor_app/features/support_tickets/data/repositories/vendor_support_tickets_repository.dart';
 import 'package:nowdelivery_vendor_app/features/support_tickets/domain/models/pending_attachment.dart';
+import 'package:nowdelivery_vendor_app/features/support_tickets/domain/models/support_ticket_category.dart';
 import 'package:nowdelivery_vendor_app/features/support_tickets/domain/models/support_ticket.dart';
+import 'package:nowdelivery_vendor_app/features/support_tickets/domain/models/support_ticket_thread.dart';
 import 'package:nowdelivery_vendor_app/features/support_tickets/domain/models/support_tickets_page.dart';
 import 'package:nowdelivery_vendor_app/features/support_tickets/presentation/pages/ticket_chat_screen.dart';
 import 'package:nowdelivery_vendor_app/features/support_tickets/presentation/providers/support_tickets_provider.dart';
@@ -15,15 +17,16 @@ import 'package:nowdelivery_vendor_app/features/support_tickets/presentation/pro
 /// to — lets a test pop the screen while the request is still in flight,
 /// deterministically, the way a vendor backing out mid-send would.
 class _SlowRepository implements VendorSupportTicketsRepository {
-  final Completer<Map<String, dynamic>> createTicketCompleter =
-      Completer<Map<String, dynamic>>();
+  final Completer<SupportTicketThread> createTicketCompleter =
+      Completer<SupportTicketThread>();
 
   @override
-  Future<Map<String, dynamic>> createTicket({
+  Future<SupportTicketThread> createTicket({
     required String title,
     required String description,
     String category = 'other',
     List<PendingAttachment> attachments = const [],
+    String? idempotencyKey,
   }) => createTicketCompleter.future;
 
   @override
@@ -35,19 +38,35 @@ class _SlowRepository implements VendorSupportTicketsRepository {
   }) async => const SupportTicketsPage(tickets: [], hasMore: false);
 
   @override
-  Future<Map<String, dynamic>> showTicket(int ticketId) async => {};
+  Future<SupportTicketThread> showTicket(int ticketId) async =>
+      _thread(id: ticketId);
 
   @override
-  Future<Map<String, dynamic>> reply({
+  Future<SupportTicketThread> reply({
     required int ticketId,
     required String body,
-  }) async => {'id': ticketId, 'description': '', 'replies': const []};
+  }) async => _thread(id: ticketId);
 
   @override
   Future<List<int>> downloadAttachmentBytes(String url) async => const [];
 
   @override
   void dispose() {}
+}
+
+SupportTicketThread _thread({
+  required int id,
+  String number = '',
+  String description = '',
+}) {
+  return SupportTicketThread(
+    id: id,
+    number: number,
+    description: description,
+    status: SupportTicketStatus.pending,
+    category: SupportTicketCategory.other,
+    repliesCount: 0,
+  );
 }
 
 void main() {
@@ -96,12 +115,9 @@ void main() {
       // `ref.mounted` guards, `sendFromMe` would try to write to a disposed
       // Notifier's `state` here and throw — which flutter_test would
       // surface as a failing test via FlutterError.onError.
-      repository.createTicketCompleter.complete({
-        'id': 1,
-        'ticket_number': '1001',
-        'description': 'Hello there',
-        'replies': const [],
-      });
+      repository.createTicketCompleter.complete(
+        _thread(id: 1, number: '1001', description: 'Hello there'),
+      );
       await tester.pumpAndSettle();
     },
   );

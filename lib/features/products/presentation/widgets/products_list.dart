@@ -1,11 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nowdelivery_vendor_app/core/assets/app_icons.dart';
 import 'package:nowdelivery_vendor_app/core/extentions.dart';
+import 'package:nowdelivery_vendor_app/core/failures/app_failure.dart';
+import 'package:nowdelivery_vendor_app/core/services/crash_reporter.dart';
 import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/common_text.dart';
-import 'package:nowdelivery_vendor_app/features/products/data/models/vendor_product.dart';
-import 'package:nowdelivery_vendor_app/features/products/data/repositories/vendor_products_repository.dart';
-import 'package:nowdelivery_vendor_app/features/products/domain/exceptions/vendor_products_exception.dart';
+import 'package:nowdelivery_vendor_app/features/products/application/products_providers.dart';
+import 'package:nowdelivery_vendor_app/features/products/application/products_commands.dart';
+import 'package:nowdelivery_vendor_app/features/products/domain/contracts/vendor_products_repository.dart';
+import 'package:nowdelivery_vendor_app/features/products/domain/usecases/products_use_cases.dart';
+import 'package:nowdelivery_vendor_app/features/products/domain/models/vendor_product.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 import 'package:svg_flutter/svg.dart';
 
@@ -24,24 +29,16 @@ class ProductItem {
   bool get isAvailable => product.isAvailable;
 }
 
-class ProductsList extends StatefulWidget {
-  const ProductsList({
-    super.key,
-    this.query = '',
-    VendorProductsRepository? repository,
-  }) : _repository = repository;
-
+class ProductsList extends ConsumerStatefulWidget {
+  const ProductsList({super.key, this.query = '', this.repository});
   final String query;
-  final VendorProductsRepository? _repository;
+  final VendorProductsRepositoryContract? repository;
 
   @override
-  State<ProductsList> createState() => _ProductsListState();
+  ConsumerState<ProductsList> createState() => _ProductsListState();
 }
 
-class _ProductsListState extends State<ProductsList> {
-  late final VendorProductsRepository _repository =
-      widget._repository ?? VendorProductsRepository();
-
+class _ProductsListState extends ConsumerState<ProductsList> {
   List<ProductItem> _products = [];
   String? _authToken;
   bool _isLoading = true;
@@ -58,16 +55,27 @@ class _ProductsListState extends State<ProductsList> {
     }
   }
 
-  @override
-  void dispose() {
-    if (widget._repository == null) {
-      _repository.dispose();
+  int _fetchGeneration = 0;
+
+  FetchVendorProductsUseCase get _fetchVendorProducts {
+    final repository = widget.repository;
+    if (repository != null) {
+      return FetchVendorProductsUseCase(repository);
     }
-    super.dispose();
+    return ref.read(fetchVendorProductsUseCaseProvider);
+  }
+
+  SetProductAvailabilityUseCase get _setProductAvailability {
+    final repository = widget.repository;
+    if (repository != null) {
+      return SetProductAvailabilityUseCase(repository);
+    }
+    return ref.read(setProductAvailabilityUseCaseProvider);
   }
 
   Future<void> _loadProducts({bool forceRefresh = false}) async {
     final isInitialLoad = _products.isEmpty;
+    final generation = ++_fetchGeneration;
 
     if (isInitialLoad) {
       setState(() {
@@ -78,18 +86,38 @@ class _ProductsListState extends State<ProductsList> {
 
     try {
       final languageCode = Localizations.localeOf(context).languageCode;
-      final result = await _repository.fetchAllProducts(
-        forceRefresh: forceRefresh,
+      final result = await _fetchVendorProducts(
+        FetchVendorProductsQuery(forceRefresh: forceRefresh),
       );
+      final data = result.dataOrNull;
+      final failure = result.failureOrNull;
+      if (data == null) {
+        if (!mounted || generation != _fetchGeneration) return;
+        if (isInitialLoad) {
+          setState(() {
+            _hasError = true;
+            _isLoading = false;
+          });
+        } else {
+          _showMessage(
+            failure?.hasMessage == true
+                ? failure!.message!
+                : context.translate.productsLoadErrorMessage,
+          );
+        }
+        return;
+      }
 
-      if (!mounted) return;
+      if (!mounted || generation != _fetchGeneration) return;
 
       setState(() {
-        _authToken = result.token;
-        _products = result.products
+        _authToken = data.token;
+        _products = data.products
             .map(
               (product) => ProductItem(
-                name: product.localizedName(languageCode),
+                name: product.localizedName(languageCode).isNotEmpty
+                    ? product.localizedName(languageCode)
+                    : context.translate.productsUnnamedProduct,
                 product: product,
               ),
             )
@@ -97,8 +125,12 @@ class _ProductsListState extends State<ProductsList> {
         _isLoading = false;
         _hasError = false;
       });
-    } catch (_) {
-      if (!mounted) return;
+
+      if (data.isPartial) {
+        _showMessage(context.translate.productsPartialLoadMessage);
+      }
+    } catch (error, stack) {
+      if (!mounted || generation != _fetchGeneration) return;
 
       if (isInitialLoad) {
         setState(() {
@@ -106,6 +138,11 @@ class _ProductsListState extends State<ProductsList> {
           _isLoading = false;
         });
       } else {
+        CrashReporter.recordError(
+          error,
+          stack,
+          reason: 'ProductsList._loadProducts',
+        );
         _showMessage(context.translate.productsLoadErrorMessage);
       }
     }
@@ -113,6 +150,11 @@ class _ProductsListState extends State<ProductsList> {
 
   Future<void> _onAvailabilityChanged(ProductItem item, bool value) async {
     if (item.isUpdating) {
+      return;
+    }
+
+    if (item.product.slug.isEmpty) {
+      _showMessage(context.translate.productAvailabilityUpdateError);
       return;
     }
 
@@ -129,38 +171,67 @@ class _ProductsListState extends State<ProductsList> {
     });
 
     try {
-      final updated = await _repository.setAvailability(
-        slug: previous.slug,
-        lockVersion: previous.lockVersion,
-        isAvailable: value,
+      final result = await _setProductAvailability(
+        SetProductAvailabilityCommand(
+          slug: previous.slug,
+          lockVersion: previous.lockVersion,
+          isAvailable: value,
+        ),
       );
+      final updated = result.dataOrNull;
+      final failure = result.failureOrNull;
+      if (updated == null) {
+        if (!mounted) return;
+        _applyUpdatedProduct(item, previous, isUpdating: false);
+        if (failure?.isConflictFailure == true) {
+          _showMessage(context.translate.productAvailabilityConflictError);
+          _loadProducts();
+        } else {
+          _showMessage(
+            failure?.hasMessage == true
+                ? failure!.message!
+                : context.translate.productAvailabilityUpdateError,
+          );
+        }
+        return;
+      }
 
       if (!mounted) return;
-      setState(() {
-        item.product = updated;
-        item.isUpdating = false;
-      });
-    } on VendorProductsException catch (error) {
+      _applyUpdatedProduct(item, updated, isUpdating: false);
+    } on AppFailure catch (error) {
       if (!mounted) return;
-      setState(() {
-        item.product = previous;
-        item.isUpdating = false;
-      });
-
-      if (error.isConflict) {
+      _applyUpdatedProduct(item, previous, isUpdating: false);
+      if (error.isConflictFailure) {
         _showMessage(context.translate.productAvailabilityConflictError);
         _loadProducts();
       } else {
         _showMessage(context.translate.productAvailabilityUpdateError);
       }
-    } catch (_) {
+    } catch (error, stack) {
       if (!mounted) return;
-      setState(() {
-        item.product = previous;
-        item.isUpdating = false;
-      });
+      CrashReporter.recordError(
+        error,
+        stack,
+        reason: 'ProductsList._onAvailabilityChanged',
+      );
+      _applyUpdatedProduct(item, previous, isUpdating: false);
       _showMessage(context.translate.productAvailabilityUpdateError);
     }
+  }
+
+  void _applyUpdatedProduct(
+    ProductItem item,
+    VendorProduct updated, {
+    required bool isUpdating,
+  }) {
+    setState(() {
+      final index = _products.indexWhere(
+        (candidate) => candidate.product.slug == item.product.slug,
+      );
+      final target = index != -1 ? _products[index] : item;
+      target.product = updated;
+      target.isUpdating = isUpdating;
+    });
   }
 
   void _showMessage(String message) {

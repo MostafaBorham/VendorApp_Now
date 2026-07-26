@@ -15,7 +15,22 @@ class SuggestionsForm extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final form = ref.watch(suggestionFormProvider);
+    // Each field only depends on its own `isFilled` flag (or, for the
+    // toggle, just `type`) — watching the whole form object here would
+    // rebuild every field on every keystroke in any one of them.
+    final type = ref.watch(suggestionFormProvider.select((f) => f.type));
+    final nameFilled = ref.watch(
+      suggestionFormProvider.select((f) => f.name.isNotEmpty),
+    );
+    final mobileFilled = ref.watch(
+      suggestionFormProvider.select((f) => f.mobile.isNotEmpty),
+    );
+    final emailFilled = ref.watch(
+      suggestionFormProvider.select((f) => f.email.isNotEmpty),
+    );
+    final messageFilled = ref.watch(
+      suggestionFormProvider.select((f) => f.message.isNotEmpty),
+    );
     final notifier = ref.read(suggestionFormProvider.notifier);
     final nameController = ref.watch(suggestionNameControllerProvider);
     final mobileController = ref.watch(suggestionMobileControllerProvider);
@@ -34,14 +49,14 @@ class SuggestionsForm extends ConsumerWidget {
             color: AppColors.black,
           ),
           const Gap(10),
-          SubmissionTypeToggle(type: form.type, onChanged: notifier.setType),
+          SubmissionTypeToggle(type: type, onChanged: notifier.setType),
           const Gap(20),
           SuggestionField(
             label: context.translate.suggestionsNameLabel,
             hint: context.translate.suggestionsNameHint,
             focusedIcon: AppSvgIcons.nameFieldFocusedIcon,
             unfocusedIcon: AppSvgIcons.nameFieldUnfocusedIcon,
-            isFilled: form.name.isNotEmpty,
+            isFilled: nameFilled,
             controller: nameController,
             keyboardType: TextInputType.name,
             onChanged: notifier.setName,
@@ -52,7 +67,7 @@ class SuggestionsForm extends ConsumerWidget {
             hint: context.translate.suggestionsMobileHint,
             focusedIcon: AppSvgIcons.phoneFieldFocusedIcon,
             unfocusedIcon: AppSvgIcons.phoneFieldUnfocusedIcon,
-            isFilled: form.mobile.isNotEmpty,
+            isFilled: mobileFilled,
             controller: mobileController,
             keyboardType: TextInputType.phone,
             onChanged: notifier.setMobile,
@@ -63,7 +78,7 @@ class SuggestionsForm extends ConsumerWidget {
             hint: context.translate.commonEnterEmailHint,
             focusedIcon: AppSvgIcons.emailFieldFocusedIcon,
             unfocusedIcon: AppSvgIcons.emailFieldUnfocusedIcon,
-            isFilled: form.email.isNotEmpty,
+            isFilled: emailFilled,
             controller: emailController,
             keyboardType: TextInputType.emailAddress,
             onChanged: notifier.setEmail,
@@ -74,7 +89,7 @@ class SuggestionsForm extends ConsumerWidget {
             hint: context.translate.suggestionsMessageHint,
             focusedIcon: AppSvgIcons.suggestionsFieldFocusedIcon,
             unfocusedIcon: AppSvgIcons.suggestionsFieldUnfocusedIcon,
-            isFilled: form.message.isNotEmpty,
+            isFilled: messageFilled,
             controller: messageController,
             multiline: true,
             onChanged: notifier.setMessage,

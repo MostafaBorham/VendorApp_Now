@@ -49,7 +49,8 @@ class ChatMessageBubble extends StatelessWidget {
               color: isMe ? AppColors.white : AppColors.neutral1000,
             ),
           for (final attachment in message.attachments) ...[
-            if (message.text.isNotEmpty || attachment != message.attachments.first)
+            if (message.text.isNotEmpty ||
+                attachment != message.attachments.first)
               const Gap(8),
             AttachmentPreview(attachment: attachment, isMe: isMe),
           ],

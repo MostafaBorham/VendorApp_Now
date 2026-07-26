@@ -1,33 +1,34 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gap/gap.dart';
 import 'package:nowdelivery_vendor_app/core/extentions.dart';
 import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/common_appbar_with_back.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/common_text.dart';
+import 'package:nowdelivery_vendor_app/features/suggestions_complaints/application/complaints_providers.dart';
+import 'package:nowdelivery_vendor_app/features/suggestions_complaints/application/complaints_queries.dart';
+import 'package:nowdelivery_vendor_app/features/suggestions_complaints/domain/contracts/vendor_complaints_repository.dart';
+import 'package:nowdelivery_vendor_app/features/suggestions_complaints/domain/usecases/complaints_use_cases.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
-import '../../data/models/vendor_complaint.dart';
-import '../../data/repositories/vendor_complaints_repository.dart';
 import '../../domain/constants/complaint_status.dart';
 import '../../domain/constants/complaint_submission_type.dart';
 import '../../domain/exceptions/vendor_complaints_exception.dart';
+import '../../domain/models/vendor_complaint.dart';
 import '../widgets/submission_card.dart';
 import 'submission_details_screen.dart';
 
-class MySubmissionsScreen extends StatefulWidget {
+class MySubmissionsScreen extends ConsumerStatefulWidget {
   const MySubmissionsScreen({super.key, this.repository});
 
-  /// Test-only injection seam.
-  final VendorComplaintsRepository? repository;
+  final VendorComplaintsRepositoryContract? repository;
 
   @override
-  State<MySubmissionsScreen> createState() => _MySubmissionsScreenState();
+  ConsumerState<MySubmissionsScreen> createState() =>
+      _MySubmissionsScreenState();
 }
 
-class _MySubmissionsScreenState extends State<MySubmissionsScreen> {
-  late final VendorComplaintsRepository _repository =
-      widget.repository ?? VendorComplaintsRepository();
-
+class _MySubmissionsScreenState extends ConsumerState<MySubmissionsScreen> {
   static const double _loadMoreThreshold = 300;
 
   final ScrollController _scrollController = ScrollController();
@@ -40,6 +41,14 @@ class _MySubmissionsScreenState extends State<MySubmissionsScreen> {
   bool _hasError = false;
   bool _isNetworkError = false;
 
+  FetchVendorComplaintsPageUseCase get _fetchComplaintsPageUseCase {
+    final repository = widget.repository;
+    if (repository != null) {
+      return FetchVendorComplaintsPageUseCase(repository);
+    }
+    return ref.read(fetchVendorComplaintsPageUseCaseProvider);
+  }
+
   @override
   void initState() {
     super.initState();
@@ -51,9 +60,6 @@ class _MySubmissionsScreenState extends State<MySubmissionsScreen> {
   void dispose() {
     _scrollController.removeListener(_onScroll);
     _scrollController.dispose();
-    if (widget.repository == null) {
-      _repository.dispose();
-    }
     super.dispose();
   }
 
@@ -65,8 +71,6 @@ class _MySubmissionsScreenState extends State<MySubmissionsScreen> {
     }
   }
 
-  /// Resets to the first page — the initial load, a pull-to-refresh, or the
-  /// error state's retry.
   Future<void> _loadSubmissions() async {
     setState(() {
       _isLoading = true;
@@ -74,20 +78,33 @@ class _MySubmissionsScreenState extends State<MySubmissionsScreen> {
     });
 
     try {
-      final result = await _repository.fetchMySubmissionsPage(page: 1);
+      final result = await _fetchComplaintsPageUseCase(
+        const FetchVendorComplaintsPageQuery(page: 1),
+      );
+      final page = result.dataOrNull;
+      final failure = result.failureOrNull;
+      if (page == null) {
+        if (!mounted) return;
+        setState(() {
+          _hasError = true;
+          _isNetworkError = failure?.isNetworkFailure ?? false;
+          _isLoading = false;
+        });
+        return;
+      }
 
       if (!mounted) return;
       setState(() {
-        _submissions = result.submissions;
+        _submissions = page.submissions;
         _currentPage = 1;
-        _hasMore = result.hasMore;
+        _hasMore = page.hasMore;
         _isLoading = false;
       });
-    } catch (e) {
+    } on VendorComplaintsException catch (e) {
       if (!mounted) return;
       setState(() {
         _hasError = true;
-        _isNetworkError = e is VendorComplaintsException && e.isNetworkFailure;
+        _isNetworkError = e.isNetworkFailure;
         _isLoading = false;
       });
     }
@@ -100,18 +117,40 @@ class _MySubmissionsScreenState extends State<MySubmissionsScreen> {
 
     final nextPage = _currentPage + 1;
     try {
-      final result = await _repository.fetchMySubmissionsPage(page: nextPage);
+      final result = await _fetchComplaintsPageUseCase(
+        FetchVendorComplaintsPageQuery(page: nextPage),
+      );
+      final page = result.dataOrNull;
+      if (page == null) {
+        if (!mounted) return;
+        setState(() => _isLoadingMore = false);
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(
+              content: Text(context.translate.submissionsLoadMoreFailedMessage),
+            ),
+          );
+        return;
+      }
 
       if (!mounted) return;
       setState(() {
-        _submissions.addAll(result.submissions);
+        _submissions.addAll(page.submissions);
         _currentPage = nextPage;
-        _hasMore = result.hasMore;
+        _hasMore = page.hasMore;
         _isLoadingMore = false;
       });
     } catch (_) {
       if (!mounted) return;
       setState(() => _isLoadingMore = false);
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(context.translate.submissionsLoadMoreFailedMessage),
+          ),
+        );
     }
   }
 

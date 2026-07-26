@@ -1,5 +1,3 @@
-import '../utils/support_ticket_text.dart';
-
 /// A file attached to a support ticket's opening message.
 ///
 /// The backend only accepts attachments when a ticket is first created
@@ -25,19 +23,4 @@ class SupportTicketAttachment {
   final int? sizeInBytes;
 
   bool get isImage => (mimeType ?? '').startsWith('image/');
-
-  factory SupportTicketAttachment.fromJson(Map<String, dynamic> json) {
-    final id = json['id'];
-    final downloadUrl = json['download_url'];
-    final originalName = json['original_name'];
-    final size = json['size'];
-
-    return SupportTicketAttachment(
-      id: asInt(id),
-      originalName: originalName is String ? originalName : 'attachment',
-      mimeType: json['mime_type'] as String?,
-      downloadUrl: downloadUrl is String ? downloadUrl : '',
-      sizeInBytes: size == null ? null : asInt(size),
-    );
-  }
 }

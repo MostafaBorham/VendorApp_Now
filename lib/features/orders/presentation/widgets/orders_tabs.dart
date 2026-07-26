@@ -116,8 +116,11 @@ class _OrdersTabsState extends State<OrdersTabs>
       controller: _controller,
       physics: const NeverScrollableScrollPhysics(),
       children: [
-        const NewOrdersTab(),
-        InPreparationTab(onCountChanged: widget.onInPreparationCountChanged),
+        NewOrdersTab(isActive: widget.selectedIndex == 0),
+        InPreparationTab(
+          onCountChanged: widget.onInPreparationCountChanged,
+          isActive: widget.selectedIndex == 1,
+        ),
         const OrdersLogTab(),
       ],
     );

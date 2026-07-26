@@ -19,7 +19,9 @@ class ProfileInfoRow extends StatelessWidget {
           label,
           fontSize: 16,
           weight: FontWeight.w500,
-          color: AppColors.neutral600,
+          // neutral600 is ~3.4:1 contrast against white — under WCAG AA's
+          // 4.5:1 minimum for this (non-"large") text size/weight.
+          color: AppColors.neutral700,
         ),
         const Gap(4),
         CommonText(

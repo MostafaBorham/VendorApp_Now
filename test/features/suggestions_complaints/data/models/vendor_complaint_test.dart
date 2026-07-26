@@ -1,12 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:nowdelivery_vendor_app/features/suggestions_complaints/data/models/vendor_complaint.dart';
+import 'package:nowdelivery_vendor_app/features/suggestions_complaints/data/mappers/vendor_complaint_payload_mapper.dart';
 import 'package:nowdelivery_vendor_app/features/suggestions_complaints/domain/constants/complaint_status.dart';
 import 'package:nowdelivery_vendor_app/features/suggestions_complaints/domain/constants/complaint_submission_type.dart';
 
 void main() {
-  group('VendorComplaint.fromJson', () {
+  group('VendorComplaintPayloadMapper.fromMap', () {
     test('parses a fully-populated complaint', () {
-      final submission = VendorComplaint.fromJson({
+      final submission = VendorComplaintPayloadMapper.fromMap({
         'id': 42,
         'reference': 'CMP-00042',
         'type': 'complaint',
@@ -26,7 +26,7 @@ void main() {
     });
 
     test('a resolved suggestion parses correctly', () {
-      final submission = VendorComplaint.fromJson({
+      final submission = VendorComplaintPayloadMapper.fromMap({
         'id': 1,
         'reference': 'CMP-00001',
         'type': 'suggestion',
@@ -42,7 +42,7 @@ void main() {
     });
 
     test('an unset/unknown status falls back to "new", not a crash', () {
-      final submission = VendorComplaint.fromJson({
+      final submission = VendorComplaintPayloadMapper.fromMap({
         'id': 2,
         'reference': 'CMP-00002',
         'type': 'suggestion',
@@ -54,7 +54,7 @@ void main() {
     });
 
     test('a blank admin_note is treated the same as no reply at all', () {
-      final submission = VendorComplaint.fromJson({
+      final submission = VendorComplaintPayloadMapper.fromMap({
         'id': 3,
         'reference': 'CMP-00003',
         'type': 'suggestion',
@@ -65,20 +65,23 @@ void main() {
       expect(submission.adminNote, isNull);
     });
 
-    test('malformed/missing fields fall back to safe defaults instead of throwing', () {
-      final submission = VendorComplaint.fromJson(const {});
+    test(
+      'malformed/missing fields fall back to safe defaults instead of throwing',
+      () {
+        final submission = VendorComplaintPayloadMapper.fromMap(const {});
 
-      expect(submission.id, 0);
-      expect(submission.reference, '');
-      expect(submission.type, ComplaintSubmissionType.suggestion);
-      expect(submission.message, '');
-      expect(submission.status, ComplaintStatus.newSubmission);
-      expect(submission.adminNote, isNull);
-      expect(submission.createdAt, isNull);
-    });
+        expect(submission.id, 0);
+        expect(submission.reference, '');
+        expect(submission.type, ComplaintSubmissionType.suggestion);
+        expect(submission.message, '');
+        expect(submission.status, ComplaintStatus.newSubmission);
+        expect(submission.adminNote, isNull);
+        expect(submission.createdAt, isNull);
+      },
+    );
 
     test('a malformed created_at falls back to null instead of throwing', () {
-      final submission = VendorComplaint.fromJson({
+      final submission = VendorComplaintPayloadMapper.fromMap({
         'id': 4,
         'reference': 'CMP-00004',
         'created_at': 'not-a-date',

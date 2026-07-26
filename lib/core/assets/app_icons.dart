@@ -53,6 +53,10 @@ sealed class AppSvgIcons {
   static const String languageIcon = '${basePath}language.svg';
   static const String logoutIcon = '${basePath}logout.svg';
 
+  /// Checkmark shown next to the currently-selected language in the
+  /// language bottom sheet.
+  static const String checkmarkIcon = '${basePath}choosed.svg';
+
   // ── Suggestions & Complaints form field icons ────────────────────────
   // Each field has a pair: `*Focused` is the dark "filled" variant and
   // `*Unfocused` is the grey "empty" variant. The field swaps between them

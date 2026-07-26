@@ -47,6 +47,7 @@ dependencies:
   shared_preferences: ^2.5.3
   flutter_secure_storage: ^9.2.4
   cached_network_image: ^3.4.1
+  flutter_cache_manager: ^3.4.1
   skeletonizer: ^2.1.3
   clock: ^1.1.2
   url_launcher: ^6.3.1
@@ -64,6 +65,12 @@ dev_dependencies:
   # legal-document tappable-link tests, rather than actually launching a
   # browser/mail app.
   url_launcher_platform_interface: ^2.3.2
+  # Referenced directly in tests to fake PathProviderPlatform.instance, so
+  # VendorAuthRepository.clearSession's DefaultCacheManager().emptyCache()
+  # call can resolve a temp directory in a plain (non-widget) test without a
+  # real platform channel.
+  path_provider_platform_interface: ^2.1.3
+  plugin_platform_interface: ^2.1.8
 
   # The "flutter_lints" package below contains a set of recommended lints to
   # encourage good coding practices. The lint set provided by the package is

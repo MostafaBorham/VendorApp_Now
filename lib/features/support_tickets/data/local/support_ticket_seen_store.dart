@@ -16,4 +16,15 @@ class SupportTicketSeenStore {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setInt('$_keyPrefix$ticketId', repliesCount);
   }
+
+  Future<void> clearAll() async {
+    final prefs = await SharedPreferences.getInstance();
+    final staleKeys = prefs
+        .getKeys()
+        .where((key) => key.startsWith(_keyPrefix))
+        .toList(growable: false);
+    for (final key in staleKeys) {
+      await prefs.remove(key);
+    }
+  }
 }

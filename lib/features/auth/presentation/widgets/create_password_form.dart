@@ -42,9 +42,15 @@ class CreatePasswordForm extends StatelessWidget {
           controller: passwordController,
           hintText: context.translate.commonEnterPasswordHint,
           obscureText: obscurePassword,
+          autofillHints: const [AutofillHints.newPassword],
+          autocorrect: false,
+          enableSuggestions: false,
           prefixIcon: SvgPicture.asset(AppSvgIcons.lockIcon),
           suffixIcon: IconButton(
             onPressed: onTogglePasswordVisibility,
+            tooltip: obscurePassword
+                ? context.translate.commonShowPassword
+                : context.translate.commonHidePassword,
             icon: obscurePassword
                 ? SvgPicture.asset(AppSvgIcons.eyeOffPasswordIcon)
                 : SvgPicture.asset(AppSvgIcons.eyePasswordIcon),
@@ -56,9 +62,15 @@ class CreatePasswordForm extends StatelessWidget {
           controller: confirmPasswordController,
           hintText: context.translate.passwordHintConfirm,
           obscureText: obscureConfirmPassword,
+          autofillHints: const [AutofillHints.newPassword],
+          autocorrect: false,
+          enableSuggestions: false,
           prefixIcon: SvgPicture.asset(AppSvgIcons.lockIcon),
           suffixIcon: IconButton(
             onPressed: onToggleConfirmPasswordVisibility,
+            tooltip: obscureConfirmPassword
+                ? context.translate.commonShowPassword
+                : context.translate.commonHidePassword,
             icon: obscureConfirmPassword
                 ? SvgPicture.asset(AppSvgIcons.eyeOffPasswordIcon)
                 : SvgPicture.asset(AppSvgIcons.eyePasswordIcon),

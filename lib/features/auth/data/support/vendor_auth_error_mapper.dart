@@ -2,7 +2,8 @@ import '../../domain/exceptions/vendor_auth_exception.dart';
 
 abstract final class VendorAuthErrorMapper {
   static Never throwFromResponse(int statusCode, Map<String, dynamic> payload) {
-    final message = payload['message'] as String?;
+    final rawMessage = payload['message'];
+    final message = rawMessage is String ? rawMessage : null;
 
     switch (statusCode) {
       case 404:

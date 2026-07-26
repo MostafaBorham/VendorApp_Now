@@ -5,16 +5,14 @@ import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/async_content_message_state.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/common_appbar_with_back.dart';
 
-import '../../../auth/domain/exceptions/vendor_auth_exception.dart';
 import '../components/profile_bottom_button.dart';
 import '../components/profile_identity.dart';
 import '../components/profile_info_card.dart';
 import '../components/profile_info_row.dart';
+import '../components/profile_load_error_state.dart';
 import '../providers/vendor_profile_provider.dart';
 import 'edit_profile_screen.dart';
 
-/// Read-only view of the vendor profile, fetched live from the backend via
-/// [vendorProfileDetailsProvider].
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
 
@@ -29,17 +27,10 @@ class ProfileScreen extends ConsumerWidget {
       body: SafeArea(
         child: profileAsync.when(
           loading: () => const AsyncContentLoading(),
-          error: (error, _) {
-            final isServerFailure =
-                error is VendorAuthException && error.isServerFailure;
-            return AsyncContentMessageState(
-              title: t.profileLoadErrorTitle,
-              message: isServerFailure
-                  ? t.profileServerErrorMessage
-                  : t.profileLoadErrorMessage,
-              onRetry: () => ref.invalidate(vendorProfileDetailsProvider),
-            );
-          },
+          error: (error, _) => ProfileLoadErrorState(
+            error: error,
+            onRetry: () => ref.invalidate(vendorProfileDetailsProvider),
+          ),
           data: (session) => Column(
             children: [
               Expanded(

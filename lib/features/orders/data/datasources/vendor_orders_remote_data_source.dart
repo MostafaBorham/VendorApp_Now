@@ -40,6 +40,7 @@ class VendorOrdersRemoteDataSource extends VendorApiTransport {
       () => client.get(uri, headers: buildHeaders(token)),
       onTransportFailure: (message) =>
           throw VendorOrdersException.transportFailure(message),
+      retries: 2,
     );
 
     return VendorOrdersApiResponse(
@@ -60,6 +61,7 @@ class VendorOrdersRemoteDataSource extends VendorApiTransport {
       () => client.get(uri, headers: buildHeaders(token)),
       onTransportFailure: (message) =>
           throw VendorOrdersException.transportFailure(message),
+      retries: 2,
     );
 
     return VendorOrdersApiResponse(
@@ -80,6 +82,7 @@ class VendorOrdersRemoteDataSource extends VendorApiTransport {
       () => client.get(uri, headers: buildHeaders(token)),
       onTransportFailure: (message) =>
           throw VendorOrdersException.transportFailure(message),
+      retries: 2,
     );
 
     return VendorOrdersApiResponse(

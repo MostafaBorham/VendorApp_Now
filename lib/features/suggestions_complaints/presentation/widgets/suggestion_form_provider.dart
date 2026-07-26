@@ -31,7 +31,28 @@ class SuggestionForm {
       message.trim().isNotEmpty;
 
   bool get hasValidSaudiMobile =>
-      _saudiMobileRegex.hasMatch(mobile.trim().replaceAll(_nonDigits, ''));
+      _saudiMobileRegex.hasMatch(_normalizedMobileDigits);
+
+  /// Strips a `+966`/`00966`/`966` international prefix down to the local
+  /// `05...` form before validating. A number copy-pasted from Contacts is
+  /// very commonly stored with the country code (e.g. `+966501234567`),
+  /// which otherwise fails validation despite being a legitimate Saudi
+  /// mobile number.
+  String get _normalizedMobileDigits {
+    var digits = mobile.trim().replaceAll(_nonDigits, '');
+
+    if (digits.startsWith('00966')) {
+      digits = digits.substring(5);
+    } else if (digits.startsWith('966')) {
+      digits = digits.substring(3);
+    }
+
+    if (digits.length == 9 && digits.startsWith('5')) {
+      digits = '0$digits';
+    }
+
+    return digits;
+  }
 
   bool get hasValidEmail => _emailRegex.hasMatch(email.trim());
 

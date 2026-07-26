@@ -9,6 +9,9 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get commonCancel => 'Cancel';
+
+  @override
   String get commonConfirm => 'Confirm';
 
   @override
@@ -31,6 +34,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get commonOrderDetails => 'Order Details';
+
+  @override
+  String get commonShowPassword => 'Show password';
+
+  @override
+  String get commonHidePassword => 'Hide password';
 
   @override
   String get commonPasswordLabel => 'Password';
@@ -281,6 +290,17 @@ class AppLocalizationsEn extends AppLocalizations {
       'You Will Be Required To Enter Your Login Information Ag...';
 
   @override
+  String get moreLogoutConfirmTitle => 'Log out?';
+
+  @override
+  String get moreLogoutConfirmMessage =>
+      'You will be required to enter your login information again.';
+
+  @override
+  String get moreLogoutFailedMessage =>
+      'Logout couldn\'t reach the server, but you\'ve been signed out on this device.';
+
+  @override
   String get moreHelpCenterSubtitle =>
       'Support Tickets, Privacy Policy - Terms And Conditions';
 
@@ -354,6 +374,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profilePhotoSourceCamera => 'Take a Photo';
 
   @override
+  String get profileChangePhoto => 'Change photo';
+
+  @override
+  String get profileDiscardChangesTitle => 'Discard changes?';
+
+  @override
+  String get profileDiscardChangesMessage =>
+      'You have unsaved changes that will be lost.';
+
+  @override
+  String get profileDiscardButton => 'Discard';
+
+  @override
   String get moreSuggestionsSubtitle =>
       'Share Your Ideas & Help Develop The Now Delivery Com...';
 
@@ -391,7 +424,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get orderNumberLabel => 'Order Number : ';
 
   @override
-  String orderQuantityLabel(Object count) {
+  String orderQuantityLabel(String count) {
     return 'Quantity: $count';
   }
 
@@ -550,7 +583,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get productsLoadErrorTitle => 'Couldn\'t Load Products';
 
   @override
+  String get productsUnnamedProduct => 'Unnamed product';
+
+  @override
   String get productsManagementTitle => 'Products Management';
+
+  @override
+  String get productsPartialLoadMessage =>
+      'Some products could not be loaded. Showing the available results.';
 
   @override
   String get productsSearchHint => 'Searching For A Product..';
@@ -695,6 +735,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Unable to load your submissions. Please check your connection and try again.';
 
   @override
+  String get submissionsLoadMoreFailedMessage =>
+      'Couldn\'t load more submissions. Please try again.';
+
+  @override
   String get submissionDetailsTitle => 'Submission Details';
 
   @override
@@ -716,10 +760,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ticketCreateNew => 'Create New Ticket';
 
   @override
+  String get ticketRefreshFailedMessage =>
+      'Couldn\'t refresh this ticket. Please try again.';
+
+  @override
   String get ticketNew => 'New Ticket';
 
   @override
-  String ticketNumber(Object number) {
+  String ticketNumber(String number) {
     return 'Ticket Number $number#';
   }
 

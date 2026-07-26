@@ -1,12 +1,15 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:nowdelivery_vendor_app/features/faq/data/models/faq.dart';
-import 'package:nowdelivery_vendor_app/features/legal_document/data/models/legal_document_content.dart';
+import 'package:nowdelivery_vendor_app/features/faq/domain/models/faq.dart';
+import 'package:nowdelivery_vendor_app/core/mappers/localized_text_payload_mapper.dart';
+import 'package:nowdelivery_vendor_app/features/legal_document/data/mappers/faq_payload_mapper.dart';
+import 'package:nowdelivery_vendor_app/features/legal_document/data/mappers/legal_document_content_payload_mapper.dart';
+import 'package:nowdelivery_vendor_app/features/legal_document/domain/models/legal_document_content.dart';
 
 void main() {
-  group('LocalizedText.fromJson', () {
+  group('LocalizedTextPayloadMapper.fromMap', () {
     test('parses ar/en text, version and updated_at', () {
-      final text = LocalizedText.fromJson({
+      final text = LocalizedTextPayloadMapper.fromMap({
         'ar': 'نص',
         'en': 'Text',
         'version': 2,
@@ -22,7 +25,7 @@ void main() {
     test(
       'falls back to version 0 and a null updatedAt for a never-published section',
       () {
-        final text = LocalizedText.fromJson({'ar': '', 'en': ''});
+        final text = LocalizedTextPayloadMapper.fromMap({'ar': '', 'en': ''});
 
         expect(text.version, 0);
         expect(text.updatedAt, isNull);
@@ -30,7 +33,7 @@ void main() {
     );
 
     test('a malformed updated_at falls back to null instead of throwing', () {
-      final text = LocalizedText.fromJson({
+      final text = LocalizedTextPayloadMapper.fromMap({
         'ar': '',
         'en': '',
         'version': 1,
@@ -41,7 +44,7 @@ void main() {
     });
 
     test('null json falls back to safe defaults', () {
-      final text = LocalizedText.fromJson(null);
+      final text = LocalizedTextPayloadMapper.fromMap(null);
 
       expect(text.ar, '');
       expect(text.en, '');
@@ -63,7 +66,7 @@ void main() {
     });
   });
 
-  test('LocalizedText round-trips through toJson/fromJson', () {
+  test('LocalizedText round-trips through the payload mapper', () {
     final original = LocalizedText(
       ar: 'نص',
       en: 'Text',
@@ -71,7 +74,9 @@ void main() {
       updatedAt: DateTime.utc(2026, 3, 15, 10),
     );
 
-    final restored = LocalizedText.fromJson(original.toJson());
+    final restored = LocalizedTextPayloadMapper.fromMap(
+      LocalizedTextPayloadMapper.toMap(original),
+    );
 
     expect(restored.ar, original.ar);
     expect(restored.en, original.en);
@@ -82,9 +87,9 @@ void main() {
     expect(restored.updatedAt!.isAtSameMomentAs(original.updatedAt!), isTrue);
   });
 
-  group('LegalDocumentContent.fromJson', () {
+  group('LegalDocumentContentPayloadMapper.fromMap', () {
     test('parses privacy and terms sections from the content envelope', () {
-      final content = LegalDocumentContent.fromJson({
+      final content = LegalDocumentContentPayloadMapper.fromMap({
         'content': {
           'privacy': {'ar': 'خصوصية', 'en': 'Privacy'},
           'terms': {'ar': 'شروط', 'en': 'Terms'},
@@ -98,7 +103,7 @@ void main() {
     test(
       'missing sections fall back to empty LocalizedText instead of throwing',
       () {
-        final content = LegalDocumentContent.fromJson(const {});
+        final content = LegalDocumentContentPayloadMapper.fromMap(const {});
 
         expect(content.privacy.en, '');
         expect(content.terms.en, '');
@@ -107,7 +112,7 @@ void main() {
     );
 
     test('parses the top-level faqs array alongside the content envelope', () {
-      final content = LegalDocumentContent.fromJson({
+      final content = LegalDocumentContentPayloadMapper.fromMap({
         'content': {
           'privacy': {'ar': 'خصوصية', 'en': 'Privacy'},
           'terms': {'ar': 'شروط', 'en': 'Terms'},
@@ -130,16 +135,18 @@ void main() {
     test(
       'a non-list faqs value falls back to an empty list instead of throwing',
       () {
-        final content = LegalDocumentContent.fromJson({'faqs': 'not-a-list'});
+        final content = LegalDocumentContentPayloadMapper.fromMap({
+          'faqs': 'not-a-list',
+        });
 
         expect(content.faqs, isEmpty);
       },
     );
   });
 
-  group('Faq.fromJson', () {
+  group('FaqPayloadMapper.fromMap', () {
     test('parses id, question and answer', () {
-      final faq = Faq.fromJson({
+      final faq = FaqPayloadMapper.fromMap({
         'id': 7,
         'question': {'ar': 'سؤال', 'en': 'Question'},
         'answer': {'ar': 'إجابة', 'en': 'Answer'},
@@ -151,21 +158,21 @@ void main() {
     });
 
     test('a missing id falls back to 0 instead of throwing', () {
-      final faq = Faq.fromJson(const {});
+      final faq = FaqPayloadMapper.fromMap(const {});
 
       expect(faq.id, 0);
       expect(faq.question.en, '');
       expect(faq.answer.en, '');
     });
 
-    test('round-trips through toJson/fromJson', () {
+    test('round-trips through the payload mapper', () {
       const original = Faq(
         id: 9,
         question: LocalizedText(ar: 'سؤال', en: 'Question'),
         answer: LocalizedText(ar: 'إجابة', en: 'Answer'),
       );
 
-      final restored = Faq.fromJson(original.toJson());
+      final restored = FaqPayloadMapper.fromMap(FaqPayloadMapper.toMap(original));
 
       expect(restored.id, original.id);
       expect(restored.question.en, original.question.en);

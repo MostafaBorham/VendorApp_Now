@@ -131,7 +131,9 @@ class _SupportTicketsScreenState extends ConsumerState<SupportTicketsScreen> {
               stats: ticketsState.value?.stats,
               onSelected: (status) {
                 setState(() => _selectedStatus = status);
-                ref.read(supportTicketsProvider.notifier).updateStatusFilter(status);
+                ref
+                    .read(supportTicketsProvider.notifier)
+                    .updateStatusFilter(status);
               },
             ),
           ),

@@ -1,30 +1,31 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nowdelivery_vendor_app/core/failures/app_failure.dart';
 import 'package:nowdelivery_vendor_app/core/extentions.dart';
-import 'package:nowdelivery_vendor_app/features/orders/data/mappers/vendor_order_mapper.dart';
-import 'package:nowdelivery_vendor_app/features/orders/data/repositories/vendor_orders_repository.dart';
+import 'package:nowdelivery_vendor_app/features/orders/application/orders_providers.dart';
+import 'package:nowdelivery_vendor_app/features/orders/application/orders_queries.dart';
+import 'package:nowdelivery_vendor_app/features/orders/domain/contracts/vendor_orders_repository.dart';
+import 'package:nowdelivery_vendor_app/features/orders/domain/usecases/orders_use_cases.dart';
 import 'package:nowdelivery_vendor_app/features/orders/domain/exceptions/vendor_orders_exception.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
 import 'package:nowdelivery_vendor_app/features/orders/presentation/pages/order_details_screen.dart';
+import 'package:nowdelivery_vendor_app/features/orders/presentation/mappers/vendor_order_view_mapper.dart';
 import 'order_log_card.dart';
 import 'order_model.dart';
 import 'orders_tab_views.dart';
 
-class OrdersLogTab extends StatefulWidget {
+class OrdersLogTab extends ConsumerStatefulWidget {
   const OrdersLogTab({super.key, this.repository});
 
-  /// Test-only injection seam.
-  final VendorOrdersRepository? repository;
+  final VendorOrdersRepositoryContract? repository;
 
   @override
-  State<OrdersLogTab> createState() => _OrdersLogTabState();
+  ConsumerState<OrdersLogTab> createState() => _OrdersLogTabState();
 }
 
-class _OrdersLogTabState extends State<OrdersLogTab>
+class _OrdersLogTabState extends ConsumerState<OrdersLogTab>
     with AutomaticKeepAliveClientMixin {
-  late final VendorOrdersRepository _repository =
-      widget.repository ?? VendorOrdersRepository();
-
   static const double _loadMoreThreshold = 300;
 
   final ScrollController _scrollController = ScrollController();
@@ -37,6 +38,14 @@ class _OrdersLogTabState extends State<OrdersLogTab>
   bool _hasError = false;
   bool _isNetworkError = false;
   bool _didFetchInitialOrders = false;
+
+  FetchOrdersLogPageUseCase get _fetchOrdersLogPage {
+    final repository = widget.repository;
+    if (repository != null) {
+      return FetchOrdersLogPageUseCase(repository);
+    }
+    return ref.read(fetchOrdersLogPageUseCaseProvider);
+  }
 
   @override
   void didChangeDependencies() {
@@ -52,9 +61,6 @@ class _OrdersLogTabState extends State<OrdersLogTab>
   void dispose() {
     _scrollController.removeListener(_onScroll);
     _scrollController.dispose();
-    if (widget.repository == null) {
-      _repository.dispose();
-    }
     super.dispose();
   }
 
@@ -73,20 +79,35 @@ class _OrdersLogTabState extends State<OrdersLogTab>
     });
 
     try {
-      final result = await _repository.fetchOrdersLogPage(page: 1);
+      final result = await _fetchOrdersLogPage(
+        const FetchOrdersLogPageQuery(page: 1),
+      );
+      final page = result.dataOrNull;
+      final failure = result.failureOrNull;
+      if (page == null) {
+        if (!mounted) return;
+        setState(() {
+          _hasError = true;
+          _isNetworkError = failure?.isNetworkFailure ?? false;
+          _isLoading = false;
+        });
+        return;
+      }
 
       if (!mounted) return;
       setState(() {
-        _orders = result.orders.map(VendorOrderMapper.toOrderModel).toList();
+        _orders = page.orders.map(VendorOrderViewMapper.toOrderModel).toList();
         _currentPage = 1;
-        _hasMore = result.hasMore;
+        _hasMore = page.hasMore;
         _isLoading = false;
       });
     } catch (e) {
       if (!mounted) return;
       setState(() {
         _hasError = true;
-        _isNetworkError = e is VendorOrdersException && e.isNetworkFailure;
+        _isNetworkError =
+            (e is VendorOrdersException && e.isNetworkFailure) ||
+            (e is AppFailure && e.isNetworkFailure);
         _isLoading = false;
       });
     }
@@ -99,13 +120,21 @@ class _OrdersLogTabState extends State<OrdersLogTab>
 
     final nextPage = _currentPage + 1;
     try {
-      final result = await _repository.fetchOrdersLogPage(page: nextPage);
+      final result = await _fetchOrdersLogPage(
+        FetchOrdersLogPageQuery(page: nextPage),
+      );
+      final page = result.dataOrNull;
+      if (page == null) {
+        if (!mounted) return;
+        setState(() => _isLoadingMore = false);
+        return;
+      }
 
       if (!mounted) return;
       setState(() {
-        _orders.addAll(result.orders.map(VendorOrderMapper.toOrderModel));
+        _orders.addAll(page.orders.map(VendorOrderViewMapper.toOrderModel));
         _currentPage = nextPage;
-        _hasMore = result.hasMore;
+        _hasMore = page.hasMore;
         _isLoadingMore = false;
       });
     } catch (_) {

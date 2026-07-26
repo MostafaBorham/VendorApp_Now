@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:nowdelivery_vendor_app/core/assets/app_icons.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nowdelivery_vendor_app/core/extentions.dart';
 import 'package:nowdelivery_vendor_app/core/route/app_routes.dart';
+import 'package:nowdelivery_vendor_app/core/validation/email_validator.dart';
+import 'package:nowdelivery_vendor_app/features/auth/application/auth_providers.dart';
 import 'package:svg_flutter/svg.dart';
 
 import '../../../../core/theme/app_colors.dart';
@@ -14,16 +17,16 @@ import '../widgets/auth_error_banner.dart';
 import '../widgets/login_header.dart';
 import 'forgot_password_screen.dart';
 
-class LoginScreen extends StatefulWidget {
+class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key, this.loginController});
 
   final LoginController? loginController;
 
   @override
-  State<LoginScreen> createState() => _LoginScreenState();
+  ConsumerState<LoginScreen> createState() => _LoginScreenState();
 }
 
-class _LoginScreenState extends State<LoginScreen> {
+class _LoginScreenState extends ConsumerState<LoginScreen> {
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
   final _loginFormKey = GlobalKey<FormState>();
@@ -39,7 +42,9 @@ class _LoginScreenState extends State<LoginScreen> {
   void initState() {
     super.initState();
     _ownsLoginController = widget.loginController == null;
-    _loginController = widget.loginController ?? LoginController();
+    _loginController =
+        widget.loginController ??
+        LoginController(loginUseCase: ref.read(loginVendorUseCaseProvider));
     _emailController.addListener(_onFormChanged);
     _passwordController.addListener(_onFormChanged);
     _loginController.addListener(_onFormChanged);
@@ -107,12 +112,9 @@ class _LoginScreenState extends State<LoginScreen> {
                             controller: _emailController,
                             hintText: context.translate.commonEnterEmailHint,
                             keyboardType: TextInputType.emailAddress,
+                            autofillHints: const [AutofillHints.email],
                             onValidate: (value) {
-                              if (value == null ||
-                                  value.isEmpty ||
-                                  !RegExp(
-                                    r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$',
-                                  ).hasMatch(value)) {
+                              if (value == null || !isValidEmail(value)) {
                                 return context.translate.commonInvalidEmail;
                               }
 
@@ -132,9 +134,15 @@ class _LoginScreenState extends State<LoginScreen> {
                             controller: _passwordController,
                             hintText: context.translate.commonEnterPasswordHint,
                             obscureText: _obscurePassword,
+                            autofillHints: const [AutofillHints.password],
+                            autocorrect: false,
+                            enableSuggestions: false,
                             prefixIcon: SvgPicture.asset(AppSvgIcons.lockIcon),
                             suffixIcon: IconButton(
                               onPressed: _togglePasswordVisibility,
+                              tooltip: _obscurePassword
+                                  ? context.translate.commonShowPassword
+                                  : context.translate.commonHidePassword,
                               icon: _obscurePassword
                                   ? SvgPicture.asset(
                                       AppSvgIcons.eyeOffPasswordIcon,

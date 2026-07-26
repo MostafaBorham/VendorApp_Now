@@ -4,10 +4,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:nowdelivery_vendor_app/core/network/network_connectivity.dart';
-import 'package:nowdelivery_vendor_app/features/faq/data/models/faq.dart';
+import 'package:nowdelivery_vendor_app/features/faq/domain/models/faq.dart';
 import 'package:nowdelivery_vendor_app/features/legal_document/data/datasources/application_information_remote_data_source.dart';
 import 'package:nowdelivery_vendor_app/features/legal_document/data/datasources/legal_content_cache_data_source.dart';
-import 'package:nowdelivery_vendor_app/features/legal_document/data/models/legal_document_content.dart';
+import 'package:nowdelivery_vendor_app/features/legal_document/domain/models/legal_document_content.dart';
 import 'package:nowdelivery_vendor_app/features/legal_document/data/repositories/legal_content_repository.dart';
 import 'package:nowdelivery_vendor_app/features/legal_document/domain/exceptions/legal_content_exception.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -147,17 +147,37 @@ void main() {
       },
     );
 
-    test(
-      'does not fall back to cached content when the backend rejects the request (4xx)',
-      () async {
-        final cache = LegalContentCacheDataSource();
-        await cache.write(
-          const LegalDocumentContent(
-            privacy: LocalizedText(ar: 'نسخة محلية', en: 'Cached privacy'),
-            terms: LocalizedText(ar: 'شروط محلية', en: 'Cached terms'),
-          ),
-        );
+    test('falls back to cached content even when the backend rejects the '
+        'request (4xx) — a persistent 4xx (e.g. a mis-scoped request shipped '
+        'in a release) should not strand a vendor with a cached copy behind '
+        'an error screen forever', () async {
+      final cache = LegalContentCacheDataSource();
+      await cache.write(
+        const LegalDocumentContent(
+          privacy: LocalizedText(ar: 'نسخة محلية', en: 'Cached privacy'),
+          terms: LocalizedText(ar: 'شروط محلية', en: 'Cached terms'),
+        ),
+      );
 
+      final repository = LegalContentRepository(
+        remote: ApplicationInformationRemoteDataSource(
+          connectivity: const _AlwaysOnline(),
+          client: MockClient((request) async {
+            return http.Response('{"message":"Not found"}', 404);
+          }),
+        ),
+        cache: cache,
+      );
+
+      final content = await repository.fetch();
+
+      expect(content.privacy.en, 'Cached privacy');
+      expect(content.terms.ar, 'شروط محلية');
+    });
+
+    test(
+      'still throws on a 4xx when there is no cached content to fall back to',
+      () async {
         final repository = LegalContentRepository(
           remote: ApplicationInformationRemoteDataSource(
             connectivity: const _AlwaysOnline(),
@@ -165,7 +185,7 @@ void main() {
               return http.Response('{"message":"Not found"}', 404);
             }),
           ),
-          cache: cache,
+          cache: LegalContentCacheDataSource(),
         );
 
         await expectLater(

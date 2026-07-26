@@ -57,7 +57,9 @@ class MoreMenuTile extends StatelessWidget {
                     subtitle,
                     fontSize: 10,
                     weight: FontWeight.w500,
-                    color: AppColors.neutral400,
+                    // neutral400 is ~2:1 contrast against white — well under
+                    // WCAG AA's 4.5:1 minimum for text this size.
+                    color: AppColors.neutral700,
                     maxlines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),

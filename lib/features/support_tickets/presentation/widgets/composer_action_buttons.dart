@@ -7,7 +7,11 @@ import 'package:svg_flutter/svg.dart';
 /// shows a spinner instead of the paperclip while a pick is being read into
 /// memory.
 class ChatAttachButton extends StatelessWidget {
-  const ChatAttachButton({super.key, required this.onTap, this.isLoading = false});
+  const ChatAttachButton({
+    super.key,
+    required this.onTap,
+    this.isLoading = false,
+  });
 
   final VoidCallback onTap;
   final bool isLoading;

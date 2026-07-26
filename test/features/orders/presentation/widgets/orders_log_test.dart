@@ -3,7 +3,9 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nowdelivery_vendor_app/core/l10n/app_localizations.dart';
-import 'package:nowdelivery_vendor_app/features/orders/data/models/vendor_order.dart';
+import 'package:nowdelivery_vendor_app/features/orders/data/mappers/vendor_order_mapper.dart';
+import 'package:nowdelivery_vendor_app/features/orders/domain/models/vendor_order.dart';
+import 'package:nowdelivery_vendor_app/features/orders/domain/models/vendor_orders_page.dart';
 import 'package:nowdelivery_vendor_app/features/orders/data/repositories/vendor_orders_repository.dart';
 import 'package:nowdelivery_vendor_app/features/orders/domain/exceptions/vendor_orders_exception.dart';
 import 'package:nowdelivery_vendor_app/features/orders/presentation/widgets/order_log_card.dart';
@@ -11,7 +13,7 @@ import 'package:nowdelivery_vendor_app/features/orders/presentation/widgets/orde
 import 'package:skeletonizer/skeletonizer.dart';
 
 VendorOrder _order(String uuid, {required String status}) {
-  return VendorOrder.fromJson({
+  return VendorOrderMapper.fromMap({
     'uuid': uuid,
     'order_number': uuid,
     'status': status,

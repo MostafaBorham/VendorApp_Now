@@ -3,8 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nowdelivery_vendor_app/core/l10n/app_localizations.dart';
 import 'package:nowdelivery_vendor_app/features/support_tickets/data/repositories/vendor_support_tickets_repository.dart';
+import 'package:nowdelivery_vendor_app/features/support_tickets/domain/models/chat_message.dart';
 import 'package:nowdelivery_vendor_app/features/support_tickets/domain/models/pending_attachment.dart';
 import 'package:nowdelivery_vendor_app/features/support_tickets/domain/models/support_ticket.dart';
+import 'package:nowdelivery_vendor_app/features/support_tickets/domain/models/support_ticket_category.dart';
+import 'package:nowdelivery_vendor_app/features/support_tickets/domain/models/support_ticket_reply.dart';
+import 'package:nowdelivery_vendor_app/features/support_tickets/domain/models/support_ticket_thread.dart';
 import 'package:nowdelivery_vendor_app/features/support_tickets/domain/models/support_tickets_page.dart';
 import 'package:nowdelivery_vendor_app/features/support_tickets/presentation/pages/ticket_chat_screen.dart';
 import 'package:nowdelivery_vendor_app/features/support_tickets/presentation/providers/support_tickets_provider.dart';
@@ -13,7 +17,7 @@ class _FakeVendorSupportTicketsRepository
     implements VendorSupportTicketsRepository {
   _FakeVendorSupportTicketsRepository(this._tickets);
 
-  final Map<int, Map<String, dynamic>> _tickets;
+  final Map<int, SupportTicketThread> _tickets;
   int _nextId = 1000;
 
   @override
@@ -27,27 +31,22 @@ class _FakeVendorSupportTicketsRepository
   }
 
   @override
-  Future<Map<String, dynamic>> showTicket(int ticketId) async {
-    return _tickets[ticketId] ??
-        {'id': ticketId, 'description': '', 'replies': const []};
+  Future<SupportTicketThread> showTicket(int ticketId) async {
+    return _tickets[ticketId] ?? _thread(id: ticketId);
   }
 
   @override
-  Future<Map<String, dynamic>> createTicket({
+  Future<SupportTicketThread> createTicket({
     required String title,
     required String description,
     String category = 'other',
     List<PendingAttachment> attachments = const [],
+    String? idempotencyKey,
   }) async {
     final id = _nextId++;
-    final ticketJson = {
-      'id': id,
-      'ticket_number': 'TKT-$id',
-      'description': description,
-      'replies': const [],
-    };
-    _tickets[id] = ticketJson;
-    return ticketJson;
+    final ticket = _thread(id: id, number: 'TKT-$id', description: description);
+    _tickets[id] = ticket;
+    return ticket;
   }
 
   @override
@@ -56,27 +55,45 @@ class _FakeVendorSupportTicketsRepository
   }
 
   @override
-  Future<Map<String, dynamic>> reply({
+  Future<SupportTicketThread> reply({
     required int ticketId,
     required String body,
   }) async {
-    final base =
-        _tickets[ticketId] ??
-        {'id': ticketId, 'description': '', 'replies': const []};
-    final replies = List<Map<String, dynamic>>.from(
-      (base['replies'] as List?) ?? const [],
+    final base = _tickets[ticketId] ?? _thread(id: ticketId);
+    final updated = SupportTicketThread(
+      id: base.id,
+      number: base.number,
+      description: base.description,
+      status: base.status,
+      category: base.category,
+      repliesCount: base.repliesCount + 1,
+      attachments: base.attachments,
+      replies: [
+        ...base.replies,
+        SupportTicketReply(body: body, sender: ChatSender.me),
+      ],
     );
-    replies.add({
-      'body': body,
-      'sender': {'type': 'vendor'},
-    });
-    final updated = {...base, 'id': ticketId, 'replies': replies};
     _tickets[ticketId] = updated;
     return updated;
   }
 
   @override
   void dispose() {}
+}
+
+SupportTicketThread _thread({
+  required int id,
+  String number = '',
+  String description = '',
+}) {
+  return SupportTicketThread(
+    id: id,
+    number: number,
+    description: description,
+    status: SupportTicketStatus.pending,
+    category: SupportTicketCategory.other,
+    repliesCount: 0,
+  );
 }
 
 Widget _buildTestable({
@@ -101,12 +118,7 @@ void main() {
     tester,
   ) async {
     final repository = _FakeVendorSupportTicketsRepository({
-      1: {
-        'id': 1,
-        'ticket_number': '1201',
-        'description': 'Issue about order A',
-        'replies': const [],
-      },
+      1: _thread(id: 1, number: '1201', description: 'Issue about order A'),
     });
     const ticket = SupportTicket(
       id: 1,
@@ -140,18 +152,8 @@ void main() {
     'opened afterwards',
     (tester) async {
       final repository = _FakeVendorSupportTicketsRepository({
-        1: {
-          'id': 1,
-          'ticket_number': '1201',
-          'description': 'Issue A',
-          'replies': const [],
-        },
-        2: {
-          'id': 2,
-          'ticket_number': '1202',
-          'description': 'Issue B',
-          'replies': const [],
-        },
+        1: _thread(id: 1, number: '1201', description: 'Issue A'),
+        2: _thread(id: 2, number: '1202', description: 'Issue B'),
       });
       const ticketA = SupportTicket(id: 1, number: '1201', preview: 'Issue A');
       const ticketB = SupportTicket(id: 2, number: '1202', preview: 'Issue B');

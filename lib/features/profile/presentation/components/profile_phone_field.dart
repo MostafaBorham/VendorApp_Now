@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:gap/gap.dart';
 import 'package:nowdelivery_vendor_app/core/assets/app_icons.dart';
 import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
@@ -55,6 +56,7 @@ class ProfilePhoneField extends StatelessWidget {
       keyboardType: TextInputType.phone,
       textDirection: TextDirection.ltr,
       textAlign: TextAlign.left,
+      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
       onTapOutside: (_) => FocusScope.of(context).unfocus(),
       style: const TextStyle(
         fontSize: 14,

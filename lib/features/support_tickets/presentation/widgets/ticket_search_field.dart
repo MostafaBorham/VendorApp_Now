@@ -31,7 +31,10 @@ class TicketSearchField extends StatelessWidget {
             filled: true,
             fillColor: AppColors.white,
             hintText: context.translate.supportTicketsSearchHint,
-            hintStyle: const TextStyle(fontSize: 14, color: AppColors.neutral400),
+            hintStyle: const TextStyle(
+              fontSize: 14,
+              color: AppColors.neutral400,
+            ),
             contentPadding: const EdgeInsets.symmetric(vertical: 14),
             prefixIcon: const Icon(
               Icons.search,

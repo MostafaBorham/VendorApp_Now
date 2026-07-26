@@ -94,6 +94,10 @@ class _AvatarPlaceholder extends StatelessWidget {
               imageUrl: url,
               cacheKey: url,
               fit: BoxFit.cover,
+              memCacheWidth: (52 * MediaQuery.of(context).devicePixelRatio)
+                  .round(),
+              memCacheHeight: (52 * MediaQuery.of(context).devicePixelRatio)
+                  .round(),
               fadeInDuration: const Duration(milliseconds: 150),
               placeholder: (_, _) => const Icon(
                 Icons.person,

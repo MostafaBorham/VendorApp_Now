@@ -38,11 +38,8 @@ class _RawPick {
   factory _RawPick.image(XFile file) =>
       _RawPick._(name: file.name, isDocument: false, imageFile: file);
 
-  factory _RawPick.document(PlatformFile file) => _RawPick._(
-    name: file.name,
-    isDocument: true,
-    documentBytes: file.bytes,
-  );
+  factory _RawPick.document(PlatformFile file) =>
+      _RawPick._(name: file.name, isDocument: true, documentBytes: file.bytes);
 
   final String name;
   final bool isDocument;
@@ -119,56 +116,64 @@ Future<void> pickAttachment(BuildContext context, WidgetRef ref) async {
     var anyUnsupportedFormat = false;
 
     for (final item in toProcess) {
-      final bytes = await item.readBytes();
-      if (bytes == null) {
-        anyUnsupportedFormat = true;
-        continue;
-      }
-
-      if (item.isDocument) {
-        if (bytes.length > _maxDocumentAttachmentBytes) {
-          anyTooLarge = true;
-          continue;
-        }
-        // The OS picker's extension filter is only a UI-level suggestion —
-        // confirm the bytes are actually a PDF before trusting them.
-        if (!looksLikePdf(bytes)) {
+      // Each item is validated independently — one unreadable file (a
+      // revoked permission, a cloud-only photo not yet downloaded, a
+      // momentarily locked file) must not throw away every other file in
+      // the same batch that had already been read and validated fine.
+      try {
+        final bytes = await item.readBytes();
+        if (bytes == null) {
           anyUnsupportedFormat = true;
           continue;
         }
+
+        if (item.isDocument) {
+          if (bytes.length > _maxDocumentAttachmentBytes) {
+            anyTooLarge = true;
+            continue;
+          }
+          // The OS picker's extension filter is only a UI-level suggestion —
+          // confirm the bytes are actually a PDF before trusting them.
+          if (!looksLikePdf(bytes)) {
+            anyUnsupportedFormat = true;
+            continue;
+          }
+          readAttachments.add(
+            PendingAttachment(
+              bytes: bytes,
+              fileName: item.name,
+              mimeType: pdfAttachmentMimeType,
+            ),
+          );
+          continue;
+        }
+
+        if (bytes.length > _maxImageAttachmentBytes) {
+          anyTooLarge = true;
+          continue;
+        }
+
+        // Never trust the file name/extension for the wire format — image
+        // compression frequently re-encodes the source (e.g. HEIC → JPEG)
+        // without renaming it. Reject anything whose actual bytes aren't one
+        // of the backend's supported types instead of mislabeling it.
+        final sniffedMimeType = sniffImageMimeType(bytes);
+        if (sniffedMimeType == null ||
+            !supportedAttachmentMimeTypes.contains(sniffedMimeType)) {
+          anyUnsupportedFormat = true;
+          continue;
+        }
+
         readAttachments.add(
           PendingAttachment(
             bytes: bytes,
             fileName: item.name,
-            mimeType: pdfAttachmentMimeType,
+            mimeType: sniffedMimeType,
           ),
         );
-        continue;
-      }
-
-      if (bytes.length > _maxImageAttachmentBytes) {
-        anyTooLarge = true;
-        continue;
-      }
-
-      // Never trust the file name/extension for the wire format — image
-      // compression frequently re-encodes the source (e.g. HEIC → JPEG)
-      // without renaming it. Reject anything whose actual bytes aren't one
-      // of the backend's supported types instead of mislabeling it.
-      final sniffedMimeType = sniffImageMimeType(bytes);
-      if (sniffedMimeType == null ||
-          !supportedAttachmentMimeTypes.contains(sniffedMimeType)) {
+      } catch (_) {
         anyUnsupportedFormat = true;
-        continue;
       }
-
-      readAttachments.add(
-        PendingAttachment(
-          bytes: bytes,
-          fileName: item.name,
-          mimeType: sniffedMimeType,
-        ),
-      );
     }
 
     ref.read(pendingAttachmentsProvider.notifier).state = [
@@ -181,7 +186,9 @@ Future<void> pickAttachment(BuildContext context, WidgetRef ref) async {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(
-          SnackBar(content: Text(context.translate.attachmentUnsupportedFormat)),
+          SnackBar(
+            content: Text(context.translate.attachmentUnsupportedFormat),
+          ),
         );
     } else if (anyTooLarge) {
       ScaffoldMessenger.of(context)

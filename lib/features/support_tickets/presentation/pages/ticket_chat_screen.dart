@@ -85,6 +85,16 @@ class _TicketStatusBarState extends ConsumerState<_TicketStatusBar> {
     setState(() => _isRefreshing = true);
     try {
       await ref.read(ticketChatProvider.notifier).refresh();
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(
+              content: Text(context.translate.ticketRefreshFailedMessage),
+            ),
+          );
+      }
     } finally {
       if (mounted) setState(() => _isRefreshing = false);
     }

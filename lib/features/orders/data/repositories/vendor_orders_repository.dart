@@ -1,37 +1,47 @@
+// ignore_for_file: prefer_initializing_formals
+
 import 'package:http/http.dart' as http;
-import 'package:nowdelivery_vendor_app/core/network/session_expiry_bus.dart';
+import 'package:nowdelivery_vendor_app/core/network/vendor_api_transport.dart';
+import 'package:nowdelivery_vendor_app/core/services/crash_reporter.dart';
 import 'package:nowdelivery_vendor_app/core/services/local_storage.dart';
+import 'package:nowdelivery_vendor_app/core/session/session_expiry_handler.dart';
+import 'package:nowdelivery_vendor_app/core/session/vendor_session_guard.dart';
 
-import '../../../auth/data/contracts/vendor_session_store.dart';
+import '../../../auth/domain/contracts/vendor_session_store.dart';
+import '../../domain/contracts/vendor_orders_repository.dart';
 import '../../domain/exceptions/vendor_orders_exception.dart';
+import '../../domain/models/order_timeline_entry.dart';
+import '../../domain/models/vendor_order.dart';
+import '../../domain/models/vendor_orders_page.dart';
 import '../datasources/vendor_orders_remote_data_source.dart';
-import '../models/order_timeline_entry.dart';
-import '../models/vendor_order.dart';
+import '../mappers/order_timeline_mapper.dart';
+import '../mappers/vendor_order_mapper.dart';
 
-class VendorOrdersPage {
-  const VendorOrdersPage({required this.orders, required this.hasMore});
-
-  final List<VendorOrder> orders;
-
-  final bool hasMore;
-}
-
-class VendorOrdersRepository {
+class VendorOrdersRepository implements VendorOrdersRepositoryContract {
   VendorOrdersRepository({
     VendorOrdersRemoteDataSource? remoteDataSource,
     http.Client? client,
     VendorSessionStore? localStorage,
+    SessionExpiryHandler? onSessionExpired,
   }) : _remote =
            remoteDataSource ?? VendorOrdersRemoteDataSource(client: client),
-       _localStorage = localStorage ?? LocalStorageService();
+       _localStorage = localStorage ?? LocalStorageService(),
+       _onSessionExpired = onSessionExpired;
 
   static const int maxPages = 20;
 
   final VendorOrdersRemoteDataSource _remote;
   final VendorSessionStore _localStorage;
+  final SessionExpiryHandler? _onSessionExpired;
+  VendorSessionGuard get _sessionGuard => VendorSessionGuard(
+    sessionStore: _localStorage,
+    onSessionExpired: _onSessionExpired,
+  );
 
+  @override
   Future<List<VendorOrder>> fetchPendingOrders() => _fetch(status: 'pending');
 
+  @override
   Future<List<VendorOrder>> fetchInProgressOrders() =>
       _fetch(statuses: const ['accepted', 'preparing', 'ready']);
 
@@ -42,6 +52,7 @@ class VendorOrdersRepository {
     'delivered',
   ];
 
+  @override
   Future<VendorOrdersPage> fetchOrdersLogPage({required int page}) =>
       _fetchPage(statuses: logStatuses, page: page);
 
@@ -72,11 +83,9 @@ class VendorOrdersRepository {
     List<String>? statuses,
     required int page,
   }) async {
-    final token = await _localStorage.getClientToken();
-
-    if (token == null || token.isEmpty) {
-      throw const VendorOrdersException();
-    }
+    final token = await _sessionGuard.requireToken(
+      const VendorOrdersException(),
+    );
 
     final response = await _remote.fetchOrders(
       token: token,
@@ -86,13 +95,13 @@ class VendorOrdersRepository {
     );
 
     if (response.statusCode == 401) {
-      SessionExpiryBus.notifyExpired();
+      await _sessionGuard.notifySessionExpired();
       throw const VendorOrdersException();
     }
 
     if (!response.isSuccess) {
       throw VendorOrdersException(
-        response.body['message'] as String?,
+        VendorApiTransport.safeStringField(response.body, 'message'),
         response.statusCode,
       );
     }
@@ -102,7 +111,7 @@ class VendorOrdersRepository {
     final orders = rawOrders is List
         ? rawOrders
               .whereType<Map<String, dynamic>>()
-              .map(VendorOrder.fromJson)
+              .map(VendorOrderMapper.fromMap)
               .toList()
         : <VendorOrder>[];
 
@@ -117,31 +126,50 @@ class VendorOrdersRepository {
     return VendorOrdersPage(orders: orders, hasMore: currentPage < lastPage);
   }
 
+  @override
   Future<VendorOrder?> fetchOrder(String uuid) async {
     try {
       final token = await _localStorage.getClientToken();
       if (token == null || token.isEmpty) return null;
 
       final response = await _remote.fetchOrder(token: token, uuid: uuid);
+
+      if (response.statusCode == 401) {
+        await _sessionGuard.notifySessionExpired();
+        return null;
+      }
+
       if (!response.isSuccess) return null;
 
       final data = response.body['data'];
       final rawOrder = data is Map<String, dynamic> ? data['order'] : null;
 
       return rawOrder is Map<String, dynamic>
-          ? VendorOrder.fromJson(rawOrder)
+          ? VendorOrderMapper.fromMap(rawOrder)
           : null;
-    } catch (_) {
+    } catch (error, stack) {
+      CrashReporter.recordError(
+        error,
+        stack,
+        reason: 'VendorOrdersRepository.fetchOrder',
+      );
       return null;
     }
   }
 
+  @override
   Future<List<OrderTimelineEntry>> fetchTimeline(String uuid) async {
     try {
       final token = await _localStorage.getClientToken();
       if (token == null || token.isEmpty) return const [];
 
       final response = await _remote.fetchTimeline(token: token, uuid: uuid);
+
+      if (response.statusCode == 401) {
+        await _sessionGuard.notifySessionExpired();
+        return const [];
+      }
+
       if (!response.isSuccess) return const [];
 
       final data = response.body['data'];
@@ -152,20 +180,28 @@ class VendorOrdersRepository {
       return rawTimeline is List
           ? rawTimeline
                 .whereType<Map<String, dynamic>>()
-                .map(OrderTimelineEntry.fromJson)
+                .map(OrderTimelineMapper.fromMap)
                 .toList()
           : const [];
-    } catch (_) {
+    } catch (error, stack) {
+      CrashReporter.recordError(
+        error,
+        stack,
+        reason: 'VendorOrdersRepository.fetchTimeline',
+      );
       return const [];
     }
   }
 
+  @override
   Future<void> acceptOrder(String uuid) => _updateStatus(uuid, 'accepted');
 
+  @override
   Future<void> rejectOrder(String uuid, String? reason) =>
       _updateStatus(uuid, 'rejected', reason: reason);
 
   /// Marks an accepted/preparing order as ready for a delivery man to pick up.
+  @override
   Future<void> markReady(String uuid) => _updateStatus(uuid, 'ready');
 
   Future<void> _updateStatus(
@@ -173,11 +209,9 @@ class VendorOrdersRepository {
     String status, {
     String? reason,
   }) async {
-    final token = await _localStorage.getClientToken();
-
-    if (token == null || token.isEmpty) {
-      throw const VendorOrdersException();
-    }
+    final token = await _sessionGuard.requireToken(
+      const VendorOrdersException(),
+    );
 
     final response = await _remote.updateStatus(
       token: token,
@@ -187,13 +221,13 @@ class VendorOrdersRepository {
     );
 
     if (response.statusCode == 401) {
-      SessionExpiryBus.notifyExpired();
+      await _sessionGuard.notifySessionExpired();
       throw const VendorOrdersException();
     }
 
     if (!response.isSuccess) {
       throw VendorOrdersException(
-        response.body['message'] as String?,
+        VendorApiTransport.safeStringField(response.body, 'message'),
         response.statusCode,
       );
     }

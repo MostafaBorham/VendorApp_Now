@@ -52,11 +52,22 @@ class _PendingAttachmentThumbnail extends StatelessWidget {
         ClipRRect(
           borderRadius: BorderRadius.circular(8),
           child: _isImage
-              ? Image.memory(
-                  attachment.bytes,
-                  width: 56,
-                  height: 56,
-                  fit: BoxFit.cover,
+              ? Builder(
+                  builder: (context) {
+                    // Same full-resolution-decode concern as the sent-message
+                    // preview: without cacheWidth/Height, a picked photo up to
+                    // the 8 MB cap is fully decoded just for this 56x56 tile.
+                    final cacheDimension =
+                        (56 * MediaQuery.of(context).devicePixelRatio).round();
+                    return Image.memory(
+                      attachment.bytes,
+                      width: 56,
+                      height: 56,
+                      cacheWidth: cacheDimension,
+                      cacheHeight: cacheDimension,
+                      fit: BoxFit.cover,
+                    );
+                  },
                 )
               : Container(
                   width: 56,

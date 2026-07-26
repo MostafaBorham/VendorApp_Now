@@ -1,12 +1,1 @@
-abstract interface class VendorSessionStore {
-  Future<String?> getClientToken();
-
-  Future<String?> getDashboardActorType();
-
-  Future<void> storeDashboardSession({
-    required String token,
-    required String actorType,
-  });
-
-  Future<void> deleteDashboardSession();
-}
+export '../../domain/contracts/vendor_session_store.dart';

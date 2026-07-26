@@ -104,8 +104,9 @@ void main() {
       _buildTestable(isAvailable: true, onChanged: (value) => result = value),
     );
 
-    // The pill switch is the only GestureDetector in this widget.
-    await tester.tap(find.byType(GestureDetector));
+    // The whole row (not just the pill) is tappable — accessibility fix so
+    // the touch target isn't limited to the 44x24 pill alone.
+    await tester.tap(find.byType(GestureDetector).first);
     await tester.pump();
 
     expect(result, isFalse);

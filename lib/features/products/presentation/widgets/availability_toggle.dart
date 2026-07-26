@@ -25,26 +25,38 @@ class AvailabilityToggle extends StatelessWidget {
       label: isAvailable ? availableLabel : notAvailableLabel,
       onTap: () => onChanged(!isAvailable),
       excludeSemantics: true,
-      child: Row(
-        children: [
-          CommonText(
-            notAvailableLabel,
-            fontSize: 14,
-            weight: FontWeight.w500,
-            color: isAvailable ? AppColors.neutral400 : AppColors.notAvailColor,
+      // The whole row (labels included) is now a real tap target, not just
+      // the 44x24 pill — and the vertical padding brings the tappable
+      // height up to the ~48dp minimum recommended touch target size.
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => onChanged(!isAvailable),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          child: Row(
+            children: [
+              CommonText(
+                notAvailableLabel,
+                fontSize: 14,
+                weight: FontWeight.w500,
+                color: isAvailable
+                    ? AppColors.neutral400
+                    : AppColors.notAvailColor,
+              ),
+              const Gap(10),
+              _PillSwitch(value: isAvailable, onChanged: onChanged),
+              const Gap(10),
+              CommonText(
+                availableLabel,
+                fontSize: 14,
+                weight: FontWeight.w500,
+                color: isAvailable
+                    ? AppColors.primary500Main
+                    : AppColors.neutral400,
+              ),
+            ],
           ),
-          const Gap(10),
-          _PillSwitch(value: isAvailable, onChanged: onChanged),
-          const Gap(10),
-          CommonText(
-            availableLabel,
-            fontSize: 14,
-            weight: FontWeight.w500,
-            color: isAvailable
-                ? AppColors.primary500Main
-                : AppColors.neutral400,
-          ),
-        ],
+        ),
       ),
     );
   }

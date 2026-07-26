@@ -8,6 +8,14 @@ import 'package:nowdelivery_vendor_app/features/auth/data/contracts/vendor_sessi
 import 'package:nowdelivery_vendor_app/features/auth/data/repositories/vendor_auth_repository.dart';
 import 'package:nowdelivery_vendor_app/features/auth/domain/exceptions/vendor_auth_exception.dart';
 import 'package:nowdelivery_vendor_app/features/products/data/repositories/vendor_products_repository.dart';
+import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
+import 'package:plugin_platform_interface/plugin_platform_interface.dart';
+
+class _FakePathProviderPlatform extends PathProviderPlatform
+    with MockPlatformInterfaceMixin {
+  @override
+  Future<String?> getTemporaryPath() async => Directory.systemTemp.path;
+}
 
 class InMemoryVendorSessionStore implements VendorSessionStore {
   String? token;
@@ -36,10 +44,8 @@ class InMemoryVendorSessionStore implements VendorSessionStore {
 }
 
 void main() {
-  // VendorProductsRepository's product-list cache is static (see its class
-  // doc: it has to survive being recreated across screen navigations) —
-  // reset it around these tests so none of them observe another test's
-  // cached state.
+  PathProviderPlatform.instance = _FakePathProviderPlatform();
+
   setUp(VendorProductsRepository.invalidateCache);
 
   group('VendorAuthRepository', () {

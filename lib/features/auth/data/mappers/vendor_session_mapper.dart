@@ -1,4 +1,5 @@
-import '../models/vendor_session.dart';
+import '../../domain/exceptions/vendor_auth_exception.dart';
+import '../../domain/models/vendor_session.dart';
 
 abstract final class VendorSessionMapper {
   static VendorSession fromPayload(
@@ -38,7 +39,17 @@ abstract final class VendorSessionMapper {
     if (rawId is int) {
       return rawId;
     }
-    return int.tryParse('$rawId') ?? 0;
+
+    final parsed = int.tryParse('$rawId');
+    if (parsed == null) {
+      // A missing/unparsable vendor id means the backend response is
+      // malformed — silently falling back to `0` would be indistinguishable
+      // from a real vendor id downstream (e.g. accidentally matching
+      // another vendor's data). Fail loudly instead.
+      throw VendorAuthException.server();
+    }
+
+    return parsed;
   }
 
   static String _vendorEmail(

@@ -4,7 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/common_text.dart';
 
-import '../../data/models/vendor_complaint.dart';
+import '../../domain/models/vendor_complaint.dart';
 import '../../domain/constants/complaint_submission_type.dart';
 import 'submission_status_badge.dart';
 

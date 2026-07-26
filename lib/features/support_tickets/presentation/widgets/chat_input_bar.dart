@@ -124,9 +124,9 @@ class ChatInputBar extends ConsumerWidget {
             if (chatState.canAttach) ...[
               TicketCategoryPicker(
                 selected: selectedCategory,
-                onSelected: (category) => ref
-                    .read(selectedTicketCategoryProvider.notifier)
-                    .state = category,
+                onSelected: (category) =>
+                    ref.read(selectedTicketCategoryProvider.notifier).state =
+                        category,
               ),
               const Gap(10),
             ],

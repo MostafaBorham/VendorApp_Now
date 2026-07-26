@@ -55,6 +55,7 @@ class VendorComplaintsRemoteDataSource extends VendorApiTransport {
       () => client.get(uri, headers: buildHeaders(token)),
       onTransportFailure: (message) =>
           throw VendorComplaintsException.transportFailure(message),
+      retries: 2,
     );
 
     return VendorComplaintsApiResponse(

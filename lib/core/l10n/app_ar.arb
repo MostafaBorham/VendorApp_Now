@@ -3,7 +3,7 @@
   "@orderQuantityLabel": {
     "placeholders": {
       "count": {
-        "type": "Object"
+        "type": "String"
       }
     }
   },
@@ -24,7 +24,7 @@
   "@ticketNumber": {
     "placeholders": {
       "number": {
-        "type": "Object"
+        "type": "String"
       }
     }
   },
@@ -35,226 +35,933 @@
       }
     }
   },
+  "commonCancel": "إلغاء",
+  "@commonCancel": {
+    "description": "Metadata for commonCancel"
+  },
   "commonConfirm": "تأكيد",
+  "@commonConfirm": {
+    "description": "Metadata for commonConfirm"
+  },
   "commonEmailAddressLabel": "البريد الالكتروني",
+  "@commonEmailAddressLabel": {
+    "description": "Metadata for commonEmailAddressLabel"
+  },
   "commonEmailRequired": "البريد مطلوب",
+  "@commonEmailRequired": {
+    "description": "Metadata for commonEmailRequired"
+  },
   "commonEnterEmailHint": "أدخل البريد الالكتروني الخاص بك هنا",
+  "@commonEnterEmailHint": {
+    "description": "Metadata for commonEnterEmailHint"
+  },
   "commonEnterPasswordHint": "أدخل كلمة المرور ألخاصه بك  هنا",
+  "@commonEnterPasswordHint": {
+    "description": "Metadata for commonEnterPasswordHint"
+  },
   "commonInvalidEmail": "من فضلك ضع بريد صالح",
+  "@commonInvalidEmail": {
+    "description": "Metadata for commonInvalidEmail"
+  },
   "commonMore": "المزيد",
+  "@commonMore": {
+    "description": "Metadata for commonMore"
+  },
   "commonOrderDetails": "تفاصيل الطلب",
+  "@commonOrderDetails": {
+    "description": "Metadata for commonOrderDetails"
+  },
+  "commonShowPassword": "إظهار كلمة المرور",
+  "@commonShowPassword": {
+    "description": "زر إظهار كلمة المرور"
+  },
+  "commonHidePassword": "إخفاء كلمة المرور",
+  "@commonHidePassword": {
+    "description": "زر إخفاء كلمة المرور"
+  },
   "commonPasswordLabel": "كلمة المرور",
+  "@commonPasswordLabel": {
+    "description": "Metadata for commonPasswordLabel"
+  },
   "commonPasswordMinLength": "يجب ألا يقل طول كلمة المرور عن 6 أحرف",
+  "@commonPasswordMinLength": {
+    "description": "Metadata for commonPasswordMinLength"
+  },
   "commonPasswordRequired": "كلمه السر مطلوبة",
+  "@commonPasswordRequired": {
+    "description": "Metadata for commonPasswordRequired"
+  },
   "createPasswordSubtitle": "يرجي إضافة كلمة مرور قوية للحفاظ علي بياناتك",
+  "@createPasswordSubtitle": {
+    "description": "Metadata for createPasswordSubtitle"
+  },
   "createPasswordTitle": "انشاء كلمة مرور جديدة",
+  "@createPasswordTitle": {
+    "description": "Metadata for createPasswordTitle"
+  },
   "forgotPasswordRequestOtp": "طلب OTP",
+  "@forgotPasswordRequestOtp": {
+    "description": "Metadata for forgotPasswordRequestOtp"
+  },
   "forgotPasswordRequestError": "تعذر إرسال رمز إعادة التعيين باستخدام البريد الإلكتروني المدخل.",
+  "@forgotPasswordRequestError": {
+    "description": "Metadata for forgotPasswordRequestError"
+  },
   "authPasswordPolicyError": "يجب أن تتكون كلمة المرور من 8 أحرف على الأقل وأن تحتوي على حروف وأرقام.",
+  "@authPasswordPolicyError": {
+    "description": "Metadata for authPasswordPolicyError"
+  },
   "forgotPasswordSubtitle": "سوف يتم ارسال التحقق التفعيل على بريدك الالكتروني",
+  "@forgotPasswordSubtitle": {
+    "description": "Metadata for forgotPasswordSubtitle"
+  },
   "forgotPasswordTitle": "نسيت كلمة المرور",
+  "@forgotPasswordTitle": {
+    "description": "Metadata for forgotPasswordTitle"
+  },
   "helpCenterTitle": "مركز المساعدة",
+  "@helpCenterTitle": {
+    "description": "Metadata for helpCenterTitle"
+  },
   "helpHeroSubtitle": "لم تجد الإجابة التي كنت تبحث عنها؟ اتصل بمركز الدعم لدينا!",
+  "@helpHeroSubtitle": {
+    "description": "Metadata for helpHeroSubtitle"
+  },
   "helpHeroTitle": "كيف يمكننا المساعدة؟",
+  "@helpHeroTitle": {
+    "description": "Metadata for helpHeroTitle"
+  },
   "helpSupportTicketsDesc": "تابع شكاويك واستفساراتك مع فريق الدعم",
+  "@helpSupportTicketsDesc": {
+    "description": "Metadata for helpSupportTicketsDesc"
+  },
   "helpSupportTicketsTitle": "تذكرة الدعم الفني",
+  "@helpSupportTicketsTitle": {
+    "description": "Metadata for helpSupportTicketsTitle"
+  },
   "faqTitle": "الأسئلة الشائعة",
+  "@faqTitle": {
+    "description": "Metadata for faqTitle"
+  },
   "faqSubtitle": "تعرف على كل ما يخص ناو دليفري",
+  "@faqSubtitle": {
+    "description": "Metadata for faqSubtitle"
+  },
   "faqSearchHint": "ابحث عن سؤالك..",
+  "@faqSearchHint": {
+    "description": "Metadata for faqSearchHint"
+  },
   "faqLoadErrorTitle": "تعذر تحميل الأسئلة الشائعة",
+  "@faqLoadErrorTitle": {
+    "description": "Metadata for faqLoadErrorTitle"
+  },
   "faqLoadErrorMessage": "تعذر تحميل الأسئلة الشائعة. يرجى التحقق من اتصالك والمحاولة مرة أخرى.",
+  "@faqLoadErrorMessage": {
+    "description": "Metadata for faqLoadErrorMessage"
+  },
   "faqServerErrorMessage": "حدث خطأ من جانبنا. يرجى المحاولة مرة أخرى بعد قليل.",
+  "@faqServerErrorMessage": {
+    "description": "Metadata for faqServerErrorMessage"
+  },
   "faqEmptyTitle": "لا توجد أسئلة بعد",
+  "@faqEmptyTitle": {
+    "description": "Metadata for faqEmptyTitle"
+  },
   "faqEmptyMessage": "لم يتم نشر أي أسئلة شائعة بعد. يرجى المحاولة لاحقًا.",
+  "@faqEmptyMessage": {
+    "description": "Metadata for faqEmptyMessage"
+  },
   "faqNoResultsMessage": "لا توجد أسئلة مطابقة لبحثك.",
+  "@faqNoResultsMessage": {
+    "description": "Metadata for faqNoResultsMessage"
+  },
   "faqContactSupportCta": "تواصل مع الدعم",
+  "@faqContactSupportCta": {
+    "description": "Metadata for faqContactSupportCta"
+  },
   "supportTicketsLoadFailed": "تعذر تحميل تذاكر الدعم. يرجى المحاولة مرة أخرى.",
+  "@supportTicketsLoadFailed": {
+    "description": "Metadata for supportTicketsLoadFailed"
+  },
   "supportTicketsSendFailed": "تعذر إرسال رسالتك. يرجى المحاولة مرة أخرى.",
+  "@supportTicketsSendFailed": {
+    "description": "Metadata for supportTicketsSendFailed"
+  },
   "supportTicketsEmpty": "لم تقم بفتح أي تذاكر دعم حتى الآن.",
+  "@supportTicketsEmpty": {
+    "description": "Metadata for supportTicketsEmpty"
+  },
   "supportTicketsNoResults": "لا توجد تذاكر مطابقة لبحثك أو الفلتر المحدد.",
+  "@supportTicketsNoResults": {
+    "description": "Metadata for supportTicketsNoResults"
+  },
   "supportTicketsSearchHint": "ابحث برقم التذكرة أو العنوان",
+  "@supportTicketsSearchHint": {
+    "description": "Metadata for supportTicketsSearchHint"
+  },
   "ticketStatusFilterAll": "الكل",
+  "@ticketStatusFilterAll": {
+    "description": "Metadata for ticketStatusFilterAll"
+  },
   "helpWriteMessageHint": "اكتب رسالتك هنا..",
+  "@helpWriteMessageHint": {
+    "description": "Metadata for helpWriteMessageHint"
+  },
   "ticketStatusPending": "قيد الانتظار",
+  "@ticketStatusPending": {
+    "description": "Metadata for ticketStatusPending"
+  },
   "ticketStatusProcessing": "قيد المعالجة",
+  "@ticketStatusProcessing": {
+    "description": "Metadata for ticketStatusProcessing"
+  },
   "ticketStatusUnderReview": "قيد المراجعة",
+  "@ticketStatusUnderReview": {
+    "description": "Metadata for ticketStatusUnderReview"
+  },
   "ticketStatusClosed": "مغلقة",
+  "@ticketStatusClosed": {
+    "description": "Metadata for ticketStatusClosed"
+  },
   "ticketClosedNotice": "هذه التذكرة مغلقة ولا يمكن إرسال المزيد من الردود عليها.",
+  "@ticketClosedNotice": {
+    "description": "Metadata for ticketClosedNotice"
+  },
   "attachmentTooLarge": "هذه الصورة كبيرة جدًا. يرجى اختيار صورة أصغر من 8 ميجابايت.",
+  "@attachmentTooLarge": {
+    "description": "Metadata for attachmentTooLarge"
+  },
   "attachmentLimitReached": "يمكنك إرفاق حتى 5 صور لكل تذكرة.",
+  "@attachmentLimitReached": {
+    "description": "Metadata for attachmentLimitReached"
+  },
   "attachmentPickFailed": "تعذر إرفاق هذه الصورة. يرجى المحاولة مرة أخرى.",
+  "@attachmentPickFailed": {
+    "description": "Metadata for attachmentPickFailed"
+  },
   "attachmentOpenFailed": "تعذر فتح هذا المرفق. يرجى المحاولة مرة أخرى.",
+  "@attachmentOpenFailed": {
+    "description": "Metadata for attachmentOpenFailed"
+  },
   "attachmentSourceGallery": "اختيار من المعرض",
+  "@attachmentSourceGallery": {
+    "description": "Metadata for attachmentSourceGallery"
+  },
   "attachmentSourceCamera": "التقاط صورة",
+  "@attachmentSourceCamera": {
+    "description": "Metadata for attachmentSourceCamera"
+  },
   "attachmentSourceDocument": "اختيار مستند (PDF)",
+  "@attachmentSourceDocument": {
+    "description": "Metadata for attachmentSourceDocument"
+  },
   "attachmentUnsupportedFormat": "صيغة هذه الصورة غير مدعومة. يرجى اختيار صورة بصيغة JPEG أو PNG أو WEBP.",
+  "@attachmentUnsupportedFormat": {
+    "description": "Metadata for attachmentUnsupportedFormat"
+  },
   "ticketCategoryLabel": "نوع التذكرة",
+  "@ticketCategoryLabel": {
+    "description": "Metadata for ticketCategoryLabel"
+  },
   "ticketCategoryTechnical": "فني",
+  "@ticketCategoryTechnical": {
+    "description": "Metadata for ticketCategoryTechnical"
+  },
   "ticketCategoryFinancial": "مالي",
+  "@ticketCategoryFinancial": {
+    "description": "Metadata for ticketCategoryFinancial"
+  },
   "ticketCategoryOrdersAndBanners": "الطلبات والبانرات",
+  "@ticketCategoryOrdersAndBanners": {
+    "description": "Metadata for ticketCategoryOrdersAndBanners"
+  },
   "ticketCategoryBranchesInventory": "الفروع والمخزون",
+  "@ticketCategoryBranchesInventory": {
+    "description": "Metadata for ticketCategoryBranchesInventory"
+  },
   "ticketCategoryOther": "أخرى",
+  "@ticketCategoryOther": {
+    "description": "Metadata for ticketCategoryOther"
+  },
   "languageTitle": "اللغة",
+  "@languageTitle": {
+    "description": "Metadata for languageTitle"
+  },
   "legalContentEmptyMessage": "لم يتم نشر هذا المستند بعد. يرجى المحاولة لاحقًا.",
+  "@legalContentEmptyMessage": {
+    "description": "Metadata for legalContentEmptyMessage"
+  },
   "legalContentEmptyTitle": "لا يوجد محتوى بعد",
+  "@legalContentEmptyTitle": {
+    "description": "Metadata for legalContentEmptyTitle"
+  },
   "legalContentLastUpdated": "آخر تحديث: {date}",
   "legalContentLoadErrorMessage": "تعذر تحميل هذا المستند. يرجى التحقق من اتصالك والمحاولة مرة أخرى.",
+  "@legalContentLoadErrorMessage": {
+    "description": "Metadata for legalContentLoadErrorMessage"
+  },
   "legalContentLoadErrorTitle": "تعذر تحميل المستند",
+  "@legalContentLoadErrorTitle": {
+    "description": "Metadata for legalContentLoadErrorTitle"
+  },
   "legalContentServerErrorMessage": "حدث خطأ من جانبنا. يرجى المحاولة مرة أخرى بعد قليل.",
+  "@legalContentServerErrorMessage": {
+    "description": "Metadata for legalContentServerErrorMessage"
+  },
   "loginButton": "تسجيل الدخول",
+  "@loginButton": {
+    "description": "Metadata for loginButton"
+  },
   "loginForgotPassword": "نسيت كلمة السر؟",
+  "@loginForgotPassword": {
+    "description": "Metadata for loginForgotPassword"
+  },
   "loginInvalidCredentials": "بيانات الدخول غير صحيحة أو أن هذا الحساب ليس حساب مورد.",
+  "@loginInvalidCredentials": {
+    "description": "Metadata for loginInvalidCredentials"
+  },
   "loginNetworkError": "تعذر الاتصال بالخادم. حاول مرة أخرى.",
+  "@loginNetworkError": {
+    "description": "Metadata for loginNetworkError"
+  },
   "authTooManyAttemptsError": "تم تجاوز عدد المحاولات المسموح. يرجى الانتظار قليلًا ثم المحاولة مرة أخرى.",
+  "@authTooManyAttemptsError": {
+    "description": "Metadata for authTooManyAttemptsError"
+  },
   "loginSuspendedError": "تم إيقاف حساب المورد هذا.",
+  "@loginSuspendedError": {
+    "description": "Metadata for loginSuspendedError"
+  },
   "loginSubtitle": "يرجى تسجيل الدخول لتفعيل حالة الاتصال، وبدء استقبال الطلبات",
+  "@loginSubtitle": {
+    "description": "Metadata for loginSubtitle"
+  },
   "loginTitle": "تسجيل الدخول",
+  "@loginTitle": {
+    "description": "Metadata for loginTitle"
+  },
   "loginUnexpectedError": "حدث خطأ أثناء تسجيل الدخول. حاول مرة أخرى.",
+  "@loginUnexpectedError": {
+    "description": "Metadata for loginUnexpectedError"
+  },
   "loginVendorOnlyError": "يسمح هذا التطبيق بتسجيل دخول الموردين فقط.",
+  "@loginVendorOnlyError": {
+    "description": "Metadata for loginVendorOnlyError"
+  },
   "invalidVerificationCode": "رمز التحقق غير صحيح أو انتهت صلاحيته.",
+  "@invalidVerificationCode": {
+    "description": "Metadata for invalidVerificationCode"
+  },
   "moreLanguageSubtitle": "التحكم في لغه التطبيق",
+  "@moreLanguageSubtitle": {
+    "description": "Metadata for moreLanguageSubtitle"
+  },
   "moreLogout": "تسجيل الخروج ",
+  "@moreLogout": {
+    "description": "Metadata for moreLogout"
+  },
   "moreLogoutSubtitle": "سوف يتطلب منك تسجيل معلومات الدخول مرة أخري",
+  "@moreLogoutSubtitle": {
+    "description": "Metadata for moreLogoutSubtitle"
+  },
+  "moreLogoutConfirmTitle": "تسجيل الخروج؟",
+  "@moreLogoutConfirmTitle": {
+    "description": "Metadata for moreLogoutConfirmTitle"
+  },
+  "moreLogoutConfirmMessage": "سوف يتطلب منك إدخال معلومات تسجيل الدخول مرة أخرى.",
+  "@moreLogoutConfirmMessage": {
+    "description": "Metadata for moreLogoutConfirmMessage"
+  },
+  "moreLogoutFailedMessage": "تعذر الاتصال بالخادم لتسجيل الخروج، لكن تم تسجيل خروجك من هذا الجهاز.",
+  "@moreLogoutFailedMessage": {
+    "description": "Metadata for moreLogoutFailedMessage"
+  },
   "moreHelpCenterSubtitle": "تذاكر الدعم، سياسة الخصوصية - الشروط والأحكام",
+  "@moreHelpCenterSubtitle": {
+    "description": "Metadata for moreHelpCenterSubtitle"
+  },
   "moreProfileSubtitle": "تعديل البيانات - الدخول وكلمة السر",
+  "@moreProfileSubtitle": {
+    "description": "Metadata for moreProfileSubtitle"
+  },
   "moreProfileTitle": "الملف الشخصي",
+  "@moreProfileTitle": {
+    "description": "Metadata for moreProfileTitle"
+  },
   "profileEditTitle": "تعديل الملف الشخصي",
+  "@profileEditTitle": {
+    "description": "Metadata for profileEditTitle"
+  },
   "profileSaveButton": "حفظ التعديلات",
+  "@profileSaveButton": {
+    "description": "Metadata for profileSaveButton"
+  },
   "profileUsernameLabel": "اسم المستخدم",
+  "@profileUsernameLabel": {
+    "description": "Metadata for profileUsernameLabel"
+  },
   "profilePhoneLabel": "رقم الجوال",
+  "@profilePhoneLabel": {
+    "description": "Metadata for profilePhoneLabel"
+  },
   "profileEmailLabel": "البريد الإلكتروني",
+  "@profileEmailLabel": {
+    "description": "Metadata for profileEmailLabel"
+  },
   "profileCountryLabel": "الدولة",
+  "@profileCountryLabel": {
+    "description": "Metadata for profileCountryLabel"
+  },
   "profileCityLabel": "المدينة",
+  "@profileCityLabel": {
+    "description": "Metadata for profileCityLabel"
+  },
   "profileCountrySaudiArabia": "المملكة العربية السعودية",
+  "@profileCountrySaudiArabia": {
+    "description": "Metadata for profileCountrySaudiArabia"
+  },
   "profileCityFallback": "غير محدد",
+  "@profileCityFallback": {
+    "description": "Metadata for profileCityFallback"
+  },
   "profileLoadErrorTitle": "تعذر تحميل الملف الشخصي",
+  "@profileLoadErrorTitle": {
+    "description": "Metadata for profileLoadErrorTitle"
+  },
   "profileLoadErrorMessage": "تعذر تحميل بياناتك. يرجى التحقق من اتصالك والمحاولة مرة أخرى.",
+  "@profileLoadErrorMessage": {
+    "description": "Metadata for profileLoadErrorMessage"
+  },
   "profileServerErrorMessage": "حدث خطأ من جانبنا. يرجى المحاولة مرة أخرى بعد قليل.",
+  "@profileServerErrorMessage": {
+    "description": "Metadata for profileServerErrorMessage"
+  },
   "profileSaveSuccess": "تم حفظ التعديلات بنجاح.",
+  "@profileSaveSuccess": {
+    "description": "Metadata for profileSaveSuccess"
+  },
   "profileSaveFailed": "تعذر حفظ التعديلات. يرجى المحاولة مرة أخرى.",
+  "@profileSaveFailed": {
+    "description": "Metadata for profileSaveFailed"
+  },
   "profileSaveFailedNetwork": "لا يوجد اتصال بالإنترنت. يرجى التحقق من الشبكة والمحاولة مرة أخرى.",
+  "@profileSaveFailedNetwork": {
+    "description": "Metadata for profileSaveFailedNetwork"
+  },
   "profilePhotoUpdateFailed": "تعذر تحديث الصورة الشخصية. يرجى المحاولة مرة أخرى.",
+  "@profilePhotoUpdateFailed": {
+    "description": "Metadata for profilePhotoUpdateFailed"
+  },
   "profilePhotoUpdateFailedNetwork": "لا يوجد اتصال بالإنترنت. يرجى التحقق من الشبكة والمحاولة مرة أخرى.",
+  "@profilePhotoUpdateFailedNetwork": {
+    "description": "Metadata for profilePhotoUpdateFailedNetwork"
+  },
   "profilePhotoSourceGallery": "اختر من المعرض",
+  "@profilePhotoSourceGallery": {
+    "description": "Metadata for profilePhotoSourceGallery"
+  },
   "profilePhotoSourceCamera": "التقط صورة",
+  "@profilePhotoSourceCamera": {
+    "description": "Metadata for profilePhotoSourceCamera"
+  },
+  "profileChangePhoto": "تغيير الصورة",
+  "@profileChangePhoto": {
+    "description": "وصف وصول لإجراء تغيير الصورة الشخصية"
+  },
+  "profileDiscardChangesTitle": "تجاهل التغييرات؟",
+  "@profileDiscardChangesTitle": {
+    "description": "Metadata for profileDiscardChangesTitle"
+  },
+  "profileDiscardChangesMessage": "لديك تغييرات غير محفوظة سيتم فقدانها.",
+  "@profileDiscardChangesMessage": {
+    "description": "Metadata for profileDiscardChangesMessage"
+  },
+  "profileDiscardButton": "تجاهل",
+  "@profileDiscardButton": {
+    "description": "Metadata for profileDiscardButton"
+  },
   "moreSuggestionsSubtitle": " شاركنا أفكارك وساعد في تطوير مجتمع ناو دليفري",
+  "@moreSuggestionsSubtitle": {
+    "description": "Metadata for moreSuggestionsSubtitle"
+  },
   "navOrders": "الطلبات",
+  "@navOrders": {
+    "description": "Metadata for navOrders"
+  },
   "navProducts": "المنتجات",
+  "@navProducts": {
+    "description": "Metadata for navProducts"
+  },
   "orderActionErrorMessage": "حدث خطأ ما. يرجى المحاولة مرة أخرى.",
+  "@orderActionErrorMessage": {
+    "description": "Metadata for orderActionErrorMessage"
+  },
   "orderActionErrorMessageNetwork": "لا يوجد اتصال بالإنترنت. يرجى التحقق من الشبكة والمحاولة مرة أخرى.",
+  "@orderActionErrorMessageNetwork": {
+    "description": "Metadata for orderActionErrorMessageNetwork"
+  },
   "orderApprove": "موافقة",
+  "@orderApprove": {
+    "description": "Metadata for orderApprove"
+  },
   "orderCountdownLabel": "الوقت المتبقي لتاكيد الطلب",
+  "@orderCountdownLabel": {
+    "description": "Metadata for orderCountdownLabel"
+  },
   "orderCustomerComment": "تعليق العميل",
+  "@orderCustomerComment": {
+    "description": "Metadata for orderCustomerComment"
+  },
   "orderIsReady": "الطلب جاهز، المندوب في الطريق إليك الاستلام الطلب",
+  "@orderIsReady": {
+    "description": "Metadata for orderIsReady"
+  },
   "orderLocationLabel": "الموقع :",
+  "@orderLocationLabel": {
+    "description": "Metadata for orderLocationLabel"
+  },
   "orderNumberLabel": "رقم الطلب :",
+  "@orderNumberLabel": {
+    "description": "Metadata for orderNumberLabel"
+  },
   "orderQuantityLabel": "الكمية: {count}",
   "orderReadyForDelivery": "جاهز للتسليم",
+  "@orderReadyForDelivery": {
+    "description": "Metadata for orderReadyForDelivery"
+  },
   "orderReject": "رفض",
+  "@orderReject": {
+    "description": "Metadata for orderReject"
+  },
   "orderStatusCancelled": "ملغي",
+  "@orderStatusCancelled": {
+    "description": "Metadata for orderStatusCancelled"
+  },
   "orderStatusCompleted": "مكتمل",
+  "@orderStatusCompleted": {
+    "description": "Metadata for orderStatusCompleted"
+  },
   "orderStatusDelivery": "جاري التوصيل",
+  "@orderStatusDelivery": {
+    "description": "Metadata for orderStatusDelivery"
+  },
   "orderStatusRejected": "مرفوض",
+  "@orderStatusRejected": {
+    "description": "Metadata for orderStatusRejected"
+  },
   "orderStatusReturned": "مرتجع",
+  "@orderStatusReturned": {
+    "description": "Metadata for orderStatusReturned"
+  },
   "orderSummaryDelivery": "التوصيل",
+  "@orderSummaryDelivery": {
+    "description": "Metadata for orderSummaryDelivery"
+  },
   "orderSummarySubtotal": "المجموع الفرعي",
+  "@orderSummarySubtotal": {
+    "description": "Metadata for orderSummarySubtotal"
+  },
   "orderSummaryTitle": "ملخص الطلب",
+  "@orderSummaryTitle": {
+    "description": "Metadata for orderSummaryTitle"
+  },
   "orderSummaryTotal": "إجمالي الطلب :",
+  "@orderSummaryTotal": {
+    "description": "Metadata for orderSummaryTotal"
+  },
   "orderSummaryVat": "إجمالي ضريبة القيمة المضافة.",
+  "@orderSummaryVat": {
+    "description": "Metadata for orderSummaryVat"
+  },
   "orderTotalLabel": "إجمالي الطلب :",
+  "@orderTotalLabel": {
+    "description": "Metadata for orderTotalLabel"
+  },
   "orderTracking": "متابعة الطلب",
+  "@orderTracking": {
+    "description": "Metadata for orderTracking"
+  },
   "orderTimelineStatusPending": "تم إنشاء الطلب",
+  "@orderTimelineStatusPending": {
+    "description": "Metadata for orderTimelineStatusPending"
+  },
   "orderTimelineStatusAccepted": "تم القبول",
+  "@orderTimelineStatusAccepted": {
+    "description": "Metadata for orderTimelineStatusAccepted"
+  },
   "orderTimelineStatusPreparing": "قيد التحضير",
+  "@orderTimelineStatusPreparing": {
+    "description": "Metadata for orderTimelineStatusPreparing"
+  },
   "orderTimelineStatusReady": "جاهز للاستلام",
+  "@orderTimelineStatusReady": {
+    "description": "Metadata for orderTimelineStatusReady"
+  },
   "orderTimelineStatusOnTheWay": "في الطريق للتوصيل",
+  "@orderTimelineStatusOnTheWay": {
+    "description": "Metadata for orderTimelineStatusOnTheWay"
+  },
   "orderTimelineStatusDelivered": "تم التوصيل",
+  "@orderTimelineStatusDelivered": {
+    "description": "Metadata for orderTimelineStatusDelivered"
+  },
   "orderTimelineStatusRejected": "مرفوض",
+  "@orderTimelineStatusRejected": {
+    "description": "Metadata for orderTimelineStatusRejected"
+  },
   "orderTimelineStatusCancelled": "ملغي",
+  "@orderTimelineStatusCancelled": {
+    "description": "Metadata for orderTimelineStatusCancelled"
+  },
   "orderWaitingCourier": "بانتظار وصول المندوب...",
+  "@orderWaitingCourier": {
+    "description": "Metadata for orderWaitingCourier"
+  },
   "ordersEmptyInPreparation": "لا يوجد طلبات قيد التجهيز",
+  "@ordersEmptyInPreparation": {
+    "description": "Metadata for ordersEmptyInPreparation"
+  },
   "ordersEmptyLog": "لا يوجد طلبات في السجل",
+  "@ordersEmptyLog": {
+    "description": "Metadata for ordersEmptyLog"
+  },
   "ordersEmptyNew": "لا يوجد طلبات حاليا",
+  "@ordersEmptyNew": {
+    "description": "Metadata for ordersEmptyNew"
+  },
   "ordersLoadErrorMessage": "تعذر تحميل طلباتك، يرجى التحقق من الاتصال والمحاولة مرة أخرى.",
+  "@ordersLoadErrorMessage": {
+    "description": "Metadata for ordersLoadErrorMessage"
+  },
   "ordersLoadErrorTitle": "تعذر تحميل الطلبات",
+  "@ordersLoadErrorTitle": {
+    "description": "Metadata for ordersLoadErrorTitle"
+  },
   "ordersTabInPreparation": "قيد التجهيز",
+  "@ordersTabInPreparation": {
+    "description": "Metadata for ordersTabInPreparation"
+  },
   "ordersTabLog": "سجل الطلبات",
+  "@ordersTabLog": {
+    "description": "Metadata for ordersTabLog"
+  },
   "ordersTabNew": "الطلبات الجديدة",
+  "@ordersTabNew": {
+    "description": "Metadata for ordersTabNew"
+  },
   "passwordHintConfirm": "ادخل تاكيد كلمه المرور هنا",
+  "@passwordHintConfirm": {
+    "description": "Metadata for passwordHintConfirm"
+  },
   "passwordLabelConfirm": "تاكيد كلمة المرور",
+  "@passwordLabelConfirm": {
+    "description": "Metadata for passwordLabelConfirm"
+  },
   "passwordMismatch": "تاكيد كلمة المرور غير متطابقة مع كلمة المرور",
+  "@passwordMismatch": {
+    "description": "Metadata for passwordMismatch"
+  },
   "passwordRuleCase": "تحتوي على حروف كبيرة وصغيرة",
+  "@passwordRuleCase": {
+    "description": "Metadata for passwordRuleCase"
+  },
   "passwordRuleMatch": "كلمتي المرور متطابقتين",
+  "@passwordRuleMatch": {
+    "description": "Metadata for passwordRuleMatch"
+  },
   "passwordRuleMinChars": "8 حروف علي الاقل",
+  "@passwordRuleMinChars": {
+    "description": "Metadata for passwordRuleMinChars"
+  },
   "passwordRuleNumber": "تحتوي على رقم واحد على الأقل",
+  "@passwordRuleNumber": {
+    "description": "Metadata for passwordRuleNumber"
+  },
   "privacyPolicyDesc": "كيف نحمي ونعالج بياناتك الشخصية",
+  "@privacyPolicyDesc": {
+    "description": "Metadata for privacyPolicyDesc"
+  },
   "privacyPolicyTitle": "سياسة الخصوصية",
+  "@privacyPolicyTitle": {
+    "description": "Metadata for privacyPolicyTitle"
+  },
   "productAvailabilityConflictError": "تم تحديث هذا المنتج من مكان آخر، جاري تحديث القائمة...",
+  "@productAvailabilityConflictError": {
+    "description": "Metadata for productAvailabilityConflictError"
+  },
   "productAvailabilityUpdateError": "تعذر تحديث حالة التوفر، يرجى المحاولة مرة أخرى.",
+  "@productAvailabilityUpdateError": {
+    "description": "Metadata for productAvailabilityUpdateError"
+  },
   "productAvailable": "متوفر",
+  "@productAvailable": {
+    "description": "Metadata for productAvailable"
+  },
   "productNotAvailable": "غير متوفر",
+  "@productNotAvailable": {
+    "description": "Metadata for productNotAvailable"
+  },
   "productOutOfStockCannotEnable": "هذا المنتج نفذ من المخزون ولا يمكن جعله متوفراً، يرجى إعادة تخزينه أولاً.",
+  "@productOutOfStockCannotEnable": {
+    "description": "Metadata for productOutOfStockCannotEnable"
+  },
   "productsEmptyMessage": "عذراً، لم يتم العثور على الكلمة التي أدخلتها، يرجى التحقق مرة أخرى أو البحث باستخدام كلمة رئيسية أخرى.",
+  "@productsEmptyMessage": {
+    "description": "Metadata for productsEmptyMessage"
+  },
   "productsEmptyTitle": "لم يتم العثور على اي منتج",
+  "@productsEmptyTitle": {
+    "description": "Metadata for productsEmptyTitle"
+  },
   "productsLoadErrorMessage": "تعذر تحميل منتجاتك، يرجى التحقق من الاتصال والمحاولة مرة أخرى.",
+  "@productsLoadErrorMessage": {
+    "description": "Metadata for productsLoadErrorMessage"
+  },
   "productsLoadErrorTitle": "تعذر تحميل المنتجات",
+  "@productsLoadErrorTitle": {
+    "description": "Metadata for productsLoadErrorTitle"
+  },
+  "productsUnnamedProduct": "منتج بدون اسم",
+  "@productsUnnamedProduct": {
+    "description": "اسم افتراضي للمنتج عند غياب الاسم المترجم"
+  },
   "productsManagementTitle": "أدارة المنتجات",
+  "@productsManagementTitle": {
+    "description": "Metadata for productsManagementTitle"
+  },
+  "productsPartialLoadMessage": "تعذر تحميل بعض المنتجات. يتم عرض النتائج المتاحة حالياً.",
+  "@productsPartialLoadMessage": {
+    "description": "رسالة تظهر عند تحميل جزء فقط من قائمة المنتجات"
+  },
   "productsSearchHint": "البحث عن منتج..",
+  "@productsSearchHint": {
+    "description": "Metadata for productsSearchHint"
+  },
   "requestDeniedConfirm": "رفض",
+  "@requestDeniedConfirm": {
+    "description": "Metadata for requestDeniedConfirm"
+  },
   "requestDeniedReasonHint": "أدخل سبب الفرفض الخاص بك هنا بالتفصيل..",
+  "@requestDeniedReasonHint": {
+    "description": "Metadata for requestDeniedReasonHint"
+  },
   "requestDeniedReasonTitle": "سبب الرفض",
+  "@requestDeniedReasonTitle": {
+    "description": "Metadata for requestDeniedReasonTitle"
+  },
   "requestDeniedReversal": "تراجع",
+  "@requestDeniedReversal": {
+    "description": "Metadata for requestDeniedReversal"
+  },
   "requestDeniedTitle": "رفض الطلب",
+  "@requestDeniedTitle": {
+    "description": "Metadata for requestDeniedTitle"
+  },
   "requestDeniedWarningBody": " رفض الطلبات دون سبب هام جداً يخالف شروط الاستخدام و رفض طلبات الشراء المتكررة تعرض حسابك للحظر بالاضافة لخفض تقييم المتجر.",
+  "@requestDeniedWarningBody": {
+    "description": "Metadata for requestDeniedWarningBody"
+  },
   "requestDeniedWarningPrefix": "تنبيه: ",
+  "@requestDeniedWarningPrefix": {
+    "description": "Metadata for requestDeniedWarningPrefix"
+  },
   "retryButtonLabel": "إعادة المحاولة",
+  "@retryButtonLabel": {
+    "description": "Metadata for retryButtonLabel"
+  },
   "searchResultsFound": " تم العثور ",
+  "@searchResultsFound": {
+    "description": "Metadata for searchResultsFound"
+  },
   "searchResultsOf": "نتائج",
+  "@searchResultsOf": {
+    "description": "Metadata for searchResultsOf"
+  },
   "settingsLanguageArabic": "العربية",
+  "@settingsLanguageArabic": {
+    "description": "Metadata for settingsLanguageArabic"
+  },
   "settingsLanguageEnglish": "English",
+  "@settingsLanguageEnglish": {
+    "description": "Metadata for settingsLanguageEnglish"
+  },
   "storeClosedBody": "لن تتمكن من استقبال أي طلبات جديدة من العملاء طالما أن حالة المتجر \"مغلق\". يرجى تفعيل زر \"حالة المتجر\" في الأعلى لتبدأ في استقبال الطلبات فوراً.",
+  "@storeClosedBody": {
+    "description": "Metadata for storeClosedBody"
+  },
   "storeClosedTitle": "متجرك مغلق حالياً ",
+  "@storeClosedTitle": {
+    "description": "Metadata for storeClosedTitle"
+  },
   "storeCodeLabel": "كود المتجر : {code}",
   "storeStatusActive": "فعال",
+  "@storeStatusActive": {
+    "description": "Metadata for storeStatusActive"
+  },
   "storeStatusClosed": "مغلق",
+  "@storeStatusClosed": {
+    "description": "Metadata for storeStatusClosed"
+  },
   "storeStatusTitle": "حالة المتجر",
+  "@storeStatusTitle": {
+    "description": "Metadata for storeStatusTitle"
+  },
   "suggestionsMessageHint": "اكتب مقترحك أو مرئياتك الخاص بك هنا",
+  "@suggestionsMessageHint": {
+    "description": "Metadata for suggestionsMessageHint"
+  },
   "suggestionsMobileHint": "أدخل رقم الجوال الخاص بك هنا",
+  "@suggestionsMobileHint": {
+    "description": "Metadata for suggestionsMobileHint"
+  },
   "suggestionsMobileLabel": "رقم الجوال",
+  "@suggestionsMobileLabel": {
+    "description": "Metadata for suggestionsMobileLabel"
+  },
   "suggestionsNameHint": "أدخل الاسم الكريم الخاص بك هنا",
+  "@suggestionsNameHint": {
+    "description": "Metadata for suggestionsNameHint"
+  },
   "suggestionsNameLabel": "الاسم",
+  "@suggestionsNameLabel": {
+    "description": "Metadata for suggestionsNameLabel"
+  },
   "suggestionsSubmit": "تقديم الاقتراح",
+  "@suggestionsSubmit": {
+    "description": "Metadata for suggestionsSubmit"
+  },
   "suggestionsSubmitFailed": "تعذر إرسال رسالتك. يرجى المحاولة مرة أخرى.",
+  "@suggestionsSubmitFailed": {
+    "description": "Metadata for suggestionsSubmitFailed"
+  },
   "suggestionsSubmitFailedNetwork": "لا يوجد اتصال بالإنترنت. يرجى التحقق من الشبكة والمحاولة مرة أخرى.",
+  "@suggestionsSubmitFailedNetwork": {
+    "description": "Metadata for suggestionsSubmitFailedNetwork"
+  },
   "suggestionsSubmitSuccess": "تم إرسال رسالتك بنجاح.",
+  "@suggestionsSubmitSuccess": {
+    "description": "Metadata for suggestionsSubmitSuccess"
+  },
   "suggestionsInvalidSaudiMobile": "يرجى إدخال رقم جوال سعودي صحيح يبدأ بـ 05 ويتكون من 10 أرقام.",
+  "@suggestionsInvalidSaudiMobile": {
+    "description": "Metadata for suggestionsInvalidSaudiMobile"
+  },
   "suggestionsTitle": "المقترحات والشكاوى",
+  "@suggestionsTitle": {
+    "description": "Metadata for suggestionsTitle"
+  },
   "suggestionTypeLabel": "ماذا تريد أن ترسل؟",
+  "@suggestionTypeLabel": {
+    "description": "Metadata for suggestionTypeLabel"
+  },
   "suggestionTypeSuggestion": "اقتراح",
+  "@suggestionTypeSuggestion": {
+    "description": "Metadata for suggestionTypeSuggestion"
+  },
   "suggestionTypeComplaint": "شكوى",
+  "@suggestionTypeComplaint": {
+    "description": "Metadata for suggestionTypeComplaint"
+  },
   "mySubmissionsTitle": "طلباتي",
+  "@mySubmissionsTitle": {
+    "description": "Metadata for mySubmissionsTitle"
+  },
   "moreMySubmissionsSubtitle": "تابع اقتراحاتك وشكاواك",
+  "@moreMySubmissionsSubtitle": {
+    "description": "Metadata for moreMySubmissionsSubtitle"
+  },
   "submissionStatusNew": "جديد",
+  "@submissionStatusNew": {
+    "description": "Metadata for submissionStatusNew"
+  },
   "submissionStatusInReview": "قيد المراجعة",
+  "@submissionStatusInReview": {
+    "description": "Metadata for submissionStatusInReview"
+  },
   "submissionStatusResolved": "تم الحل",
+  "@submissionStatusResolved": {
+    "description": "Metadata for submissionStatusResolved"
+  },
   "submissionReplyLabel": "رد الدعم",
+  "@submissionReplyLabel": {
+    "description": "Metadata for submissionReplyLabel"
+  },
   "submissionNoReplyYet": "لا يوجد رد بعد — سنرد هنا فور توفره.",
+  "@submissionNoReplyYet": {
+    "description": "Metadata for submissionNoReplyYet"
+  },
   "submissionsEmpty": "لم تقم بإرسال أي شيء بعد.",
+  "@submissionsEmpty": {
+    "description": "Metadata for submissionsEmpty"
+  },
   "submissionsLoadErrorTitle": "تعذر تحميل الطلبات",
+  "@submissionsLoadErrorTitle": {
+    "description": "Metadata for submissionsLoadErrorTitle"
+  },
   "submissionsLoadErrorMessage": "تعذر تحميل طلباتك. يرجى التحقق من اتصالك والمحاولة مرة أخرى.",
+  "@submissionsLoadErrorMessage": {
+    "description": "Metadata for submissionsLoadErrorMessage"
+  },
+  "submissionsLoadMoreFailedMessage": "تعذر تحميل المزيد من الطلبات. يرجى المحاولة مرة أخرى.",
+  "@submissionsLoadMoreFailedMessage": {
+    "description": "رسالة تظهر عند فشل تحميل المزيد في صفحة الطلبات"
+  },
   "submissionDetailsTitle": "تفاصيل الطلب",
+  "@submissionDetailsTitle": {
+    "description": "Metadata for submissionDetailsTitle"
+  },
   "submissionReferenceLabel": "الرقم المرجعي",
+  "@submissionReferenceLabel": {
+    "description": "Metadata for submissionReferenceLabel"
+  },
   "submissionMessageLabel": "رسالتك",
+  "@submissionMessageLabel": {
+    "description": "Metadata for submissionMessageLabel"
+  },
   "submissionDateLabel": "تاريخ الإرسال",
+  "@submissionDateLabel": {
+    "description": "Metadata for submissionDateLabel"
+  },
   "termsConditionsDesc": "قواعد وضوابط استخدام تطبيق NOW",
+  "@termsConditionsDesc": {
+    "description": "Metadata for termsConditionsDesc"
+  },
   "termsConditionsTitle": "الشروط والأحكام",
+  "@termsConditionsTitle": {
+    "description": "Metadata for termsConditionsTitle"
+  },
   "ticketCreateNew": "فتح تذكرة جديده",
+  "@ticketCreateNew": {
+    "description": "Metadata for ticketCreateNew"
+  },
+  "ticketRefreshFailedMessage": "تعذر تحديث هذه التذكرة. يرجى المحاولة مرة أخرى.",
+  "@ticketRefreshFailedMessage": {
+    "description": "رسالة تظهر عند فشل تحديث محادثة التذكرة"
+  },
   "ticketNew": "تذكرة جديده",
+  "@ticketNew": {
+    "description": "Metadata for ticketNew"
+  },
   "ticketNumber": "تذكرة رقم {number}#",
   "verificationChangeEmail": "تغير بريدك الالكتروني",
+  "@verificationChangeEmail": {
+    "description": "Metadata for verificationChangeEmail"
+  },
   "verificationCodeSentTo": "تم ارسال رمز  مكون من 5 أرقام على بريدك الالكتروني\n({email})، ",
   "verificationPasteCode": "لصق الرمز",
+  "@verificationPasteCode": {
+    "description": "Metadata for verificationPasteCode"
+  },
   "verificationResendIn": " اعادة الارسال",
+  "@verificationResendIn": {
+    "description": "Metadata for verificationResendIn"
+  },
   "verificationResendQuestion": "لم أتلق الرمز",
-  "verificationTitle": "رمز التحقق"
+  "@verificationResendQuestion": {
+    "description": "Metadata for verificationResendQuestion"
+  },
+  "verificationTitle": "رمز التحقق",
+  "@verificationTitle": {
+    "description": "Metadata for verificationTitle"
+  }
 }

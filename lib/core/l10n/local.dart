@@ -103,26 +103,6 @@ class AppLocalizationViewModel extends AsyncNotifier<AppLocalizationState> {
 
     return true;
   }
-
-  void changeLangToArabic() {
-    state = AsyncData(
-      state.requireValue.copyWith(
-        isArabicLangSelected: true,
-        isEnglishLangSelected: false,
-        lang: .ar,
-      ),
-    );
-  }
-
-  void changeLangToEnglish() {
-    state = AsyncData(
-      state.requireValue.copyWith(
-        isArabicLangSelected: false,
-        isEnglishLangSelected: true,
-        lang: .en,
-      ),
-    );
-  }
 }
 
 // تعريف الـ Provider (قم بتعديله بحسب طريقتك سواء يدوي أو Generator)
@@ -161,23 +141,3 @@ class AppLocalizationState {
     );
   }
 }
-
-class ChangeLanguageBottomSheetState extends Notifier<AppLanguages?> {
-  @override
-  AppLanguages? build() {
-    return null;
-  }
-
-  void changeLangToArabic() {
-    state = AppLanguages.ar;
-  }
-
-  void changeLangToEnglish() {
-    state = AppLanguages.en;
-  }
-}
-
-final changeLanguageBottomSheetState =
-    NotifierProvider.autoDispose<ChangeLanguageBottomSheetState, AppLanguages?>(
-      ChangeLanguageBottomSheetState.new,
-    );

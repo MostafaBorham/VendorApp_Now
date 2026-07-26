@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
+import '../services/crash_reporter.dart';
 import 'network_connectivity.dart';
 
 /// Shared HTTP transport plumbing for the app's `Vendor*RemoteDataSource`
@@ -38,6 +39,19 @@ abstract class VendorApiTransport {
       if (token != null && token.isNotEmpty) 'Authorization': 'Bearer $token',
       if (lang != null && lang.isNotEmpty) 'lang': lang,
     };
+  }
+
+  /// Extracts a string field from a decoded JSON body, defensively — the
+  /// backend is a boundary this app doesn't control, and fields like
+  /// `message` have been observed as a plain string in most responses but
+  /// could in principle come back as something else (a localized
+  /// `{"en": ..., "ar": ...}` object, null, a number). Returns null for
+  /// anything that isn't actually a String, instead of letting an unchecked
+  /// cast throw a raw `TypeError` that would bypass the caller's own
+  /// exception-handling entirely.
+  static String? safeStringField(Map<String, dynamic> body, String key) {
+    final value = body[key];
+    return value is String ? value : null;
   }
 
   Map<String, dynamic> decodeBody(String body) {
@@ -82,8 +96,22 @@ abstract class VendorApiTransport {
     int retries = 0,
     bool requireOnline = false,
   }) async {
-    if (requireOnline && !await _connectivity.isOnline) {
-      return onTransportFailure(null);
+    if (requireOnline) {
+      // Routed through the same onTransportFailure mapping as the request
+      // itself: connectivity_plus is a platform channel and can throw (a
+      // PlatformException/MissingPluginException on some OEM ROMs, or
+      // during a hot-restart edge case) — that must not escape as a raw,
+      // unmapped exception bypassing every caller's domain-exception catch.
+      bool isOnline;
+      try {
+        isOnline = await _connectivity.isOnline;
+      } catch (_) {
+        return onTransportFailure(null);
+      }
+
+      if (!isOnline) {
+        return onTransportFailure(null);
+      }
     }
 
     var attempt = 0;
@@ -100,7 +128,18 @@ abstract class VendorApiTransport {
         if (attempt >= retries) {
           return onTransportFailure(null);
         }
-      } catch (_) {
+      } catch (error, stack) {
+        // Anything reaching this branch isn't a recognized transport failure
+        // (http.ClientException/TimeoutException) — it could just as easily
+        // be a bug inside the caller's `request()` closure (a bad cast, a
+        // null deref). Still surfaced to the user as a connection problem
+        // (existing behaviour, so callers keep working offline-first), but
+        // now at least logged instead of discarded outright.
+        CrashReporter.recordError(
+          error,
+          stack,
+          reason: 'VendorApiTransport.send: unrecognized error',
+        );
         if (attempt >= retries) {
           return onTransportFailure(null);
         }

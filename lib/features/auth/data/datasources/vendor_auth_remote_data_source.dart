@@ -41,12 +41,6 @@ class VendorAuthRemoteDataSource extends VendorApiTransport {
     return _get('/api/v1/vendor/profile', token: token, lang: lang);
   }
 
-  /// `PUT /api/v1/vendor/profile` — [name] is sent under a single
-  /// [nameLocale] key rather than both `ar`/`en` at once: the backend
-  /// validates `name.ar`/`name.en` independently ("sometimes"), so a partial
-  /// object only overwrites that one language's translation and leaves the
-  /// other exactly as it was — correct here since this app's edit form only
-  /// ever exposes one name field, not a per-language pair.
   Future<VendorApiResponse> updateProfile({
     required String token,
     String? name,
@@ -60,14 +54,11 @@ class VendorAuthRemoteDataSource extends VendorApiTransport {
       lang: lang,
       body: {
         if (name != null && nameLocale != null) 'name': {nameLocale: name},
-        if (phone != null) 'phone': phone,
+        ...?phone == null ? null : {'phone': phone},
       },
     );
   }
 
-  /// `POST /api/v1/vendor/profile/logo` — multipart upload; the backend's
-  /// `UpdateVendorImageRequest` requires the file under the field name
-  /// `image` specifically (also shared with the cover-image endpoint).
   Future<VendorApiResponse> uploadLogo({
     required String token,
     required String imagePath,
@@ -78,10 +69,7 @@ class VendorAuthRemoteDataSource extends VendorApiTransport {
         'POST',
         BackendApiConfig.buildUri('/api/v1/vendor/profile/logo'),
       );
-      // Deliberately not `buildHeaders(token)` here: that sets
-      // `Content-Type: application/json`, which would stomp the
-      // `multipart/form-data; boundary=...` content type `http.MultipartRequest`
-      // otherwise sets for itself from `request.files`.
+
       request.headers['Accept'] = 'application/json';
       request.headers['Authorization'] = 'Bearer $token';
       if (lang != null && lang.isNotEmpty) {

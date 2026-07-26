@@ -1,25 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nowdelivery_vendor_app/core/result/app_result_async.dart';
 
-import '../../data/repositories/vendor_support_tickets_repository.dart';
+import '../../application/support_tickets_providers.dart';
+import '../../application/support_tickets_queries.dart';
 import '../../domain/models/support_ticket.dart';
 import '../../domain/models/support_tickets_stats.dart';
 
-/// Deliberately NOT `autoDispose`: every call site below only ever
-/// `ref.read()`s this (never `ref.watch()`es it), since a `Notifier`'s async
-/// methods can't call `ref.watch` outside `build()`. An `autoDispose`
-/// provider with no watcher gets scheduled for disposal right after such a
-/// read — closing its `http.Client` — regardless of whether the request
-/// that read triggered is still in flight. That's harmless for a fast
-/// request but reliably closes the client mid-upload for a slower one (e.g.
-/// several base64-encoded images), surfacing as "HTTP request failed. Client
-/// is already closed." A single app-lifetime instance sidesteps the race
-/// entirely, which also matches how an [http.Client] is meant to be reused.
-final vendorSupportTicketsRepositoryProvider =
-    Provider<VendorSupportTicketsRepository>((ref) {
-      final repository = VendorSupportTicketsRepository();
-      ref.onDispose(repository.dispose);
-      return repository;
-    });
+export '../../application/support_tickets_providers.dart'
+    show vendorSupportTicketsRepositoryProvider;
 
 /// The ticket list plus whatever's needed to page through and filter it.
 class SupportTicketsState {
@@ -96,9 +84,17 @@ class SupportTicketsNotifier extends AsyncNotifier<SupportTicketsState> {
     required SupportTicketStatus? statusFilter,
     required SupportTicketsStats? previousStats,
   }) async {
-    final page = await ref
-        .read(vendorSupportTicketsRepositoryProvider)
-        .listPage(page: 1, perPage: perPage, search: search, status: statusFilter);
+    final result = await ref
+        .read(listSupportTicketsUseCaseProvider)
+        .call(
+          ListSupportTicketsQuery(
+            page: 1,
+            perPage: perPage,
+            search: search,
+            status: statusFilter,
+          ),
+        );
+    final page = await result.asFuture();
 
     return SupportTicketsState(
       tickets: page.tickets,
@@ -124,14 +120,23 @@ class SupportTicketsNotifier extends AsyncNotifier<SupportTicketsState> {
 
     try {
       final nextPage = current.page + 1;
-      final page = await ref
-          .read(vendorSupportTicketsRepositoryProvider)
-          .listPage(
-            page: nextPage,
-            perPage: perPage,
-            search: current.search,
-            status: current.statusFilter,
+      final result = await ref
+          .read(listSupportTicketsUseCaseProvider)
+          .call(
+            ListSupportTicketsQuery(
+              page: nextPage,
+              perPage: perPage,
+              search: current.search,
+              status: current.statusFilter,
+            ),
           );
+      final page = result.dataOrNull;
+      if (page == null) {
+        if (ref.mounted) {
+          state = AsyncData(current.copyWith(isLoadingMore: false));
+        }
+        return;
+      }
 
       // The vendor may have popped this screen while the request above was
       // still in flight — `supportTicketsProvider` is `autoDispose`, and
@@ -167,7 +172,7 @@ class SupportTicketsNotifier extends AsyncNotifier<SupportTicketsState> {
   Future<void> refresh() async {
     final current = state.value;
     state = const AsyncLoading();
-    final next = await AsyncValue.guard(
+    final result = await AsyncValue.guard(
       () => _loadFirstPage(
         search: current?.search ?? '',
         statusFilter: current?.statusFilter,
@@ -175,7 +180,7 @@ class SupportTicketsNotifier extends AsyncNotifier<SupportTicketsState> {
       ),
     );
     if (ref.mounted) {
-      state = next;
+      state = result;
     }
   }
 
@@ -184,7 +189,7 @@ class SupportTicketsNotifier extends AsyncNotifier<SupportTicketsState> {
   Future<void> updateSearch(String query) async {
     final current = state.value;
     state = const AsyncLoading();
-    final next = await AsyncValue.guard(
+    final result = await AsyncValue.guard(
       () => _loadFirstPage(
         search: query,
         statusFilter: current?.statusFilter,
@@ -192,7 +197,7 @@ class SupportTicketsNotifier extends AsyncNotifier<SupportTicketsState> {
       ),
     );
     if (ref.mounted) {
-      state = next;
+      state = result;
     }
   }
 
@@ -201,7 +206,7 @@ class SupportTicketsNotifier extends AsyncNotifier<SupportTicketsState> {
   Future<void> updateStatusFilter(SupportTicketStatus? status) async {
     final current = state.value;
     state = const AsyncLoading();
-    final next = await AsyncValue.guard(
+    final result = await AsyncValue.guard(
       () => _loadFirstPage(
         search: current?.search ?? '',
         statusFilter: status,
@@ -209,7 +214,7 @@ class SupportTicketsNotifier extends AsyncNotifier<SupportTicketsState> {
       ),
     );
     if (ref.mounted) {
-      state = next;
+      state = result;
     }
   }
 }

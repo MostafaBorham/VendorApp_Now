@@ -1,3 +1,5 @@
+import 'package:nowdelivery_vendor_app/core/failures/app_failure.dart';
+
 /// Broad classification of why a [LegalContentException] was thrown, derived
 /// from its [LegalContentException.statusCode]. Lets the UI show a different
 /// message for "you're offline" versus "something went wrong on our end"
@@ -59,4 +61,5 @@ class LegalContentException implements Exception {
 /// `LegalDocumentScreen`'s otherwise-identical error branches, both of which
 /// need to pick a server-specific message apart from a generic one.
 bool isLegalContentServerFailure(Object? error) =>
-    error is LegalContentException && error.isServerFailure;
+    (error is LegalContentException && error.isServerFailure) ||
+    (error is AppFailure && error.isServerFailure);

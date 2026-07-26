@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:nowdelivery_vendor_app/features/products/data/repositories/vendor_products_repository.dart';
+import 'package:nowdelivery_vendor_app/features/products/domain/contracts/vendor_products_repository.dart';
 
 import 'product_search_field.dart';
 import 'products_list.dart';
@@ -9,8 +9,7 @@ import 'products_list.dart';
 class ProductsBody extends StatefulWidget {
   const ProductsBody({super.key, this.repository});
 
-  /// Test-only injection seam, forwarded to [ProductsList].
-  final VendorProductsRepository? repository;
+  final VendorProductsRepositoryContract? repository;
 
   @override
   State<ProductsBody> createState() => _ProductsBodyState();

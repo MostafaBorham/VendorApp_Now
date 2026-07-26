@@ -1,16 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nowdelivery_vendor_app/core/value_objects.dart';
+import 'package:nowdelivery_vendor_app/features/suggestions_complaints/application/complaints_providers.dart';
+import 'package:nowdelivery_vendor_app/features/suggestions_complaints/application/complaints_queries.dart';
 
-import '../../data/repositories/vendor_complaints_repository.dart';
 import '../../domain/constants/complaint_submission_type.dart';
 import '../widgets/suggestion_form_provider.dart';
 
-final vendorComplaintsRepositoryProvider = Provider<VendorComplaintsRepository>(
-  (ref) {
-    final repository = VendorComplaintsRepository();
-    ref.onDispose(repository.dispose);
-    return repository;
-  },
-);
+final vendorComplaintsRepositoryProvider = complaintsRepositoryProvider;
 
 class ComplaintSubmissionNotifier extends AsyncNotifier<void> {
   @override
@@ -19,17 +15,26 @@ class ComplaintSubmissionNotifier extends AsyncNotifier<void> {
   Future<void> submit(SuggestionForm form) async {
     state = const AsyncLoading();
 
-    state = await AsyncValue.guard(() async {
-      await ref
-          .read(vendorComplaintsRepositoryProvider)
-          .submit(
+    final result = await ref
+        .read(submitVendorComplaintUseCaseProvider)
+        .call(
+          SubmitVendorComplaintCommand(
             name: form.name,
-            phone: form.mobile,
-            email: form.email,
+            phone: SaudiPhoneNumber.parse(form.mobile),
+            email: EmailAddress.parse(form.email),
             type: form.type.apiValue,
             message: form.message,
-          );
-    });
+          ),
+        );
+
+    if (!ref.mounted) {
+      return;
+    }
+
+    state = result.when(
+      success: (_) => const AsyncData(null),
+      failure: (failure) => AsyncValue.error(failure, StackTrace.current),
+    );
   }
 }
 

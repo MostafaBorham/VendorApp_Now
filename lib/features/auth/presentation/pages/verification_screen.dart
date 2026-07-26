@@ -2,12 +2,14 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nowdelivery_vendor_app/core/failures/app_failure.dart';
 import 'package:nowdelivery_vendor_app/core/constants/app_keys.dart';
 import 'package:nowdelivery_vendor_app/core/extentions.dart';
 import 'package:nowdelivery_vendor_app/core/route/app_routes.dart';
+import 'package:nowdelivery_vendor_app/core/value_objects.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/app_auth_scaffold.dart';
-import 'package:nowdelivery_vendor_app/features/auth/data/repositories/vendor_auth_repository.dart';
-import 'package:nowdelivery_vendor_app/features/auth/domain/exceptions/vendor_auth_exception.dart';
+import 'package:nowdelivery_vendor_app/features/auth/application/auth_providers.dart';
 import 'package:nowdelivery_vendor_app/features/auth/presentation/support/vendor_auth_message_mapper.dart';
 
 import '../../../../core/widgets/primary_action_button.dart';
@@ -18,14 +20,14 @@ import '../widgets/verification_header.dart';
 import '../widgets/verification_paste_code_chip.dart';
 import '../widgets/verification_resend_section.dart';
 
-class VerificationScreen extends StatefulWidget {
+class VerificationScreen extends ConsumerStatefulWidget {
   const VerificationScreen({super.key});
 
   @override
-  State<VerificationScreen> createState() => _VerificationScreenState();
+  ConsumerState<VerificationScreen> createState() => _VerificationScreenState();
 }
 
-class _VerificationScreenState extends State<VerificationScreen> {
+class _VerificationScreenState extends ConsumerState<VerificationScreen> {
   static const int _codeLength = 5;
 
   /// Matches the backend `otp.resend_after` cooldown (seconds) before a new
@@ -40,7 +42,6 @@ class _VerificationScreenState extends State<VerificationScreen> {
   String? _errorMessage;
   int _resendRemaining = 0;
   Timer? _resendTimer;
-  final VendorAuthRepository _authRepository = VendorAuthRepository();
   late final List<TextEditingController> _controllers;
   late final List<FocusNode> _focusNodes;
 
@@ -145,11 +146,16 @@ class _VerificationScreenState extends State<VerificationScreen> {
         .map((controller) => controller.text.trim())
         .join();
 
-    // Without a reset flow there is no code to verify against the backend;
-    // preserve the legacy navigation for that (currently unused) path.
+    // Without a password-reset context there is no code to verify against
+    // the backend at all. This currently can't happen (the only entry point
+    // to this screen always sets both), but if a future caller ever reaches
+    // here without them (a missing/typo'd navigation argument), fail
+    // closed — send the vendor back to request a fresh code rather than
+    // silently letting them through to change their password with zero
+    // server-side OTP check.
     if (!_isPasswordResetFlow || _email.isEmpty) {
       Navigator.of(context).pushNamedAndRemoveUntil(
-        AppRoutes.createNewPasswordScreen,
+        AppRoutes.forgotPasswordScreen,
         (route) => false,
       );
       return;
@@ -163,10 +169,23 @@ class _VerificationScreenState extends State<VerificationScreen> {
     try {
       // Exchange the OTP for a single-use reset token; the reset endpoint
       // requires the token, not the raw code.
-      final resetToken = await _authRepository.verifyPasswordResetOtp(
-        email: _email,
-        code: code,
-      );
+      final result = await ref
+          .read(verifyPasswordResetOtpUseCaseProvider)
+          .call(email: EmailAddress.parse(_email), code: code);
+
+      if (!result.isSuccess) {
+        if (!mounted) {
+          return;
+        }
+        setState(() {
+          _errorMessage = _mapErrorMessage(
+            result.failureOrNull ?? const UnknownFailure(),
+          );
+        });
+        return;
+      }
+
+      final resetToken = result.dataOrNull!;
 
       if (!mounted) {
         return;
@@ -180,21 +199,13 @@ class _VerificationScreenState extends State<VerificationScreen> {
           AppKeys.passwordResetFlowKey: true,
         },
       );
-    } on VendorAuthException catch (error) {
+    } catch (error) {
       if (!mounted) {
         return;
       }
 
       setState(() {
-        _errorMessage = _mapErrorMessage(error);
-      });
-    } catch (_) {
-      if (!mounted) {
-        return;
-      }
-
-      setState(() {
-        _errorMessage = _mapErrorMessage(VendorAuthException.server());
+        _errorMessage = _mapErrorMessage(mapToAppFailure(error));
       });
     } finally {
       if (mounted) {
@@ -270,28 +281,34 @@ class _VerificationScreenState extends State<VerificationScreen> {
     });
 
     try {
-      await _authRepository.requestPasswordResetOtp(email: _email);
+      final result = await ref
+          .read(requestPasswordResetOtpUseCaseProvider)
+          .call(email: EmailAddress.parse(_email));
+
+      if (!result.isSuccess) {
+        if (!mounted) {
+          return;
+        }
+        setState(() {
+          _errorMessage = _mapErrorMessage(
+            result.failureOrNull ?? const UnknownFailure(),
+          );
+        });
+        return;
+      }
 
       if (!mounted) {
         return;
       }
 
       _startResendCooldown();
-    } on VendorAuthException catch (error) {
+    } catch (error) {
       if (!mounted) {
         return;
       }
 
       setState(() {
-        _errorMessage = _mapErrorMessage(error);
-      });
-    } catch (_) {
-      if (!mounted) {
-        return;
-      }
-
-      setState(() {
-        _errorMessage = _mapErrorMessage(VendorAuthException.server());
+        _errorMessage = _mapErrorMessage(mapToAppFailure(error));
       });
     } finally {
       if (mounted) {
@@ -302,14 +319,13 @@ class _VerificationScreenState extends State<VerificationScreen> {
     }
   }
 
-  String _mapErrorMessage(VendorAuthException error) {
+  String _mapErrorMessage(Object error) {
     return VendorAuthMessageMapper.verification(context.translate, error);
   }
 
   @override
   void dispose() {
     _resendTimer?.cancel();
-    _authRepository.dispose();
     for (final controller in _controllers) {
       controller.dispose();
     }

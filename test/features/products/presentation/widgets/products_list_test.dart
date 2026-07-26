@@ -4,7 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nowdelivery_vendor_app/core/l10n/app_localizations.dart';
-import 'package:nowdelivery_vendor_app/features/products/data/models/vendor_product.dart';
+import 'package:nowdelivery_vendor_app/features/products/data/mappers/vendor_product_payload_mapper.dart';
+import 'package:nowdelivery_vendor_app/features/products/domain/models/vendor_product.dart';
+import 'package:nowdelivery_vendor_app/features/products/domain/models/vendor_products_fetch_result.dart';
 import 'package:nowdelivery_vendor_app/features/products/data/repositories/vendor_products_repository.dart';
 import 'package:nowdelivery_vendor_app/features/products/presentation/widgets/availability_toggle.dart';
 import 'package:nowdelivery_vendor_app/features/products/presentation/widgets/product_list_item.dart';
@@ -21,7 +23,7 @@ const _secureStorageChannel = MethodChannel(
 );
 
 VendorProduct _product(int id, String name) {
-  return VendorProduct.fromJson({
+  return VendorProductPayloadMapper.fromMap({
     'id': id,
     'slug': 'product-$id',
     'lock_version': 1,
@@ -55,9 +57,10 @@ class FakeVendorProductsRepository extends VendorProductsRepository {
       await gate!.future;
     }
 
-    return (
+    return VendorProductsFetchResult(
       products: responses[index.clamp(0, responses.length - 1)],
       token: 'fake-token',
+      isPartial: false,
     );
   }
 
@@ -73,7 +76,7 @@ class FakeVendorProductsRepository extends VendorProductsRepository {
       await setAvailabilityGate!.future;
     }
 
-    return VendorProduct.fromJson({
+    return VendorProductPayloadMapper.fromMap({
       'id': 1,
       'slug': slug,
       'lock_version': lockVersion + 1,
@@ -232,10 +235,12 @@ void main() {
       await tester.pumpWidget(_buildTestable(repository));
       await tester.pumpAndSettle();
 
-      final switchGesture = find.descendant(
-        of: find.byType(AvailabilityToggle),
-        matching: find.byType(GestureDetector),
-      );
+      final switchGesture = find
+          .descendant(
+            of: find.byType(AvailabilityToggle),
+            matching: find.byType(GestureDetector),
+          )
+          .first;
 
       // Two taps in quick succession, before the (gated) first write
       // resolves. The second must be swallowed — both by the logical

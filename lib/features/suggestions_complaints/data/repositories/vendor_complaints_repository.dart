@@ -1,45 +1,47 @@
+// ignore_for_file: prefer_initializing_formals
+
 import 'package:http/http.dart' as http;
-import 'package:nowdelivery_vendor_app/core/network/session_expiry_bus.dart';
 import 'package:nowdelivery_vendor_app/core/services/local_storage.dart';
+import 'package:nowdelivery_vendor_app/core/session/session_expiry_handler.dart';
+import 'package:nowdelivery_vendor_app/core/session/vendor_session_guard.dart';
 
-import '../../../auth/data/contracts/vendor_session_store.dart';
+import '../../../auth/domain/contracts/vendor_session_store.dart';
+import '../../domain/contracts/vendor_complaints_repository.dart';
 import '../../domain/exceptions/vendor_complaints_exception.dart';
+import '../../domain/models/vendor_complaint.dart';
+import '../../domain/models/vendor_complaints_page.dart';
 import '../datasources/vendor_complaints_remote_data_source.dart';
-import '../models/vendor_complaint.dart';
+import '../mappers/vendor_complaint_payload_mapper.dart';
 
-class VendorComplaintsPage {
-  const VendorComplaintsPage({
-    required this.submissions,
-    required this.hasMore,
-  });
-
-  final List<VendorComplaint> submissions;
-  final bool hasMore;
-}
-
-class VendorComplaintsRepository {
+class VendorComplaintsRepository implements VendorComplaintsRepositoryContract {
   VendorComplaintsRepository({
     VendorComplaintsRemoteDataSource? remoteDataSource,
     http.Client? client,
     VendorSessionStore? localStorage,
+    SessionExpiryHandler? onSessionExpired,
   }) : _remote =
            remoteDataSource ?? VendorComplaintsRemoteDataSource(client: client),
-       _localStorage = localStorage ?? LocalStorageService();
+       _localStorage = localStorage ?? LocalStorageService(),
+       _onSessionExpired = onSessionExpired;
 
   static const int defaultPerPage = 20;
 
   final VendorComplaintsRemoteDataSource _remote;
   final VendorSessionStore _localStorage;
+  final SessionExpiryHandler? _onSessionExpired;
+  VendorSessionGuard get _sessionGuard => VendorSessionGuard(
+    sessionStore: _localStorage,
+    onSessionExpired: _onSessionExpired,
+  );
 
+  @override
   Future<VendorComplaintsPage> fetchMySubmissionsPage({
     required int page,
     int perPage = defaultPerPage,
   }) async {
-    final token = await _localStorage.getClientToken();
-
-    if (token == null || token.isEmpty) {
-      throw const VendorComplaintsException();
-    }
+    final token = await _sessionGuard.requireToken(
+      const VendorComplaintsException(),
+    );
 
     final response = await _remote.fetchMySubmissions(
       token: token,
@@ -48,7 +50,7 @@ class VendorComplaintsRepository {
     );
 
     if (response.statusCode == 401) {
-      SessionExpiryBus.notifyExpired();
+      await _sessionGuard.notifySessionExpired();
       throw const VendorComplaintsException();
     }
 
@@ -66,7 +68,7 @@ class VendorComplaintsRepository {
     final submissions = rawSubmissions is List
         ? rawSubmissions
               .whereType<Map<String, dynamic>>()
-              .map(VendorComplaint.fromJson)
+              .map(VendorComplaintPayloadMapper.fromMap)
               .toList()
         : <VendorComplaint>[];
 
@@ -96,6 +98,7 @@ class VendorComplaintsRepository {
     return body['message'] as String?;
   }
 
+  @override
   Future<void> submit({
     required String name,
     required String phone,
@@ -103,11 +106,9 @@ class VendorComplaintsRepository {
     required String type,
     required String message,
   }) async {
-    final token = await _localStorage.getClientToken();
-
-    if (token == null || token.isEmpty) {
-      throw const VendorComplaintsException();
-    }
+    final token = await _sessionGuard.requireToken(
+      const VendorComplaintsException(),
+    );
 
     final response = await _remote.submit(
       token: token,
@@ -121,7 +122,7 @@ class VendorComplaintsRepository {
     );
 
     if (response.statusCode == 401) {
-      SessionExpiryBus.notifyExpired();
+      await _sessionGuard.notifySessionExpired();
       throw const VendorComplaintsException();
     }
 

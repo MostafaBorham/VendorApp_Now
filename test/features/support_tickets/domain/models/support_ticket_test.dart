@@ -1,10 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nowdelivery_vendor_app/features/support_tickets/data/mappers/support_ticket_payload_mapper.dart';
 import 'package:nowdelivery_vendor_app/features/support_tickets/domain/models/support_ticket.dart';
 
 void main() {
-  group('SupportTicket.fromJson', () {
+  group('SupportTicketPayloadMapper.ticketFromMap', () {
     test('parses id, ticket number, status and replies count', () {
-      final ticket = SupportTicket.fromJson({
+      final ticket = SupportTicketPayloadMapper.ticketFromMap({
         'id': 42,
         'ticket_number': 'TKT-42',
         'description': 'Something is broken',
@@ -21,7 +22,7 @@ void main() {
     });
 
     test('falls back to the title when the description is blank', () {
-      final ticket = SupportTicket.fromJson({
+      final ticket = SupportTicketPayloadMapper.ticketFromMap({
         'id': 1,
         'ticket_number': '1',
         'description': '   ',
@@ -32,7 +33,7 @@ void main() {
     });
 
     test('strips HTML tags and collapses whitespace in the preview', () {
-      final ticket = SupportTicket.fromJson({
+      final ticket = SupportTicketPayloadMapper.ticketFromMap({
         'id': 1,
         'ticket_number': '1',
         'description': '<p>Hello   <b>world</b></p>\n\n<br/>',
@@ -42,8 +43,11 @@ void main() {
     });
 
     test('defaults to pending when status is missing or unrecognized', () {
-      final missing = SupportTicket.fromJson({'id': 1, 'ticket_number': '1'});
-      final unknown = SupportTicket.fromJson({
+      final missing = SupportTicketPayloadMapper.ticketFromMap({
+        'id': 1,
+        'ticket_number': '1',
+      });
+      final unknown = SupportTicketPayloadMapper.ticketFromMap({
         'id': 1,
         'ticket_number': '1',
         'status': 'something_new',

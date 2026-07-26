@@ -1,4 +1,4 @@
-import '../utils/support_ticket_text.dart';
+import 'package:nowdelivery_vendor_app/core/value_objects.dart';
 import 'support_ticket_category.dart';
 
 /// Workflow status of a support ticket, mirroring the backend's
@@ -60,8 +60,10 @@ class SupportTicket {
 
   /// Replies added since the vendor last opened this ticket. Populated by
   /// decorating the list with locally-stored "last seen" counts (the backend
-  /// has no read/unread concept of its own), not by [fromJson].
+  /// has no read/unread concept of its own), not by transport parsing.
   final int unreadCount;
+
+  TicketId get ticketId => TicketId.parse(id);
 
   SupportTicket copyWith({int? unreadCount}) {
     return SupportTicket(
@@ -72,28 +74,6 @@ class SupportTicket {
       category: category,
       repliesCount: repliesCount,
       unreadCount: unreadCount ?? this.unreadCount,
-    );
-  }
-
-  factory SupportTicket.fromJson(Map<String, dynamic> json) {
-    final id = json['id'];
-    final ticketNumber = json['ticket_number'];
-    final description = json['description'];
-    final title = json['title'];
-    final repliesCount = json['replies_count'];
-
-    final previewSource =
-        (description is String && description.trim().isNotEmpty)
-        ? description
-        : (title is String ? title : '');
-
-    return SupportTicket(
-      id: asInt(id),
-      number: ticketNumber is String ? ticketNumber : '$ticketNumber',
-      preview: sanitizeDescriptionText(previewSource),
-      status: SupportTicketStatus.fromRaw(json['status']),
-      category: SupportTicketCategory.fromRaw(json['category']),
-      repliesCount: asInt(repliesCount),
     );
   }
 }

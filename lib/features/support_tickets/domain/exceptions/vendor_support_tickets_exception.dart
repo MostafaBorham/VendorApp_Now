@@ -6,4 +6,3 @@ class VendorSupportTicketsException implements Exception {
 
   bool get isValidationFailure => statusCode == 422;
 }
-

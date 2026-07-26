@@ -8,6 +8,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:nowdelivery_vendor_app/core/l10n/app_localizations.dart';
 import 'package:nowdelivery_vendor_app/features/support_tickets/data/repositories/vendor_support_tickets_repository.dart';
 import 'package:nowdelivery_vendor_app/features/support_tickets/domain/models/support_ticket.dart';
+import 'package:nowdelivery_vendor_app/features/support_tickets/domain/models/support_ticket_category.dart';
+import 'package:nowdelivery_vendor_app/features/support_tickets/domain/models/support_ticket_thread.dart';
 import 'package:nowdelivery_vendor_app/features/support_tickets/domain/models/support_tickets_page.dart';
 import 'package:nowdelivery_vendor_app/features/support_tickets/presentation/providers/support_tickets_provider.dart';
 import 'package:nowdelivery_vendor_app/features/support_tickets/presentation/widgets/chat_input_bar.dart';
@@ -29,14 +31,15 @@ class _RecordingRepository implements VendorSupportTicketsRepository {
   /// immediately — lets a test hold a request "in flight" to exercise the
   /// double-submit guard deterministically, rather than racing real gesture
   /// timing.
-  Completer<Map<String, dynamic>>? pendingCreateTicketCompleter;
+  Completer<SupportTicketThread>? pendingCreateTicketCompleter;
 
   @override
-  Future<Map<String, dynamic>> createTicket({
+  Future<SupportTicketThread> createTicket({
     required String title,
     required String description,
     String category = 'other',
     List<PendingAttachment> attachments = const [],
+    String? idempotencyKey,
   }) async {
     createTicketAttachmentCalls.add(attachments);
     createTicketCategoryCalls.add(category);
@@ -44,12 +47,7 @@ class _RecordingRepository implements VendorSupportTicketsRepository {
     if (completer != null) {
       return completer.future;
     }
-    return {
-      'id': 42,
-      'ticket_number': 'TKT-42',
-      'description': description,
-      'replies': const [],
-    };
+    return _thread(id: 42, number: 'TKT-42', description: description);
   }
 
   @override
@@ -61,19 +59,35 @@ class _RecordingRepository implements VendorSupportTicketsRepository {
   }) async => const SupportTicketsPage(tickets: [], hasMore: false);
 
   @override
-  Future<Map<String, dynamic>> showTicket(int ticketId) async => {};
+  Future<SupportTicketThread> showTicket(int ticketId) async =>
+      _thread(id: ticketId);
 
   @override
-  Future<Map<String, dynamic>> reply({
+  Future<SupportTicketThread> reply({
     required int ticketId,
     required String body,
-  }) async => {'id': ticketId, 'description': '', 'replies': const []};
+  }) async => _thread(id: ticketId);
 
   @override
   Future<List<int>> downloadAttachmentBytes(String url) async => const [];
 
   @override
   void dispose() {}
+}
+
+SupportTicketThread _thread({
+  required int id,
+  String number = '',
+  String description = '',
+}) {
+  return SupportTicketThread(
+    id: id,
+    number: number,
+    description: description,
+    status: SupportTicketStatus.pending,
+    category: SupportTicketCategory.other,
+    repliesCount: 0,
+  );
 }
 
 /// A real (if tiny) 1x1 transparent PNG — [Image.memory] must be able to
@@ -197,40 +211,34 @@ void main() {
     },
   );
 
-  testWidgets(
-    'a second send attempt while one is still in flight is a no-op, '
-    'preventing a duplicate ticket',
-    (tester) async {
-      final repository = _RecordingRepository()
-        ..pendingCreateTicketCompleter = Completer<Map<String, dynamic>>();
+  testWidgets('a second send attempt while one is still in flight is a no-op, '
+      'preventing a duplicate ticket', (tester) async {
+    final repository = _RecordingRepository()
+      ..pendingCreateTicketCompleter = Completer<SupportTicketThread>();
 
-      await tester.pumpWidget(
-        _buildTestable(repository: repository, initialAttachments: const []),
-      );
-      await tester.pump();
+    await tester.pumpWidget(
+      _buildTestable(repository: repository, initialAttachments: const []),
+    );
+    await tester.pump();
 
-      await tester.enterText(find.byType(TextField), 'Hello there');
-      await tester.testTextInput.receiveAction(TextInputAction.send);
-      await tester.pump(); // the request is now in flight, unresolved
+    await tester.enterText(find.byType(TextField), 'Hello there');
+    await tester.testTextInput.receiveAction(TextInputAction.send);
+    await tester.pump(); // the request is now in flight, unresolved
 
-      // A second attempt — a rapid double-tap, or a retry after what looks
-      // like a timeout — must be ignored while the first is still pending.
-      await tester.testTextInput.receiveAction(TextInputAction.send);
-      await tester.pump();
+    // A second attempt — a rapid double-tap, or a retry after what looks
+    // like a timeout — must be ignored while the first is still pending.
+    await tester.testTextInput.receiveAction(TextInputAction.send);
+    await tester.pump();
 
-      expect(repository.createTicketAttachmentCalls, hasLength(1));
+    expect(repository.createTicketAttachmentCalls, hasLength(1));
 
-      repository.pendingCreateTicketCompleter!.complete({
-        'id': 42,
-        'ticket_number': 'TKT-42',
-        'description': 'Hello there',
-        'replies': const [],
-      });
-      await tester.pumpAndSettle();
+    repository.pendingCreateTicketCompleter!.complete(
+      _thread(id: 42, number: 'TKT-42', description: 'Hello there'),
+    );
+    await tester.pumpAndSettle();
 
-      expect(repository.createTicketAttachmentCalls, hasLength(1));
-    },
-  );
+    expect(repository.createTicketAttachmentCalls, hasLength(1));
+  });
 
   testWidgets(
     'tapping a category pill before sending reaches the repository as that '

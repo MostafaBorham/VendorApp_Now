@@ -6,11 +6,6 @@ import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/common_text.dart';
 import 'package:svg_flutter/svg.dart';
 
-/// Section: the store identity block at the top of the More screen.
-///
-/// Lays out the round store-logo placeholder beside the store name, rating
-/// badge and store code, followed by the full-width store description.
-/// The logo and star are placeholder assets rendered as-is — not redesigned.
 class StoreProfileHeader extends StatelessWidget {
   const StoreProfileHeader({
     super.key,
@@ -42,7 +37,7 @@ class StoreProfileHeader extends StatelessWidget {
                   shape: BoxShape.circle,
                   border: Border.all(color: AppColors.neutral200),
                 ),
-                child: Image.asset("assets/icons/adidas.png"),
+                child: SvgPicture.asset(AppSvgIcons.brandIcon),
               ),
               const Gap(12),
               Expanded(
@@ -92,7 +87,6 @@ class StoreProfileHeader extends StatelessWidget {
   }
 }
 
-/// Lime→green gradient pill showing the store rating and a star.
 class _RatingBadge extends StatelessWidget {
   const _RatingBadge({required this.rating});
 

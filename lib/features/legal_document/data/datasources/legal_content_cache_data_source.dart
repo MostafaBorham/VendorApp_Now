@@ -2,7 +2,8 @@ import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../models/legal_document_content.dart';
+import '../../domain/models/legal_document_content.dart';
+import '../mappers/legal_document_content_payload_mapper.dart';
 
 class LegalContentCacheDataSource {
   LegalContentCacheDataSource({SharedPreferences? preferences})
@@ -28,7 +29,7 @@ class LegalContentCacheDataSource {
         return null;
       }
 
-      return LegalDocumentContent.fromJson(decoded);
+      return LegalDocumentContentPayloadMapper.fromMap(decoded);
     } on FormatException {
       return null;
     }
@@ -38,7 +39,7 @@ class LegalContentCacheDataSource {
     final preferences = await _preferencesFuture;
     await preferences.setString(
       _vendorLegalContentCacheKey,
-      jsonEncode(content.toJson()),
+      jsonEncode(LegalDocumentContentPayloadMapper.toMap(content)),
     );
   }
 }

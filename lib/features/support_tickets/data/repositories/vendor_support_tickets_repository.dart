@@ -1,45 +1,57 @@
-import 'package:http/http.dart' as http;
-import 'package:nowdelivery_vendor_app/core/network/session_expiry_bus.dart';
-import 'package:nowdelivery_vendor_app/core/services/local_storage.dart';
+// ignore_for_file: prefer_initializing_formals
 
-import '../../../auth/data/contracts/vendor_session_store.dart';
+import 'package:http/http.dart' as http;
+import 'package:nowdelivery_vendor_app/core/services/local_storage.dart';
+import 'package:nowdelivery_vendor_app/core/session/session_expiry_handler.dart';
+import 'package:nowdelivery_vendor_app/core/session/vendor_session_guard.dart';
+
+import '../../../auth/domain/contracts/vendor_session_store.dart';
+import '../../domain/contracts/vendor_support_tickets_repository.dart';
 import '../../domain/exceptions/vendor_support_tickets_exception.dart';
 import '../../domain/models/pending_attachment.dart';
 import '../../domain/models/support_ticket.dart';
+import '../../domain/models/support_ticket_thread.dart';
 import '../../domain/models/support_tickets_page.dart';
-import '../../domain/utils/support_ticket_text.dart';
 import '../datasources/vendor_support_tickets_remote_data_source.dart';
 import '../local/support_ticket_seen_store.dart';
 import 'attachment_payload_encoder.dart';
 import 'support_tickets_response_parser.dart';
 
-class VendorSupportTicketsRepository {
+class VendorSupportTicketsRepository
+    implements VendorSupportTicketsRepositoryContract {
   VendorSupportTicketsRepository({
     VendorSupportTicketsRemoteDataSource? remoteDataSource,
     http.Client? client,
     VendorSessionStore? localStorage,
     SupportTicketSeenStore? seenStore,
+    SessionExpiryHandler? onSessionExpired,
   }) : _remote =
            remoteDataSource ??
            VendorSupportTicketsRemoteDataSource(client: client),
        _localStorage = localStorage ?? LocalStorageService(),
-       _seenStore = seenStore ?? const SupportTicketSeenStore();
+       _seenStore = seenStore ?? const SupportTicketSeenStore(),
+       _onSessionExpired = onSessionExpired;
 
   final VendorSupportTicketsRemoteDataSource _remote;
   final VendorSessionStore _localStorage;
   final SupportTicketSeenStore _seenStore;
+  VendorSessionGuard get _sessionGuard => VendorSessionGuard(
+    sessionStore: _localStorage,
+    onSessionExpired: _onSessionExpired,
+  );
 
+  final Future<void> Function()? _onSessionExpired;
+
+  @override
   Future<SupportTicketsPage> listPage({
     int page = 1,
     int perPage = 20,
     String search = '',
     SupportTicketStatus? status,
   }) async {
-    final token = await _localStorage.getClientToken();
-
-    if (token == null || token.isEmpty) {
-      throw const VendorSupportTicketsException();
-    }
+    final token = await _sessionGuard.requireToken(
+      const VendorSupportTicketsException(),
+    );
 
     final response = await _remote.list(
       token: token,
@@ -50,7 +62,7 @@ class VendorSupportTicketsRepository {
     );
 
     if (response.statusCode == 401) {
-      SessionExpiryBus.notifyExpired();
+      await _sessionGuard.notifySessionExpired();
       throw const VendorSupportTicketsException();
     }
 
@@ -82,17 +94,16 @@ class VendorSupportTicketsRepository {
     );
   }
 
-  Future<Map<String, dynamic>> showTicket(int ticketId) async {
-    final token = await _localStorage.getClientToken();
-
-    if (token == null || token.isEmpty) {
-      throw const VendorSupportTicketsException();
-    }
+  @override
+  Future<SupportTicketThread> showTicket(int ticketId) async {
+    final token = await _sessionGuard.requireToken(
+      const VendorSupportTicketsException(),
+    );
 
     final response = await _remote.show(token: token, ticketId: ticketId);
 
     if (response.statusCode == 401) {
-      SessionExpiryBus.notifyExpired();
+      await _sessionGuard.notifySessionExpired();
       throw const VendorSupportTicketsException();
     }
 
@@ -103,23 +114,29 @@ class VendorSupportTicketsRepository {
       );
     }
 
-    final rawTicket = extractTicketPayload(response.body['data']);
-
-    await _markSeen(ticketId, rawTicket);
-    return rawTicket;
+    final ticket = parseTicketThread(response.body['data']);
+    await _markSeen(ticket.id, ticket.repliesCount);
+    return ticket;
   }
 
-  Future<Map<String, dynamic>> createTicket({
+  @override
+  Future<SupportTicketThread> createTicket({
     required String title,
     required String description,
     String category = 'other',
     List<PendingAttachment> attachments = const [],
+    // Sent so the backend *can* de-duplicate a retried create — the ticket
+    // endpoint doesn't currently check it, so this alone doesn't fully
+    // close the "client timed out after the server already created the
+    // ticket" gap, but it's the client-side half of the same
+    // idempotency-key pattern this backend already uses for payments
+    // (`App\Modules\Payments\Domain\Models\IdempotencyKey`), ready for the
+    // backend to opt this endpoint into the same protection.
+    String? idempotencyKey,
   }) async {
-    final token = await _localStorage.getClientToken();
-
-    if (token == null || token.isEmpty) {
-      throw const VendorSupportTicketsException();
-    }
+    final token = await _sessionGuard.requireToken(
+      const VendorSupportTicketsException(),
+    );
 
     final attachmentPayloads = await encodeAttachmentPayloads(attachments);
 
@@ -130,11 +147,12 @@ class VendorSupportTicketsRepository {
         'description': description.trim(),
         'category': category,
         if (attachmentPayloads.isNotEmpty) 'attachments': attachmentPayloads,
+        ...?idempotencyKey == null ? null : {'idempotency_key': idempotencyKey},
       },
     );
 
     if (response.statusCode == 401) {
-      SessionExpiryBus.notifyExpired();
+      await _sessionGuard.notifySessionExpired();
       throw const VendorSupportTicketsException();
     }
 
@@ -145,21 +163,19 @@ class VendorSupportTicketsRepository {
       );
     }
 
-    final rawTicket = extractTicketPayload(response.body['data']);
-
-    await _markSeen(asInt(rawTicket['id']), rawTicket);
-    return rawTicket;
+    final ticket = parseTicketThread(response.body['data']);
+    await _markSeen(ticket.id, ticket.repliesCount);
+    return ticket;
   }
 
-  Future<Map<String, dynamic>> reply({
+  @override
+  Future<SupportTicketThread> reply({
     required int ticketId,
     required String body,
   }) async {
-    final token = await _localStorage.getClientToken();
-
-    if (token == null || token.isEmpty) {
-      throw const VendorSupportTicketsException();
-    }
+    final token = await _sessionGuard.requireToken(
+      const VendorSupportTicketsException(),
+    );
 
     final response = await _remote.reply(
       token: token,
@@ -168,7 +184,7 @@ class VendorSupportTicketsRepository {
     );
 
     if (response.statusCode == 401) {
-      SessionExpiryBus.notifyExpired();
+      await _sessionGuard.notifySessionExpired();
       throw const VendorSupportTicketsException();
     }
 
@@ -179,31 +195,29 @@ class VendorSupportTicketsRepository {
       );
     }
 
-    final rawTicket = extractTicketPayload(response.body['data']);
-
-    await _markSeen(ticketId, rawTicket);
-    return rawTicket;
+    final ticket = parseTicketThread(response.body['data']);
+    await _markSeen(ticket.id, ticket.repliesCount);
+    return ticket;
   }
 
+  @override
   Future<List<int>> downloadAttachmentBytes(String url) async {
-    final token = await _localStorage.getClientToken();
-
-    if (token == null || token.isEmpty) {
-      throw const VendorSupportTicketsException();
-    }
+    final token = await _sessionGuard.requireToken(
+      const VendorSupportTicketsException(),
+    );
 
     try {
       return await _remote.download(token: token, url: url);
     } on VendorSupportTicketsException catch (error) {
       if (error.statusCode == 401) {
-        SessionExpiryBus.notifyExpired();
+        await _sessionGuard.notifySessionExpired();
       }
       rethrow;
     }
   }
 
-  Future<void> _markSeen(int ticketId, Map<String, dynamic> rawTicket) {
-    return _seenStore.markSeen(ticketId, asInt(rawTicket['replies_count']));
+  Future<void> _markSeen(int ticketId, int repliesCount) {
+    return _seenStore.markSeen(ticketId, repliesCount);
   }
 
   void dispose() => _remote.dispose();

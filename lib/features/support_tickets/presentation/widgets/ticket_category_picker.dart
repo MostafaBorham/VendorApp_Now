@@ -96,10 +96,15 @@ class _CategoryPill extends StatelessWidget {
 /// The localized label for a ticket category — shared by [TicketCategoryPicker]
 /// and anywhere else a ticket's category is displayed (the list, the chat
 /// screen's status bar), so all three agree on the same wording.
-String ticketCategoryLabel(BuildContext context, SupportTicketCategory category) {
+String ticketCategoryLabel(
+  BuildContext context,
+  SupportTicketCategory category,
+) {
   return switch (category) {
-    SupportTicketCategory.technical => context.translate.ticketCategoryTechnical,
-    SupportTicketCategory.financial => context.translate.ticketCategoryFinancial,
+    SupportTicketCategory.technical =>
+      context.translate.ticketCategoryTechnical,
+    SupportTicketCategory.financial =>
+      context.translate.ticketCategoryFinancial,
     SupportTicketCategory.ordersAndBanners =>
       context.translate.ticketCategoryOrdersAndBanners,
     SupportTicketCategory.branchesInventory =>

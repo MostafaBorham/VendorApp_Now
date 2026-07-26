@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nowdelivery_vendor_app/core/constants/app_keys.dart';
 import 'package:nowdelivery_vendor_app/core/extentions.dart';
+import 'package:nowdelivery_vendor_app/core/failures/app_failure.dart';
 import 'package:nowdelivery_vendor_app/core/route/app_routes.dart';
+import 'package:nowdelivery_vendor_app/core/value_objects.dart';
 import 'package:nowdelivery_vendor_app/core/theme/text_styles.dart';
+import 'package:nowdelivery_vendor_app/core/validation/email_validator.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/app_auth_scaffold.dart';
-import 'package:nowdelivery_vendor_app/features/auth/data/repositories/vendor_auth_repository.dart';
-import 'package:nowdelivery_vendor_app/features/auth/domain/exceptions/vendor_auth_exception.dart';
+import 'package:nowdelivery_vendor_app/features/auth/application/auth_providers.dart';
 import 'package:nowdelivery_vendor_app/features/auth/presentation/support/vendor_auth_message_mapper.dart';
 
 import '../../../../core/theme/app_colors.dart';
@@ -13,16 +16,16 @@ import '../../../../core/widgets/primary_action_button.dart';
 import '../widgets/auth_error_banner.dart';
 import '../widgets/forgot_password_email_section.dart';
 
-class ForgotPasswordScreen extends StatefulWidget {
+class ForgotPasswordScreen extends ConsumerStatefulWidget {
   const ForgotPasswordScreen({super.key});
 
   @override
-  State<ForgotPasswordScreen> createState() => _ForgotPasswordScreenState();
+  ConsumerState<ForgotPasswordScreen> createState() =>
+      _ForgotPasswordScreenState();
 }
 
-class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
+class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
   final TextEditingController _emailController = TextEditingController();
-  final VendorAuthRepository _authRepository = VendorAuthRepository();
 
   bool get _isFormValid => _emailController.text.trim().isNotEmpty;
   final _emailFormKey = GlobalKey<FormState>();
@@ -58,9 +61,21 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     });
 
     try {
-      await _authRepository.requestPasswordResetOtp(
-        email: _emailController.text.trim(),
-      );
+      final result = await ref
+          .read(requestPasswordResetOtpUseCaseProvider)
+          .call(email: EmailAddress.parse(_emailController.text.trim()));
+
+      if (!result.isSuccess) {
+        if (!mounted) {
+          return;
+        }
+        setState(() {
+          _errorMessage = _mapErrorMessage(
+            result.failureOrNull ?? const UnknownFailure(),
+          );
+        });
+        return;
+      }
 
       if (!mounted) {
         return;
@@ -73,21 +88,13 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
           AppKeys.passwordResetFlowKey: true,
         },
       );
-    } on VendorAuthException catch (error) {
+    } catch (error) {
       if (!mounted) {
         return;
       }
 
       setState(() {
-        _errorMessage = _mapErrorMessage(error);
-      });
-    } catch (_) {
-      if (!mounted) {
-        return;
-      }
-
-      setState(() {
-        _errorMessage = _mapErrorMessage(VendorAuthException.server());
+        _errorMessage = _mapErrorMessage(mapToAppFailure(error));
       });
     } finally {
       if (mounted) {
@@ -131,9 +138,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                 onValidate: (value) {
                   if (value == null || value.isEmpty) {
                     return context.translate.commonEmailRequired;
-                  } else if (!RegExp(
-                    r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$',
-                  ).hasMatch(value)) {
+                  } else if (!isValidEmail(value)) {
                     return context.translate.commonInvalidEmail;
                   }
 
@@ -158,13 +163,12 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     );
   }
 
-  String _mapErrorMessage(VendorAuthException error) {
+  String _mapErrorMessage(Object error) {
     return VendorAuthMessageMapper.forgotPassword(context.translate, error);
   }
 
   @override
   void dispose() {
-    _authRepository.dispose();
     _emailController
       ..removeListener(_onFormChanged)
       ..dispose();

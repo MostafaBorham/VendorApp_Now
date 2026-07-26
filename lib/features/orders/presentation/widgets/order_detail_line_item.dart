@@ -59,7 +59,9 @@ class OrderDetailLineItem extends StatelessWidget {
               Row(
                 children: [
                   CommonText(
-                    context.translate.orderQuantityLabel(item.quantity),
+                    context.translate.orderQuantityLabel(
+                      item.quantity.toString(),
+                    ),
                     fontSize: 15,
                     weight: FontWeight.w500,
                     color: AppColors.neutral1000,
@@ -128,11 +130,19 @@ class _ItemImage extends StatelessWidget {
       return _placeholder();
     }
 
+    // Without memCacheWidth/Height, a full-resolution product photo is
+    // decoded into memory just to render this 60x60 thumbnail — real OOM
+    // risk on low-end devices for an order with many line items.
+    final cacheDimension =
+        (_imageSize * MediaQuery.of(context).devicePixelRatio).round();
+
     return CachedNetworkImage(
       imageUrl: imageUrl,
       cacheKey: imageUrl,
       width: _imageSize,
       height: _imageSize,
+      memCacheWidth: cacheDimension,
+      memCacheHeight: cacheDimension,
       fit: BoxFit.cover,
       httpHeaders: authToken != null && authToken!.isNotEmpty
           ? {'Authorization': 'Bearer $authToken'}

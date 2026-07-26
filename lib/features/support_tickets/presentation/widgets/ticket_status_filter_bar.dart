@@ -108,7 +108,9 @@ class _FilterPill extends StatelessWidget {
         decoration: BoxDecoration(
           color: isSelected ? color : color.withValues(alpha: 0.1),
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: color.withValues(alpha: isSelected ? 1 : 0.3)),
+          border: Border.all(
+            color: color.withValues(alpha: isSelected ? 1 : 0.3),
+          ),
         ),
         child: CommonText(
           count == null ? label : '$label ($count)',

@@ -98,373 +98,391 @@ abstract class AppLocalizations {
     Locale('en'),
   ];
 
-  /// No description provided for @commonConfirm.
+  /// Metadata for commonCancel
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء'**
+  String get commonCancel;
+
+  /// Metadata for commonConfirm
   ///
   /// In ar, this message translates to:
   /// **'تأكيد'**
   String get commonConfirm;
 
-  /// No description provided for @commonEmailAddressLabel.
+  /// Metadata for commonEmailAddressLabel
   ///
   /// In ar, this message translates to:
   /// **'البريد الالكتروني'**
   String get commonEmailAddressLabel;
 
-  /// No description provided for @commonEmailRequired.
+  /// Metadata for commonEmailRequired
   ///
   /// In ar, this message translates to:
   /// **'البريد مطلوب'**
   String get commonEmailRequired;
 
-  /// No description provided for @commonEnterEmailHint.
+  /// Metadata for commonEnterEmailHint
   ///
   /// In ar, this message translates to:
   /// **'أدخل البريد الالكتروني الخاص بك هنا'**
   String get commonEnterEmailHint;
 
-  /// No description provided for @commonEnterPasswordHint.
+  /// Metadata for commonEnterPasswordHint
   ///
   /// In ar, this message translates to:
   /// **'أدخل كلمة المرور ألخاصه بك  هنا'**
   String get commonEnterPasswordHint;
 
-  /// No description provided for @commonInvalidEmail.
+  /// Metadata for commonInvalidEmail
   ///
   /// In ar, this message translates to:
   /// **'من فضلك ضع بريد صالح'**
   String get commonInvalidEmail;
 
-  /// No description provided for @commonMore.
+  /// Metadata for commonMore
   ///
   /// In ar, this message translates to:
   /// **'المزيد'**
   String get commonMore;
 
-  /// No description provided for @commonOrderDetails.
+  /// Metadata for commonOrderDetails
   ///
   /// In ar, this message translates to:
   /// **'تفاصيل الطلب'**
   String get commonOrderDetails;
 
-  /// No description provided for @commonPasswordLabel.
+  /// زر إظهار كلمة المرور
+  ///
+  /// In ar, this message translates to:
+  /// **'إظهار كلمة المرور'**
+  String get commonShowPassword;
+
+  /// زر إخفاء كلمة المرور
+  ///
+  /// In ar, this message translates to:
+  /// **'إخفاء كلمة المرور'**
+  String get commonHidePassword;
+
+  /// Metadata for commonPasswordLabel
   ///
   /// In ar, this message translates to:
   /// **'كلمة المرور'**
   String get commonPasswordLabel;
 
-  /// No description provided for @commonPasswordMinLength.
+  /// Metadata for commonPasswordMinLength
   ///
   /// In ar, this message translates to:
   /// **'يجب ألا يقل طول كلمة المرور عن 6 أحرف'**
   String get commonPasswordMinLength;
 
-  /// No description provided for @commonPasswordRequired.
+  /// Metadata for commonPasswordRequired
   ///
   /// In ar, this message translates to:
   /// **'كلمه السر مطلوبة'**
   String get commonPasswordRequired;
 
-  /// No description provided for @createPasswordSubtitle.
+  /// Metadata for createPasswordSubtitle
   ///
   /// In ar, this message translates to:
   /// **'يرجي إضافة كلمة مرور قوية للحفاظ علي بياناتك'**
   String get createPasswordSubtitle;
 
-  /// No description provided for @createPasswordTitle.
+  /// Metadata for createPasswordTitle
   ///
   /// In ar, this message translates to:
   /// **'انشاء كلمة مرور جديدة'**
   String get createPasswordTitle;
 
-  /// No description provided for @forgotPasswordRequestOtp.
+  /// Metadata for forgotPasswordRequestOtp
   ///
   /// In ar, this message translates to:
   /// **'طلب OTP'**
   String get forgotPasswordRequestOtp;
 
-  /// No description provided for @forgotPasswordRequestError.
+  /// Metadata for forgotPasswordRequestError
   ///
   /// In ar, this message translates to:
   /// **'تعذر إرسال رمز إعادة التعيين باستخدام البريد الإلكتروني المدخل.'**
   String get forgotPasswordRequestError;
 
-  /// No description provided for @authPasswordPolicyError.
+  /// Metadata for authPasswordPolicyError
   ///
   /// In ar, this message translates to:
   /// **'يجب أن تتكون كلمة المرور من 8 أحرف على الأقل وأن تحتوي على حروف وأرقام.'**
   String get authPasswordPolicyError;
 
-  /// No description provided for @forgotPasswordSubtitle.
+  /// Metadata for forgotPasswordSubtitle
   ///
   /// In ar, this message translates to:
   /// **'سوف يتم ارسال التحقق التفعيل على بريدك الالكتروني'**
   String get forgotPasswordSubtitle;
 
-  /// No description provided for @forgotPasswordTitle.
+  /// Metadata for forgotPasswordTitle
   ///
   /// In ar, this message translates to:
   /// **'نسيت كلمة المرور'**
   String get forgotPasswordTitle;
 
-  /// No description provided for @helpCenterTitle.
+  /// Metadata for helpCenterTitle
   ///
   /// In ar, this message translates to:
   /// **'مركز المساعدة'**
   String get helpCenterTitle;
 
-  /// No description provided for @helpHeroSubtitle.
+  /// Metadata for helpHeroSubtitle
   ///
   /// In ar, this message translates to:
   /// **'لم تجد الإجابة التي كنت تبحث عنها؟ اتصل بمركز الدعم لدينا!'**
   String get helpHeroSubtitle;
 
-  /// No description provided for @helpHeroTitle.
+  /// Metadata for helpHeroTitle
   ///
   /// In ar, this message translates to:
   /// **'كيف يمكننا المساعدة؟'**
   String get helpHeroTitle;
 
-  /// No description provided for @helpSupportTicketsDesc.
+  /// Metadata for helpSupportTicketsDesc
   ///
   /// In ar, this message translates to:
   /// **'تابع شكاويك واستفساراتك مع فريق الدعم'**
   String get helpSupportTicketsDesc;
 
-  /// No description provided for @helpSupportTicketsTitle.
+  /// Metadata for helpSupportTicketsTitle
   ///
   /// In ar, this message translates to:
   /// **'تذكرة الدعم الفني'**
   String get helpSupportTicketsTitle;
 
-  /// No description provided for @faqTitle.
+  /// Metadata for faqTitle
   ///
   /// In ar, this message translates to:
   /// **'الأسئلة الشائعة'**
   String get faqTitle;
 
-  /// No description provided for @faqSubtitle.
+  /// Metadata for faqSubtitle
   ///
   /// In ar, this message translates to:
   /// **'تعرف على كل ما يخص ناو دليفري'**
   String get faqSubtitle;
 
-  /// No description provided for @faqSearchHint.
+  /// Metadata for faqSearchHint
   ///
   /// In ar, this message translates to:
   /// **'ابحث عن سؤالك..'**
   String get faqSearchHint;
 
-  /// No description provided for @faqLoadErrorTitle.
+  /// Metadata for faqLoadErrorTitle
   ///
   /// In ar, this message translates to:
   /// **'تعذر تحميل الأسئلة الشائعة'**
   String get faqLoadErrorTitle;
 
-  /// No description provided for @faqLoadErrorMessage.
+  /// Metadata for faqLoadErrorMessage
   ///
   /// In ar, this message translates to:
   /// **'تعذر تحميل الأسئلة الشائعة. يرجى التحقق من اتصالك والمحاولة مرة أخرى.'**
   String get faqLoadErrorMessage;
 
-  /// No description provided for @faqServerErrorMessage.
+  /// Metadata for faqServerErrorMessage
   ///
   /// In ar, this message translates to:
   /// **'حدث خطأ من جانبنا. يرجى المحاولة مرة أخرى بعد قليل.'**
   String get faqServerErrorMessage;
 
-  /// No description provided for @faqEmptyTitle.
+  /// Metadata for faqEmptyTitle
   ///
   /// In ar, this message translates to:
   /// **'لا توجد أسئلة بعد'**
   String get faqEmptyTitle;
 
-  /// No description provided for @faqEmptyMessage.
+  /// Metadata for faqEmptyMessage
   ///
   /// In ar, this message translates to:
   /// **'لم يتم نشر أي أسئلة شائعة بعد. يرجى المحاولة لاحقًا.'**
   String get faqEmptyMessage;
 
-  /// No description provided for @faqNoResultsMessage.
+  /// Metadata for faqNoResultsMessage
   ///
   /// In ar, this message translates to:
   /// **'لا توجد أسئلة مطابقة لبحثك.'**
   String get faqNoResultsMessage;
 
-  /// No description provided for @faqContactSupportCta.
+  /// Metadata for faqContactSupportCta
   ///
   /// In ar, this message translates to:
   /// **'تواصل مع الدعم'**
   String get faqContactSupportCta;
 
-  /// No description provided for @supportTicketsLoadFailed.
+  /// Metadata for supportTicketsLoadFailed
   ///
   /// In ar, this message translates to:
   /// **'تعذر تحميل تذاكر الدعم. يرجى المحاولة مرة أخرى.'**
   String get supportTicketsLoadFailed;
 
-  /// No description provided for @supportTicketsSendFailed.
+  /// Metadata for supportTicketsSendFailed
   ///
   /// In ar, this message translates to:
   /// **'تعذر إرسال رسالتك. يرجى المحاولة مرة أخرى.'**
   String get supportTicketsSendFailed;
 
-  /// No description provided for @supportTicketsEmpty.
+  /// Metadata for supportTicketsEmpty
   ///
   /// In ar, this message translates to:
   /// **'لم تقم بفتح أي تذاكر دعم حتى الآن.'**
   String get supportTicketsEmpty;
 
-  /// No description provided for @supportTicketsNoResults.
+  /// Metadata for supportTicketsNoResults
   ///
   /// In ar, this message translates to:
   /// **'لا توجد تذاكر مطابقة لبحثك أو الفلتر المحدد.'**
   String get supportTicketsNoResults;
 
-  /// No description provided for @supportTicketsSearchHint.
+  /// Metadata for supportTicketsSearchHint
   ///
   /// In ar, this message translates to:
   /// **'ابحث برقم التذكرة أو العنوان'**
   String get supportTicketsSearchHint;
 
-  /// No description provided for @ticketStatusFilterAll.
+  /// Metadata for ticketStatusFilterAll
   ///
   /// In ar, this message translates to:
   /// **'الكل'**
   String get ticketStatusFilterAll;
 
-  /// No description provided for @helpWriteMessageHint.
+  /// Metadata for helpWriteMessageHint
   ///
   /// In ar, this message translates to:
   /// **'اكتب رسالتك هنا..'**
   String get helpWriteMessageHint;
 
-  /// No description provided for @ticketStatusPending.
+  /// Metadata for ticketStatusPending
   ///
   /// In ar, this message translates to:
   /// **'قيد الانتظار'**
   String get ticketStatusPending;
 
-  /// No description provided for @ticketStatusProcessing.
+  /// Metadata for ticketStatusProcessing
   ///
   /// In ar, this message translates to:
   /// **'قيد المعالجة'**
   String get ticketStatusProcessing;
 
-  /// No description provided for @ticketStatusUnderReview.
+  /// Metadata for ticketStatusUnderReview
   ///
   /// In ar, this message translates to:
   /// **'قيد المراجعة'**
   String get ticketStatusUnderReview;
 
-  /// No description provided for @ticketStatusClosed.
+  /// Metadata for ticketStatusClosed
   ///
   /// In ar, this message translates to:
   /// **'مغلقة'**
   String get ticketStatusClosed;
 
-  /// No description provided for @ticketClosedNotice.
+  /// Metadata for ticketClosedNotice
   ///
   /// In ar, this message translates to:
   /// **'هذه التذكرة مغلقة ولا يمكن إرسال المزيد من الردود عليها.'**
   String get ticketClosedNotice;
 
-  /// No description provided for @attachmentTooLarge.
+  /// Metadata for attachmentTooLarge
   ///
   /// In ar, this message translates to:
   /// **'هذه الصورة كبيرة جدًا. يرجى اختيار صورة أصغر من 8 ميجابايت.'**
   String get attachmentTooLarge;
 
-  /// No description provided for @attachmentLimitReached.
+  /// Metadata for attachmentLimitReached
   ///
   /// In ar, this message translates to:
   /// **'يمكنك إرفاق حتى 5 صور لكل تذكرة.'**
   String get attachmentLimitReached;
 
-  /// No description provided for @attachmentPickFailed.
+  /// Metadata for attachmentPickFailed
   ///
   /// In ar, this message translates to:
   /// **'تعذر إرفاق هذه الصورة. يرجى المحاولة مرة أخرى.'**
   String get attachmentPickFailed;
 
-  /// No description provided for @attachmentOpenFailed.
+  /// Metadata for attachmentOpenFailed
   ///
   /// In ar, this message translates to:
   /// **'تعذر فتح هذا المرفق. يرجى المحاولة مرة أخرى.'**
   String get attachmentOpenFailed;
 
-  /// No description provided for @attachmentSourceGallery.
+  /// Metadata for attachmentSourceGallery
   ///
   /// In ar, this message translates to:
   /// **'اختيار من المعرض'**
   String get attachmentSourceGallery;
 
-  /// No description provided for @attachmentSourceCamera.
+  /// Metadata for attachmentSourceCamera
   ///
   /// In ar, this message translates to:
   /// **'التقاط صورة'**
   String get attachmentSourceCamera;
 
-  /// No description provided for @attachmentSourceDocument.
+  /// Metadata for attachmentSourceDocument
   ///
   /// In ar, this message translates to:
   /// **'اختيار مستند (PDF)'**
   String get attachmentSourceDocument;
 
-  /// No description provided for @attachmentUnsupportedFormat.
+  /// Metadata for attachmentUnsupportedFormat
   ///
   /// In ar, this message translates to:
   /// **'صيغة هذه الصورة غير مدعومة. يرجى اختيار صورة بصيغة JPEG أو PNG أو WEBP.'**
   String get attachmentUnsupportedFormat;
 
-  /// No description provided for @ticketCategoryLabel.
+  /// Metadata for ticketCategoryLabel
   ///
   /// In ar, this message translates to:
   /// **'نوع التذكرة'**
   String get ticketCategoryLabel;
 
-  /// No description provided for @ticketCategoryTechnical.
+  /// Metadata for ticketCategoryTechnical
   ///
   /// In ar, this message translates to:
   /// **'فني'**
   String get ticketCategoryTechnical;
 
-  /// No description provided for @ticketCategoryFinancial.
+  /// Metadata for ticketCategoryFinancial
   ///
   /// In ar, this message translates to:
   /// **'مالي'**
   String get ticketCategoryFinancial;
 
-  /// No description provided for @ticketCategoryOrdersAndBanners.
+  /// Metadata for ticketCategoryOrdersAndBanners
   ///
   /// In ar, this message translates to:
   /// **'الطلبات والبانرات'**
   String get ticketCategoryOrdersAndBanners;
 
-  /// No description provided for @ticketCategoryBranchesInventory.
+  /// Metadata for ticketCategoryBranchesInventory
   ///
   /// In ar, this message translates to:
   /// **'الفروع والمخزون'**
   String get ticketCategoryBranchesInventory;
 
-  /// No description provided for @ticketCategoryOther.
+  /// Metadata for ticketCategoryOther
   ///
   /// In ar, this message translates to:
   /// **'أخرى'**
   String get ticketCategoryOther;
 
-  /// No description provided for @languageTitle.
+  /// Metadata for languageTitle
   ///
   /// In ar, this message translates to:
   /// **'اللغة'**
   String get languageTitle;
 
-  /// No description provided for @legalContentEmptyMessage.
+  /// Metadata for legalContentEmptyMessage
   ///
   /// In ar, this message translates to:
   /// **'لم يتم نشر هذا المستند بعد. يرجى المحاولة لاحقًا.'**
   String get legalContentEmptyMessage;
 
-  /// No description provided for @legalContentEmptyTitle.
+  /// Metadata for legalContentEmptyTitle
   ///
   /// In ar, this message translates to:
   /// **'لا يوجد محتوى بعد'**
@@ -476,301 +494,343 @@ abstract class AppLocalizations {
   /// **'آخر تحديث: {date}'**
   String legalContentLastUpdated(String date);
 
-  /// No description provided for @legalContentLoadErrorMessage.
+  /// Metadata for legalContentLoadErrorMessage
   ///
   /// In ar, this message translates to:
   /// **'تعذر تحميل هذا المستند. يرجى التحقق من اتصالك والمحاولة مرة أخرى.'**
   String get legalContentLoadErrorMessage;
 
-  /// No description provided for @legalContentLoadErrorTitle.
+  /// Metadata for legalContentLoadErrorTitle
   ///
   /// In ar, this message translates to:
   /// **'تعذر تحميل المستند'**
   String get legalContentLoadErrorTitle;
 
-  /// No description provided for @legalContentServerErrorMessage.
+  /// Metadata for legalContentServerErrorMessage
   ///
   /// In ar, this message translates to:
   /// **'حدث خطأ من جانبنا. يرجى المحاولة مرة أخرى بعد قليل.'**
   String get legalContentServerErrorMessage;
 
-  /// No description provided for @loginButton.
+  /// Metadata for loginButton
   ///
   /// In ar, this message translates to:
   /// **'تسجيل الدخول'**
   String get loginButton;
 
-  /// No description provided for @loginForgotPassword.
+  /// Metadata for loginForgotPassword
   ///
   /// In ar, this message translates to:
   /// **'نسيت كلمة السر؟'**
   String get loginForgotPassword;
 
-  /// No description provided for @loginInvalidCredentials.
+  /// Metadata for loginInvalidCredentials
   ///
   /// In ar, this message translates to:
   /// **'بيانات الدخول غير صحيحة أو أن هذا الحساب ليس حساب مورد.'**
   String get loginInvalidCredentials;
 
-  /// No description provided for @loginNetworkError.
+  /// Metadata for loginNetworkError
   ///
   /// In ar, this message translates to:
   /// **'تعذر الاتصال بالخادم. حاول مرة أخرى.'**
   String get loginNetworkError;
 
-  /// No description provided for @authTooManyAttemptsError.
+  /// Metadata for authTooManyAttemptsError
   ///
   /// In ar, this message translates to:
   /// **'تم تجاوز عدد المحاولات المسموح. يرجى الانتظار قليلًا ثم المحاولة مرة أخرى.'**
   String get authTooManyAttemptsError;
 
-  /// No description provided for @loginSuspendedError.
+  /// Metadata for loginSuspendedError
   ///
   /// In ar, this message translates to:
   /// **'تم إيقاف حساب المورد هذا.'**
   String get loginSuspendedError;
 
-  /// No description provided for @loginSubtitle.
+  /// Metadata for loginSubtitle
   ///
   /// In ar, this message translates to:
   /// **'يرجى تسجيل الدخول لتفعيل حالة الاتصال، وبدء استقبال الطلبات'**
   String get loginSubtitle;
 
-  /// No description provided for @loginTitle.
+  /// Metadata for loginTitle
   ///
   /// In ar, this message translates to:
   /// **'تسجيل الدخول'**
   String get loginTitle;
 
-  /// No description provided for @loginUnexpectedError.
+  /// Metadata for loginUnexpectedError
   ///
   /// In ar, this message translates to:
   /// **'حدث خطأ أثناء تسجيل الدخول. حاول مرة أخرى.'**
   String get loginUnexpectedError;
 
-  /// No description provided for @loginVendorOnlyError.
+  /// Metadata for loginVendorOnlyError
   ///
   /// In ar, this message translates to:
   /// **'يسمح هذا التطبيق بتسجيل دخول الموردين فقط.'**
   String get loginVendorOnlyError;
 
-  /// No description provided for @invalidVerificationCode.
+  /// Metadata for invalidVerificationCode
   ///
   /// In ar, this message translates to:
   /// **'رمز التحقق غير صحيح أو انتهت صلاحيته.'**
   String get invalidVerificationCode;
 
-  /// No description provided for @moreLanguageSubtitle.
+  /// Metadata for moreLanguageSubtitle
   ///
   /// In ar, this message translates to:
   /// **'التحكم في لغه التطبيق'**
   String get moreLanguageSubtitle;
 
-  /// No description provided for @moreLogout.
+  /// Metadata for moreLogout
   ///
   /// In ar, this message translates to:
   /// **'تسجيل الخروج '**
   String get moreLogout;
 
-  /// No description provided for @moreLogoutSubtitle.
+  /// Metadata for moreLogoutSubtitle
   ///
   /// In ar, this message translates to:
   /// **'سوف يتطلب منك تسجيل معلومات الدخول مرة أخري'**
   String get moreLogoutSubtitle;
 
-  /// No description provided for @moreHelpCenterSubtitle.
+  /// Metadata for moreLogoutConfirmTitle
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيل الخروج؟'**
+  String get moreLogoutConfirmTitle;
+
+  /// Metadata for moreLogoutConfirmMessage
+  ///
+  /// In ar, this message translates to:
+  /// **'سوف يتطلب منك إدخال معلومات تسجيل الدخول مرة أخرى.'**
+  String get moreLogoutConfirmMessage;
+
+  /// Metadata for moreLogoutFailedMessage
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر الاتصال بالخادم لتسجيل الخروج، لكن تم تسجيل خروجك من هذا الجهاز.'**
+  String get moreLogoutFailedMessage;
+
+  /// Metadata for moreHelpCenterSubtitle
   ///
   /// In ar, this message translates to:
   /// **'تذاكر الدعم، سياسة الخصوصية - الشروط والأحكام'**
   String get moreHelpCenterSubtitle;
 
-  /// No description provided for @moreProfileSubtitle.
+  /// Metadata for moreProfileSubtitle
   ///
   /// In ar, this message translates to:
   /// **'تعديل البيانات - الدخول وكلمة السر'**
   String get moreProfileSubtitle;
 
-  /// No description provided for @moreProfileTitle.
+  /// Metadata for moreProfileTitle
   ///
   /// In ar, this message translates to:
   /// **'الملف الشخصي'**
   String get moreProfileTitle;
 
-  /// No description provided for @profileEditTitle.
+  /// Metadata for profileEditTitle
   ///
   /// In ar, this message translates to:
   /// **'تعديل الملف الشخصي'**
   String get profileEditTitle;
 
-  /// No description provided for @profileSaveButton.
+  /// Metadata for profileSaveButton
   ///
   /// In ar, this message translates to:
   /// **'حفظ التعديلات'**
   String get profileSaveButton;
 
-  /// No description provided for @profileUsernameLabel.
+  /// Metadata for profileUsernameLabel
   ///
   /// In ar, this message translates to:
   /// **'اسم المستخدم'**
   String get profileUsernameLabel;
 
-  /// No description provided for @profilePhoneLabel.
+  /// Metadata for profilePhoneLabel
   ///
   /// In ar, this message translates to:
   /// **'رقم الجوال'**
   String get profilePhoneLabel;
 
-  /// No description provided for @profileEmailLabel.
+  /// Metadata for profileEmailLabel
   ///
   /// In ar, this message translates to:
   /// **'البريد الإلكتروني'**
   String get profileEmailLabel;
 
-  /// No description provided for @profileCountryLabel.
+  /// Metadata for profileCountryLabel
   ///
   /// In ar, this message translates to:
   /// **'الدولة'**
   String get profileCountryLabel;
 
-  /// No description provided for @profileCityLabel.
+  /// Metadata for profileCityLabel
   ///
   /// In ar, this message translates to:
   /// **'المدينة'**
   String get profileCityLabel;
 
-  /// No description provided for @profileCountrySaudiArabia.
+  /// Metadata for profileCountrySaudiArabia
   ///
   /// In ar, this message translates to:
   /// **'المملكة العربية السعودية'**
   String get profileCountrySaudiArabia;
 
-  /// No description provided for @profileCityFallback.
+  /// Metadata for profileCityFallback
   ///
   /// In ar, this message translates to:
   /// **'غير محدد'**
   String get profileCityFallback;
 
-  /// No description provided for @profileLoadErrorTitle.
+  /// Metadata for profileLoadErrorTitle
   ///
   /// In ar, this message translates to:
   /// **'تعذر تحميل الملف الشخصي'**
   String get profileLoadErrorTitle;
 
-  /// No description provided for @profileLoadErrorMessage.
+  /// Metadata for profileLoadErrorMessage
   ///
   /// In ar, this message translates to:
   /// **'تعذر تحميل بياناتك. يرجى التحقق من اتصالك والمحاولة مرة أخرى.'**
   String get profileLoadErrorMessage;
 
-  /// No description provided for @profileServerErrorMessage.
+  /// Metadata for profileServerErrorMessage
   ///
   /// In ar, this message translates to:
   /// **'حدث خطأ من جانبنا. يرجى المحاولة مرة أخرى بعد قليل.'**
   String get profileServerErrorMessage;
 
-  /// No description provided for @profileSaveSuccess.
+  /// Metadata for profileSaveSuccess
   ///
   /// In ar, this message translates to:
   /// **'تم حفظ التعديلات بنجاح.'**
   String get profileSaveSuccess;
 
-  /// No description provided for @profileSaveFailed.
+  /// Metadata for profileSaveFailed
   ///
   /// In ar, this message translates to:
   /// **'تعذر حفظ التعديلات. يرجى المحاولة مرة أخرى.'**
   String get profileSaveFailed;
 
-  /// No description provided for @profileSaveFailedNetwork.
+  /// Metadata for profileSaveFailedNetwork
   ///
   /// In ar, this message translates to:
   /// **'لا يوجد اتصال بالإنترنت. يرجى التحقق من الشبكة والمحاولة مرة أخرى.'**
   String get profileSaveFailedNetwork;
 
-  /// No description provided for @profilePhotoUpdateFailed.
+  /// Metadata for profilePhotoUpdateFailed
   ///
   /// In ar, this message translates to:
   /// **'تعذر تحديث الصورة الشخصية. يرجى المحاولة مرة أخرى.'**
   String get profilePhotoUpdateFailed;
 
-  /// No description provided for @profilePhotoUpdateFailedNetwork.
+  /// Metadata for profilePhotoUpdateFailedNetwork
   ///
   /// In ar, this message translates to:
   /// **'لا يوجد اتصال بالإنترنت. يرجى التحقق من الشبكة والمحاولة مرة أخرى.'**
   String get profilePhotoUpdateFailedNetwork;
 
-  /// No description provided for @profilePhotoSourceGallery.
+  /// Metadata for profilePhotoSourceGallery
   ///
   /// In ar, this message translates to:
   /// **'اختر من المعرض'**
   String get profilePhotoSourceGallery;
 
-  /// No description provided for @profilePhotoSourceCamera.
+  /// Metadata for profilePhotoSourceCamera
   ///
   /// In ar, this message translates to:
   /// **'التقط صورة'**
   String get profilePhotoSourceCamera;
 
-  /// No description provided for @moreSuggestionsSubtitle.
+  /// وصف وصول لإجراء تغيير الصورة الشخصية
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيير الصورة'**
+  String get profileChangePhoto;
+
+  /// Metadata for profileDiscardChangesTitle
+  ///
+  /// In ar, this message translates to:
+  /// **'تجاهل التغييرات؟'**
+  String get profileDiscardChangesTitle;
+
+  /// Metadata for profileDiscardChangesMessage
+  ///
+  /// In ar, this message translates to:
+  /// **'لديك تغييرات غير محفوظة سيتم فقدانها.'**
+  String get profileDiscardChangesMessage;
+
+  /// Metadata for profileDiscardButton
+  ///
+  /// In ar, this message translates to:
+  /// **'تجاهل'**
+  String get profileDiscardButton;
+
+  /// Metadata for moreSuggestionsSubtitle
   ///
   /// In ar, this message translates to:
   /// **' شاركنا أفكارك وساعد في تطوير مجتمع ناو دليفري'**
   String get moreSuggestionsSubtitle;
 
-  /// No description provided for @navOrders.
+  /// Metadata for navOrders
   ///
   /// In ar, this message translates to:
   /// **'الطلبات'**
   String get navOrders;
 
-  /// No description provided for @navProducts.
+  /// Metadata for navProducts
   ///
   /// In ar, this message translates to:
   /// **'المنتجات'**
   String get navProducts;
 
-  /// No description provided for @orderActionErrorMessage.
+  /// Metadata for orderActionErrorMessage
   ///
   /// In ar, this message translates to:
   /// **'حدث خطأ ما. يرجى المحاولة مرة أخرى.'**
   String get orderActionErrorMessage;
 
-  /// No description provided for @orderActionErrorMessageNetwork.
+  /// Metadata for orderActionErrorMessageNetwork
   ///
   /// In ar, this message translates to:
   /// **'لا يوجد اتصال بالإنترنت. يرجى التحقق من الشبكة والمحاولة مرة أخرى.'**
   String get orderActionErrorMessageNetwork;
 
-  /// No description provided for @orderApprove.
+  /// Metadata for orderApprove
   ///
   /// In ar, this message translates to:
   /// **'موافقة'**
   String get orderApprove;
 
-  /// No description provided for @orderCountdownLabel.
+  /// Metadata for orderCountdownLabel
   ///
   /// In ar, this message translates to:
   /// **'الوقت المتبقي لتاكيد الطلب'**
   String get orderCountdownLabel;
 
-  /// No description provided for @orderCustomerComment.
+  /// Metadata for orderCustomerComment
   ///
   /// In ar, this message translates to:
   /// **'تعليق العميل'**
   String get orderCustomerComment;
 
-  /// No description provided for @orderIsReady.
+  /// Metadata for orderIsReady
   ///
   /// In ar, this message translates to:
   /// **'الطلب جاهز، المندوب في الطريق إليك الاستلام الطلب'**
   String get orderIsReady;
 
-  /// No description provided for @orderLocationLabel.
+  /// Metadata for orderLocationLabel
   ///
   /// In ar, this message translates to:
   /// **'الموقع :'**
   String get orderLocationLabel;
 
-  /// No description provided for @orderNumberLabel.
+  /// Metadata for orderNumberLabel
   ///
   /// In ar, this message translates to:
   /// **'رقم الطلب :'**
@@ -780,393 +840,405 @@ abstract class AppLocalizations {
   ///
   /// In ar, this message translates to:
   /// **'الكمية: {count}'**
-  String orderQuantityLabel(Object count);
+  String orderQuantityLabel(String count);
 
-  /// No description provided for @orderReadyForDelivery.
+  /// Metadata for orderReadyForDelivery
   ///
   /// In ar, this message translates to:
   /// **'جاهز للتسليم'**
   String get orderReadyForDelivery;
 
-  /// No description provided for @orderReject.
+  /// Metadata for orderReject
   ///
   /// In ar, this message translates to:
   /// **'رفض'**
   String get orderReject;
 
-  /// No description provided for @orderStatusCancelled.
+  /// Metadata for orderStatusCancelled
   ///
   /// In ar, this message translates to:
   /// **'ملغي'**
   String get orderStatusCancelled;
 
-  /// No description provided for @orderStatusCompleted.
+  /// Metadata for orderStatusCompleted
   ///
   /// In ar, this message translates to:
   /// **'مكتمل'**
   String get orderStatusCompleted;
 
-  /// No description provided for @orderStatusDelivery.
+  /// Metadata for orderStatusDelivery
   ///
   /// In ar, this message translates to:
   /// **'جاري التوصيل'**
   String get orderStatusDelivery;
 
-  /// No description provided for @orderStatusRejected.
+  /// Metadata for orderStatusRejected
   ///
   /// In ar, this message translates to:
   /// **'مرفوض'**
   String get orderStatusRejected;
 
-  /// No description provided for @orderStatusReturned.
+  /// Metadata for orderStatusReturned
   ///
   /// In ar, this message translates to:
   /// **'مرتجع'**
   String get orderStatusReturned;
 
-  /// No description provided for @orderSummaryDelivery.
+  /// Metadata for orderSummaryDelivery
   ///
   /// In ar, this message translates to:
   /// **'التوصيل'**
   String get orderSummaryDelivery;
 
-  /// No description provided for @orderSummarySubtotal.
+  /// Metadata for orderSummarySubtotal
   ///
   /// In ar, this message translates to:
   /// **'المجموع الفرعي'**
   String get orderSummarySubtotal;
 
-  /// No description provided for @orderSummaryTitle.
+  /// Metadata for orderSummaryTitle
   ///
   /// In ar, this message translates to:
   /// **'ملخص الطلب'**
   String get orderSummaryTitle;
 
-  /// No description provided for @orderSummaryTotal.
+  /// Metadata for orderSummaryTotal
   ///
   /// In ar, this message translates to:
   /// **'إجمالي الطلب :'**
   String get orderSummaryTotal;
 
-  /// No description provided for @orderSummaryVat.
+  /// Metadata for orderSummaryVat
   ///
   /// In ar, this message translates to:
   /// **'إجمالي ضريبة القيمة المضافة.'**
   String get orderSummaryVat;
 
-  /// No description provided for @orderTotalLabel.
+  /// Metadata for orderTotalLabel
   ///
   /// In ar, this message translates to:
   /// **'إجمالي الطلب :'**
   String get orderTotalLabel;
 
-  /// No description provided for @orderTracking.
+  /// Metadata for orderTracking
   ///
   /// In ar, this message translates to:
   /// **'متابعة الطلب'**
   String get orderTracking;
 
-  /// No description provided for @orderTimelineStatusPending.
+  /// Metadata for orderTimelineStatusPending
   ///
   /// In ar, this message translates to:
   /// **'تم إنشاء الطلب'**
   String get orderTimelineStatusPending;
 
-  /// No description provided for @orderTimelineStatusAccepted.
+  /// Metadata for orderTimelineStatusAccepted
   ///
   /// In ar, this message translates to:
   /// **'تم القبول'**
   String get orderTimelineStatusAccepted;
 
-  /// No description provided for @orderTimelineStatusPreparing.
+  /// Metadata for orderTimelineStatusPreparing
   ///
   /// In ar, this message translates to:
   /// **'قيد التحضير'**
   String get orderTimelineStatusPreparing;
 
-  /// No description provided for @orderTimelineStatusReady.
+  /// Metadata for orderTimelineStatusReady
   ///
   /// In ar, this message translates to:
   /// **'جاهز للاستلام'**
   String get orderTimelineStatusReady;
 
-  /// No description provided for @orderTimelineStatusOnTheWay.
+  /// Metadata for orderTimelineStatusOnTheWay
   ///
   /// In ar, this message translates to:
   /// **'في الطريق للتوصيل'**
   String get orderTimelineStatusOnTheWay;
 
-  /// No description provided for @orderTimelineStatusDelivered.
+  /// Metadata for orderTimelineStatusDelivered
   ///
   /// In ar, this message translates to:
   /// **'تم التوصيل'**
   String get orderTimelineStatusDelivered;
 
-  /// No description provided for @orderTimelineStatusRejected.
+  /// Metadata for orderTimelineStatusRejected
   ///
   /// In ar, this message translates to:
   /// **'مرفوض'**
   String get orderTimelineStatusRejected;
 
-  /// No description provided for @orderTimelineStatusCancelled.
+  /// Metadata for orderTimelineStatusCancelled
   ///
   /// In ar, this message translates to:
   /// **'ملغي'**
   String get orderTimelineStatusCancelled;
 
-  /// No description provided for @orderWaitingCourier.
+  /// Metadata for orderWaitingCourier
   ///
   /// In ar, this message translates to:
   /// **'بانتظار وصول المندوب...'**
   String get orderWaitingCourier;
 
-  /// No description provided for @ordersEmptyInPreparation.
+  /// Metadata for ordersEmptyInPreparation
   ///
   /// In ar, this message translates to:
   /// **'لا يوجد طلبات قيد التجهيز'**
   String get ordersEmptyInPreparation;
 
-  /// No description provided for @ordersEmptyLog.
+  /// Metadata for ordersEmptyLog
   ///
   /// In ar, this message translates to:
   /// **'لا يوجد طلبات في السجل'**
   String get ordersEmptyLog;
 
-  /// No description provided for @ordersEmptyNew.
+  /// Metadata for ordersEmptyNew
   ///
   /// In ar, this message translates to:
   /// **'لا يوجد طلبات حاليا'**
   String get ordersEmptyNew;
 
-  /// No description provided for @ordersLoadErrorMessage.
+  /// Metadata for ordersLoadErrorMessage
   ///
   /// In ar, this message translates to:
   /// **'تعذر تحميل طلباتك، يرجى التحقق من الاتصال والمحاولة مرة أخرى.'**
   String get ordersLoadErrorMessage;
 
-  /// No description provided for @ordersLoadErrorTitle.
+  /// Metadata for ordersLoadErrorTitle
   ///
   /// In ar, this message translates to:
   /// **'تعذر تحميل الطلبات'**
   String get ordersLoadErrorTitle;
 
-  /// No description provided for @ordersTabInPreparation.
+  /// Metadata for ordersTabInPreparation
   ///
   /// In ar, this message translates to:
   /// **'قيد التجهيز'**
   String get ordersTabInPreparation;
 
-  /// No description provided for @ordersTabLog.
+  /// Metadata for ordersTabLog
   ///
   /// In ar, this message translates to:
   /// **'سجل الطلبات'**
   String get ordersTabLog;
 
-  /// No description provided for @ordersTabNew.
+  /// Metadata for ordersTabNew
   ///
   /// In ar, this message translates to:
   /// **'الطلبات الجديدة'**
   String get ordersTabNew;
 
-  /// No description provided for @passwordHintConfirm.
+  /// Metadata for passwordHintConfirm
   ///
   /// In ar, this message translates to:
   /// **'ادخل تاكيد كلمه المرور هنا'**
   String get passwordHintConfirm;
 
-  /// No description provided for @passwordLabelConfirm.
+  /// Metadata for passwordLabelConfirm
   ///
   /// In ar, this message translates to:
   /// **'تاكيد كلمة المرور'**
   String get passwordLabelConfirm;
 
-  /// No description provided for @passwordMismatch.
+  /// Metadata for passwordMismatch
   ///
   /// In ar, this message translates to:
   /// **'تاكيد كلمة المرور غير متطابقة مع كلمة المرور'**
   String get passwordMismatch;
 
-  /// No description provided for @passwordRuleCase.
+  /// Metadata for passwordRuleCase
   ///
   /// In ar, this message translates to:
   /// **'تحتوي على حروف كبيرة وصغيرة'**
   String get passwordRuleCase;
 
-  /// No description provided for @passwordRuleMatch.
+  /// Metadata for passwordRuleMatch
   ///
   /// In ar, this message translates to:
   /// **'كلمتي المرور متطابقتين'**
   String get passwordRuleMatch;
 
-  /// No description provided for @passwordRuleMinChars.
+  /// Metadata for passwordRuleMinChars
   ///
   /// In ar, this message translates to:
   /// **'8 حروف علي الاقل'**
   String get passwordRuleMinChars;
 
-  /// No description provided for @passwordRuleNumber.
+  /// Metadata for passwordRuleNumber
   ///
   /// In ar, this message translates to:
   /// **'تحتوي على رقم واحد على الأقل'**
   String get passwordRuleNumber;
 
-  /// No description provided for @privacyPolicyDesc.
+  /// Metadata for privacyPolicyDesc
   ///
   /// In ar, this message translates to:
   /// **'كيف نحمي ونعالج بياناتك الشخصية'**
   String get privacyPolicyDesc;
 
-  /// No description provided for @privacyPolicyTitle.
+  /// Metadata for privacyPolicyTitle
   ///
   /// In ar, this message translates to:
   /// **'سياسة الخصوصية'**
   String get privacyPolicyTitle;
 
-  /// No description provided for @productAvailabilityConflictError.
+  /// Metadata for productAvailabilityConflictError
   ///
   /// In ar, this message translates to:
   /// **'تم تحديث هذا المنتج من مكان آخر، جاري تحديث القائمة...'**
   String get productAvailabilityConflictError;
 
-  /// No description provided for @productAvailabilityUpdateError.
+  /// Metadata for productAvailabilityUpdateError
   ///
   /// In ar, this message translates to:
   /// **'تعذر تحديث حالة التوفر، يرجى المحاولة مرة أخرى.'**
   String get productAvailabilityUpdateError;
 
-  /// No description provided for @productAvailable.
+  /// Metadata for productAvailable
   ///
   /// In ar, this message translates to:
   /// **'متوفر'**
   String get productAvailable;
 
-  /// No description provided for @productNotAvailable.
+  /// Metadata for productNotAvailable
   ///
   /// In ar, this message translates to:
   /// **'غير متوفر'**
   String get productNotAvailable;
 
-  /// No description provided for @productOutOfStockCannotEnable.
+  /// Metadata for productOutOfStockCannotEnable
   ///
   /// In ar, this message translates to:
   /// **'هذا المنتج نفذ من المخزون ولا يمكن جعله متوفراً، يرجى إعادة تخزينه أولاً.'**
   String get productOutOfStockCannotEnable;
 
-  /// No description provided for @productsEmptyMessage.
+  /// Metadata for productsEmptyMessage
   ///
   /// In ar, this message translates to:
   /// **'عذراً، لم يتم العثور على الكلمة التي أدخلتها، يرجى التحقق مرة أخرى أو البحث باستخدام كلمة رئيسية أخرى.'**
   String get productsEmptyMessage;
 
-  /// No description provided for @productsEmptyTitle.
+  /// Metadata for productsEmptyTitle
   ///
   /// In ar, this message translates to:
   /// **'لم يتم العثور على اي منتج'**
   String get productsEmptyTitle;
 
-  /// No description provided for @productsLoadErrorMessage.
+  /// Metadata for productsLoadErrorMessage
   ///
   /// In ar, this message translates to:
   /// **'تعذر تحميل منتجاتك، يرجى التحقق من الاتصال والمحاولة مرة أخرى.'**
   String get productsLoadErrorMessage;
 
-  /// No description provided for @productsLoadErrorTitle.
+  /// Metadata for productsLoadErrorTitle
   ///
   /// In ar, this message translates to:
   /// **'تعذر تحميل المنتجات'**
   String get productsLoadErrorTitle;
 
-  /// No description provided for @productsManagementTitle.
+  /// اسم افتراضي للمنتج عند غياب الاسم المترجم
+  ///
+  /// In ar, this message translates to:
+  /// **'منتج بدون اسم'**
+  String get productsUnnamedProduct;
+
+  /// Metadata for productsManagementTitle
   ///
   /// In ar, this message translates to:
   /// **'أدارة المنتجات'**
   String get productsManagementTitle;
 
-  /// No description provided for @productsSearchHint.
+  /// رسالة تظهر عند تحميل جزء فقط من قائمة المنتجات
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر تحميل بعض المنتجات. يتم عرض النتائج المتاحة حالياً.'**
+  String get productsPartialLoadMessage;
+
+  /// Metadata for productsSearchHint
   ///
   /// In ar, this message translates to:
   /// **'البحث عن منتج..'**
   String get productsSearchHint;
 
-  /// No description provided for @requestDeniedConfirm.
+  /// Metadata for requestDeniedConfirm
   ///
   /// In ar, this message translates to:
   /// **'رفض'**
   String get requestDeniedConfirm;
 
-  /// No description provided for @requestDeniedReasonHint.
+  /// Metadata for requestDeniedReasonHint
   ///
   /// In ar, this message translates to:
   /// **'أدخل سبب الفرفض الخاص بك هنا بالتفصيل..'**
   String get requestDeniedReasonHint;
 
-  /// No description provided for @requestDeniedReasonTitle.
+  /// Metadata for requestDeniedReasonTitle
   ///
   /// In ar, this message translates to:
   /// **'سبب الرفض'**
   String get requestDeniedReasonTitle;
 
-  /// No description provided for @requestDeniedReversal.
+  /// Metadata for requestDeniedReversal
   ///
   /// In ar, this message translates to:
   /// **'تراجع'**
   String get requestDeniedReversal;
 
-  /// No description provided for @requestDeniedTitle.
+  /// Metadata for requestDeniedTitle
   ///
   /// In ar, this message translates to:
   /// **'رفض الطلب'**
   String get requestDeniedTitle;
 
-  /// No description provided for @requestDeniedWarningBody.
+  /// Metadata for requestDeniedWarningBody
   ///
   /// In ar, this message translates to:
   /// **' رفض الطلبات دون سبب هام جداً يخالف شروط الاستخدام و رفض طلبات الشراء المتكررة تعرض حسابك للحظر بالاضافة لخفض تقييم المتجر.'**
   String get requestDeniedWarningBody;
 
-  /// No description provided for @requestDeniedWarningPrefix.
+  /// Metadata for requestDeniedWarningPrefix
   ///
   /// In ar, this message translates to:
   /// **'تنبيه: '**
   String get requestDeniedWarningPrefix;
 
-  /// No description provided for @retryButtonLabel.
+  /// Metadata for retryButtonLabel
   ///
   /// In ar, this message translates to:
   /// **'إعادة المحاولة'**
   String get retryButtonLabel;
 
-  /// No description provided for @searchResultsFound.
+  /// Metadata for searchResultsFound
   ///
   /// In ar, this message translates to:
   /// **' تم العثور '**
   String get searchResultsFound;
 
-  /// No description provided for @searchResultsOf.
+  /// Metadata for searchResultsOf
   ///
   /// In ar, this message translates to:
   /// **'نتائج'**
   String get searchResultsOf;
 
-  /// No description provided for @settingsLanguageArabic.
+  /// Metadata for settingsLanguageArabic
   ///
   /// In ar, this message translates to:
   /// **'العربية'**
   String get settingsLanguageArabic;
 
-  /// No description provided for @settingsLanguageEnglish.
+  /// Metadata for settingsLanguageEnglish
   ///
   /// In ar, this message translates to:
   /// **'English'**
   String get settingsLanguageEnglish;
 
-  /// No description provided for @storeClosedBody.
+  /// Metadata for storeClosedBody
   ///
   /// In ar, this message translates to:
   /// **'لن تتمكن من استقبال أي طلبات جديدة من العملاء طالما أن حالة المتجر \"مغلق\". يرجى تفعيل زر \"حالة المتجر\" في الأعلى لتبدأ في استقبال الطلبات فوراً.'**
   String get storeClosedBody;
 
-  /// No description provided for @storeClosedTitle.
+  /// Metadata for storeClosedTitle
   ///
   /// In ar, this message translates to:
   /// **'متجرك مغلق حالياً '**
@@ -1178,211 +1250,223 @@ abstract class AppLocalizations {
   /// **'كود المتجر : {code}'**
   String storeCodeLabel(String code);
 
-  /// No description provided for @storeStatusActive.
+  /// Metadata for storeStatusActive
   ///
   /// In ar, this message translates to:
   /// **'فعال'**
   String get storeStatusActive;
 
-  /// No description provided for @storeStatusClosed.
+  /// Metadata for storeStatusClosed
   ///
   /// In ar, this message translates to:
   /// **'مغلق'**
   String get storeStatusClosed;
 
-  /// No description provided for @storeStatusTitle.
+  /// Metadata for storeStatusTitle
   ///
   /// In ar, this message translates to:
   /// **'حالة المتجر'**
   String get storeStatusTitle;
 
-  /// No description provided for @suggestionsMessageHint.
+  /// Metadata for suggestionsMessageHint
   ///
   /// In ar, this message translates to:
   /// **'اكتب مقترحك أو مرئياتك الخاص بك هنا'**
   String get suggestionsMessageHint;
 
-  /// No description provided for @suggestionsMobileHint.
+  /// Metadata for suggestionsMobileHint
   ///
   /// In ar, this message translates to:
   /// **'أدخل رقم الجوال الخاص بك هنا'**
   String get suggestionsMobileHint;
 
-  /// No description provided for @suggestionsMobileLabel.
+  /// Metadata for suggestionsMobileLabel
   ///
   /// In ar, this message translates to:
   /// **'رقم الجوال'**
   String get suggestionsMobileLabel;
 
-  /// No description provided for @suggestionsNameHint.
+  /// Metadata for suggestionsNameHint
   ///
   /// In ar, this message translates to:
   /// **'أدخل الاسم الكريم الخاص بك هنا'**
   String get suggestionsNameHint;
 
-  /// No description provided for @suggestionsNameLabel.
+  /// Metadata for suggestionsNameLabel
   ///
   /// In ar, this message translates to:
   /// **'الاسم'**
   String get suggestionsNameLabel;
 
-  /// No description provided for @suggestionsSubmit.
+  /// Metadata for suggestionsSubmit
   ///
   /// In ar, this message translates to:
   /// **'تقديم الاقتراح'**
   String get suggestionsSubmit;
 
-  /// No description provided for @suggestionsSubmitFailed.
+  /// Metadata for suggestionsSubmitFailed
   ///
   /// In ar, this message translates to:
   /// **'تعذر إرسال رسالتك. يرجى المحاولة مرة أخرى.'**
   String get suggestionsSubmitFailed;
 
-  /// No description provided for @suggestionsSubmitFailedNetwork.
+  /// Metadata for suggestionsSubmitFailedNetwork
   ///
   /// In ar, this message translates to:
   /// **'لا يوجد اتصال بالإنترنت. يرجى التحقق من الشبكة والمحاولة مرة أخرى.'**
   String get suggestionsSubmitFailedNetwork;
 
-  /// No description provided for @suggestionsSubmitSuccess.
+  /// Metadata for suggestionsSubmitSuccess
   ///
   /// In ar, this message translates to:
   /// **'تم إرسال رسالتك بنجاح.'**
   String get suggestionsSubmitSuccess;
 
-  /// No description provided for @suggestionsInvalidSaudiMobile.
+  /// Metadata for suggestionsInvalidSaudiMobile
   ///
   /// In ar, this message translates to:
   /// **'يرجى إدخال رقم جوال سعودي صحيح يبدأ بـ 05 ويتكون من 10 أرقام.'**
   String get suggestionsInvalidSaudiMobile;
 
-  /// No description provided for @suggestionsTitle.
+  /// Metadata for suggestionsTitle
   ///
   /// In ar, this message translates to:
   /// **'المقترحات والشكاوى'**
   String get suggestionsTitle;
 
-  /// No description provided for @suggestionTypeLabel.
+  /// Metadata for suggestionTypeLabel
   ///
   /// In ar, this message translates to:
   /// **'ماذا تريد أن ترسل؟'**
   String get suggestionTypeLabel;
 
-  /// No description provided for @suggestionTypeSuggestion.
+  /// Metadata for suggestionTypeSuggestion
   ///
   /// In ar, this message translates to:
   /// **'اقتراح'**
   String get suggestionTypeSuggestion;
 
-  /// No description provided for @suggestionTypeComplaint.
+  /// Metadata for suggestionTypeComplaint
   ///
   /// In ar, this message translates to:
   /// **'شكوى'**
   String get suggestionTypeComplaint;
 
-  /// No description provided for @mySubmissionsTitle.
+  /// Metadata for mySubmissionsTitle
   ///
   /// In ar, this message translates to:
   /// **'طلباتي'**
   String get mySubmissionsTitle;
 
-  /// No description provided for @moreMySubmissionsSubtitle.
+  /// Metadata for moreMySubmissionsSubtitle
   ///
   /// In ar, this message translates to:
   /// **'تابع اقتراحاتك وشكاواك'**
   String get moreMySubmissionsSubtitle;
 
-  /// No description provided for @submissionStatusNew.
+  /// Metadata for submissionStatusNew
   ///
   /// In ar, this message translates to:
   /// **'جديد'**
   String get submissionStatusNew;
 
-  /// No description provided for @submissionStatusInReview.
+  /// Metadata for submissionStatusInReview
   ///
   /// In ar, this message translates to:
   /// **'قيد المراجعة'**
   String get submissionStatusInReview;
 
-  /// No description provided for @submissionStatusResolved.
+  /// Metadata for submissionStatusResolved
   ///
   /// In ar, this message translates to:
   /// **'تم الحل'**
   String get submissionStatusResolved;
 
-  /// No description provided for @submissionReplyLabel.
+  /// Metadata for submissionReplyLabel
   ///
   /// In ar, this message translates to:
   /// **'رد الدعم'**
   String get submissionReplyLabel;
 
-  /// No description provided for @submissionNoReplyYet.
+  /// Metadata for submissionNoReplyYet
   ///
   /// In ar, this message translates to:
   /// **'لا يوجد رد بعد — سنرد هنا فور توفره.'**
   String get submissionNoReplyYet;
 
-  /// No description provided for @submissionsEmpty.
+  /// Metadata for submissionsEmpty
   ///
   /// In ar, this message translates to:
   /// **'لم تقم بإرسال أي شيء بعد.'**
   String get submissionsEmpty;
 
-  /// No description provided for @submissionsLoadErrorTitle.
+  /// Metadata for submissionsLoadErrorTitle
   ///
   /// In ar, this message translates to:
   /// **'تعذر تحميل الطلبات'**
   String get submissionsLoadErrorTitle;
 
-  /// No description provided for @submissionsLoadErrorMessage.
+  /// Metadata for submissionsLoadErrorMessage
   ///
   /// In ar, this message translates to:
   /// **'تعذر تحميل طلباتك. يرجى التحقق من اتصالك والمحاولة مرة أخرى.'**
   String get submissionsLoadErrorMessage;
 
-  /// No description provided for @submissionDetailsTitle.
+  /// رسالة تظهر عند فشل تحميل المزيد في صفحة الطلبات
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر تحميل المزيد من الطلبات. يرجى المحاولة مرة أخرى.'**
+  String get submissionsLoadMoreFailedMessage;
+
+  /// Metadata for submissionDetailsTitle
   ///
   /// In ar, this message translates to:
   /// **'تفاصيل الطلب'**
   String get submissionDetailsTitle;
 
-  /// No description provided for @submissionReferenceLabel.
+  /// Metadata for submissionReferenceLabel
   ///
   /// In ar, this message translates to:
   /// **'الرقم المرجعي'**
   String get submissionReferenceLabel;
 
-  /// No description provided for @submissionMessageLabel.
+  /// Metadata for submissionMessageLabel
   ///
   /// In ar, this message translates to:
   /// **'رسالتك'**
   String get submissionMessageLabel;
 
-  /// No description provided for @submissionDateLabel.
+  /// Metadata for submissionDateLabel
   ///
   /// In ar, this message translates to:
   /// **'تاريخ الإرسال'**
   String get submissionDateLabel;
 
-  /// No description provided for @termsConditionsDesc.
+  /// Metadata for termsConditionsDesc
   ///
   /// In ar, this message translates to:
   /// **'قواعد وضوابط استخدام تطبيق NOW'**
   String get termsConditionsDesc;
 
-  /// No description provided for @termsConditionsTitle.
+  /// Metadata for termsConditionsTitle
   ///
   /// In ar, this message translates to:
   /// **'الشروط والأحكام'**
   String get termsConditionsTitle;
 
-  /// No description provided for @ticketCreateNew.
+  /// Metadata for ticketCreateNew
   ///
   /// In ar, this message translates to:
   /// **'فتح تذكرة جديده'**
   String get ticketCreateNew;
 
-  /// No description provided for @ticketNew.
+  /// رسالة تظهر عند فشل تحديث محادثة التذكرة
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر تحديث هذه التذكرة. يرجى المحاولة مرة أخرى.'**
+  String get ticketRefreshFailedMessage;
+
+  /// Metadata for ticketNew
   ///
   /// In ar, this message translates to:
   /// **'تذكرة جديده'**
@@ -1392,9 +1476,9 @@ abstract class AppLocalizations {
   ///
   /// In ar, this message translates to:
   /// **'تذكرة رقم {number}#'**
-  String ticketNumber(Object number);
+  String ticketNumber(String number);
 
-  /// No description provided for @verificationChangeEmail.
+  /// Metadata for verificationChangeEmail
   ///
   /// In ar, this message translates to:
   /// **'تغير بريدك الالكتروني'**
@@ -1406,25 +1490,25 @@ abstract class AppLocalizations {
   /// **'تم ارسال رمز  مكون من 5 أرقام على بريدك الالكتروني\n({email})، '**
   String verificationCodeSentTo(String email);
 
-  /// No description provided for @verificationPasteCode.
+  /// Metadata for verificationPasteCode
   ///
   /// In ar, this message translates to:
   /// **'لصق الرمز'**
   String get verificationPasteCode;
 
-  /// No description provided for @verificationResendIn.
+  /// Metadata for verificationResendIn
   ///
   /// In ar, this message translates to:
   /// **' اعادة الارسال'**
   String get verificationResendIn;
 
-  /// No description provided for @verificationResendQuestion.
+  /// Metadata for verificationResendQuestion
   ///
   /// In ar, this message translates to:
   /// **'لم أتلق الرمز'**
   String get verificationResendQuestion;
 
-  /// No description provided for @verificationTitle.
+  /// Metadata for verificationTitle
   ///
   /// In ar, this message translates to:
   /// **'رمز التحقق'**
