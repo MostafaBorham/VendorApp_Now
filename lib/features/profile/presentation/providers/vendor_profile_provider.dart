@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:nowdelivery_vendor_app/features/auth/application/auth_providers.dart';
+import 'package:nowdelivery_vendor_app/features/auth/presentation/viewmodels/vendor_profile_provider.dart';
 import 'package:nowdelivery_vendor_app/features/auth/domain/models/vendor_session.dart';
 import 'package:nowdelivery_vendor_app/core/value_objects.dart';
 import 'package:nowdelivery_vendor_app/core/result/app_result_async.dart';
@@ -20,6 +21,12 @@ final vendorProfileDetailsProvider = FutureProvider.autoDispose<VendorSession>((
   return result.asFuture();
 });
 
+void _invalidateVendorProfileSnapshots(Ref ref) {
+  ref
+    ..invalidate(vendorProfileDetailsProvider)
+    ..invalidate(vendorProfileProvider);
+}
+
 class VendorProfileSaveNotifier extends AsyncNotifier<void> {
   @override
   Future<void> build() async {}
@@ -27,7 +34,11 @@ class VendorProfileSaveNotifier extends AsyncNotifier<void> {
   Future<void> save({required String name, String? phone}) async {
     state = const AsyncLoading<void>();
 
-    final lang = ref.read(appLocalizationProvider).value?.appLocale?.languageCode;
+    final lang = ref
+        .read(appLocalizationProvider)
+        .value
+        ?.appLocale
+        ?.languageCode;
     final result = await ref
         .read(updateVendorProfileUseCaseProvider)
         .call(
@@ -47,7 +58,7 @@ class VendorProfileSaveNotifier extends AsyncNotifier<void> {
     );
 
     if (!state.hasError) {
-      ref.invalidate(vendorProfileDetailsProvider);
+      _invalidateVendorProfileSnapshots(ref);
     }
   }
 }
@@ -64,7 +75,11 @@ class VendorProfileLogoUploadNotifier extends AsyncNotifier<void> {
   Future<void> upload(String imagePath) async {
     state = const AsyncLoading<void>();
 
-    final lang = ref.read(appLocalizationProvider).value?.appLocale?.languageCode;
+    final lang = ref
+        .read(appLocalizationProvider)
+        .value
+        ?.appLocale
+        ?.languageCode;
     final result = await ref
         .read(uploadVendorLogoUseCaseProvider)
         .call(imagePath: imagePath, lang: lang);
@@ -79,7 +94,7 @@ class VendorProfileLogoUploadNotifier extends AsyncNotifier<void> {
     );
 
     if (!state.hasError) {
-      ref.invalidate(vendorProfileDetailsProvider);
+      _invalidateVendorProfileSnapshots(ref);
     }
   }
 }

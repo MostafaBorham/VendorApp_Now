@@ -9,7 +9,6 @@ import '../../domain/models/support_tickets_stats.dart';
 export '../../application/support_tickets_providers.dart'
     show vendorSupportTicketsRepositoryProvider;
 
-/// The ticket list plus whatever's needed to page through and filter it.
 class SupportTicketsState {
   const SupportTicketsState({
     required this.tickets,
@@ -25,22 +24,12 @@ class SupportTicketsState {
   final bool hasMore;
   final int page;
 
-  /// True while a background "load more" request is in flight — distinct
-  /// from the initial load, which the surrounding [AsyncValue] already
-  /// covers via its own loading state.
   final bool isLoadingMore;
 
-  /// The search text currently applied — kept here (not just on the text
-  /// field) so [loadMore]/[refresh] can repeat it on later pages.
   final String search;
 
-  /// Null means "every status" — otherwise only tickets in this status are
-  /// requested from the backend.
   final SupportTicketStatus? statusFilter;
 
-  /// The last *unfiltered-by-status* stats snapshot — see
-  /// [SupportTicketsStats]'s own doc comment for why a snapshot taken while
-  /// a status filter is active can't be trusted for every status at once.
   final SupportTicketsStats? stats;
 
   SupportTicketsState copyWith({
@@ -64,25 +53,26 @@ class SupportTicketsState {
   }
 }
 
-/// Loads the vendor's support tickets a page at a time, optionally narrowed
-/// by a search query and/or status. The initial page loads via [build];
-/// [loadMore] appends subsequent pages as the list is scrolled, using the
-/// backend's `meta.current_page`/`meta.last_page` to know when it has
-/// reached the end. [updateSearch]/[updateStatusFilter] restart from page 1
-/// with the new filters, since a filtered result set invalidates whatever
-/// was already loaded.
 class SupportTicketsNotifier extends AsyncNotifier<SupportTicketsState> {
   static const int perPage = 20;
+  int _queryGeneration = 0;
 
   @override
   Future<SupportTicketsState> build() {
-    return _loadFirstPage(search: '', statusFilter: null, previousStats: null);
+    final generation = _beginQueryGeneration();
+    return _loadFirstPage(
+      search: '',
+      statusFilter: null,
+      previousStats: null,
+      generation: generation,
+    );
   }
 
   Future<SupportTicketsState> _loadFirstPage({
     required String search,
     required SupportTicketStatus? statusFilter,
     required SupportTicketsStats? previousStats,
+    required int generation,
   }) async {
     final result = await ref
         .read(listSupportTicketsUseCaseProvider)
@@ -95,6 +85,7 @@ class SupportTicketsNotifier extends AsyncNotifier<SupportTicketsState> {
           ),
         );
     final page = await result.asFuture();
+    _throwIfStale(generation);
 
     return SupportTicketsState(
       tickets: page.tickets,
@@ -102,10 +93,7 @@ class SupportTicketsNotifier extends AsyncNotifier<SupportTicketsState> {
       page: 1,
       search: search,
       statusFilter: statusFilter,
-      // Only an unfiltered-by-status fetch yields counts that are accurate
-      // for every status pill at once — otherwise keep showing the last
-      // snapshot that was, rather than a filtered response that would zero
-      // out every status but the selected one.
+
       stats: statusFilter == null ? page.stats : previousStats,
     );
   }
@@ -115,6 +103,7 @@ class SupportTicketsNotifier extends AsyncNotifier<SupportTicketsState> {
     if (current == null || !current.hasMore || current.isLoadingMore) {
       return;
     }
+    final generation = _queryGeneration;
 
     state = AsyncData(current.copyWith(isLoadingMore: true));
 
@@ -132,25 +121,13 @@ class SupportTicketsNotifier extends AsyncNotifier<SupportTicketsState> {
           );
       final page = result.dataOrNull;
       if (page == null) {
-        if (ref.mounted) {
+        if (_isActiveGeneration(generation)) {
           state = AsyncData(current.copyWith(isLoadingMore: false));
         }
         return;
       }
 
-      // The vendor may have popped this screen while the request above was
-      // still in flight — `supportTicketsProvider` is `autoDispose`, and
-      // `_onScroll` fires this without awaiting it, so there's no other
-      // signal that the screen is gone. Writing to `state` after disposal
-      // throws `UnmountedRefException`; `ref.mounted` is the documented
-      // guard for exactly this "did I outlive my own async call" situation.
-      // The vendor may have popped this screen while the request above was
-      // still in flight — `supportTicketsProvider` is `autoDispose`, and
-      // `_onScroll` fires this without awaiting it, so there's no other
-      // signal that the screen is gone. Writing to `state` after disposal
-      // throws `UnmountedRefException`; `ref.mounted` is the documented
-      // guard for exactly this "did I outlive my own async call" situation.
-      if (ref.mounted) {
+      if (_isActiveGeneration(generation)) {
         state = AsyncData(
           current.copyWith(
             tickets: [...current.tickets, ...page.tickets],
@@ -162,8 +139,7 @@ class SupportTicketsNotifier extends AsyncNotifier<SupportTicketsState> {
         );
       }
     } catch (_) {
-      // Leave hasMore untouched so scrolling back to the end retries.
-      if (ref.mounted) {
+      if (_isActiveGeneration(generation)) {
         state = AsyncData(current.copyWith(isLoadingMore: false));
       }
     }
@@ -171,50 +147,64 @@ class SupportTicketsNotifier extends AsyncNotifier<SupportTicketsState> {
 
   Future<void> refresh() async {
     final current = state.value;
+    final generation = _beginQueryGeneration();
     state = const AsyncLoading();
     final result = await AsyncValue.guard(
       () => _loadFirstPage(
         search: current?.search ?? '',
         statusFilter: current?.statusFilter,
         previousStats: current?.stats,
+        generation: generation,
       ),
     );
-    if (ref.mounted) {
+    if (_isActiveGeneration(generation)) {
       state = result;
     }
   }
 
-  /// Re-queries from page 1 with a new search term, keeping the current
-  /// status filter.
   Future<void> updateSearch(String query) async {
     final current = state.value;
+    final generation = _beginQueryGeneration();
     state = const AsyncLoading();
     final result = await AsyncValue.guard(
       () => _loadFirstPage(
         search: query,
         statusFilter: current?.statusFilter,
         previousStats: current?.stats,
+        generation: generation,
       ),
     );
-    if (ref.mounted) {
+    if (_isActiveGeneration(generation)) {
       state = result;
     }
   }
 
-  /// Re-queries from page 1 with a new status filter (null = every status),
-  /// keeping the current search term.
   Future<void> updateStatusFilter(SupportTicketStatus? status) async {
     final current = state.value;
+    final generation = _beginQueryGeneration();
     state = const AsyncLoading();
     final result = await AsyncValue.guard(
       () => _loadFirstPage(
         search: current?.search ?? '',
         statusFilter: status,
         previousStats: current?.stats,
+        generation: generation,
       ),
     );
-    if (ref.mounted) {
+    if (_isActiveGeneration(generation)) {
       state = result;
+    }
+  }
+
+  int _beginQueryGeneration() => ++_queryGeneration;
+
+  bool _isActiveGeneration(int generation) {
+    return ref.mounted && generation == _queryGeneration;
+  }
+
+  void _throwIfStale(int generation) {
+    if (!_isActiveGeneration(generation)) {
+      throw _StaleSupportTicketsRequest();
     }
   }
 }
@@ -224,3 +214,5 @@ final supportTicketsProvider =
       SupportTicketsNotifier,
       SupportTicketsState
     >(SupportTicketsNotifier.new);
+
+class _StaleSupportTicketsRequest implements Exception {}

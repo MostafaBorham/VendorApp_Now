@@ -46,7 +46,10 @@ class _FakeVendorComplaintsRepository implements VendorComplaintsRepository {
   }
 
   @override
-  Future<VendorComplaintsPage> fetchMySubmissionsPage({required int page, int perPage = 20}) async {
+  Future<VendorComplaintsPage> fetchMySubmissionsPage({
+    required int page,
+    int perPage = 20,
+  }) async {
     return const VendorComplaintsPage(submissions: [], hasMore: false);
   }
 
@@ -261,11 +264,16 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(
-        find.text('No internet connection. Please check your network and try again.'),
+        find.text(
+          'No internet connection. Please check your network and try again.',
+        ),
         findsOneWidget,
       );
       // The raw transport-layer string must never reach the vendor.
-      expect(find.text('Failed host lookup: could not resolve host'), findsNothing);
+      expect(
+        find.text('Failed host lookup: could not resolve host'),
+        findsNothing,
+      );
     },
   );
 

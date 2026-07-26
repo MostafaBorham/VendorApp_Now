@@ -15,9 +15,6 @@ class SuggestionsForm extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // Each field only depends on its own `isFilled` flag (or, for the
-    // toggle, just `type`) — watching the whole form object here would
-    // rebuild every field on every keystroke in any one of them.
     final type = ref.watch(suggestionFormProvider.select((f) => f.type));
     final nameFilled = ref.watch(
       suggestionFormProvider.select((f) => f.name.isNotEmpty),
@@ -32,10 +29,7 @@ class SuggestionsForm extends ConsumerWidget {
       suggestionFormProvider.select((f) => f.message.isNotEmpty),
     );
     final notifier = ref.read(suggestionFormProvider.notifier);
-    final nameController = ref.watch(suggestionNameControllerProvider);
-    final mobileController = ref.watch(suggestionMobileControllerProvider);
-    final emailController = ref.watch(suggestionEmailControllerProvider);
-    final messageController = ref.watch(suggestionMessageControllerProvider);
+    final controller = ref.watch(suggestionFormControllerProvider);
 
     return SingleChildScrollView(
       padding: const EdgeInsets.symmetric(horizontal: 18),
@@ -57,7 +51,7 @@ class SuggestionsForm extends ConsumerWidget {
             focusedIcon: AppSvgIcons.nameFieldFocusedIcon,
             unfocusedIcon: AppSvgIcons.nameFieldUnfocusedIcon,
             isFilled: nameFilled,
-            controller: nameController,
+            controller: controller.nameController,
             keyboardType: TextInputType.name,
             onChanged: notifier.setName,
           ),
@@ -68,7 +62,7 @@ class SuggestionsForm extends ConsumerWidget {
             focusedIcon: AppSvgIcons.phoneFieldFocusedIcon,
             unfocusedIcon: AppSvgIcons.phoneFieldUnfocusedIcon,
             isFilled: mobileFilled,
-            controller: mobileController,
+            controller: controller.mobileController,
             keyboardType: TextInputType.phone,
             onChanged: notifier.setMobile,
           ),
@@ -79,7 +73,7 @@ class SuggestionsForm extends ConsumerWidget {
             focusedIcon: AppSvgIcons.emailFieldFocusedIcon,
             unfocusedIcon: AppSvgIcons.emailFieldUnfocusedIcon,
             isFilled: emailFilled,
-            controller: emailController,
+            controller: controller.emailController,
             keyboardType: TextInputType.emailAddress,
             onChanged: notifier.setEmail,
           ),
@@ -90,7 +84,7 @@ class SuggestionsForm extends ConsumerWidget {
             focusedIcon: AppSvgIcons.suggestionsFieldFocusedIcon,
             unfocusedIcon: AppSvgIcons.suggestionsFieldUnfocusedIcon,
             isFilled: messageFilled,
-            controller: messageController,
+            controller: controller.messageController,
             multiline: true,
             onChanged: notifier.setMessage,
           ),

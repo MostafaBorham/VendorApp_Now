@@ -23,7 +23,6 @@ class SuggestionForm {
   final String email;
   final String message;
 
-  /// The submit button is enabled only once every field holds text.
   bool get isComplete =>
       name.trim().isNotEmpty &&
       mobile.trim().isNotEmpty &&
@@ -33,11 +32,6 @@ class SuggestionForm {
   bool get hasValidSaudiMobile =>
       _saudiMobileRegex.hasMatch(_normalizedMobileDigits);
 
-  /// Strips a `+966`/`00966`/`966` international prefix down to the local
-  /// `05...` form before validating. A number copy-pasted from Contacts is
-  /// very commonly stored with the country code (e.g. `+966501234567`),
-  /// which otherwise fails validation despite being a legitimate Saudi
-  /// mobile number.
   String get _normalizedMobileDigits {
     var digits = mobile.trim().replaceAll(_nonDigits, '');
 
@@ -73,6 +67,40 @@ class SuggestionForm {
   }
 }
 
+class SuggestionFormController extends ChangeNotifier {
+  final TextEditingController nameController = TextEditingController();
+  final TextEditingController mobileController = TextEditingController();
+  final TextEditingController emailController = TextEditingController();
+  final TextEditingController messageController = TextEditingController();
+
+  void syncFromForm(SuggestionForm form) {
+    _syncController(nameController, form.name);
+    _syncController(mobileController, form.mobile);
+    _syncController(emailController, form.email);
+    _syncController(messageController, form.message);
+  }
+
+  void _syncController(TextEditingController controller, String value) {
+    if (controller.text == value) {
+      return;
+    }
+    controller.value = controller.value.copyWith(
+      text: value,
+      selection: TextSelection.collapsed(offset: value.length),
+      composing: TextRange.empty,
+    );
+  }
+
+  @override
+  void dispose() {
+    nameController.dispose();
+    mobileController.dispose();
+    emailController.dispose();
+    messageController.dispose();
+    super.dispose();
+  }
+}
+
 class SuggestionFormNotifier extends Notifier<SuggestionForm> {
   @override
   SuggestionForm build() => const SuggestionForm();
@@ -92,30 +120,13 @@ final suggestionFormProvider =
       SuggestionFormNotifier.new,
     );
 
-final suggestionNameControllerProvider =
-    Provider.autoDispose<TextEditingController>((ref) {
-      final controller = TextEditingController();
-      ref.onDispose(controller.dispose);
-      return controller;
-    });
-
-final suggestionMobileControllerProvider =
-    Provider.autoDispose<TextEditingController>((ref) {
-      final controller = TextEditingController();
-      ref.onDispose(controller.dispose);
-      return controller;
-    });
-
-final suggestionEmailControllerProvider =
-    Provider.autoDispose<TextEditingController>((ref) {
-      final controller = TextEditingController();
-      ref.onDispose(controller.dispose);
-      return controller;
-    });
-
-final suggestionMessageControllerProvider =
-    Provider.autoDispose<TextEditingController>((ref) {
-      final controller = TextEditingController();
+final suggestionFormControllerProvider =
+    Provider.autoDispose<SuggestionFormController>((ref) {
+      final controller = SuggestionFormController();
+      controller.syncFromForm(ref.read(suggestionFormProvider));
+      ref.listen<SuggestionForm>(suggestionFormProvider, (previous, next) {
+        controller.syncFromForm(next);
+      });
       ref.onDispose(controller.dispose);
       return controller;
     });

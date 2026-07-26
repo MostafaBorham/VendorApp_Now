@@ -21,11 +21,8 @@ class _FakeVendorSupportTicketsRepository
   });
 
   final SupportTicketsPage page;
-  final Object? error;
+  Object? error;
 
-  /// When set, overrides [page] with a result that depends on the
-  /// search/status the caller asked for — lets tests assert that typing or
-  /// tapping a filter actually reaches the repository with the right values.
   final SupportTicketsPage Function(String search, SupportTicketStatus? status)?
   pageForFilters;
 
@@ -248,8 +245,6 @@ void main() {
                   underReview: 1,
                   closed: 1,
                 )
-              // What the backend actually returns once filtered to one
-              // status: every other count comes back as 0.
               : const SupportTicketsStats(
                   total: 1,
                   pending: 0,
@@ -266,22 +261,45 @@ void main() {
       expect(find.text('Pending (2)'), findsOneWidget);
       expect(find.text('Closed (1)'), findsOneWidget);
 
-      // The count suffixes widen each pill enough to push "Closed" past the
-      // test viewport's edge inside the horizontally-scrolling filter bar —
-      // scroll it into view first, or the tap silently misses and this
-      // assertion would trivially "pass" without the filter ever changing.
       await tester.ensureVisible(find.text('Closed (1)'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Closed (1)'));
       await tester.pumpAndSettle();
 
-      // Confirms the tap actually registered and re-queried, rather than
-      // this test trivially passing because nothing happened.
       expect(repository.calls.last.status, SupportTicketStatus.closed);
 
-      // Still 2, not 0 — the stale-but-accurate snapshot was kept.
       expect(find.text('Pending (2)'), findsOneWidget);
       expect(find.text('Pending (0)'), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'retry clears the local search field before rebuilding the provider state',
+    (tester) async {
+      final repository = _FakeVendorSupportTicketsRepository(
+        pageForFilters: (search, status) {
+          if (search == 'refund') {
+            throw Exception('query failed');
+          }
+          return const SupportTicketsPage(tickets: [], hasMore: false);
+        },
+      );
+
+      await tester.pumpWidget(_buildTestable(repository));
+      await tester.pumpAndSettle();
+
+      await tester.enterText(find.byType(TextField), 'refund');
+      await tester.pump(const Duration(milliseconds: 350));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Retry'), findsOneWidget);
+      expect(find.text('refund'), findsOneWidget);
+
+      await tester.tap(find.text('Retry'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('refund'), findsNothing);
+      expect(repository.calls.last.search, '');
     },
   );
 }

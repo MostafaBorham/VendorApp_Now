@@ -48,8 +48,6 @@ class _SupportTicketsScreenState extends ConsumerState<SupportTicketsScreen> {
   final TextEditingController _searchController = TextEditingController();
   Timer? _debounceTimer;
 
-  SupportTicketStatus? _selectedStatus;
-
   @override
   void initState() {
     super.initState();
@@ -93,6 +91,13 @@ class _SupportTicketsScreenState extends ConsumerState<SupportTicketsScreen> {
     });
   }
 
+  void _resetFiltersUi() {
+    _debounceTimer?.cancel();
+    if (_searchController.text.isNotEmpty) {
+      _searchController.clear();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -113,14 +118,18 @@ class _SupportTicketsScreenState extends ConsumerState<SupportTicketsScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 18),
             child: Consumer(
               builder: (context, ref, _) {
+                final selectedStatus = ref.watch(
+                  supportTicketsProvider.select(
+                    (state) => state.asData?.value.statusFilter,
+                  ),
+                );
                 final stats = ref.watch(
                   supportTicketsProvider.select((state) => state.value?.stats),
                 );
                 return TicketStatusFilterBar(
-                  selected: _selectedStatus,
+                  selected: selectedStatus,
                   stats: stats,
                   onSelected: (status) {
-                    setState(() => _selectedStatus = status);
                     ref
                         .read(supportTicketsProvider.notifier)
                         .updateStatusFilter(status);
@@ -138,7 +147,10 @@ class _SupportTicketsScreenState extends ConsumerState<SupportTicketsScreen> {
                   data: (state) => _buildList(context, state),
                   loading: () => const SupportTicketsSkeleton(),
                   error: (error, stackTrace) => SupportTicketsErrorState(
-                    onRetry: () => ref.invalidate(supportTicketsProvider),
+                    onRetry: () {
+                      _resetFiltersUi();
+                      ref.invalidate(supportTicketsProvider);
+                    },
                   ),
                 );
               },

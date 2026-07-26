@@ -18,29 +18,23 @@ class OrdersBody extends ConsumerStatefulWidget {
     this.initialIsOpen,
     this.isStoreStatusLoading = false,
     this.isVisible = true,
+    this.onStoreStatusPersisted,
   });
   final VendorAuthRepositoryContract? authRepository;
   final bool? initialIsOpen;
   final bool isStoreStatusLoading;
   final bool isVisible;
+  final VoidCallback? onStoreStatusPersisted;
 
   @override
   ConsumerState<OrdersBody> createState() => _OrdersBodyState();
 }
 
 class _OrdersBodyState extends ConsumerState<OrdersBody> {
-  bool _isStoreActive = true;
   int _selectedTab = 0;
   final ValueNotifier<int> _inPreparationCountNotifier = ValueNotifier<int>(0);
   bool _isUpdatingStoreStatus = false;
-
-  bool? _lastAppliedInitialIsOpen;
-
-  @override
-  void initState() {
-    super.initState();
-    _applyInitialIsOpenIfChanged();
-  }
+  bool? _pendingStoreStatus;
 
   @override
   void dispose() {
@@ -51,28 +45,21 @@ class _OrdersBodyState extends ConsumerState<OrdersBody> {
   @override
   void didUpdateWidget(covariant OrdersBody oldWidget) {
     super.didUpdateWidget(oldWidget);
-    _applyInitialIsOpenIfChanged();
-  }
-
-  void _applyInitialIsOpenIfChanged() {
-    final incoming = widget.initialIsOpen;
-    if (incoming == null || incoming == _lastAppliedInitialIsOpen) return;
-
-    _lastAppliedInitialIsOpen = incoming;
-
-    if (mounted) {
-      setState(() => _isStoreActive = incoming);
-    } else {
-      _isStoreActive = incoming;
+    if (_pendingStoreStatus != null &&
+        widget.initialIsOpen == _pendingStoreStatus &&
+        mounted) {
+      setState(() => _pendingStoreStatus = null);
     }
   }
+
+  bool get _effectiveStoreStatus =>
+      _pendingStoreStatus ?? widget.initialIsOpen ?? true;
 
   Future<void> _onStoreStatusChanged(bool value) async {
     if (_isUpdatingStoreStatus) return;
 
-    final previous = _isStoreActive;
     setState(() {
-      _isStoreActive = value;
+      _pendingStoreStatus = value;
       _isUpdatingStoreStatus = true;
     });
 
@@ -84,18 +71,19 @@ class _OrdersBodyState extends ConsumerState<OrdersBody> {
       if (result case AppFailureResult<void>()) {
         if (!mounted) return;
         setState(() {
-          _isStoreActive = previous;
+          _pendingStoreStatus = null;
           _isUpdatingStoreStatus = false;
         });
         ActionToast.show(context, context.translate.orderActionErrorMessage);
         return;
       }
+      widget.onStoreStatusPersisted?.call();
       if (!mounted) return;
       setState(() => _isUpdatingStoreStatus = false);
     } catch (_) {
       if (!mounted) return;
       setState(() {
-        _isStoreActive = previous;
+        _pendingStoreStatus = null;
         _isUpdatingStoreStatus = false;
       });
       ActionToast.show(context, context.translate.orderActionErrorMessage);
@@ -120,16 +108,18 @@ class _OrdersBodyState extends ConsumerState<OrdersBody> {
               children: [
                 const Gap(16),
                 StoreStatusCard(
-                  isActive: _isStoreActive,
+                  isActive: _effectiveStoreStatus,
                   onChanged: _onStoreStatusChanged,
-                  isLoading: widget.isStoreStatusLoading,
+                  isLoading:
+                      widget.isStoreStatusLoading || _isUpdatingStoreStatus,
                 ),
                 const Gap(16),
                 Expanded(
                   child: OrdersTabs(
                     isVisible: widget.isVisible,
-                    isStoreActive: _isStoreActive,
-                    isStoreStatusLoading: widget.isStoreStatusLoading,
+                    isStoreActive: _effectiveStoreStatus,
+                    isStoreStatusLoading:
+                        widget.isStoreStatusLoading || _isUpdatingStoreStatus,
                     selectedIndex: _selectedTab,
                     onSelected: _onTabSelected,
                     inPreparationCountListenable: _inPreparationCountNotifier,

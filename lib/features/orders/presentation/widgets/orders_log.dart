@@ -29,6 +29,7 @@ class _OrdersLogTabState extends ConsumerState<OrdersLogTab>
   static const double _loadMoreThreshold = 300;
 
   final ScrollController _scrollController = ScrollController();
+  int _requestGeneration = 0;
 
   List<OrderModel> _orders = [];
   int _currentPage = 1;
@@ -69,6 +70,7 @@ class _OrdersLogTabState extends ConsumerState<OrdersLogTab>
   }
 
   Future<void> _loadOrders() async {
+    final generation = ++_requestGeneration;
     setState(() {
       _isLoading = true;
       _hasError = false;
@@ -80,8 +82,8 @@ class _OrdersLogTabState extends ConsumerState<OrdersLogTab>
       );
       final page = result.dataOrNull;
       final failure = result.failureOrNull;
+      if (!_isActiveGeneration(generation)) return;
       if (page == null) {
-        if (!mounted) return;
         setState(() {
           _hasError = true;
           _isNetworkError = failure?.isNetworkFailure ?? false;
@@ -90,7 +92,6 @@ class _OrdersLogTabState extends ConsumerState<OrdersLogTab>
         return;
       }
 
-      if (!mounted) return;
       setState(() {
         _orders = page.orders.map(VendorOrderViewMapper.toOrderModel).toList();
         _currentPage = 1;
@@ -98,7 +99,7 @@ class _OrdersLogTabState extends ConsumerState<OrdersLogTab>
         _isLoading = false;
       });
     } catch (e) {
-      if (!mounted) return;
+      if (!_isActiveGeneration(generation)) return;
       setState(() {
         _hasError = true;
         _isNetworkError =
@@ -111,6 +112,7 @@ class _OrdersLogTabState extends ConsumerState<OrdersLogTab>
 
   Future<void> _loadMore() async {
     if (_isLoading || _isLoadingMore || _hasError || !_hasMore) return;
+    final generation = _requestGeneration;
 
     setState(() => _isLoadingMore = true);
 
@@ -120,13 +122,12 @@ class _OrdersLogTabState extends ConsumerState<OrdersLogTab>
         FetchOrdersLogPageQuery(page: nextPage),
       );
       final page = result.dataOrNull;
+      if (!_isActiveGeneration(generation)) return;
       if (page == null) {
-        if (!mounted) return;
         setState(() => _isLoadingMore = false);
         return;
       }
 
-      if (!mounted) return;
       setState(() {
         _orders.addAll(page.orders.map(VendorOrderViewMapper.toOrderModel));
         _currentPage = nextPage;
@@ -134,9 +135,13 @@ class _OrdersLogTabState extends ConsumerState<OrdersLogTab>
         _isLoadingMore = false;
       });
     } catch (_) {
-      if (!mounted) return;
+      if (!_isActiveGeneration(generation)) return;
       setState(() => _isLoadingMore = false);
     }
+  }
+
+  bool _isActiveGeneration(int generation) {
+    return mounted && generation == _requestGeneration;
   }
 
   void _openDetails(OrderModel order) {

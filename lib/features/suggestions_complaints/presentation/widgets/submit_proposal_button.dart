@@ -55,10 +55,6 @@ class SubmitProposalButton extends ConsumerWidget {
         }
 
         ref.read(suggestionFormProvider.notifier).reset();
-        ref.read(suggestionNameControllerProvider).clear();
-        ref.read(suggestionMobileControllerProvider).clear();
-        ref.read(suggestionEmailControllerProvider).clear();
-        ref.read(suggestionMessageControllerProvider).clear();
         _showMessage(context, context.translate.suggestionsSubmitSuccess);
       },
     );

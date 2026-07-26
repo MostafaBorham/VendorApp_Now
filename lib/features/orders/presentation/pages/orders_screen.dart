@@ -49,6 +49,7 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
         isVisible: widget.isVisible,
         initialIsOpen: vendor?.isOpen,
         isStoreStatusLoading: vendorAsync.isLoading,
+        onStoreStatusPersisted: () => ref.invalidate(vendorProfileProvider),
       ),
     );
   }
