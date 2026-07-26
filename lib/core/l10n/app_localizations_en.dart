@@ -312,6 +312,48 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileCityLabel => 'City';
 
   @override
+  String get profileCountrySaudiArabia => 'Saudi Arabia';
+
+  @override
+  String get profileCityFallback => 'Not set';
+
+  @override
+  String get profileLoadErrorTitle => 'Couldn\'t Load Profile';
+
+  @override
+  String get profileLoadErrorMessage =>
+      'Unable to load your profile. Please check your connection and try again.';
+
+  @override
+  String get profileServerErrorMessage =>
+      'Something went wrong on our end. Please try again shortly.';
+
+  @override
+  String get profileSaveSuccess => 'Your changes have been saved successfully.';
+
+  @override
+  String get profileSaveFailed =>
+      'Unable to save your changes. Please try again.';
+
+  @override
+  String get profileSaveFailedNetwork =>
+      'No internet connection. Please check your network and try again.';
+
+  @override
+  String get profilePhotoUpdateFailed =>
+      'Unable to update your photo. Please try again.';
+
+  @override
+  String get profilePhotoUpdateFailedNetwork =>
+      'No internet connection. Please check your network and try again.';
+
+  @override
+  String get profilePhotoSourceGallery => 'Choose from Gallery';
+
+  @override
+  String get profilePhotoSourceCamera => 'Take a Photo';
+
+  @override
   String get moreSuggestionsSubtitle =>
       'Share Your Ideas & Help Develop The Now Delivery Com...';
 

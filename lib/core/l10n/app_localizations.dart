@@ -638,6 +638,78 @@ abstract class AppLocalizations {
   /// **'المدينة'**
   String get profileCityLabel;
 
+  /// No description provided for @profileCountrySaudiArabia.
+  ///
+  /// In ar, this message translates to:
+  /// **'المملكة العربية السعودية'**
+  String get profileCountrySaudiArabia;
+
+  /// No description provided for @profileCityFallback.
+  ///
+  /// In ar, this message translates to:
+  /// **'غير محدد'**
+  String get profileCityFallback;
+
+  /// No description provided for @profileLoadErrorTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر تحميل الملف الشخصي'**
+  String get profileLoadErrorTitle;
+
+  /// No description provided for @profileLoadErrorMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر تحميل بياناتك. يرجى التحقق من اتصالك والمحاولة مرة أخرى.'**
+  String get profileLoadErrorMessage;
+
+  /// No description provided for @profileServerErrorMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'حدث خطأ من جانبنا. يرجى المحاولة مرة أخرى بعد قليل.'**
+  String get profileServerErrorMessage;
+
+  /// No description provided for @profileSaveSuccess.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم حفظ التعديلات بنجاح.'**
+  String get profileSaveSuccess;
+
+  /// No description provided for @profileSaveFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر حفظ التعديلات. يرجى المحاولة مرة أخرى.'**
+  String get profileSaveFailed;
+
+  /// No description provided for @profileSaveFailedNetwork.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد اتصال بالإنترنت. يرجى التحقق من الشبكة والمحاولة مرة أخرى.'**
+  String get profileSaveFailedNetwork;
+
+  /// No description provided for @profilePhotoUpdateFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر تحديث الصورة الشخصية. يرجى المحاولة مرة أخرى.'**
+  String get profilePhotoUpdateFailed;
+
+  /// No description provided for @profilePhotoUpdateFailedNetwork.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد اتصال بالإنترنت. يرجى التحقق من الشبكة والمحاولة مرة أخرى.'**
+  String get profilePhotoUpdateFailedNetwork;
+
+  /// No description provided for @profilePhotoSourceGallery.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر من المعرض'**
+  String get profilePhotoSourceGallery;
+
+  /// No description provided for @profilePhotoSourceCamera.
+  ///
+  /// In ar, this message translates to:
+  /// **'التقط صورة'**
+  String get profilePhotoSourceCamera;
+
   /// No description provided for @moreSuggestionsSubtitle.
   ///
   /// In ar, this message translates to:

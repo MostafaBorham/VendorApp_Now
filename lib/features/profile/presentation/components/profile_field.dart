@@ -61,7 +61,10 @@ class ProfileField extends StatelessWidget {
         isDense: true,
         filled: true,
         fillColor: AppColors.white,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 12,
+          vertical: 14,
+        ),
         prefixIcon: Padding(
           padding: const EdgeInsetsDirectional.only(start: 12),
           child: SvgPicture.asset(iconAsset, width: 18, height: 18),

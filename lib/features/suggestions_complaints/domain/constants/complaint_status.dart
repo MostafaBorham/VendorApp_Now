@@ -1,8 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:nowdelivery_vendor_app/core/extentions.dart';
 
-/// The vendor-visible lifecycle of a submitted complaint/suggestion, as set
-/// by support staff from the admin dashboard.
 enum ComplaintStatus { newSubmission, inReview, resolved }
 
 extension ComplaintStatusApiValue on ComplaintStatus {

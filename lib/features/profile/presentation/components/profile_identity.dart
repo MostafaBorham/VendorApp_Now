@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 import 'package:nowdelivery_vendor_app/core/assets/app_icons.dart';
@@ -19,12 +20,21 @@ class ProfileIdentity extends StatelessWidget {
     required this.child,
     this.showCameraButton = false,
     this.onPickPhoto,
+    this.photoUrl,
+    this.isUploadingPhoto = false,
   });
 
   final String name;
   final Widget child;
   final bool showCameraButton;
   final VoidCallback? onPickPhoto;
+
+  /// The vendor's actual logo, when one has been uploaded — falls back to
+  /// the placeholder icon when null/empty or if it fails to load.
+  final String? photoUrl;
+
+  /// Shows a spinner over the avatar while a picked photo is uploading.
+  final bool isUploadingPhoto;
 
   @override
   Widget build(BuildContext context) {
@@ -52,6 +62,8 @@ class ProfileIdentity extends StatelessWidget {
         _ProfileAvatar(
           showCameraButton: showCameraButton,
           onPickPhoto: onPickPhoto,
+          photoUrl: photoUrl,
+          isUploadingPhoto: isUploadingPhoto,
         ),
       ],
     );
@@ -59,13 +71,22 @@ class ProfileIdentity extends StatelessWidget {
 }
 
 class _ProfileAvatar extends StatelessWidget {
-  const _ProfileAvatar({required this.showCameraButton, this.onPickPhoto});
+  const _ProfileAvatar({
+    required this.showCameraButton,
+    this.onPickPhoto,
+    this.photoUrl,
+    this.isUploadingPhoto = false,
+  });
 
   final bool showCameraButton;
   final VoidCallback? onPickPhoto;
+  final String? photoUrl;
+  final bool isUploadingPhoto;
 
   @override
   Widget build(BuildContext context) {
+    final hasPhoto = photoUrl != null && photoUrl!.isNotEmpty;
+
     return SizedBox(
       width: 80,
       height: 80,
@@ -84,16 +105,44 @@ class _ProfileAvatar extends StatelessWidget {
                 BoxShadow(color: AppColors.white, spreadRadius: 10),
               ],
             ),
-            child: SvgPicture.asset(
-              AppSvgIcons.profileAvatarIcon,
-              fit: BoxFit.cover,
-            ),
+            child: hasPhoto
+                ? CachedNetworkImage(
+                    imageUrl: photoUrl!,
+                    fit: BoxFit.cover,
+                    errorWidget: (_, _, _) => SvgPicture.asset(
+                      AppSvgIcons.profileAvatarIcon,
+                      fit: BoxFit.cover,
+                    ),
+                  )
+                : SvgPicture.asset(
+                    AppSvgIcons.profileAvatarIcon,
+                    fit: BoxFit.cover,
+                  ),
           ),
+          if (isUploadingPhoto)
+            Container(
+              width: 80,
+              height: 80,
+              decoration: const BoxDecoration(
+                shape: BoxShape.circle,
+                color: Colors.black38,
+              ),
+              child: const Center(
+                child: SizedBox(
+                  width: 24,
+                  height: 24,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2.4,
+                    valueColor: AlwaysStoppedAnimation<Color>(AppColors.white),
+                  ),
+                ),
+              ),
+            ),
           if (showCameraButton)
             Positioned(
               bottom: 0,
               child: GestureDetector(
-                onTap: onPickPhoto,
+                onTap: isUploadingPhoto ? null : onPickPhoto,
                 child: SvgPicture.asset(
                   AppSvgIcons.profilePickPhotoIcon,
                   width: 24,

@@ -8,8 +8,6 @@ import '../../data/models/vendor_complaint.dart';
 import '../../domain/constants/complaint_submission_type.dart';
 import 'submission_status_badge.dart';
 
-/// Section: one row on the "My Submissions" list — the reference and status
-/// alongside the submission type, a short message preview, and the date.
 class SubmissionCard extends StatelessWidget {
   const SubmissionCard({super.key, required this.submission, this.onTap});
 

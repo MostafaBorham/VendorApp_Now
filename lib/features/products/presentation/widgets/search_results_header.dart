@@ -2,12 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:nowdelivery_vendor_app/core/extentions.dart';
 import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
 
-/// Section: the search results summary shown above the products list while a
-/// search is active.
-///
-/// Left: `Results Of "<query>"` with the query highlighted in green.
-/// Right: `<count> Found` — the count is green when there are matches and
-/// neutral when nothing was found, while "Found" always stays green.
 class SearchResultsHeader extends StatelessWidget {
   const SearchResultsHeader({
     super.key,

@@ -6,11 +6,6 @@ import 'package:nowdelivery_vendor_app/core/widgets/common_appbar_with_back.dart
 import 'package:nowdelivery_vendor_app/features/suggestions_complaints/presentation/widgets/submit_proposal_button.dart';
 import 'package:nowdelivery_vendor_app/features/suggestions_complaints/presentation/widgets/suggestions_form.dart';
 
-/// Suggestions & Complaints screen: a form for the vendor to send feedback,
-/// with a pinned submit action that unlocks once every field is filled.
-///
-/// Reuses [OrderDetailsAppBar] (the branded green header with a white circular
-/// back button) for its header.
 class SuggestionsScreen extends StatelessWidget {
   const SuggestionsScreen({super.key});
 

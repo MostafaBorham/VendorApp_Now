@@ -7,11 +7,11 @@ import '../../domain/exceptions/vendor_complaints_exception.dart';
 import '../datasources/vendor_complaints_remote_data_source.dart';
 import '../models/vendor_complaint.dart';
 
-/// One page of the vendor's own submitted complaints/suggestions — just
-/// enough to drive infinite scroll: the page's own submissions, and whether
-/// a further page exists.
 class VendorComplaintsPage {
-  const VendorComplaintsPage({required this.submissions, required this.hasMore});
+  const VendorComplaintsPage({
+    required this.submissions,
+    required this.hasMore,
+  });
 
   final List<VendorComplaint> submissions;
   final bool hasMore;
@@ -31,9 +31,6 @@ class VendorComplaintsRepository {
   final VendorComplaintsRemoteDataSource _remote;
   final VendorSessionStore _localStorage;
 
-  /// A single page of the vendor's own submission history, for the "My
-  /// Submissions" screen's infinite scroll — not aggregated up front like
-  /// [submit] is a one-shot action, since this history only ever grows.
   Future<VendorComplaintsPage> fetchMySubmissionsPage({
     required int page,
     int perPage = defaultPerPage,
@@ -63,13 +60,19 @@ class VendorComplaintsRepository {
     }
 
     final data = response.body['data'];
-    final rawSubmissions = data is Map<String, dynamic> ? data['complaints'] : null;
+    final rawSubmissions = data is Map<String, dynamic>
+        ? data['complaints']
+        : null;
     final submissions = rawSubmissions is List
-        ? rawSubmissions.whereType<Map<String, dynamic>>().map(VendorComplaint.fromJson).toList()
+        ? rawSubmissions
+              .whereType<Map<String, dynamic>>()
+              .map(VendorComplaint.fromJson)
+              .toList()
         : <VendorComplaint>[];
 
     final pagination = data is Map<String, dynamic> ? data['pagination'] : null;
-    final hasMore = pagination is Map<String, dynamic> && pagination['has_more'] == true;
+    final hasMore =
+        pagination is Map<String, dynamic> && pagination['has_more'] == true;
 
     return VendorComplaintsPage(submissions: submissions, hasMore: hasMore);
   }

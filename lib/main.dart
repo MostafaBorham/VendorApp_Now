@@ -1,4 +1,3 @@
-import 'package:country_code_picker/country_code_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nowdelivery_vendor_app/core/l10n/app_localizations.dart';
@@ -72,10 +71,7 @@ class MyApp extends ConsumerWidget {
         navigatorKey: rootNavigatorKey,
         title: 'Now Delivery Vendor',
         supportedLocales: AppLocalizations.supportedLocales,
-        localizationsDelegates: [
-          CountryLocalizations.delegate,
-          ...AppLocalizations.localizationsDelegates,
-        ],
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
         locale: data.appLocale,
         debugShowCheckedModeBanner: false,
         theme: ThemeData(
@@ -89,12 +85,7 @@ class MyApp extends ConsumerWidget {
       ),
       loading: () => const MaterialApp(
         key: ValueKey('app_loading'),
-        home: Scaffold(
-          body: Center(
-            child:
-                CircularProgressIndicator(),
-          ),
-        ),
+        home: Scaffold(body: Center(child: CircularProgressIndicator())),
       ),
       error: (error, stack) => MaterialApp(
         key: const ValueKey('app_error'),

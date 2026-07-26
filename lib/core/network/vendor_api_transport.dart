@@ -26,11 +26,17 @@ abstract class VendorApiTransport {
 
   void dispose() => client.close();
 
-  Map<String, String> buildHeaders(String? token) {
+  /// [lang] is omitted by default — unchanged behaviour for every existing
+  /// call site. Pass the app's current locale code (`'ar'`/`'en'`) for
+  /// endpoints whose response embeds server-localized text (e.g. a vendor's
+  /// city name), so the backend resolves it to the language actually shown
+  /// in the app rather than its own default locale.
+  Map<String, String> buildHeaders(String? token, {String? lang}) {
     return {
       'Accept': 'application/json',
       'Content-Type': 'application/json',
       if (token != null && token.isNotEmpty) 'Authorization': 'Bearer $token',
+      if (lang != null && lang.isNotEmpty) 'lang': lang,
     };
   }
 

@@ -9,6 +9,8 @@ class VendorSession {
     this.storeName,
     this.logoUrl,
     this.ownerName,
+    this.phone,
+    this.cityName,
   });
 
   final String token;
@@ -21,4 +23,11 @@ class VendorSession {
   final String? storeName;
   final String? logoUrl;
   final String? ownerName;
+
+  final String? phone;
+
+  /// Already resolved to the request's `lang` header by the backend
+  /// (`VendorResource::serializeCity`) — the app's locale-correct display
+  /// name, not a raw `ar`/`en` pair to choose between client-side.
+  final String? cityName;
 }

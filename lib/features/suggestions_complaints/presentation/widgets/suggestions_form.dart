@@ -10,10 +10,6 @@ import 'submission_type_toggle.dart';
 import 'suggestion_field.dart';
 import 'suggestion_form_provider.dart';
 
-/// Section: the scrollable list of form fields.
-///
-/// Watches [suggestionFormProvider] so each field's empty/filled styling stays
-/// in sync with the value the user has typed.
 class SuggestionsForm extends ConsumerWidget {
   const SuggestionsForm({super.key});
 

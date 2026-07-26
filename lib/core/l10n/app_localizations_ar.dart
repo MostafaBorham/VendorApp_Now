@@ -307,6 +307,47 @@ class AppLocalizationsAr extends AppLocalizations {
   String get profileCityLabel => 'المدينة';
 
   @override
+  String get profileCountrySaudiArabia => 'المملكة العربية السعودية';
+
+  @override
+  String get profileCityFallback => 'غير محدد';
+
+  @override
+  String get profileLoadErrorTitle => 'تعذر تحميل الملف الشخصي';
+
+  @override
+  String get profileLoadErrorMessage =>
+      'تعذر تحميل بياناتك. يرجى التحقق من اتصالك والمحاولة مرة أخرى.';
+
+  @override
+  String get profileServerErrorMessage =>
+      'حدث خطأ من جانبنا. يرجى المحاولة مرة أخرى بعد قليل.';
+
+  @override
+  String get profileSaveSuccess => 'تم حفظ التعديلات بنجاح.';
+
+  @override
+  String get profileSaveFailed => 'تعذر حفظ التعديلات. يرجى المحاولة مرة أخرى.';
+
+  @override
+  String get profileSaveFailedNetwork =>
+      'لا يوجد اتصال بالإنترنت. يرجى التحقق من الشبكة والمحاولة مرة أخرى.';
+
+  @override
+  String get profilePhotoUpdateFailed =>
+      'تعذر تحديث الصورة الشخصية. يرجى المحاولة مرة أخرى.';
+
+  @override
+  String get profilePhotoUpdateFailedNetwork =>
+      'لا يوجد اتصال بالإنترنت. يرجى التحقق من الشبكة والمحاولة مرة أخرى.';
+
+  @override
+  String get profilePhotoSourceGallery => 'اختر من المعرض';
+
+  @override
+  String get profilePhotoSourceCamera => 'التقط صورة';
+
+  @override
   String get moreSuggestionsSubtitle =>
       ' شاركنا أفكارك وساعد في تطوير مجتمع ناو دليفري';
 

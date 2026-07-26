@@ -1,6 +1,3 @@
-/// A single row of the vendor's own product catalogue, as returned by
-/// `GET /api/v1/vendor/products`. Only the fields the products screen
-/// actually needs are kept — name, image, publish status and stock.
 class VendorProduct {
   const VendorProduct({
     required this.id,
@@ -15,33 +12,20 @@ class VendorProduct {
 
   final int id;
 
-  /// Identifies the product for the mutating endpoints, which are keyed by
-  /// slug rather than id.
   final String slug;
 
-  /// Optimistic-concurrency token the backend requires on every write —
-  /// must be echoed back on the next status/stock update, and is refreshed
-  /// from the response after each successful one.
   final int lockVersion;
 
-  /// Locale-keyed product name, e.g. `{'ar': '...', 'en': '...'}`. The
-  /// backend never flattens this to a single string, so resolving the
-  /// display name for the active locale is left to the presentation layer.
   final Map<String, String> nameTranslations;
 
   final String? imageUrl;
 
-  /// Publish lifecycle: `'draft' | 'published' | 'hidden'`.
   final String status;
 
   final int stock;
 
-  /// Mirrors the backend's computed `in_stock` flag (`stock > 0`).
   final bool inStock;
 
-  /// The products screen's "Available" / "Not Available" toggle reflects
-  /// both signals a vendor can act on: the product must be published *and*
-  /// in stock to actually be available to customers.
   bool get isAvailable => status == 'published' && inStock;
 
   factory VendorProduct.fromJson(Map<String, dynamic> json) {
@@ -72,8 +56,6 @@ class VendorProduct {
     );
   }
 
-  /// Resolves the display name for [languageCode], falling back to whichever
-  /// translation is present when that locale wasn't provided.
   String localizedName(String languageCode) {
     final translation = nameTranslations[languageCode];
     if (translation != null && translation.isNotEmpty) {

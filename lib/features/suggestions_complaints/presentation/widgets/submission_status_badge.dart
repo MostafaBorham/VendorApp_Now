@@ -5,12 +5,6 @@ import 'package:nowdelivery_vendor_app/core/widgets/common_text.dart';
 
 import '../../domain/constants/complaint_status.dart';
 
-/// Status pill on a "My Submissions" card/detail view — mirrors
-/// `OrderHistoryBadge`'s dot + label shape, extended to the three
-/// complaint/suggestion lifecycle states:
-///  - new       → muted grey (just submitted, nothing to flag yet).
-///  - in review → amber (support is looking at it).
-///  - resolved  → green (done).
 class SubmissionStatusBadge extends StatelessWidget {
   const SubmissionStatusBadge({super.key, required this.status});
 
@@ -19,9 +13,15 @@ class SubmissionStatusBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (Color dotColor, Color background) = switch (status) {
-      ComplaintStatus.newSubmission => (AppColors.neutral600, AppColors.neutral200),
+      ComplaintStatus.newSubmission => (
+        AppColors.neutral600,
+        AppColors.neutral200,
+      ),
       ComplaintStatus.inReview => (AppColors.warning, Color(0x1FF0B316)),
-      ComplaintStatus.resolved => (AppColors.primaryGreen, AppColors.surfaceGreenLight),
+      ComplaintStatus.resolved => (
+        AppColors.primaryGreen,
+        AppColors.surfaceGreenLight,
+      ),
     };
 
     return Container(

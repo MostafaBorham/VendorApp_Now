@@ -18,6 +18,8 @@ abstract final class VendorSessionMapper {
       storeName: _storeName(vendor),
       logoUrl: _logoUrl(vendor),
       ownerName: _ownerName(vendor),
+      phone: _phone(vendor),
+      cityName: _cityName(vendor),
     );
   }
 
@@ -57,6 +59,20 @@ abstract final class VendorSessionMapper {
     if (profileImg is Map<String, dynamic>) {
       final url = profileImg['download_url'];
       return url is String && url.isNotEmpty ? url : null;
+    }
+    return null;
+  }
+
+  static String? _phone(Map<String, dynamic> vendor) {
+    final phone = vendor['phone'];
+    return phone is String && phone.isNotEmpty ? phone : null;
+  }
+
+  static String? _cityName(Map<String, dynamic> vendor) {
+    final city = vendor['city'];
+    if (city is Map<String, dynamic>) {
+      final name = city['name'];
+      return name is String && name.isNotEmpty ? name : null;
     }
     return null;
   }

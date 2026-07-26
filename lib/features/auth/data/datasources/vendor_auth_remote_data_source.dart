@@ -37,8 +37,61 @@ class VendorAuthRemoteDataSource extends VendorApiTransport {
     );
   }
 
-  Future<VendorApiResponse> fetchProfile(String token) {
-    return _get('/api/v1/vendor/profile', token: token);
+  Future<VendorApiResponse> fetchProfile(String token, {String? lang}) {
+    return _get('/api/v1/vendor/profile', token: token, lang: lang);
+  }
+
+  /// `PUT /api/v1/vendor/profile` — [name] is sent under a single
+  /// [nameLocale] key rather than both `ar`/`en` at once: the backend
+  /// validates `name.ar`/`name.en` independently ("sometimes"), so a partial
+  /// object only overwrites that one language's translation and leaves the
+  /// other exactly as it was — correct here since this app's edit form only
+  /// ever exposes one name field, not a per-language pair.
+  Future<VendorApiResponse> updateProfile({
+    required String token,
+    String? name,
+    String? nameLocale,
+    String? phone,
+    String? lang,
+  }) {
+    return _put(
+      '/api/v1/vendor/profile',
+      token: token,
+      lang: lang,
+      body: {
+        if (name != null && nameLocale != null) 'name': {nameLocale: name},
+        if (phone != null) 'phone': phone,
+      },
+    );
+  }
+
+  /// `POST /api/v1/vendor/profile/logo` — multipart upload; the backend's
+  /// `UpdateVendorImageRequest` requires the file under the field name
+  /// `image` specifically (also shared with the cover-image endpoint).
+  Future<VendorApiResponse> uploadLogo({
+    required String token,
+    required String imagePath,
+    String? lang,
+  }) {
+    return _wrap(() async {
+      final request = http.MultipartRequest(
+        'POST',
+        BackendApiConfig.buildUri('/api/v1/vendor/profile/logo'),
+      );
+      // Deliberately not `buildHeaders(token)` here: that sets
+      // `Content-Type: application/json`, which would stomp the
+      // `multipart/form-data; boundary=...` content type `http.MultipartRequest`
+      // otherwise sets for itself from `request.files`.
+      request.headers['Accept'] = 'application/json';
+      request.headers['Authorization'] = 'Bearer $token';
+      if (lang != null && lang.isNotEmpty) {
+        request.headers['lang'] = lang;
+      }
+      request.files.add(await http.MultipartFile.fromPath('image', imagePath));
+
+      final streamedResponse = await client.send(request);
+      return http.Response.fromStream(streamedResponse);
+    });
   }
 
   Future<VendorApiResponse> requestPasswordResetOtp(String email) {
@@ -100,11 +153,11 @@ class VendorAuthRemoteDataSource extends VendorApiTransport {
     );
   }
 
-  Future<VendorApiResponse> _get(String path, {String? token}) {
+  Future<VendorApiResponse> _get(String path, {String? token, String? lang}) {
     return _wrap(
       () => client.get(
         BackendApiConfig.buildUri(path),
-        headers: buildHeaders(token),
+        headers: buildHeaders(token, lang: lang),
       ),
     );
   }
@@ -127,11 +180,12 @@ class VendorAuthRemoteDataSource extends VendorApiTransport {
     String path, {
     Map<String, dynamic>? body,
     String? token,
+    String? lang,
   }) {
     return _wrap(
       () => client.put(
         BackendApiConfig.buildUri(path),
-        headers: buildHeaders(token),
+        headers: buildHeaders(token, lang: lang),
         body: body == null ? null : jsonEncode(body),
       ),
     );

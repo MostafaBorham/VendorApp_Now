@@ -12,38 +12,24 @@ import 'package:svg_flutter/svg.dart';
 import 'product_list_item.dart';
 import 'search_results_header.dart';
 
-/// UI model backing a single [ProductListItem]. Wraps the fetched
-/// [VendorProduct] — the single source of truth for slug/lock_version/
-/// status/stock, all of which the availability toggle needs to persist a
-/// change — alongside the display name already resolved for the active
-/// locale.
 class ProductItem {
   ProductItem({required this.name, required this.product});
 
   final String name;
   VendorProduct product;
 
-  /// True while an availability write for this specific product is in
-  /// flight, so a rapid double-tap is ignored instead of racing two writes
-  /// against the same `lock_version` (which would just surface as an
-  /// avoidable 409 conflict).
   bool isUpdating = false;
 
   String? get imageUrl => product.imageUrl;
   bool get isAvailable => product.isAvailable;
 }
 
-/// Section: the scrollable list of products, each separated by a thin divider.
-///
-/// Fetches the vendor's own products from the backend and toggles each item's
-/// availability locally. The list is narrowed by [query]; when [query] is
-/// empty the full fetched catalogue is shown again.
 class ProductsList extends StatefulWidget {
-  // The field is private (test-only injection seam) while the constructor
-  // parameter stays a public name, so it can't use `this._repository`.
-  const ProductsList({super.key, this.query = '', VendorProductsRepository? repository})
-    // ignore: prefer_initializing_formals
-    : _repository = repository;
+  const ProductsList({
+    super.key,
+    this.query = '',
+    VendorProductsRepository? repository,
+  }) : _repository = repository;
 
   final String query;
   final VendorProductsRepository? _repository;
@@ -66,10 +52,6 @@ class _ProductsListState extends State<ProductsList> {
   void didChangeDependencies() {
     super.didChangeDependencies();
 
-    // Establishing the Localizations dependency has to wait until here —
-    // initState() runs too early for dependOnInheritedWidgetOfExactType
-    // (what Localizations.localeOf uses under the hood). Guarded so this
-    // still only fires once, on the first build.
     if (!_didFetchInitialProducts) {
       _didFetchInitialProducts = true;
       _loadProducts();
@@ -78,24 +60,12 @@ class _ProductsListState extends State<ProductsList> {
 
   @override
   void dispose() {
-    // Only close a repository (and its http.Client) this widget created
-    // itself — an injected one is the caller's to dispose.
     if (widget._repository == null) {
       _repository.dispose();
     }
     super.dispose();
   }
 
-  /// Fetches the catalogue. On the very first load (nothing fetched yet)
-  /// this drives the full-page loading/error states; on a pull-to-refresh
-  /// over an already-loaded list, the existing products stay on screen —
-  /// [RefreshIndicator]'s own spinner is the only loading affordance, and a
-  /// failure surfaces as a [SnackBar] rather than replacing valid data with
-  /// the full-page error state.
-  ///
-  /// [forceRefresh] bypasses the repository's cache — used for an explicit
-  /// pull-to-refresh or retry, where the vendor wants current data rather
-  /// than whatever was fetched last time this screen was open.
   Future<void> _loadProducts({bool forceRefresh = false}) async {
     final isInitialLoad = _products.isEmpty;
 
@@ -141,18 +111,8 @@ class _ProductsListState extends State<ProductsList> {
     }
   }
 
-  /// Persists the availability switch as the product's publish status
-  /// (`published`/`draft`) — the same action the vendor web dashboard's
-  /// Active/Inactive switch performs, so the change shows up there too.
-  ///
-  /// A product that's out of stock can't be turned "available" through this
-  /// switch alone (flipping status back to `published` wouldn't make it
-  /// purchasable while `stock` is still 0), so that case is rejected up
-  /// front rather than silently accepted.
   Future<void> _onAvailabilityChanged(ProductItem item, bool value) async {
     if (item.isUpdating) {
-      // A write for this product is already in flight — ignore the extra
-      // tap rather than racing two requests against the same lock_version.
       return;
     }
 
@@ -239,15 +199,10 @@ class _ProductsListState extends State<ProductsList> {
     final visibleProducts = _visibleProducts;
     final query = widget.query.trim();
 
-    // No active search → show the full fetched catalogue without a header.
-    // Kept as a (possibly empty) list rather than the search-specific empty
-    // state below, whose copy talks about a searched keyword.
     if (query.isEmpty) {
       return _buildList(visibleProducts);
     }
 
-    // Active search → summarise the results, then show the matches or the
-    // empty state beneath the header.
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -267,16 +222,16 @@ class _ProductsListState extends State<ProductsList> {
     );
   }
 
-  /// Wraps non-list states (loading/error/empty) in a scrollable so a pull
-  /// gesture still reaches [RefreshIndicator] even when there's nothing —
-  /// or not enough — content to scroll on its own.
   Widget _scrollableCenter(Widget child) {
     return LayoutBuilder(
       builder: (context, constraints) {
         return ListView(
           physics: const AlwaysScrollableScrollPhysics(),
           children: [
-            SizedBox(height: constraints.maxHeight, child: Center(child: child)),
+            SizedBox(
+              height: constraints.maxHeight,
+              child: Center(child: child),
+            ),
           ],
         );
       },
@@ -285,8 +240,6 @@ class _ProductsListState extends State<ProductsList> {
 
   Widget _buildList(List<ProductItem> products) {
     return ListView.separated(
-      // Always draggable, even when the catalogue is short or empty, so
-      // pull-to-refresh keeps working regardless of item count.
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.symmetric(vertical: 8),
       itemCount: products.length,
@@ -295,13 +248,11 @@ class _ProductsListState extends State<ProductsList> {
       itemBuilder: (context, index) {
         final product = products[index];
         return ProductListItem(
-          // A stable identity (the slug, not the list index) so Flutter
-          // keeps matching each row to its own element as the list is
-          // filtered/reordered/refreshed, instead of reusing whatever
-          // element happened to sit at the same index before.
-          key: ValueKey(product.product.slug.isNotEmpty
-              ? product.product.slug
-              : product.product.id),
+          key: ValueKey(
+            product.product.slug.isNotEmpty
+                ? product.product.slug
+                : product.product.id,
+          ),
           name: product.name,
           imageUrl: product.imageUrl,
           authToken: _authToken,
@@ -315,17 +266,11 @@ class _ProductsListState extends State<ProductsList> {
   }
 }
 
-/// Shown while the catalogue's first page load is in flight — the real row
-/// layout ([ProductListItem]) filled with placeholder content and shaded by
-/// [Skeletonizer], rather than a generic spinner, so the loading screen
-/// already previews the shape of what's coming.
 class _ProductsSkeleton extends StatelessWidget {
   const _ProductsSkeleton();
 
   static const int _itemCount = 6;
 
-  // Two lengths, alternated, so the shaded text bones aren't all identically
-  // wide — closer to how real product names actually vary.
   static const List<String> _placeholderNames = [
     'Sample Product Name For The Loading Skeleton',
     'Shorter Placeholder Name',
@@ -335,8 +280,6 @@ class _ProductsSkeleton extends StatelessWidget {
   Widget build(BuildContext context) {
     return Skeletonizer(
       child: ListView.separated(
-        // Draggable even though there's nothing to actually pull yet, so
-        // the same "always scrollable" behaviour holds in every state.
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.symmetric(vertical: 8),
         itemCount: _itemCount,
@@ -352,7 +295,6 @@ class _ProductsSkeleton extends StatelessWidget {
   }
 }
 
-/// Shown when a search query matches no products.
 class _EmptyState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
@@ -382,8 +324,6 @@ class _EmptyState extends StatelessWidget {
   }
 }
 
-/// Shown when the vendor's products fail to load — same visual language as
-/// [_EmptyState], with a retry action underneath.
 class _ErrorState extends StatelessWidget {
   const _ErrorState({required this.onRetry});
 

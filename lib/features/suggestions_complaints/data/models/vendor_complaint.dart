@@ -1,8 +1,6 @@
 import '../../domain/constants/complaint_status.dart';
 import '../../domain/constants/complaint_submission_type.dart';
 
-/// A single suggestion/complaint the vendor previously submitted, as
-/// returned by `GET /api/v1/vendor/complaints` (an `ComplaintResource`).
 class VendorComplaint {
   const VendorComplaint({
     required this.id,
@@ -16,15 +14,12 @@ class VendorComplaint {
 
   final int id;
 
-  /// The backend's human-friendly reference, e.g. `CMP-00042`.
   final String reference;
 
   final ComplaintSubmissionType type;
   final String message;
   final ComplaintStatus status;
 
-  /// Support's reply/resolution note — null until they've actually
-  /// responded, regardless of [status].
   final String? adminNote;
 
   final DateTime? createdAt;
@@ -33,10 +28,14 @@ class VendorComplaint {
     return VendorComplaint(
       id: _toInt(json['id']),
       reference: json['reference'] is String ? json['reference'] as String : '',
-      type: ComplaintSubmissionTypeApiValue.fromApiValue(json['type'] as String?),
+      type: ComplaintSubmissionTypeApiValue.fromApiValue(
+        json['type'] as String?,
+      ),
       message: json['message'] is String ? json['message'] as String : '',
       status: ComplaintStatusApiValue.fromApiValue(json['status'] as String?),
-      adminNote: json['admin_note'] is String && (json['admin_note'] as String).trim().isNotEmpty
+      adminNote:
+          json['admin_note'] is String &&
+              (json['admin_note'] as String).trim().isNotEmpty
           ? json['admin_note'] as String
           : null,
       createdAt: _toDateTime(json['created_at']),

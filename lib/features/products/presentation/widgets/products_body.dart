@@ -6,11 +6,6 @@ import 'package:nowdelivery_vendor_app/features/products/data/repositories/vendo
 import 'product_search_field.dart';
 import 'products_list.dart';
 
-/// Section: the products screen body.
-///
-/// Owns the search query so the [ProductSearchField] and [ProductsList] stay in
-/// sync: typing narrows the list, while tapping the search field's back button
-/// clears the query and brings the default products back.
 class ProductsBody extends StatefulWidget {
   const ProductsBody({super.key, this.repository});
 
@@ -35,10 +30,6 @@ class _ProductsBodyState extends State<ProductsBody> {
     super.dispose();
   }
 
-  /// Debounced so a fast typist doesn't re-filter the (possibly large)
-  /// products list on every single keystroke — only once typing pauses.
-  /// Clearing the field (via its own "X" button) is exempt: an emptied
-  /// query applies immediately, since a deliberate clear should feel instant.
   void _onQueryChanged(String value) {
     _debounceTimer?.cancel();
 
@@ -54,9 +45,6 @@ class _ProductsBodyState extends State<ProductsBody> {
     });
   }
 
-  /// Restores the default products by clearing any active search
-  /// immediately — a deliberate "clear" action shouldn't wait out the
-  /// debounce that typed input goes through.
   void _resetToDefault() {
     _debounceTimer?.cancel();
     _searchController.clear();

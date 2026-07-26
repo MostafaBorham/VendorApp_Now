@@ -203,6 +203,117 @@ class VendorAuthRepository {
     }
   }
 
+  /// Fetches the vendor's profile details (phone, city, ...) for the
+  /// More > Profile screens — a plain re-fetch of the same
+  /// `GET /vendor/profile` endpoint [restoreSession] already calls, but
+  /// without that method's session-restore-specific 401/423 handling: by
+  /// the time a vendor can reach the Profile screen they're already past
+  /// login, so a 401 here is a genuine mid-session expiry (handled the same
+  /// way [updateStoreStatus] already handles one), not a first-launch
+  /// "no session yet" case.
+  Future<VendorSession> fetchProfileDetails({String? lang}) async {
+    final token = await _localStorage.getClientToken();
+
+    if (token == null || token.isEmpty) {
+      throw VendorAuthException.invalidCredentials();
+    }
+
+    final response = await _remote.fetchProfile(token, lang: lang);
+
+    if (response.statusCode == 401) {
+      SessionExpiryBus.notifyExpired();
+    }
+
+    if (!response.isSuccess) {
+      VendorAuthErrorMapper.throwFromResponse(
+        response.statusCode,
+        response.body,
+      );
+    }
+
+    return VendorSessionMapper.fromPayload(
+      response.body,
+      token: token,
+      actorType: _vendorActorType,
+    );
+  }
+
+  /// `PUT /api/v1/vendor/profile`. Returns the refreshed [VendorSession] so
+  /// the caller can update its cached copy without a second fetch.
+  Future<VendorSession> updateProfile({
+    required String name,
+    required String nameLocale,
+    String? phone,
+    String? lang,
+  }) async {
+    final token = await _localStorage.getClientToken();
+
+    if (token == null || token.isEmpty) {
+      throw VendorAuthException.invalidCredentials();
+    }
+
+    final response = await _remote.updateProfile(
+      token: token,
+      name: name,
+      nameLocale: nameLocale,
+      phone: phone,
+      lang: lang,
+    );
+
+    if (response.statusCode == 401) {
+      SessionExpiryBus.notifyExpired();
+    }
+
+    if (!response.isSuccess) {
+      VendorAuthErrorMapper.throwFromResponse(
+        response.statusCode,
+        response.body,
+      );
+    }
+
+    return VendorSessionMapper.fromPayload(
+      response.body,
+      token: token,
+      actorType: _vendorActorType,
+    );
+  }
+
+  /// `POST /api/v1/vendor/profile/logo`. Returns the refreshed
+  /// [VendorSession] (carrying the new [VendorSession.logoUrl]).
+  Future<VendorSession> uploadLogo({
+    required String imagePath,
+    String? lang,
+  }) async {
+    final token = await _localStorage.getClientToken();
+
+    if (token == null || token.isEmpty) {
+      throw VendorAuthException.invalidCredentials();
+    }
+
+    final response = await _remote.uploadLogo(
+      token: token,
+      imagePath: imagePath,
+      lang: lang,
+    );
+
+    if (response.statusCode == 401) {
+      SessionExpiryBus.notifyExpired();
+    }
+
+    if (!response.isSuccess) {
+      VendorAuthErrorMapper.throwFromResponse(
+        response.statusCode,
+        response.body,
+      );
+    }
+
+    return VendorSessionMapper.fromPayload(
+      response.body,
+      token: token,
+      actorType: _vendorActorType,
+    );
+  }
+
   Future<void> updateStoreStatus(bool isOpen) async {
     final token = await _localStorage.getClientToken();
 

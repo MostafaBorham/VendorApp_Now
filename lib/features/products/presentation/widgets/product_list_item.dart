@@ -9,11 +9,6 @@ import 'availability_toggle.dart';
 
 const double _imageSize = 64;
 
-/// Section: a single product row.
-///
-/// Shows the product image (falling back to the placeholder when there is
-/// none, or it fails to load) on the leading edge, the product name (up to
-/// two lines) and the availability toggle stacked beneath it.
 class ProductListItem extends StatelessWidget {
   const ProductListItem({
     super.key,
@@ -28,14 +23,9 @@ class ProductListItem extends StatelessWidget {
   final String name;
   final String? imageUrl;
 
-  /// Sent as a Bearer token when fetching [imageUrl] so images belonging to
-  /// not-yet-published products (visible only to their own vendor) still load.
   final String? authToken;
   final bool isAvailable;
 
-  /// True while this product's availability write is in flight — dims the
-  /// toggle and blocks further taps so a rapid double-tap can't fire a
-  /// second, overlapping write.
   final bool isUpdating;
   final ValueChanged<bool> onAvailabilityChanged;
 
@@ -46,9 +36,6 @@ class ProductListItem extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Purely decorative — the product name text already conveys the
-          // meaningful content, so this is excluded from the a11y tree
-          // rather than announced as an unlabeled image.
           ExcludeSemantics(
             child: ClipRRect(
               borderRadius: BorderRadius.circular(8),
@@ -97,9 +84,6 @@ class ProductListItem extends StatelessWidget {
 
     return CachedNetworkImage(
       imageUrl: url,
-      // The URL alone (not the auth header) identifies the image on disk —
-      // download_url is stable per attachment, so the cache survives across
-      // app restarts and repeated pull-to-refreshes without re-downloading.
       cacheKey: url,
       width: _imageSize,
       height: _imageSize,
@@ -113,15 +97,8 @@ class ProductListItem extends StatelessWidget {
     );
   }
 
-  /// Shimmering placeholder shown while the image is downloading, so the
-  /// row doesn't render as visually blank during the network round trip —
-  /// the same Skeletonizer/Bone shimmer the whole-page loading skeleton
-  /// uses (see `_ProductsSkeleton` in products_list.dart), just scoped to
-  /// this one image and always enabled for as long as it's shown.
   Widget _shimmerPlaceholder() {
-    return const Skeletonizer(
-      child: Bone.square(size: _imageSize),
-    );
+    return const Skeletonizer(child: Bone.square(size: _imageSize));
   }
 
   Widget _placeholder() {

@@ -4,13 +4,6 @@ import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/common_text.dart';
 import 'package:svg_flutter/svg.dart';
 
-/// A labelled text field whose prefix icon and border track the field's
-/// empty/filled state:
-///  - empty  → grey border + the [unfocusedIcon] (grey) variant.
-///  - filled → dark border + the [focusedIcon] (dark) variant.
-///
-/// Purely presentational: the parent owns the value (in Riverpod) and passes
-/// [isFilled] plus [onChanged], so no [StatefulWidget] is needed here.
 class SuggestionField extends StatelessWidget {
   const SuggestionField({
     super.key,
@@ -28,10 +21,8 @@ class SuggestionField extends StatelessWidget {
   final String label;
   final String hint;
 
-  /// Dark icon shown while the field holds text.
   final String focusedIcon;
 
-  /// Grey icon shown while the field is empty.
   final String unfocusedIcon;
 
   final bool isFilled;
@@ -39,8 +30,6 @@ class SuggestionField extends StatelessWidget {
   final ValueChanged<String> onChanged;
   final TextInputType? keyboardType;
 
-  /// When true the field grows into a multi-line comments box with the icon
-  /// pinned to the top.
   final bool multiline;
 
   @override

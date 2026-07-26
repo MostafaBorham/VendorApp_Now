@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -82,43 +83,40 @@ void main() {
       },
     );
 
-    test(
-      'login stores the vendor dashboard session from the response body '
-      'token when remember is false and no cookie is set',
-      () async {
-        final store = InMemoryVendorSessionStore();
-        final repository = VendorAuthRepository(
-          localStorage: store,
-          client: MockClient((request) async {
-            expect(request.url.path, '/api/v1/auth/vendor/login');
+    test('login stores the vendor dashboard session from the response body '
+        'token when remember is false and no cookie is set', () async {
+      final store = InMemoryVendorSessionStore();
+      final repository = VendorAuthRepository(
+        localStorage: store,
+        client: MockClient((request) async {
+          expect(request.url.path, '/api/v1/auth/vendor/login');
 
-            return http.Response(
-              jsonEncode({
-                'data': {
-                  'vendor': {
-                    'id': 12,
-                    'email': 'owner@vendor.test',
-                    'must_change_password': false,
-                  },
-                  'token': 'body-token',
+          return http.Response(
+            jsonEncode({
+              'data': {
+                'vendor': {
+                  'id': 12,
+                  'email': 'owner@vendor.test',
+                  'must_change_password': false,
                 },
-              }),
-              200,
-            );
-          }),
-        );
+                'token': 'body-token',
+              },
+            }),
+            200,
+          );
+        }),
+      );
 
-        final session = await repository.login(
-          email: 'owner@vendor.test',
-          password: 'VendorPass123',
-        );
+      final session = await repository.login(
+        email: 'owner@vendor.test',
+        password: 'VendorPass123',
+      );
 
-        expect(session.token, 'body-token');
-        expect(session.vendorId, 12);
-        expect(store.token, 'body-token');
-        expect(store.actorType, 'vendor');
-      },
-    );
+      expect(session.token, 'body-token');
+      expect(session.vendorId, 12);
+      expect(store.token, 'body-token');
+      expect(store.actorType, 'vendor');
+    });
 
     test(
       'restoreSession clears the local session when the backend returns 401',
@@ -200,63 +198,60 @@ void main() {
       },
     );
 
-    test(
-      'logout drops the cached product catalogue, so a different vendor '
-      'signing in on the same device never sees it',
-      () async {
-        final store = InMemoryVendorSessionStore()
-          ..token = 'dashboard-token'
-          ..actorType = 'vendor';
-        final repository = VendorAuthRepository(
-          localStorage: store,
-          client: MockClient((request) async {
-            throw http.ClientException('offline');
-          }),
-        );
+    test('logout drops the cached product catalogue, so a different vendor '
+        'signing in on the same device never sees it', () async {
+      final store = InMemoryVendorSessionStore()
+        ..token = 'dashboard-token'
+        ..actorType = 'vendor';
+      final repository = VendorAuthRepository(
+        localStorage: store,
+        client: MockClient((request) async {
+          throw http.ClientException('offline');
+        }),
+      );
 
-        var productsRequestCount = 0;
-        final productsRepository = VendorProductsRepository(
-          localStorage: store,
-          client: MockClient((request) async {
-            productsRequestCount++;
-            return http.Response(
-              jsonEncode({
-                'success': true,
-                'data': {
-                  'products': [
-                    {
-                      'id': 1,
-                      'slug': 'p1',
-                      'name': {'en': 'Cached Product'},
-                      'in_stock': true,
-                    },
-                  ],
-                  'pagination': {'has_more': false},
-                },
-              }),
-              200,
-            );
-          }),
-        );
+      var productsRequestCount = 0;
+      final productsRepository = VendorProductsRepository(
+        localStorage: store,
+        client: MockClient((request) async {
+          productsRequestCount++;
+          return http.Response(
+            jsonEncode({
+              'success': true,
+              'data': {
+                'products': [
+                  {
+                    'id': 1,
+                    'slug': 'p1',
+                    'name': {'en': 'Cached Product'},
+                    'in_stock': true,
+                  },
+                ],
+                'pagination': {'has_more': false},
+              },
+            }),
+            200,
+          );
+        }),
+      );
 
-        await productsRepository.fetchAllProducts();
-        expect(productsRequestCount, 1);
+      await productsRepository.fetchAllProducts();
+      expect(productsRequestCount, 1);
 
-        // Still fresh — served from cache, no second request.
-        await productsRepository.fetchAllProducts();
-        expect(productsRequestCount, 1);
+      // Still fresh — served from cache, no second request.
+      await productsRepository.fetchAllProducts();
+      expect(productsRequestCount, 1);
 
-        await repository.logout();
+      await repository.logout();
 
-        // A different vendor signs in on the same device/app session.
-        store.token = 'a-different-vendors-token';
+      // A different vendor signs in on the same device/app session.
+      store.token = 'a-different-vendors-token';
 
-        // The cache is gone: fetching again has to hit the network rather
-        // than serving the first vendor's cached products.
-        await productsRepository.fetchAllProducts();
-        expect(productsRequestCount, 2);
-      },
-    );
+      // The cache is gone: fetching again has to hit the network rather
+      // than serving the first vendor's cached products.
+      await productsRepository.fetchAllProducts();
+      expect(productsRequestCount, 2);
+    });
 
     test(
       'changePassword maps validation 422 responses to validation errors',
@@ -325,44 +320,41 @@ void main() {
       },
     );
 
-    test(
-      'changePassword (authenticated flow) stores the fresh token issued by '
-      'the backend instead of reusing the now-revoked one',
-      () async {
-        final store = InMemoryVendorSessionStore()
-          ..token = 'old-revoked-token'
-          ..actorType = 'vendor';
-        final repository = VendorAuthRepository(
-          localStorage: store,
-          client: MockClient((request) async {
-            expect(request.url.path, '/api/v1/auth/vendor/password/change');
-            expect(request.headers['Authorization'], 'Bearer old-revoked-token');
+    test('changePassword (authenticated flow) stores the fresh token issued by '
+        'the backend instead of reusing the now-revoked one', () async {
+      final store = InMemoryVendorSessionStore()
+        ..token = 'old-revoked-token'
+        ..actorType = 'vendor';
+      final repository = VendorAuthRepository(
+        localStorage: store,
+        client: MockClient((request) async {
+          expect(request.url.path, '/api/v1/auth/vendor/password/change');
+          expect(request.headers['Authorization'], 'Bearer old-revoked-token');
 
-            return http.Response(
-              jsonEncode({
-                'data': {
-                  'vendor': {
-                    'id': 12,
-                    'email': 'owner@vendor.test',
-                    'must_change_password': false,
-                  },
+          return http.Response(
+            jsonEncode({
+              'data': {
+                'vendor': {
+                  'id': 12,
+                  'email': 'owner@vendor.test',
+                  'must_change_password': false,
                 },
-              }),
-              200,
-              headers: {
-                'set-cookie':
-                    'vendor_dashboard_token=fresh-token; Path=/; HttpOnly',
               },
-            );
-          }),
-        );
+            }),
+            200,
+            headers: {
+              'set-cookie':
+                  'vendor_dashboard_token=fresh-token; Path=/; HttpOnly',
+            },
+          );
+        }),
+      );
 
-        await repository.changePassword(password: 'NewVendorPass123');
+      await repository.changePassword(password: 'NewVendorPass123');
 
-        expect(store.token, 'fresh-token');
-        expect(store.actorType, 'vendor');
-      },
-    );
+      expect(store.token, 'fresh-token');
+      expect(store.actorType, 'vendor');
+    });
 
     test(
       'verifyPasswordResetOtp posts the code and returns the reset token',
@@ -473,29 +465,32 @@ void main() {
       },
     );
 
-    test('updateStoreStatus PUTs is_open to the store-status endpoint', () async {
-      late String requestPath;
-      late String requestMethod;
-      late String requestBody;
-      final store = InMemoryVendorSessionStore()
-        ..token = 'dashboard-token'
-        ..actorType = 'vendor';
-      final repository = VendorAuthRepository(
-        localStorage: store,
-        client: MockClient((request) async {
-          requestPath = request.url.path;
-          requestMethod = request.method;
-          requestBody = request.body;
-          return http.Response('', 200);
-        }),
-      );
+    test(
+      'updateStoreStatus PUTs is_open to the store-status endpoint',
+      () async {
+        late String requestPath;
+        late String requestMethod;
+        late String requestBody;
+        final store = InMemoryVendorSessionStore()
+          ..token = 'dashboard-token'
+          ..actorType = 'vendor';
+        final repository = VendorAuthRepository(
+          localStorage: store,
+          client: MockClient((request) async {
+            requestPath = request.url.path;
+            requestMethod = request.method;
+            requestBody = request.body;
+            return http.Response('', 200);
+          }),
+        );
 
-      await repository.updateStoreStatus(true);
+        await repository.updateStoreStatus(true);
 
-      expect(requestPath, '/api/v1/vendor/store-status');
-      expect(requestMethod, 'PUT');
-      expect(requestBody, contains('"is_open":true'));
-    });
+        expect(requestPath, '/api/v1/vendor/store-status');
+        expect(requestMethod, 'PUT');
+        expect(requestBody, contains('"is_open":true'));
+      },
+    );
 
     test(
       'updateStoreStatus signals session expiry and throws on a 401 response',
@@ -506,7 +501,10 @@ void main() {
         final repository = VendorAuthRepository(
           localStorage: store,
           client: MockClient((request) async {
-            return http.Response(jsonEncode({'message': 'Unauthenticated.'}), 401);
+            return http.Response(
+              jsonEncode({'message': 'Unauthenticated.'}),
+              401,
+            );
           }),
         );
 
@@ -542,7 +540,11 @@ void main() {
           repository.updateStoreStatus(true),
           throwsA(
             isA<VendorAuthException>()
-                .having((error) => error.code, 'code', VendorAuthException.serverCode)
+                .having(
+                  (error) => error.code,
+                  'code',
+                  VendorAuthException.serverCode,
+                )
                 .having(
                   (error) => error.message,
                   'message',
@@ -552,6 +554,223 @@ void main() {
         );
       },
     );
+
+    test('fetchProfileDetails parses phone and the already-locale-resolved '
+        'city.name, and sends the requested lang header', () async {
+      late Map<String, String> requestHeaders;
+      final store = InMemoryVendorSessionStore()
+        ..token = 'dashboard-token'
+        ..actorType = 'vendor';
+      final repository = VendorAuthRepository(
+        localStorage: store,
+        client: MockClient((request) async {
+          expect(request.url.path, '/api/v1/vendor/profile');
+          requestHeaders = request.headers;
+
+          return http.Response(
+            jsonEncode({
+              'data': {
+                'vendor': {
+                  'id': 12,
+                  'email': 'owner@vendor.test',
+                  'must_change_password': false,
+                  'phone': '0570747516',
+                  'city': {
+                    'id': 3,
+                    'name': 'الرياض',
+                    'name_ar': 'الرياض',
+                    'name_en': 'Riyadh',
+                  },
+                },
+              },
+            }),
+            200,
+            headers: {'content-type': 'application/json'},
+          );
+        }),
+      );
+
+      final session = await repository.fetchProfileDetails(lang: 'ar');
+
+      expect(session.phone, '0570747516');
+      expect(session.cityName, 'الرياض');
+      expect(requestHeaders['lang'], 'ar');
+    });
+
+    test('fetchProfileDetails throws without hitting the network when no '
+        'session token is stored', () async {
+      final repository = VendorAuthRepository(
+        localStorage: InMemoryVendorSessionStore(),
+        client: MockClient((request) async {
+          fail('should not have made a request without a stored token');
+        }),
+      );
+
+      await expectLater(
+        repository.fetchProfileDetails(),
+        throwsA(isA<VendorAuthException>()),
+      );
+    });
+
+    test('updateProfile sends name under a single locale key', () async {
+      late String requestMethod;
+      late String requestPath;
+      late String requestBody;
+      final store = InMemoryVendorSessionStore()
+        ..token = 'dashboard-token'
+        ..actorType = 'vendor';
+      final repository = VendorAuthRepository(
+        localStorage: store,
+        client: MockClient((request) async {
+          requestMethod = request.method;
+          requestPath = request.url.path;
+          requestBody = request.body;
+
+          return http.Response(
+            jsonEncode({
+              'data': {
+                'vendor': {
+                  'id': 12,
+                  'email': 'owner@vendor.test',
+                  'must_change_password': false,
+                  'name': 'اسم جديد',
+                  'phone': '0512345678',
+                },
+              },
+            }),
+            200,
+            headers: {'content-type': 'application/json'},
+          );
+        }),
+      );
+
+      final session = await repository.updateProfile(
+        name: 'اسم جديد',
+        nameLocale: 'ar',
+        phone: '0512345678',
+        lang: 'ar',
+      );
+
+      expect(requestMethod, 'PUT');
+      expect(requestPath, '/api/v1/vendor/profile');
+      expect(requestBody, '{"name":{"ar":"اسم جديد"},"phone":"0512345678"}');
+      expect(session.storeName, 'اسم جديد');
+      expect(session.phone, '0512345678');
+    });
+
+    test('updateProfile surfaces the backend\'s own validation message on a '
+        '422 (e.g. a phone number already taken by another vendor)', () async {
+      final store = InMemoryVendorSessionStore()
+        ..token = 'dashboard-token'
+        ..actorType = 'vendor';
+      final repository = VendorAuthRepository(
+        localStorage: store,
+        client: MockClient((request) async {
+          return http.Response(
+            jsonEncode({
+              'message': 'The given data was invalid.',
+              'errors': {
+                'phone': ['The phone has already been taken.'],
+              },
+            }),
+            422,
+          );
+        }),
+      );
+
+      await expectLater(
+        repository.updateProfile(
+          name: 'اسم',
+          nameLocale: 'ar',
+          phone: '0512345678',
+        ),
+        throwsA(
+          isA<VendorAuthException>().having(
+            (error) => error.code,
+            'code',
+            VendorAuthException.validationCode,
+          ),
+        ),
+      );
+    });
+
+    test(
+      'updateProfile signals session expiry and throws on a 401 response',
+      () async {
+        final store = InMemoryVendorSessionStore()
+          ..token = 'dashboard-token'
+          ..actorType = 'vendor';
+        final repository = VendorAuthRepository(
+          localStorage: store,
+          client: MockClient((request) async {
+            return http.Response(
+              jsonEncode({'message': 'Unauthenticated.'}),
+              401,
+            );
+          }),
+        );
+
+        await expectLater(
+          repository.updateProfile(name: 'اسم', nameLocale: 'ar'),
+          throwsA(isA<VendorAuthException>()),
+        );
+      },
+    );
+
+    test('uploadLogo posts the file under the "image" multipart field name and '
+        'returns the refreshed session', () async {
+      late String requestMethod;
+      late String requestPath;
+      late String contentType;
+      final store = InMemoryVendorSessionStore()
+        ..token = 'dashboard-token'
+        ..actorType = 'vendor';
+      final repository = VendorAuthRepository(
+        localStorage: store,
+        client: MockClient.streaming((request, bodyStream) async {
+          requestMethod = request.method;
+          requestPath = request.url.path;
+          contentType = request.headers['content-type'] ?? '';
+          // Drain the multipart body stream so the request completes.
+          await bodyStream.drain<void>();
+
+          return http.StreamedResponse(
+            Stream.value(
+              utf8.encode(
+                jsonEncode({
+                  'data': {
+                    'vendor': {
+                      'id': 12,
+                      'email': 'owner@vendor.test',
+                      'must_change_password': false,
+                      'profile_img_url': {
+                        'download_url': 'https://cdn.test/logo.png',
+                      },
+                    },
+                  },
+                }),
+              ),
+            ),
+            200,
+          );
+        }),
+      );
+
+      final tempFile = await File(
+        '${Directory.systemTemp.path}/vendor_logo_test.png',
+      ).writeAsBytes([0, 1, 2, 3]);
+      addTearDown(() => tempFile.delete());
+
+      final session = await repository.uploadLogo(
+        imagePath: tempFile.path,
+        lang: 'en',
+      );
+
+      expect(requestMethod, 'POST');
+      expect(requestPath, '/api/v1/vendor/profile/logo');
+      expect(contentType, contains('multipart/form-data'));
+      expect(session.logoUrl, 'https://cdn.test/logo.png');
+    });
 
     test('login forwards the remember flag to the backend', () async {
       late String requestBody;

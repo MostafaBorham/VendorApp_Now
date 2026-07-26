@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../domain/constants/complaint_submission_type.dart';
 
-/// Immutable snapshot of the Suggestions & Complaints form.
 class SuggestionForm {
   static final RegExp _saudiMobileRegex = RegExp(r'^05\d{8}$');
   static final RegExp _emailRegex = RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$');
@@ -17,9 +16,6 @@ class SuggestionForm {
     this.message = '',
   });
 
-  /// Whether the vendor is submitting a suggestion or an actual complaint —
-  /// distinct queues/labels on the backend, so this must reflect what the
-  /// vendor actually picked rather than always defaulting silently.
   final ComplaintSubmissionType type;
 
   final String name;
@@ -34,11 +30,6 @@ class SuggestionForm {
       email.trim().isNotEmpty &&
       message.trim().isNotEmpty;
 
-  /// Strips formatting characters (spaces, dashes, parentheses) before
-  /// matching — the backend's own `StoreComplaintRequest::prepareForValidation()`
-  /// does the same before applying its identical `^05\d{8}$` rule, so a
-  /// number typed as "050 000 0000" must validate here exactly as it would
-  /// there instead of being rejected client-side for formatting alone.
   bool get hasValidSaudiMobile =>
       _saudiMobileRegex.hasMatch(mobile.trim().replaceAll(_nonDigits, ''));
 
@@ -61,14 +52,12 @@ class SuggestionForm {
   }
 }
 
-/// Holds the live form values so each field can derive its empty/filled state
-/// and the submit button can derive its enabled state — all without a
-/// [StatefulWidget].
 class SuggestionFormNotifier extends Notifier<SuggestionForm> {
   @override
   SuggestionForm build() => const SuggestionForm();
 
-  void setType(ComplaintSubmissionType value) => state = state.copyWith(type: value);
+  void setType(ComplaintSubmissionType value) =>
+      state = state.copyWith(type: value);
   void setName(String value) => state = state.copyWith(name: value);
   void setMobile(String value) => state = state.copyWith(mobile: value);
   void setEmail(String value) => state = state.copyWith(email: value);

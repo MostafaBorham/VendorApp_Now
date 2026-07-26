@@ -10,13 +10,6 @@ import '../../data/models/vendor_complaint.dart';
 import '../../domain/constants/complaint_submission_type.dart';
 import '../widgets/submission_status_badge.dart';
 
-/// Screen: the full detail of one previously submitted suggestion/complaint
-/// — its reference, type, status, the vendor's own message in full, and
-/// support's reply once there is one.
-///
-/// Purely presentational — the "My Submissions" list already fetched
-/// everything this screen shows, so opening it never issues its own network
-/// call.
 class SubmissionDetailsScreen extends StatelessWidget {
   const SubmissionDetailsScreen({super.key, required this.submission});
 
@@ -29,7 +22,9 @@ class SubmissionDetailsScreen extends StatelessWidget {
     final adminNote = submission.adminNote;
 
     return Scaffold(
-      appBar: CommonAppBarWithBackButton(title: context.translate.submissionDetailsTitle),
+      appBar: CommonAppBarWithBackButton(
+        title: context.translate.submissionDetailsTitle,
+      ),
       backgroundColor: AppColors.white,
       body: ListView(
         padding: const EdgeInsets.all(18),
@@ -102,7 +97,9 @@ class SubmissionDetailsScreen extends StatelessWidget {
               decoration: BoxDecoration(
                 color: AppColors.surfaceGreenLight,
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: AppColors.primary500Main.withValues(alpha: 0.3)),
+                border: Border.all(
+                  color: AppColors.primary500Main.withValues(alpha: 0.3),
+                ),
               ),
               child: CommonText(
                 adminNote,

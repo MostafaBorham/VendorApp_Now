@@ -14,6 +14,20 @@ class VendorAuthException implements Exception {
   final String code;
   final String? message;
 
+  /// The request never reached the backend at all (offline, DNS, timeout) —
+  /// [message], if set, is a raw transport-layer string never meant to be
+  /// shown to a vendor as-is. Mirrors `LegalContentException.isNetworkFailure`
+  /// / `VendorComplaintsException.isNetworkFailure`.
+  bool get isNetworkFailure => code == networkCode;
+
+  /// The backend itself failed (5xx) rather than rejecting the request.
+  bool get isServerFailure => code == serverCode;
+
+  /// Whether [message] is a backend-provided, presentable string — only
+  /// meaningful when [isNetworkFailure] is false, since a network failure's
+  /// message (when present) is a raw client-side string instead.
+  bool get hasMessage => message != null && message!.trim().isNotEmpty;
+
   factory VendorAuthException.invalidCredentials([String? message]) {
     return VendorAuthException._(invalidCredentialsCode, message);
   }

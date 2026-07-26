@@ -14,12 +14,6 @@ import '../../domain/exceptions/vendor_complaints_exception.dart';
 import '../widgets/submission_card.dart';
 import 'submission_details_screen.dart';
 
-/// Screen: the vendor's own suggestion/complaint history — every submission
-/// they've made, its current status, and support's reply once there is one.
-///
-/// Pages on demand as the vendor scrolls (this history only ever grows, so
-/// it is never eagerly aggregated up front) — mirrors the "Orders Log"
-/// tab's identical reasoning and implementation.
 class MySubmissionsScreen extends StatefulWidget {
   const MySubmissionsScreen({super.key, this.repository});
 
@@ -34,8 +28,6 @@ class _MySubmissionsScreenState extends State<MySubmissionsScreen> {
   late final VendorComplaintsRepository _repository =
       widget.repository ?? VendorComplaintsRepository();
 
-  /// How close to the bottom (in pixels) the vendor must scroll before the
-  /// next page is requested.
   static const double _loadMoreThreshold = 300;
 
   final ScrollController _scrollController = ScrollController();
@@ -101,8 +93,6 @@ class _MySubmissionsScreenState extends State<MySubmissionsScreen> {
     }
   }
 
-  /// Fetches the next page and appends it — triggered by [_onScroll] nearing
-  /// the end of the list.
   Future<void> _loadMore() async {
     if (_isLoading || _isLoadingMore || _hasError || !_hasMore) return;
 
@@ -120,9 +110,6 @@ class _MySubmissionsScreenState extends State<MySubmissionsScreen> {
         _isLoadingMore = false;
       });
     } catch (_) {
-      // Quiet failure — the next scroll-triggered attempt (or a manual
-      // pull-to-refresh) retries; a background continuation of an
-      // already-successful load shouldn't disrupt what's already showing.
       if (!mounted) return;
       setState(() => _isLoadingMore = false);
     }
@@ -130,14 +117,18 @@ class _MySubmissionsScreenState extends State<MySubmissionsScreen> {
 
   void _openDetails(VendorComplaint submission) {
     Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => SubmissionDetailsScreen(submission: submission)),
+      MaterialPageRoute(
+        builder: (_) => SubmissionDetailsScreen(submission: submission),
+      ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: CommonAppBarWithBackButton(title: context.translate.mySubmissionsTitle),
+      appBar: CommonAppBarWithBackButton(
+        title: context.translate.mySubmissionsTitle,
+      ),
       backgroundColor: AppColors.white,
       body: _buildBody(context),
     );
@@ -201,11 +192,11 @@ class _MySubmissionsScreenState extends State<MySubmissionsScreen> {
   }
 }
 
-/// Shared centred title/message/retry layout for the load-error state —
-/// distinguishes a network failure from a generic one, same reasoning as
-/// `OrderLoadErrorState`/`_LegalMessageState` elsewhere in the app.
 class _SubmissionsErrorState extends StatelessWidget {
-  const _SubmissionsErrorState({required this.isNetworkError, required this.onRetry});
+  const _SubmissionsErrorState({
+    required this.isNetworkError,
+    required this.onRetry,
+  });
 
   final bool isNetworkError;
   final VoidCallback onRetry;
@@ -251,10 +242,6 @@ class _SubmissionsErrorState extends StatelessWidget {
   }
 }
 
-/// Shown while the submission history's first fetch is in flight — the real
-/// [SubmissionCard] filled with placeholder content and shaded by
-/// [Skeletonizer], so the loading screen already previews the shape of
-/// what's coming.
 class _SubmissionsSkeleton extends StatelessWidget {
   const _SubmissionsSkeleton();
 
@@ -288,8 +275,9 @@ class _SubmissionsSkeleton extends StatelessWidget {
         padding: const EdgeInsets.all(18),
         itemCount: _itemCount,
         separatorBuilder: (_, _) => const Gap(12),
-        itemBuilder: (context, index) =>
-            SubmissionCard(submission: _placeholders[index % _placeholders.length]),
+        itemBuilder: (context, index) => SubmissionCard(
+          submission: _placeholders[index % _placeholders.length],
+        ),
       ),
     );
   }

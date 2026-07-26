@@ -8,27 +8,26 @@ import 'profile_phone_field.dart';
 
 /// Section: the edit-profile form — username, phone, email, country and city.
 ///
-/// Username and phone are editable ([TextFormField]); email, country and city
-/// are shown disabled (grey) to match the design. Initial values are the
-/// design's sample data; wire them and saving to the vendor profile source when
-/// integrating.
-class ProfileEditForm extends StatefulWidget {
-  const ProfileEditForm({super.key});
+/// Username and phone are editable ([TextFormField]), backed by controllers
+/// the parent screen owns (so it can seed them from the fetched profile and
+/// read their text back on Save); email, country and city are shown disabled
+/// (grey) to match the design — the backend doesn't support editing any of
+/// the three from this simple form (email isn't collected by this screen at
+/// all, "country" has no backend representation for a Saudi-only app, and
+/// city is only ever changeable via a separate admin-approval flow).
+class ProfileEditForm extends StatelessWidget {
+  const ProfileEditForm({
+    super.key,
+    required this.usernameController,
+    required this.phoneController,
+    required this.email,
+    required this.cityLabel,
+  });
 
-  @override
-  State<ProfileEditForm> createState() => _ProfileEditFormState();
-}
-
-class _ProfileEditFormState extends State<ProfileEditForm> {
-  final _usernameController = TextEditingController(text: 'أحمد حسام');
-  final _phoneController = TextEditingController(text: '57 015 1516');
-
-  @override
-  void dispose() {
-    _usernameController.dispose();
-    _phoneController.dispose();
-    super.dispose();
-  }
+  final TextEditingController usernameController;
+  final TextEditingController phoneController;
+  final String email;
+  final String cityLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -37,32 +36,32 @@ class _ProfileEditFormState extends State<ProfileEditForm> {
       children: [
         ProfileField(
           label: t.profileUsernameLabel,
-          controller: _usernameController,
+          controller: usernameController,
           iconAsset: AppSvgIcons.profileUsernameFieldIcon,
         ),
         const Gap(16),
         ProfilePhoneField(
           label: t.profilePhoneLabel,
-          controller: _phoneController,
+          controller: phoneController,
         ),
         const Gap(16),
         ProfileField(
           label: t.profileEmailLabel,
-          value: 'uiux@ahmedsaudi.com',
+          value: email,
           iconAsset: AppSvgIcons.profileEmailFieldIcon,
           enabled: false,
         ),
         const Gap(16),
         ProfileField(
           label: t.profileCountryLabel,
-          value: 'السعودية',
+          value: t.profileCountrySaudiArabia,
           iconAsset: AppSvgIcons.profileCountryFieldIcon,
           enabled: false,
         ),
         const Gap(16),
         ProfileField(
           label: t.profileCityLabel,
-          value: 'الرياض',
+          value: cityLabel,
           iconAsset: AppSvgIcons.profileCityFieldIcon,
           enabled: false,
         ),

@@ -7,11 +7,6 @@ import '../../domain/exceptions/vendor_complaints_exception.dart';
 import '../providers/complaint_submission_provider.dart';
 import 'suggestion_form_provider.dart';
 
-/// Section: the pinned bottom action.
-///
-/// Stays disabled (grey) until every field is filled, then turns into the
-/// green gradient button. Only watches the form's completeness so it rebuilds
-/// independently of the fields.
 class SubmitProposalButton extends ConsumerWidget {
   const SubmitProposalButton({super.key});
 
@@ -35,7 +30,10 @@ class SubmitProposalButton extends ConsumerWidget {
         final form = ref.read(suggestionFormProvider);
 
         if (!form.hasValidSaudiMobile) {
-          _showMessage(context, context.translate.suggestionsInvalidSaudiMobile);
+          _showMessage(
+            context,
+            context.translate.suggestionsInvalidSaudiMobile,
+          );
           return;
         }
 
@@ -45,9 +43,7 @@ class SubmitProposalButton extends ConsumerWidget {
         }
 
         await ref.read(complaintSubmissionProvider.notifier).submit(form);
-        // The submission may easily outlive this screen (the vendor backed
-        // out while it was still in flight) — nothing below is safe to run
-        // against a BuildContext that's no longer in the tree.
+
         if (!context.mounted) return;
 
         final result = ref.read(complaintSubmissionProvider);
@@ -73,11 +69,6 @@ void _showMessage(BuildContext context, String message) {
     ..showSnackBar(SnackBar(content: Text(message)));
 }
 
-/// A network failure never carries a presentable message (see
-/// [VendorComplaintsException.message]'s doc) — it always gets the fixed,
-/// localized "no internet" copy. Anything else (validation/server/unknown)
-/// prefers the backend's own crafted message when one came back, falling
-/// back to a generic failure message otherwise.
 String _errorMessage(BuildContext context, Object? error) {
   if (error is! VendorComplaintsException) {
     return context.translate.suggestionsSubmitFailed;
@@ -87,5 +78,7 @@ String _errorMessage(BuildContext context, Object? error) {
     return context.translate.suggestionsSubmitFailedNetwork;
   }
 
-  return error.hasMessage ? error.message! : context.translate.suggestionsSubmitFailed;
+  return error.hasMessage
+      ? error.message!
+      : context.translate.suggestionsSubmitFailed;
 }

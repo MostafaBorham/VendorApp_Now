@@ -5,10 +5,11 @@ import 'package:nowdelivery_vendor_app/core/network/vendor_api_transport.dart';
 
 import '../../domain/exceptions/vendor_products_exception.dart';
 
-/// Raw result of a vendor products API call — status code and decoded body
-/// only, with no interpretation applied.
 class VendorProductsApiResponse {
-  const VendorProductsApiResponse({required this.statusCode, required this.body});
+  const VendorProductsApiResponse({
+    required this.statusCode,
+    required this.body,
+  });
 
   final int statusCode;
   final Map<String, dynamic> body;
@@ -16,7 +17,6 @@ class VendorProductsApiResponse {
   bool get isSuccess => statusCode >= 200 && statusCode < 300;
 }
 
-/// Transport layer for the vendor's own product catalogue.
 class VendorProductsRemoteDataSource extends VendorApiTransport {
   VendorProductsRemoteDataSource({super.client});
 
@@ -42,9 +42,6 @@ class VendorProductsRemoteDataSource extends VendorApiTransport {
     );
   }
 
-  /// Flips the product's publish lifecycle between `published` and `draft`
-  /// — the same action the vendor web dashboard's Active/Inactive switch
-  /// performs, via `PATCH /api/v1/vendor/products/{slug}/status`.
   Future<VendorProductsApiResponse> setStatus({
     required String token,
     required String slug,

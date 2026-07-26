@@ -4,13 +4,6 @@ import 'package:nowdelivery_vendor_app/core/extentions.dart';
 import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
 import 'package:svg_flutter/svg.dart';
 
-/// Section: the search bar used to filter the products list.
-///
-/// While the field holds focus a leading back button slides in and a clear
-/// (reset) icon appears inside the field:
-///  - the clear icon empties the typed text but keeps the field focused.
-///  - the back button drops focus and asks the parent to restore the default
-///    products via [onBack].
 class ProductSearchField extends StatefulWidget {
   const ProductSearchField({
     super.key,
@@ -22,7 +15,6 @@ class ProductSearchField extends StatefulWidget {
   final TextEditingController? controller;
   final ValueChanged<String>? onChanged;
 
-  /// Invoked when the leading back button is tapped, after focus is dropped.
   final VoidCallback? onBack;
 
   @override
@@ -51,15 +43,11 @@ class _ProductSearchFieldState extends State<ProductSearchField> {
 
   void _onFocusChanged() => setState(() {});
 
-  /// Clears the typed text and notifies the parent, keeping focus so the user
-  /// can keep searching.
   void _clear() {
     widget.controller?.clear();
     widget.onChanged?.call('');
   }
 
-  /// Drops focus (closing the keyboard) and hands control back to the parent
-  /// so the default products can be restored.
   void _back() {
     _focusNode.unfocus();
     widget.onBack?.call();
@@ -69,7 +57,6 @@ class _ProductSearchFieldState extends State<ProductSearchField> {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        // Leading back button — only present while the field is focused.
         AnimatedSize(
           duration: _animationDuration,
           curve: Curves.easeInOut,
@@ -79,7 +66,6 @@ class _ProductSearchFieldState extends State<ProductSearchField> {
                   padding: const EdgeInsetsDirectional.only(end: 12),
                   child: _BackButton(onTap: _back),
                 )
-              // Keeps the row height stable while the button is hidden.
               : const SizedBox(height: _fieldHeight),
         ),
         Expanded(child: _buildField()),
@@ -151,9 +137,6 @@ class _ProductSearchFieldState extends State<ProductSearchField> {
   }
 }
 
-/// The square back button shown beside the search field while it is focused.
-/// The border and glyph are baked into the placeholder SVG, so it is rendered
-/// as-is — not redesigned.
 class _BackButton extends StatelessWidget {
   const _BackButton({required this.onTap});
 

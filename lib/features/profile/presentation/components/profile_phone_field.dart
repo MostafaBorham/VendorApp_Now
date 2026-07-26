@@ -1,4 +1,3 @@
-import 'package:country_code_picker/country_code_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 import 'package:nowdelivery_vendor_app/core/assets/app_icons.dart';
@@ -7,21 +6,25 @@ import 'package:nowdelivery_vendor_app/core/widgets/common_text.dart';
 import 'package:svg_flutter/svg.dart';
 
 /// The editable phone-number field on the edit-profile form: a number
-/// [TextFormField] beside a [CountryCodePicker] box (flag + dropdown). Laid out
-/// left-to-right since the number and country selector are inherently LTR.
+/// [TextFormField] beside a fixed "+966" indicator. Laid out left-to-right
+/// since the number and dial code are inherently LTR.
+///
+/// This used to be a full `CountryCodePicker` (flag + dropdown), but the
+/// backend's `PUT /vendor/profile` takes `phone` as a bare string with no
+/// country-code concept at all — nothing here is a Saudi-only app ever
+/// sends anything but a Saudi number to, and picking a different country
+/// changed nothing about what got submitted. A tappable dropdown that does
+/// nothing is worse than no dropdown: shown as a fixed indicator instead, so
+/// there's nothing to tap that wouldn't do what it visually promises.
 class ProfilePhoneField extends StatelessWidget {
   const ProfilePhoneField({
     super.key,
     required this.label,
     required this.controller,
-    this.initialCountryCode = 'SA',
-    this.onCountryChanged,
   });
 
   final String label;
   final TextEditingController controller;
-  final String initialCountryCode;
-  final ValueChanged<CountryCode>? onCountryChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -39,7 +42,7 @@ class ProfilePhoneField extends StatelessWidget {
           children: [
             Expanded(child: _numberField(context, border)),
             const Gap(8),
-            _countryBox(),
+            _dialCodeIndicator(),
           ],
         ),
       ],
@@ -82,23 +85,21 @@ class ProfilePhoneField extends StatelessWidget {
     );
   }
 
-  Widget _countryBox() {
+  Widget _dialCodeIndicator() {
     return Container(
+      height: 48,
+      alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: AppColors.white,
+        color: AppColors.neutral200,
         border: Border.all(color: AppColors.neutral1200),
         borderRadius: BorderRadius.circular(12),
       ),
-      padding: const EdgeInsets.symmetric(horizontal: 4),
-      child: CountryCodePicker(
-        onChanged: onCountryChanged ?? (_) {},
-        initialSelection: initialCountryCode,
-        favorite: const ['+966', 'SA'],
-        showFlagMain: true,
-        hideMainText: true,
-        showDropDownButton: true,
-        flagWidth: 20,
-        padding: EdgeInsets.zero,
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      child: const CommonText(
+        '+966',
+        fontSize: 14,
+        weight: FontWeight.w500,
+        color: AppColors.neutral600,
       ),
     );
   }
