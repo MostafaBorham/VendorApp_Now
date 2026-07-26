@@ -9,10 +9,6 @@ import 'order_info_section.dart';
 import 'order_is_ready.dart';
 import 'order_model.dart';
 
-/// Section: an in-preparation (processing) order card.
-///
-/// The shared order info and details button, closed by a full-width
-/// "Ready For Delivery" action.
 class InPreparationOrderCard extends StatelessWidget {
   const InPreparationOrderCard({
     super.key,
@@ -28,8 +24,6 @@ class InPreparationOrderCard extends StatelessWidget {
   final VoidCallback? onDetails;
   final bool waitingForCourier;
 
-  /// True while this order's "mark ready" request is in flight — disables
-  /// the action so a second tap can't fire an overlapping request.
   final bool isProcessing;
 
   @override

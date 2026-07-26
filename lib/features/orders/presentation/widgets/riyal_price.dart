@@ -6,15 +6,6 @@ import 'package:nowdelivery_vendor_app/core/assets/app_icons.dart';
 import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/common_text.dart';
 
-/// A SAR amount prefixed with the Saudi Riyal symbol, e.g. `﷼ 5,043`.
-///
-/// Formats [amount] (thousands separator, no unnecessary trailing zeros) at
-/// render time — the model layer only ever carries plain numbers, so this is
-/// the single place that turns one into display text.
-///
-/// The symbol is rendered from `assets/icons/riyal.svg`. By default it keeps
-/// the asset's own colour; set [tintSymbol] to recolour it to [color] (used for
-/// discounted, red prices so the glyph matches the figure).
 class RiyalPrice extends StatelessWidget {
   const RiyalPrice({
     super.key,

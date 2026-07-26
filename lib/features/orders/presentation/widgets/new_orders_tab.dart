@@ -14,20 +14,6 @@ import 'order_model.dart';
 import 'orders_tab_views.dart';
 import 'request_denied_sheet.dart';
 
-/// Tab: the list of new orders awaiting confirmation.
-///
-/// Fetches the vendor's pending orders from the backend. Approving or
-/// rejecting an order calls the corresponding backend action and drops it
-/// from the list on success; promoting it into the "In Preparation" tab
-/// belongs in that tab's own fetch, so it is left out here.
-///
-/// There is no push/WebSocket channel telling this app when a new order
-/// arrives, and the backend's vendor response deadline can be as short as a
-/// few tens of seconds — relying on the vendor to notice and pull-to-refresh
-/// is not good enough. Until a real push channel exists, this tab polls in
-/// the background at [_pollInterval] for as long as it stays mounted (which,
-/// via [AutomaticKeepAliveClientMixin] under the tab bar's [TabBarView], is
-/// the whole time the store stays open — see [OrdersTabs]).
 class NewOrdersTab extends StatefulWidget {
   const NewOrdersTab({super.key, this.repository});
 
@@ -43,7 +29,6 @@ class _NewOrdersTabState extends State<NewOrdersTab>
   late final VendorOrdersRepository _repository =
       widget.repository ?? VendorOrdersRepository();
 
-  /// Stopgap for the lack of a push/WebSocket channel — see the class doc.
   static const Duration _pollInterval = Duration(seconds: 20);
   Timer? _pollTimer;
 
@@ -73,14 +58,6 @@ class _NewOrdersTabState extends State<NewOrdersTab>
     _pollTimer = null;
   }
 
-  /// Stops polling while the app is backgrounded — there is no point
-  /// re-fetching the whole pending-orders list every 20 seconds when the
-  /// vendor cannot even see it, and a suspended app may not get to run the
-  /// timer at all anyway. Resuming restarts the timer and immediately
-  /// catches up rather than waiting up to a full [_pollInterval] to notice
-  /// what changed while away — [_pollForNewOrders] already merges quietly
-  /// without disturbing any card still on screen, so firing it right away is
-  /// safe.
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     switch (state) {
@@ -133,13 +110,6 @@ class _NewOrdersTabState extends State<NewOrdersTab>
     }
   }
 
-  /// Background refresh driven by [_pollTimer]: silently merges freshly
-  /// fetched pending orders into [_orders] — appending ones that just
-  /// arrived and dropping ones that left `pending` elsewhere (accepted or
-  /// expired) — without disturbing any card still present (so a ticking
-  /// [OrderCountdown] or an in-flight approve/reject is never reset or
-  /// interrupted) and without flashing the full-screen loading/error state
-  /// a foreground pull-to-refresh would.
   Future<void> _pollForNewOrders() async {
     if (!mounted || _isLoading) return;
 
@@ -170,12 +140,10 @@ class _NewOrdersTabState extends State<NewOrdersTab>
     });
   }
 
-  /// Orders with an approve/reject action currently in flight — guards
-  /// against a double tap firing a second, overlapping request for the same
-  /// order while the first hasn't resolved yet.
   final Set<String> _processingOrderUuids = {};
 
-  bool _isProcessing(OrderModel order) => _processingOrderUuids.contains(order.uuid);
+  bool _isProcessing(OrderModel order) =>
+      _processingOrderUuids.contains(order.uuid);
 
   void _remove(OrderModel order) => setState(() {
     _orders.remove(order);
@@ -188,8 +156,6 @@ class _NewOrdersTabState extends State<NewOrdersTab>
       ..showSnackBar(SnackBar(content: Text(message)));
   }
 
-  /// Distinguishes "you're offline" from a generic action failure so the
-  /// vendor isn't told to "try again" for a problem retrying won't fix.
   void _showActionError(Object error) {
     final isNetwork = error is VendorOrdersException && error.isNetworkFailure;
     _showMessage(
@@ -214,23 +180,11 @@ class _NewOrdersTabState extends State<NewOrdersTab>
     }
   }
 
-  /// Re-check interval and cap for [_handleExpired] — bounded so a card the
-  /// vendor never acts on and never revisits doesn't poll forever. 8 tries at
-  /// 15s covers ~2 minutes, comfortably past the `orders:expire-unresponded`
-  /// scheduler's 1-minute cadence.
   static const Duration _expiryRecheckInterval = Duration(seconds: 15);
   static const int _maxExpiryRechecks = 8;
 
-  /// One re-check timer per order currently past its response deadline.
   final Map<String, Timer> _expiryChecks = {};
 
-  /// Called once an order's [OrderCountdown] reaches zero. The countdown
-  /// going red doesn't itself mean anything changed server-side — the
-  /// scheduled `orders:expire-unresponded` sweep is what actually rejects it,
-  /// on its own cadence — so this silently re-checks the single order and
-  /// drops its card the moment the backend confirms it left `pending`,
-  /// instead of leaving a stale "still pending" card ticking up overtime
-  /// until the vendor happens to pull-to-refresh.
   void _handleExpired(OrderModel order) {
     if (_expiryChecks.containsKey(order.uuid)) return;
 
@@ -263,8 +217,6 @@ class _NewOrdersTabState extends State<NewOrdersTab>
     _expiryChecks[order.uuid] = Timer.periodic(_expiryRecheckInterval, check);
   }
 
-  /// Opens the order-details screen and applies the same approve/reject
-  /// handling the card's own buttons use, once the vendor acts there.
   Future<void> _openDetails(OrderModel order) async {
     final decision = await Navigator.of(context).push<OrderDecision>(
       MaterialPageRoute(builder: (_) => OrderDetailsScreen(order: order)),
@@ -279,13 +231,6 @@ class _NewOrdersTabState extends State<NewOrdersTab>
     }
   }
 
-  /// Prompts for a denial reason; removes the order only when the vendor
-  /// confirms with "Denial" and the backend accepts the rejection.
-  ///
-  /// The in-flight guard only spans the network call, not the time spent
-  /// choosing a reason on the sheet — that wait can be arbitrarily long and
-  /// the sheet's own modal barrier already prevents a second tap reaching
-  /// the card underneath while it's open.
   Future<void> _confirmReject(OrderModel order) async {
     if (_isProcessing(order)) return;
 
@@ -295,10 +240,7 @@ class _NewOrdersTabState extends State<NewOrdersTab>
     setState(() => _processingOrderUuids.add(order.uuid));
 
     try {
-      await _repository.rejectOrder(
-        order.uuid,
-        reason.isEmpty ? null : reason,
-      );
+      await _repository.rejectOrder(order.uuid, reason.isEmpty ? null : reason);
       if (!mounted) return;
       _remove(order);
     } catch (e) {
@@ -320,7 +262,10 @@ class _NewOrdersTabState extends State<NewOrdersTab>
     }
 
     if (_hasError) {
-      return OrderLoadErrorState(onRetry: _loadOrders, isNetworkError: _isNetworkError);
+      return OrderLoadErrorState(
+        onRetry: _loadOrders,
+        isNetworkError: _isNetworkError,
+      );
     }
 
     if (_orders.isEmpty) {
@@ -348,17 +293,11 @@ class _NewOrdersTabState extends State<NewOrdersTab>
   }
 }
 
-/// Shown while the pending-orders first fetch is in flight — the real
-/// [NewOrderCard] filled with placeholder content and shaded by
-/// [Skeletonizer], rather than a generic spinner, so the loading screen
-/// already previews the shape of what's coming.
 class _NewOrdersSkeleton extends StatelessWidget {
   const _NewOrdersSkeleton();
 
   static const int _itemCount = 3;
 
-  // Two placeholder orders, alternated, so the shaded bones aren't all
-  // identically sized — closer to how real orders actually vary.
   static final List<OrderModel> _placeholders = [
     OrderModel(
       orderNumber: '#ORD-00000000',

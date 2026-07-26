@@ -13,20 +13,11 @@ import 'riyal_price.dart';
 
 const double _imageSize = 60;
 
-/// Section: a single product line on the order-details screen.
-///
-/// Shows the product's real primary image (falling back to a placeholder
-/// when it has none, or it fails to load), name, spec lines and the
-/// quantity/price row.
 class OrderDetailLineItem extends StatelessWidget {
   const OrderDetailLineItem({super.key, required this.item, this.authToken});
 
   final OrderLineItem item;
 
-  /// Sent as a Bearer token when fetching [OrderLineItem.imageUrl] — mirrors
-  /// [ProductListItem]'s reasoning: an approved, published product's image is
-  /// publicly downloadable, but the token keeps this working for a product
-  /// that has since been unpublished or made vendor-only-visible.
   final String? authToken;
 
   @override
@@ -85,8 +76,6 @@ class OrderDetailLineItem extends StatelessWidget {
   }
 }
 
-/// The line's price: a plain figure, or — when discounted — a red current
-/// price beside the struck-through original.
 class _Price extends StatelessWidget {
   const _Price({required this.item, required this.discounted});
 
@@ -125,8 +114,6 @@ class _Price extends StatelessWidget {
   }
 }
 
-/// The line item's leading image: the real product photo when [url] is set,
-/// falling back to the placeholder icon while it has none or fails to load.
 class _ItemImage extends StatelessWidget {
   const _ItemImage({required this.url, required this.authToken});
 
@@ -143,9 +130,6 @@ class _ItemImage extends StatelessWidget {
 
     return CachedNetworkImage(
       imageUrl: imageUrl,
-      // The URL alone (not the auth header) identifies the image on disk —
-      // download_url is stable per attachment, so the cache survives across
-      // app restarts and repeated pull-to-refreshes without re-downloading.
       cacheKey: imageUrl,
       width: _imageSize,
       height: _imageSize,

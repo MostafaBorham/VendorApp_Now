@@ -7,7 +7,6 @@ import 'package:nowdelivery_vendor_app/core/widgets/primary_action_button.dart';
 import 'order_is_ready.dart';
 import 'reject_button.dart';
 
-/// Fixed footer pairing the Approval and Rejection actions.
 class ActionBar extends StatelessWidget {
   const ActionBar({
     super.key,

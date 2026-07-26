@@ -1,5 +1,3 @@
-/// A single line item within a [VendorOrder], as returned by the nested
-/// `OrderItemResource` under `data.orders[].items`.
 class VendorOrderItem {
   const VendorOrderItem({
     required this.productName,
@@ -15,14 +13,8 @@ class VendorOrderItem {
   final double unitPrice;
   final double totalPrice;
 
-  /// The monetary amount discounted off this line's total (e.g. an active
-  /// deal at the time the order was placed) — 0 when nothing was discounted.
   final double discount;
 
-  /// The product's primary image, from the nested `product.primary_image`
-  /// object — null when the product has no approved primary image, or has
-  /// since been deleted (the backend still returns the item's own snapshot
-  /// fields above regardless).
   final String? imageUrl;
 
   factory VendorOrderItem.fromJson(Map<String, dynamic> json) {
@@ -49,9 +41,6 @@ class VendorOrderItem {
   }
 }
 
-/// A single row of the vendor's own orders, as returned by
-/// `GET /api/v1/vendor/orders` (an `OrderResource`). Only the fields the
-/// Orders screen actually needs are kept.
 class VendorOrder {
   const VendorOrder({
     required this.uuid,
@@ -69,8 +58,6 @@ class VendorOrder {
   final String uuid;
   final String orderNumber;
 
-  /// The backend's raw status string (`pending`, `accepted`, `preparing`,
-  /// `ready`, `on_the_way`, `delivered`, `cancelled`, `rejected`).
   final String status;
   final String? deliveryAddress;
   final double subtotal;
@@ -78,9 +65,6 @@ class VendorOrder {
   final double taxAmount;
   final double totalAmount;
 
-  /// The deadline by which the vendor must Accept/Reject this order, from
-  /// the backend's `order_response_timeout_seconds` vendor setting. Null
-  /// when the order predates that field.
   final DateTime? respondByAt;
 
   final List<VendorOrderItem> items;

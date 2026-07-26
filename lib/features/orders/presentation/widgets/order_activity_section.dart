@@ -4,33 +4,8 @@ import 'package:nowdelivery_vendor_app/core/extentions.dart';
 import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/common_text.dart';
 
-/// The order-tracking timeline shown on the order-details screen for an
-/// order that has left `pending` (accepted, preparing, ready, on the way,
-/// delivered, or a dead end like rejected/cancelled) — a brand-new pending
-/// order has no history yet, so it has nothing to show here.
-///
-/// Data-driven via [OrderTrackingStep], fed from the backend's
-/// `GET /vendor/orders/{id}/timeline` (see `OrderTimelineRepository`).
-///
-/// Example:
-/// ```dart
-/// OrderTrackingSection(
-///   steps: [
-///     OrderTrackingStep(
-///       title: 'Accepted',
-///       description: '12:04 PM',
-///       status: StepStatus.completed,
-///       icon: Icons.check_circle_outline,
-///     ),
-///     // ...
-///   ],
-/// )
-/// ```
-
-/// Where a tracking step sits relative to the order's progress.
 enum StepStatus { completed, current, pending }
 
-/// A single node on the order-tracking timeline.
 class OrderTrackingStep {
   const OrderTrackingStep({
     required this.title,
@@ -44,20 +19,16 @@ class OrderTrackingStep {
   final String description;
   final StepStatus status;
 
-  /// Icon shown inside the step's box (a placeholder glyph, not redesigned).
   final IconData icon;
 
-  /// Box/icon colour for reached steps; pending steps are always muted.
   final Color accentColor;
 }
 
-/// Section: the vertical order-tracking timeline.
 class OrderTrackingSection extends StatelessWidget {
   const OrderTrackingSection({super.key, required this.steps, this.title});
 
   final List<OrderTrackingStep> steps;
 
-  /// When null, falls back to the localized "Order Tracking" title.
   final String? title;
 
   @override
@@ -93,7 +64,6 @@ class OrderTrackingSection extends StatelessWidget {
       : AppColors.neutral300;
 }
 
-/// One timeline row: the status rail beside the step's icon box and text.
 class _StepTile extends StatelessWidget {
   const _StepTile({
     required this.step,
@@ -161,8 +131,6 @@ class _StepTile extends StatelessWidget {
   }
 }
 
-/// The left rail: the status node centred on the icon box with connector lines
-/// running to the neighbouring steps.
 class _StepRail extends StatelessWidget {
   const _StepRail({
     required this.status,
@@ -174,7 +142,6 @@ class _StepRail extends StatelessWidget {
   final Color topColor;
   final Color bottomColor;
 
-  /// Vertical centre of the adjacent icon box, used to align the node.
   static const double _iconBoxCenter = 22;
 
   @override
@@ -195,7 +162,6 @@ class _StepRail extends StatelessWidget {
   }
 }
 
-/// The status marker: a checked circle, a filled dot or a muted dot.
 class _StepNode extends StatelessWidget {
   const _StepNode({required this.status});
 
@@ -241,7 +207,6 @@ class _StepNode extends StatelessWidget {
   }
 }
 
-/// The rounded icon box beside each step. The icon is a placeholder glyph.
 class _StepIconBox extends StatelessWidget {
   const _StepIconBox({required this.icon, required this.color});
 

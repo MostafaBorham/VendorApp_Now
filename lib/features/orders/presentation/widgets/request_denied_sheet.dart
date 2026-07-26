@@ -4,11 +4,6 @@ import 'package:nowdelivery_vendor_app/core/extentions.dart';
 import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/common_text.dart';
 
-/// Shows the "Request Denied" bottom sheet that warns the vendor and collects a
-/// denial reason.
-///
-/// Resolves to the entered reason when the vendor confirms with "Denial", or
-/// `null` when they choose "Reversal" or dismiss the sheet.
 Future<String?> showRequestDeniedSheet(BuildContext context) {
   return showModalBottomSheet<String>(
     context: context,
@@ -21,8 +16,6 @@ Future<String?> showRequestDeniedSheet(BuildContext context) {
   );
 }
 
-/// Bottom sheet shown before denying a purchase request: a warning, a reason
-/// field and the Reversal / Denial actions.
 class RequestDeniedSheet extends StatefulWidget {
   const RequestDeniedSheet({super.key});
 
@@ -46,7 +39,6 @@ class _RequestDeniedSheetState extends State<RequestDeniedSheet> {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      // Lift the sheet above the keyboard when the reason field is focused.
       padding: EdgeInsets.only(
         bottom: MediaQuery.of(context).viewInsets.bottom,
       ),
@@ -99,7 +91,6 @@ class _RequestDeniedSheetState extends State<RequestDeniedSheet> {
   }
 }
 
-/// Pale-red banner cautioning against unjustified denials.
 class _WarningBanner extends StatelessWidget {
   const _WarningBanner();
 
@@ -135,8 +126,6 @@ class _WarningBanner extends StatelessWidget {
   }
 }
 
-/// Bordered multi-line field for the denial reason. The leading basket glyph is
-/// a placeholder icon, not redesigned.
 class _ReasonField extends StatelessWidget {
   const _ReasonField({required this.controller});
 
@@ -187,7 +176,6 @@ class _ReasonField extends StatelessWidget {
   }
 }
 
-/// Outlined, green "Reversal" (cancel) action.
 class _ReversalButton extends StatelessWidget {
   const _ReversalButton({required this.onPressed});
 
@@ -217,7 +205,6 @@ class _ReversalButton extends StatelessWidget {
   }
 }
 
-/// Filled, red "Denial" (confirm) action.
 class _DenialButton extends StatelessWidget {
   const _DenialButton({required this.onPressed});
 

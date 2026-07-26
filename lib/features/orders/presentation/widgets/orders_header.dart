@@ -6,12 +6,6 @@ import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/common_text.dart';
 import 'package:svg_flutter/svg.dart';
 
-/// Section: the green header at the top of the orders screen.
-///
-/// Lays the vendor avatar, the `subtitle / name` block and a notification
-/// button over the branded green background (which carries the faint "now"
-/// watermark). The avatar, bell and background are placeholder assets — they
-/// are rendered as-is, not redesigned.
 class OrdersHeader extends StatelessWidget {
   const OrdersHeader({
     super.key,
@@ -33,8 +27,6 @@ class OrdersHeader extends StatelessWidget {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          // Branded green background with the faint "now" watermark baked in —
-          // placeholder asset, not redesigned.
           SvgPicture.asset(AppSvgIcons.headerIcon2, fit: BoxFit.fill),
           Padding(
             padding: const EdgeInsetsDirectional.fromSTEB(18, 6, 18, 14),
@@ -78,8 +70,6 @@ class OrdersHeader extends StatelessWidget {
   }
 }
 
-/// Square avatar showing the vendor's logo, or a placeholder icon when no
-/// logo is set yet.
 class _AvatarPlaceholder extends StatelessWidget {
   const _AvatarPlaceholder({this.imageUrl});
 
@@ -105,16 +95,21 @@ class _AvatarPlaceholder extends StatelessWidget {
               cacheKey: url,
               fit: BoxFit.cover,
               fadeInDuration: const Duration(milliseconds: 150),
-              placeholder: (_, _) =>
-                  const Icon(Icons.person, size: 28, color: AppColors.neutral100),
-              errorWidget: (_, _, _) =>
-                  const Icon(Icons.person, size: 28, color: AppColors.neutral100),
+              placeholder: (_, _) => const Icon(
+                Icons.person,
+                size: 28,
+                color: AppColors.neutral100,
+              ),
+              errorWidget: (_, _, _) => const Icon(
+                Icons.person,
+                size: 28,
+                color: AppColors.neutral100,
+              ),
             ),
     );
   }
 }
 
-/// White circular button holding the notification bell placeholder icon.
 class _NotificationButton extends StatelessWidget {
   const _NotificationButton({this.onTap});
 

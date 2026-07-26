@@ -8,10 +8,6 @@ import 'order_card.dart';
 import 'order_model.dart';
 import 'riyal_price.dart';
 
-/// Section: the "Order Summary" cost breakdown card on the details screen.
-///
-/// Lists subtotal, delivery and VAT, then the emphasised grand total beneath a
-/// divider.
 class OrderSummaryCard extends StatelessWidget {
   const OrderSummaryCard({super.key, required this.summary});
 
@@ -50,7 +46,6 @@ class OrderSummaryCard extends StatelessWidget {
   }
 }
 
-/// A single `label … amount` line; [isTotal] emphasises the grand total.
 class _SummaryRow extends StatelessWidget {
   const _SummaryRow({
     required this.label,

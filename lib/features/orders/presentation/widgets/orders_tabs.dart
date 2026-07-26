@@ -8,16 +8,6 @@ import 'new_orders_tab.dart';
 import 'orders_log.dart';
 import 'store_closed_view.dart';
 
-/// Section: the orders tab bar.
-///
-/// A thin wrapper around Flutter's built-in [TabBar]: three equal-width tabs —
-/// "New Orders", "In Preparation" (with a count badge) and "Orders Log". The
-/// selected tab is green with a green underline indicator while the others are
-/// muted, and a thin baseline runs full width beneath them.
-///
-/// The widget is controlled by the parent: [selectedIndex] drives the active
-/// tab and [onSelected] reports taps, so the surrounding screen can decide
-/// which content to show.
 class OrdersTabs extends StatefulWidget {
   const OrdersTabs({
     super.key,
@@ -33,17 +23,7 @@ class OrdersTabs extends StatefulWidget {
   final ValueChanged<int> onSelected;
   final int inPreparationCount;
   final bool isStoreActive;
-
-  /// True until the vendor's real open/closed flag has arrived from the
-  /// backend — [isStoreActive] is just its caller's placeholder default
-  /// until then, so rendering it as a confirmed "closed" state would flash
-  /// the wrong content (and, once the real value lands and flips it to
-  /// active, make the order tabs appear to freshly "load" a moment later).
   final bool isStoreStatusLoading;
-
-  /// Reports the "In Progress" tab's real fetched order count back up to the
-  /// parent, which owns [inPreparationCount] — the single source of truth
-  /// for the badge shown here.
   final ValueChanged<int>? onInPreparationCountChanged;
 
   @override
@@ -67,7 +47,6 @@ class _OrdersTabsState extends State<OrdersTabs>
   @override
   void didUpdateWidget(OrdersTabs oldWidget) {
     super.didUpdateWidget(oldWidget);
-    // Mirror an externally driven selection back onto the controller.
     if (widget.selectedIndex != _controller.index) {
       _controller.index = widget.selectedIndex;
     }
@@ -110,7 +89,9 @@ class _OrdersTabsState extends State<OrdersTabs>
             TapWithCount(
               tabLabel: context.translate.ordersTabInPreparation,
               isTabSelected: ifTapSelected(1),
-              count: widget.inPreparationCount > 0 ? widget.inPreparationCount : null,
+              count: widget.inPreparationCount > 0
+                  ? widget.inPreparationCount
+                  : null,
             ),
             TapWithCount(
               tabLabel: context.translate.ordersTabLog,
@@ -125,28 +106,14 @@ class _OrdersTabsState extends State<OrdersTabs>
   }
 
   Widget _buildContent() {
-    // The real open/closed flag hasn't arrived yet — show a neutral loading
-    // state rather than asserting "closed", which isn't confirmed true.
     if (widget.isStoreStatusLoading) {
       return const Center(child: CircularProgressIndicator());
     }
-    // While the store is closed no orders can arrive, so the closed-state view
-    // takes over the whole content area for every tab.
     if (!widget.isStoreActive) {
       return const StoreClosedView();
     }
     return TabBarView(
       controller: _controller,
-      // Tab switching is driven only by the tab bar (see the class doc) —
-      // without this, the PageView underneath accepts horizontal drags/mouse
-      // wheel scroll on its own, silently moving `_controller.index` without
-      // going through [widget.onSelected]. The parent's `selectedIndex` is
-      // then out of sync with the controller, and the next unrelated rebuild
-      // (e.g. the in-preparation count ticking from a background poll) hits
-      // `didUpdateWidget`'s mirroring check and snaps the tab bar to whatever
-      // the drift landed on — reliably the last tab, since same-direction
-      // wheel/drag deltas clamp there. Disabling swipe entirely removes the
-      // drift instead of just resyncing after the fact.
       physics: const NeverScrollableScrollPhysics(),
       children: [
         const NewOrdersTab(),
@@ -190,7 +157,6 @@ class TapWithCount extends StatelessWidget {
   }
 }
 
-/// Small grey circular badge showing the number of orders in preparation.
 class _CountBadge extends StatelessWidget {
   const _CountBadge({required this.count, required this.isSelectd});
 

@@ -5,8 +5,6 @@ import 'package:nowdelivery_vendor_app/core/network/vendor_api_transport.dart';
 
 import '../../domain/exceptions/vendor_orders_exception.dart';
 
-/// Raw result of a vendor orders API call — status code and decoded body
-/// only, with no interpretation applied.
 class VendorOrdersApiResponse {
   const VendorOrdersApiResponse({required this.statusCode, required this.body});
 
@@ -16,15 +14,11 @@ class VendorOrdersApiResponse {
   bool get isSuccess => statusCode >= 200 && statusCode < 300;
 }
 
-/// Transport layer for the vendor's own orders.
 class VendorOrdersRemoteDataSource extends VendorApiTransport {
   VendorOrdersRemoteDataSource({super.client});
 
   static const int maxPerPage = 50;
 
-  /// Fetches a page of the vendor's orders, filtered by either a single
-  /// [status] or several [statuses] at once (e.g. the "In Progress" feed's
-  /// accepted+preparing+ready, or the "Orders Log" feed's rejected+picked-up).
   Future<VendorOrdersApiResponse> fetchOrders({
     required String token,
     String? status,
@@ -35,7 +29,8 @@ class VendorOrdersRemoteDataSource extends VendorApiTransport {
     final uri = BackendApiConfig.buildUri('/api/v1/vendor/orders').replace(
       queryParameters: {
         'status': ?status,
-        if (statuses != null && statuses.isNotEmpty) 'statuses': statuses.join(','),
+        if (statuses != null && statuses.isNotEmpty)
+          'statuses': statuses.join(','),
         'page': '$page',
         'per_page': '$perPage',
       },
@@ -43,7 +38,8 @@ class VendorOrdersRemoteDataSource extends VendorApiTransport {
 
     final response = await send(
       () => client.get(uri, headers: buildHeaders(token)),
-      onTransportFailure: (message) => throw VendorOrdersException.transportFailure(message),
+      onTransportFailure: (message) =>
+          throw VendorOrdersException.transportFailure(message),
     );
 
     return VendorOrdersApiResponse(
@@ -52,9 +48,6 @@ class VendorOrdersRemoteDataSource extends VendorApiTransport {
     );
   }
 
-  /// Fetches a single order by uuid — used to silently re-check an order
-  /// whose confirmation countdown has expired, without reloading the whole
-  /// list.
   Future<VendorOrdersApiResponse> fetchOrder({
     required String token,
     required String uuid,
@@ -65,7 +58,8 @@ class VendorOrdersRemoteDataSource extends VendorApiTransport {
 
     final response = await send(
       () => client.get(uri, headers: buildHeaders(token)),
-      onTransportFailure: (message) => throw VendorOrdersException.transportFailure(message),
+      onTransportFailure: (message) =>
+          throw VendorOrdersException.transportFailure(message),
     );
 
     return VendorOrdersApiResponse(
@@ -74,8 +68,6 @@ class VendorOrdersRemoteDataSource extends VendorApiTransport {
     );
   }
 
-  /// Fetches an order's status-change history via
-  /// `GET /api/v1/vendor/orders/{uuid}/timeline`.
   Future<VendorOrdersApiResponse> fetchTimeline({
     required String token,
     required String uuid,
@@ -86,7 +78,8 @@ class VendorOrdersRemoteDataSource extends VendorApiTransport {
 
     final response = await send(
       () => client.get(uri, headers: buildHeaders(token)),
-      onTransportFailure: (message) => throw VendorOrdersException.transportFailure(message),
+      onTransportFailure: (message) =>
+          throw VendorOrdersException.transportFailure(message),
     );
 
     return VendorOrdersApiResponse(
@@ -95,8 +88,6 @@ class VendorOrdersRemoteDataSource extends VendorApiTransport {
     );
   }
 
-  /// Advances or refuses a pending order via
-  /// `PUT /api/v1/vendor/orders/{uuid}/status`.
   Future<VendorOrdersApiResponse> updateStatus({
     required String token,
     required String uuid,
@@ -113,7 +104,8 @@ class VendorOrdersRemoteDataSource extends VendorApiTransport {
         headers: buildHeaders(token),
         body: jsonEncode({'status': status, 'reason': ?reason}),
       ),
-      onTransportFailure: (message) => throw VendorOrdersException.transportFailure(message),
+      onTransportFailure: (message) =>
+          throw VendorOrdersException.transportFailure(message),
     );
 
     return VendorOrdersApiResponse(

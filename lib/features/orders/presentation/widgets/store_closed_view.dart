@@ -6,10 +6,6 @@ import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/common_text.dart';
 import 'package:svg_flutter/svg.dart';
 
-/// Section: the empty state shown while the store is closed.
-///
-/// Centres an illustration above a heading and an explanatory paragraph. The
-/// illustration is a placeholder asset and is rendered as-is, not redesigned.
 class StoreClosedView extends StatelessWidget {
   const StoreClosedView({super.key});
 
@@ -21,7 +17,6 @@ class StoreClosedView extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            // Illustration placeholder only — not redesigned per spec.
             SvgPicture.asset(AppSvgIcons.storeClosedIcon),
             const Gap(28),
             CommonText(

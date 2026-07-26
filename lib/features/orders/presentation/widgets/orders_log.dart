@@ -10,13 +10,6 @@ import 'order_log_card.dart';
 import 'order_model.dart';
 import 'orders_tab_views.dart';
 
-/// Tab: the vendor's order history — every order they rejected, every order
-/// the customer cancelled, plus every order a driver has confirmed picking
-/// up (on_the_way and beyond).
-///
-/// Unlike the other two tabs, this history only ever grows, so it pages in
-/// on demand as the vendor scrolls (see [_onScroll]/[_loadMore]) rather than
-/// eagerly fetching the whole thing up front.
 class OrdersLogTab extends StatefulWidget {
   const OrdersLogTab({super.key, this.repository});
 
@@ -32,10 +25,6 @@ class _OrdersLogTabState extends State<OrdersLogTab>
   late final VendorOrdersRepository _repository =
       widget.repository ?? VendorOrdersRepository();
 
-  /// How close to the bottom (in pixels) the vendor must scroll before the
-  /// next page is requested — close enough that it feels seamless, far
-  /// enough that the page is likely to arrive before they actually reach
-  /// the end of the list.
   static const double _loadMoreThreshold = 300;
 
   final ScrollController _scrollController = ScrollController();
@@ -77,8 +66,6 @@ class _OrdersLogTabState extends State<OrdersLogTab>
     }
   }
 
-  /// Resets to the first page — the initial load, a pull-to-refresh, or the
-  /// error state's retry.
   Future<void> _loadOrders() async {
     setState(() {
       _isLoading = true;
@@ -105,8 +92,6 @@ class _OrdersLogTabState extends State<OrdersLogTab>
     }
   }
 
-  /// Fetches the next page and appends it — triggered by [_onScroll] nearing
-  /// the end of the list.
   Future<void> _loadMore() async {
     if (_isLoading || _isLoadingMore || _hasError || !_hasMore) return;
 
@@ -124,19 +109,15 @@ class _OrdersLogTabState extends State<OrdersLogTab>
         _isLoadingMore = false;
       });
     } catch (_) {
-      // Quiet failure: the next scroll-triggered attempt (or a manual
-      // pull-to-refresh) retries. This is a background continuation of an
-      // already-successful load — surfacing a full error state here would
-      // be disruptive mid-scroll for what the vendor already sees plenty of.
       if (!mounted) return;
       setState(() => _isLoadingMore = false);
     }
   }
 
   void _openDetails(OrderModel order) {
-    Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => OrderDetailsScreen(order: order)),
-    );
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute(builder: (_) => OrderDetailsScreen(order: order)));
   }
 
   @override
@@ -151,7 +132,10 @@ class _OrdersLogTabState extends State<OrdersLogTab>
     }
 
     if (_hasError) {
-      return OrderLoadErrorState(onRetry: _loadOrders, isNetworkError: _isNetworkError);
+      return OrderLoadErrorState(
+        onRetry: _loadOrders,
+        isNetworkError: _isNetworkError,
+      );
     }
 
     if (_orders.isEmpty) {
@@ -189,17 +173,11 @@ class _OrdersLogTabState extends State<OrdersLogTab>
   }
 }
 
-/// Shown while the order-history first fetch is in flight — the real
-/// [OrderLogCard] filled with placeholder content and shaded by
-/// [Skeletonizer], rather than a generic spinner, so the loading screen
-/// already previews the shape of what's coming.
 class _OrdersLogSkeleton extends StatelessWidget {
   const _OrdersLogSkeleton();
 
   static const int _itemCount = 3;
 
-  // Two placeholder orders, alternated, so the shaded bones aren't all
-  // identically sized — closer to how real orders actually vary.
   static const List<OrderModel> _placeholders = [
     OrderModel(
       status: 'delivered',

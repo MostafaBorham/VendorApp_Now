@@ -6,13 +6,6 @@ import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
 import '../../presentation/widgets/order_activity_section.dart';
 import '../models/order_timeline_entry.dart';
 
-/// Maps the raw status-history rows fetched from the backend into the
-/// [OrderTrackingStep]s the details screen renders.
-///
-/// Deliberately shows only statuses the order actually reached — never a
-/// synthetic "upcoming" step for one it hasn't (and, for a rejected/cancelled
-/// order, never will). A fixed "happy path" roadmap would misrepresent an
-/// order that was cancelled before reaching, say, `preparing`.
 class OrderTimelineMapper {
   static final DateFormat _timeFormat = DateFormat('h:mm a');
 
@@ -35,7 +28,9 @@ class OrderTimelineMapper {
               ? StepStatus.current
               : StepStatus.completed,
           icon: _icon(entries[i].status),
-          accentColor: entries[i].status == 'rejected' || entries[i].status == 'cancelled'
+          accentColor:
+              entries[i].status == 'rejected' ||
+                  entries[i].status == 'cancelled'
               ? AppColors.error
               : AppColors.primary500Main,
         ),

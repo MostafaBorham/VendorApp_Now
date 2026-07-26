@@ -7,9 +7,6 @@ import 'package:nowdelivery_vendor_app/core/widgets/common_text.dart';
 import 'order_model.dart';
 import 'riyal_price.dart';
 
-/// Shared block listing an order's number, location and total — common to all
-/// three card states. An optional [trailing] widget (e.g. a status badge) is
-/// placed at the end of the order-number row.
 class OrderInfoSection extends StatelessWidget {
   const OrderInfoSection({super.key, required this.order, this.trailing});
 
@@ -55,7 +52,6 @@ class OrderInfoSection extends StatelessWidget {
   }
 }
 
-/// A `label: value` line where the label is muted and the value is emphasised.
 class _DetailLine extends StatelessWidget {
   const _DetailLine({required this.label, required this.value});
 
@@ -89,10 +85,6 @@ class _DetailLine extends StatelessWidget {
   }
 }
 
-/// Status pill shown on an order-history card: green "Completed" for a
-/// delivered/on_the_way order, red "Rejected"/"Cancelled" for the dead-end
-/// outcomes — a rejected or customer-cancelled order is not a success and
-/// must not be badged the same as one that actually reached the customer.
 class OrderHistoryBadge extends StatelessWidget {
   const OrderHistoryBadge({super.key, required this.status});
 
@@ -103,7 +95,9 @@ class OrderHistoryBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color dotColor = _isDeadEnd ? AppColors.error : AppColors.primaryGreen;
+    final Color dotColor = _isDeadEnd
+        ? AppColors.error
+        : AppColors.primaryGreen;
     final Color background = _isDeadEnd
         ? AppColors.errorLight
         : AppColors.surfaceGreenLight;

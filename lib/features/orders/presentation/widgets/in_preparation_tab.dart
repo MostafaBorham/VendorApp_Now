@@ -13,25 +13,11 @@ import 'in_preparation_order_card.dart';
 import 'order_model.dart';
 import 'orders_tab_views.dart';
 
-/// Tab: the list of orders being prepared (accepted, preparing or already
-/// marked ready) — waiting on a delivery man to pick them up.
-///
-/// Marking an order "Ready For Delivery" keeps it in this list (it's still
-/// in progress until a driver picks it up) but flips its card into the
-/// "waiting for courier" state.
-///
-/// Like [NewOrdersTab][], there is no push/WebSocket channel telling this app
-/// when a driver picks an order up — this tab also polls in the background
-/// (see [_pollInterval]) for as long as it stays mounted, which — via
-/// [AutomaticKeepAliveClientMixin] under [OrdersTabs]'s [TabBarView] — is the
-/// whole time the store stays open.
 class InPreparationTab extends StatefulWidget {
   const InPreparationTab({super.key, this.repository, this.onCountChanged});
 
-  /// Test-only injection seam.
   final VendorOrdersRepository? repository;
 
-  /// Reports the fetched order count up to the tab bar's badge.
   final ValueChanged<int>? onCountChanged;
 
   @override
@@ -72,9 +58,6 @@ class _InPreparationTabState extends State<InPreparationTab>
     _pollTimer = null;
   }
 
-  /// See [NewOrdersTab]'s identical handling — stops polling while
-  /// backgrounded and catches up immediately on resume instead of waiting up
-  /// to a full [_pollInterval].
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     switch (state) {
@@ -125,12 +108,6 @@ class _InPreparationTabState extends State<InPreparationTab>
     }
   }
 
-  /// Background refresh driven by [_pollTimer]: silently merges the freshly
-  /// fetched in-progress list into [_orders] — appending an order newly
-  /// accepted (e.g. from another device) and dropping one a driver has since
-  /// picked up — without disturbing any card still present (so a "mark
-  /// ready" in flight is never interrupted) or flashing the full-screen
-  /// loading/error state a foreground pull-to-refresh would.
   Future<void> _pollForUpdates() async {
     if (!mounted || _isLoading) return;
 
@@ -138,7 +115,7 @@ class _InPreparationTabState extends State<InPreparationTab>
     try {
       fresh = await _repository.fetchInProgressOrders();
     } catch (_) {
-      return; // Background refresh — stay quiet, the next tick retries.
+      return;
     }
 
     if (!mounted) return;
@@ -163,11 +140,10 @@ class _InPreparationTabState extends State<InPreparationTab>
     widget.onCountChanged?.call(_orders.length);
   }
 
-  /// Orders with a "mark ready" request currently in flight — guards against
-  /// a double tap firing a second, overlapping request for the same order.
   final Set<String> _processingOrderUuids = {};
 
-  bool _isProcessing(OrderModel order) => _processingOrderUuids.contains(order.uuid);
+  bool _isProcessing(OrderModel order) =>
+      _processingOrderUuids.contains(order.uuid);
 
   void _showMessage(String message) {
     ScaffoldMessenger.of(context)
@@ -175,8 +151,6 @@ class _InPreparationTabState extends State<InPreparationTab>
       ..showSnackBar(SnackBar(content: Text(message)));
   }
 
-  /// Distinguishes "you're offline" from a generic action failure so the
-  /// vendor isn't told to "try again" for a problem retrying won't fix.
   void _showActionError(Object error) {
     final isNetwork = error is VendorOrdersException && error.isNetworkFailure;
     _showMessage(
@@ -186,10 +160,6 @@ class _InPreparationTabState extends State<InPreparationTab>
     );
   }
 
-  /// The order stays in this tab once marked ready (it's still "in
-  /// progress" until picked up), so only its local status is flipped to
-  /// `ready` rather than removed or the whole list refetched from the
-  /// network.
   Future<void> _markReady(OrderModel order) async {
     if (_isProcessing(order)) return;
     setState(() => _processingOrderUuids.add(order.uuid));
@@ -211,9 +181,10 @@ class _InPreparationTabState extends State<InPreparationTab>
     }
   }
 
-  /// Opens the order-details screen; in preparation mode it can only ever
-  /// return [OrderDecision.approved] (its "Ready for Delivery" action).
-  Future<void> _openDetails(OrderModel order, {required bool waitingForCourier}) async {
+  Future<void> _openDetails(
+    OrderModel order, {
+    required bool waitingForCourier,
+  }) async {
     final decision = await Navigator.of(context).push<OrderDecision>(
       MaterialPageRoute(
         builder: (_) => OrderDetailsScreen(
@@ -240,7 +211,10 @@ class _InPreparationTabState extends State<InPreparationTab>
     }
 
     if (_hasError) {
-      return OrderLoadErrorState(onRetry: _loadOrders, isNetworkError: _isNetworkError);
+      return OrderLoadErrorState(
+        onRetry: _loadOrders,
+        isNetworkError: _isNetworkError,
+      );
     }
 
     if (_orders.isEmpty) {
@@ -259,7 +233,8 @@ class _InPreparationTabState extends State<InPreparationTab>
             order: order,
             waitingForCourier: waitingForCourier,
             onReadyForDelivery: () => _markReady(order),
-            onDetails: () => _openDetails(order, waitingForCourier: waitingForCourier),
+            onDetails: () =>
+                _openDetails(order, waitingForCourier: waitingForCourier),
             isProcessing: _isProcessing(order),
           );
         },
@@ -268,24 +243,22 @@ class _InPreparationTabState extends State<InPreparationTab>
   }
 }
 
-/// Shown while the in-progress-orders first fetch is in flight — the real
-/// [InPreparationOrderCard] filled with placeholder content and shaded by
-/// [Skeletonizer], rather than a generic spinner, so the loading screen
-/// already previews the shape of what's coming.
 class _InPreparationSkeleton extends StatelessWidget {
   const _InPreparationSkeleton();
 
   static const int _itemCount = 3;
 
-  // Two placeholder orders, alternated, so the shaded bones aren't all
-  // identically sized — closer to how real orders actually vary.
   static const List<OrderModel> _placeholders = [
     OrderModel(
       orderNumber: '#ORD-00000000',
       location: 'Sample delivery address for the loading skeleton',
       total: 130,
     ),
-    OrderModel(orderNumber: '#ORD-0000', location: 'Shorter address', total: 45),
+    OrderModel(
+      orderNumber: '#ORD-0000',
+      location: 'Shorter address',
+      total: 45,
+    ),
   ];
 
   @override

@@ -4,7 +4,6 @@ import 'package:nowdelivery_vendor_app/core/extentions.dart';
 import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/common_text.dart';
 
-/// Shared vertically scrolling list of order cards with even spacing.
 class OrdersList extends StatelessWidget {
   const OrdersList({
     super.key,
@@ -16,9 +15,6 @@ class OrdersList extends StatelessWidget {
   final int itemCount;
   final IndexedWidgetBuilder itemBuilder;
 
-  /// Lets a caller observe scroll position (e.g. the "Orders Log" tab
-  /// triggering the next page as the list nears its end) — optional, since
-  /// only a tab with more to page through needs one.
   final ScrollController? controller;
 
   @override
@@ -33,9 +29,6 @@ class OrdersList extends StatelessWidget {
   }
 }
 
-/// Shared error state for a tab whose orders failed to load — a title, a
-/// message and a retry button. Identical across all three order tabs, so it
-/// lives here once instead of as a private copy in each.
 class OrderLoadErrorState extends StatelessWidget {
   const OrderLoadErrorState({
     super.key,
@@ -45,11 +38,6 @@ class OrderLoadErrorState extends StatelessWidget {
 
   final VoidCallback onRetry;
 
-  /// True when the load failed because the request never reached the
-  /// backend at all (offline, DNS, timeout) — shows connectivity-specific
-  /// copy instead of the generic fallback, mirroring how action failures
-  /// (approve/reject/mark-ready) already distinguish the two elsewhere in
-  /// these tabs.
   final bool isNetworkError;
 
   @override

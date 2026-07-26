@@ -11,10 +11,6 @@ import 'order_info_section.dart';
 import 'order_model.dart';
 import 'reject_button.dart';
 
-/// Section: a new-order card.
-///
-/// Leads with the confirmation countdown, then the shared order info and
-/// details button, and closes with the Approve / Reject actions.
 class NewOrderCard extends StatelessWidget {
   const NewOrderCard({
     super.key,
@@ -31,13 +27,8 @@ class NewOrderCard extends StatelessWidget {
   final VoidCallback? onReject;
   final VoidCallback? onDetails;
 
-  /// Fired once the order's response countdown reaches zero. See
-  /// [OrderCountdown.onExpired].
   final VoidCallback? onExpired;
 
-  /// True while this order's approve/reject request is in flight — disables
-  /// both actions so a second tap can't fire an overlapping request for the
-  /// same order.
   final bool isProcessing;
 
   @override

@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/common_text.dart';
 
-/// Pale-red secondary action button, paired with the green
-/// [PrimaryActionButton] for reject/rejection choices.
 class RejectButton extends StatelessWidget {
   const RejectButton({
     super.key,

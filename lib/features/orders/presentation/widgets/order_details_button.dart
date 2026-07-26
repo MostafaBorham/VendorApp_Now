@@ -5,8 +5,6 @@ import 'package:nowdelivery_vendor_app/core/extentions.dart';
 import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/common_text.dart';
 
-/// Secondary, pale-green "Order Details" button shared by every order card.
-/// The trailing arrow is a standard placeholder glyph, not redesigned.
 class OrderDetailsButton extends StatelessWidget {
   const OrderDetailsButton({super.key, this.onTap});
 

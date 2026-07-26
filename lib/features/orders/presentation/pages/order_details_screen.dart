@@ -16,14 +16,8 @@ import 'package:nowdelivery_vendor_app/features/orders/presentation/widgets/orde
 import 'package:nowdelivery_vendor_app/features/orders/presentation/widgets/order_model.dart';
 import 'package:nowdelivery_vendor_app/features/orders/presentation/widgets/order_summary_card.dart';
 
-/// The vendor's decision returned when leaving the order-details screen.
 enum OrderDecision { approved, rejected }
 
-/// Screen: full details of an order — line items, the cost summary, the
-/// tracking timeline (once the order has left `pending`) and the
-/// approve/reject or ready-for-delivery actions. Opened from the "Order
-/// Details" button on any order card; pops with an [OrderDecision] when the
-/// vendor acts on a new order.
 class OrderDetailsScreen extends StatefulWidget {
   const OrderDetailsScreen({
     super.key,
@@ -38,10 +32,8 @@ class OrderDetailsScreen extends StatefulWidget {
   final bool inPreparation;
   final bool waitingForCourier;
 
-  /// Test-only injection seam.
   final VendorOrdersRepository? repository;
 
-  /// Test-only injection seam — source of [_authToken] for line-item images.
   final VendorSessionStore? sessionStore;
 
   @override
@@ -54,16 +46,12 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
   late final VendorSessionStore _sessionStore =
       widget.sessionStore ?? LocalStorageService();
 
-  /// A brand-new order still awaiting the vendor's decision has no
-  /// meaningful history yet — nothing reached beyond its own creation — so
-  /// there is nothing worth fetching or showing here.
-  bool get _hasTimeline => widget.order.status.isNotEmpty && widget.order.status != 'pending';
+  bool get _hasTimeline =>
+      widget.order.status.isNotEmpty && widget.order.status != 'pending';
 
   List<OrderTimelineEntry> _timeline = [];
   bool _isLoadingTimeline = false;
 
-  /// Sent as a Bearer token when loading each line item's product image —
-  /// see [OrderDetailLineItem.authToken].
   String? _authToken;
 
   @override
@@ -75,18 +63,12 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
     _loadAuthToken();
   }
 
-  /// Best-effort only: a failure here just means the line-item images load
-  /// without an auth header, which still works for any approved, published
-  /// product (the overwhelmingly common case) — never worth surfacing as an
-  /// error on a screen that has nothing to do with authentication.
   Future<void> _loadAuthToken() async {
     try {
       final token = await _sessionStore.getClientToken();
       if (!mounted) return;
       setState(() => _authToken = token);
-    } catch (_) {
-      // Ignored — see doc comment above.
-    }
+    } catch (_) {}
   }
 
   @override
