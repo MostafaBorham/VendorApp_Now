@@ -6,26 +6,24 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../constants/enums.dart';
 import '../services/store_data.dart';
 
-// تأكد من تغيير النوع هنا إلى كلاس الـ State الجديد
 class AppLocalizationViewModel extends AsyncNotifier<AppLocalizationState> {
   @override
   FutureOr<AppLocalizationState> build() async {
-    // جلب البيانات لمرة واحدة فقط عند تشغيل التطبيق واقلاع الـ Provider
     return await fetchLocale();
   }
 
   Future<AppLocalizationState> fetchLocale() async {
     String? currentLocal;
 
-    // Reading local storage can fail (corrupt store, platform channel error).
-    // Never let that block app boot — fall back to the default locale instead.
     try {
-      currentLocal = await StoreData().currentLocal;
+      currentLocal = await StoreData().currentLocal.timeout(
+        const Duration(seconds: 2),
+        onTimeout: () => null,
+      );
     } catch (_) {
       currentLocal = null;
     }
 
-    // Only accept a stored value we actually support; anything else falls back.
     const supportedCodes = {'en', 'ar'};
     if (currentLocal == null || !supportedCodes.contains(currentLocal)) {
       currentLocal = null;
@@ -40,7 +38,6 @@ class AppLocalizationViewModel extends AsyncNotifier<AppLocalizationState> {
       appLocale = Locale(currentLocal);
       StoreData().setRunTimeCurrentLocal = currentLocal;
     } else {
-      // إعداد افتراضي في حال لم توجد لغة مخزنة (مثلاً العربية)
       appLocale = const Locale('en');
       StoreData().setRunTimeCurrentLocal = 'en';
     }
@@ -55,7 +52,6 @@ class AppLocalizationViewModel extends AsyncNotifier<AppLocalizationState> {
       isArabic = true;
     }
 
-    // نُرجع كائن الـ State الجديد لتقوم الـ build بوضعه في الـ state تلقائياً
     return AppLocalizationState(
       appLocale: appLocale,
       lang: lang,
@@ -65,7 +61,6 @@ class AppLocalizationViewModel extends AsyncNotifier<AppLocalizationState> {
   }
 
   Future<bool> changeLanguage(AppLanguages targetLang) async {
-    // نتحقق من الحالة الحالية المخزنة في الـ state الخاص بـ Riverpod
     final currentState = state.value;
     if (currentState == null || targetLang == currentState.lang) return false;
 
@@ -81,17 +76,11 @@ class AppLocalizationViewModel extends AsyncNotifier<AppLocalizationState> {
       isArabic = true;
     }
 
-    // حفظ البيانات في الـ Storage
-    // Persisting is best-effort: if it fails we still switch the live locale
-    // so the user sees the change; it just won't survive a restart.
     StoreData().setRunTimeCurrentLocal = targetLang.name;
     try {
       await StoreData().storeCurrentLocal();
-    } catch (_) {
-      // Ignore persistence failures — the in-memory switch below still applies.
-    }
+    } catch (_) {}
 
-    // تحديث الـ state الخاص بـ Riverpod بالقيم الجديدة (هذا سيحدث الـ UI تلقائياً فوراً!)
     state = AsyncData(
       AppLocalizationState(
         appLocale: newLocale,
@@ -105,13 +94,11 @@ class AppLocalizationViewModel extends AsyncNotifier<AppLocalizationState> {
   }
 }
 
-// تعريف الـ Provider (قم بتعديله بحسب طريقتك سواء يدوي أو Generator)
 final appLocalizationProvider =
     AsyncNotifierProvider<AppLocalizationViewModel, AppLocalizationState>(() {
       return AppLocalizationViewModel();
     });
 
-// كلاس يمثل حالة اللغة الحالية في التطبيق
 class AppLocalizationState {
   final Locale? appLocale;
   final AppLanguages? lang;
@@ -125,7 +112,6 @@ class AppLocalizationState {
     this.isArabicLangSelected = false,
   });
 
-  // دالة لتسهيل تعديل الحالة (Copy With)
   AppLocalizationState copyWith({
     Locale? appLocale,
     AppLanguages? lang,

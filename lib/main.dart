@@ -60,40 +60,43 @@ class NowDeliveryVendorApp extends StatelessWidget {
 class MyApp extends ConsumerWidget {
   const MyApp({super.key});
 
+  Widget _buildApp({required Locale locale, required Key key}) {
+    return MaterialApp(
+      key: key,
+      navigatorKey: rootNavigatorKey,
+      scaffoldMessengerKey: rootScaffoldMessengerKey,
+      title: 'Now Delivery Vendor',
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      locale: locale,
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(
+        scaffoldBackgroundColor: AppColors.neutral100,
+        fontFamily: "IBMPlexSansArabic",
+        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF229360)),
+        useMaterial3: true,
+      ),
+      onGenerateRoute: AppRouter.onGenerate,
+      initialRoute: AppRoutes.splashScreen,
+    );
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final localizationAsync = ref.watch(appLocalizationProvider);
 
     return localizationAsync.when(
-      data: (data) => MaterialApp(
+      data: (data) => _buildApp(
         key: const ValueKey('app_root'),
-        navigatorKey: rootNavigatorKey,
-        scaffoldMessengerKey: rootScaffoldMessengerKey,
-        title: 'Now Delivery Vendor',
-        supportedLocales: AppLocalizations.supportedLocales,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        locale: data.appLocale,
-        debugShowCheckedModeBanner: false,
-        theme: ThemeData(
-          scaffoldBackgroundColor: AppColors.neutral100,
-          fontFamily: "IBMPlexSansArabic",
-          colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF229360)),
-          useMaterial3: true,
-        ),
-        onGenerateRoute: AppRouter.onGenerate,
-        initialRoute: AppRoutes.splashScreen,
+        locale: data.appLocale ?? const Locale('en'),
       ),
-      loading: () => MaterialApp(
+      loading: () => _buildApp(
         key: const ValueKey('app_loading'),
-        navigatorKey: rootNavigatorKey,
-        home: const Scaffold(body: Center(child: CircularProgressIndicator())),
+        locale: const Locale('en'),
       ),
-      error: (error, stack) => MaterialApp(
+      error: (error, stack) => _buildApp(
         key: const ValueKey('app_error'),
-        navigatorKey: rootNavigatorKey,
-        home: Scaffold(
-          body: Center(child: Text('Error loading localization: $error')),
-        ),
+        locale: const Locale('en'),
       ),
     );
   }

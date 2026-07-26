@@ -11,28 +11,26 @@ import 'orders_tabs.dart';
 import 'store_status_card.dart';
 
 class OrdersBody extends ConsumerStatefulWidget {
-  const OrdersBody({super.key, this.authRepository, this.initialIsOpen});
+  const OrdersBody({
+    super.key,
+    this.authRepository,
+    this.initialIsOpen,
+    this.isStoreStatusLoading = false,
+  });
   final VendorAuthRepositoryContract? authRepository;
   final bool? initialIsOpen;
+  final bool isStoreStatusLoading;
 
   @override
   ConsumerState<OrdersBody> createState() => _OrdersBodyState();
 }
 
 class _OrdersBodyState extends ConsumerState<OrdersBody> {
-  bool _isStoreActive = false;
+  bool _isStoreActive = true;
   int _selectedTab = 0;
   int _inPreparationCount = 0;
   bool _isUpdatingStoreStatus = false;
-  bool _hasAppliedInitialIsOpen = false;
 
-  // The last value actually applied from the parent-supplied
-  // `initialIsOpen` — distinct from `_isStoreActive`, which also moves
-  // optimistically on a local toggle. Tracking this (instead of only ever
-  // applying once) lets a *later*, genuinely different value from the
-  // parent (a re-fetch after another device toggled the store, or the
-  // backend force-closing it) still take effect instead of being ignored
-  // forever after the first apply.
   bool? _lastAppliedInitialIsOpen;
 
   @override
@@ -52,9 +50,7 @@ class _OrdersBodyState extends ConsumerState<OrdersBody> {
     if (incoming == null || incoming == _lastAppliedInitialIsOpen) return;
 
     _lastAppliedInitialIsOpen = incoming;
-    _hasAppliedInitialIsOpen = true;
-    // initState() can't call setState(); didUpdateWidget() runs after the
-    // first build and needs to.
+
     if (mounted) {
       setState(() => _isStoreActive = incoming);
     } else {
@@ -125,13 +121,13 @@ class _OrdersBodyState extends ConsumerState<OrdersBody> {
                 StoreStatusCard(
                   isActive: _isStoreActive,
                   onChanged: _onStoreStatusChanged,
-                  isLoading: !_hasAppliedInitialIsOpen,
+                  isLoading: widget.isStoreStatusLoading,
                 ),
                 const Gap(16),
                 Expanded(
                   child: OrdersTabs(
                     isStoreActive: _isStoreActive,
-                    isStoreStatusLoading: !_hasAppliedInitialIsOpen,
+                    isStoreStatusLoading: widget.isStoreStatusLoading,
                     selectedIndex: _selectedTab,
                     onSelected: _onTabSelected,
                     inPreparationCount: _inPreparationCount,

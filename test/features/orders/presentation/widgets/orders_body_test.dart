@@ -14,9 +14,6 @@ class FakeVendorAuthRepository extends VendorAuthRepository {
   final List<bool> updateRequests = [];
   final List<Completer<void>> _pendingUpdates = [];
 
-  /// Each call blocks until its matching completer (in [_pendingUpdates],
-  /// in call order) is completed, so the test can control exactly when each
-  /// overlapping request resolves and in what order.
   @override
   Future<void> updateStoreStatus(bool isOpen) async {
     updateCallCount++;
@@ -37,13 +34,21 @@ class FakeVendorAuthRepository extends VendorAuthRepository {
   void dispose() {}
 }
 
-Widget _buildTestable(FakeVendorAuthRepository repository, {bool? initialIsOpen}) {
+Widget _buildTestable(
+  FakeVendorAuthRepository repository, {
+  bool? initialIsOpen,
+  bool isStoreStatusLoading = false,
+}) {
   return MaterialApp(
     locale: const Locale('en'),
     supportedLocales: AppLocalizations.supportedLocales,
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     home: Scaffold(
-      body: OrdersBody(authRepository: repository, initialIsOpen: initialIsOpen),
+      body: OrdersBody(
+        authRepository: repository,
+        initialIsOpen: initialIsOpen,
+        isStoreStatusLoading: isStoreStatusLoading,
+      ),
     ),
   );
 }
@@ -58,65 +63,68 @@ void main() {
       await tester.pumpWidget(_buildTestable(repository, initialIsOpen: true));
       await tester.pump(const Duration(milliseconds: 50));
 
-      // No profile GET was made — only updateStoreStatus PUTs are tracked at
-      // all, and none have happened yet.
       expect(repository.updateCallCount, 0);
     },
   );
 
-  testWidgets(
-    'shows a loading state, not a false "Store Closed" view, while '
-    'initialIsOpen is still null — regression: the switch used to default to '
-    'closed before the vendor profile resolved, briefly asserting a status '
-    'that was never confirmed and then flipping to active a moment later, '
-    'which looked like the order tabs freshly reloading right after launch',
-    (tester) async {
-      final repository = FakeVendorAuthRepository();
+  testWidgets('shows a loading state, not a false "Store Closed" view, while '
+      'initialIsOpen is still null — regression: the switch used to default to '
+      'closed before the vendor profile resolved, briefly asserting a status '
+      'that was never confirmed and then flipping to active a moment later, '
+      'which looked like the order tabs freshly reloading right after launch', (
+    tester,
+  ) async {
+    final repository = FakeVendorAuthRepository();
 
-      await tester.pumpWidget(_buildTestable(repository, initialIsOpen: null));
-      await tester.pump(const Duration(milliseconds: 50));
+    await tester.pumpWidget(
+      _buildTestable(
+        repository,
+        initialIsOpen: null,
+        isStoreStatusLoading: true,
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 50));
 
-      // A neutral loading indicator, not the "Your Store Is Currently
-      // Closed." empty state — that would assert a status never confirmed.
-      expect(find.byType(CircularProgressIndicator), findsOneWidget);
-      expect(find.text('Your Store Is Currently Closed.'), findsNothing);
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.text('Your Store Is Currently Closed.'), findsNothing);
 
-      // The "Closed" pill label is still shown (the switch always renders
-      // both labels), but muted rather than red — red would claim a
-      // confirmed closed status.
-      final closedLabel = tester.widget<Text>(find.text('Closed'));
-      expect(closedLabel.style?.color, isNot(Colors.red));
+    final closedLabel = tester.widget<Text>(find.text('Closed'));
+    expect(closedLabel.style?.color, isNot(Colors.red));
 
-      // The switch shouldn't be interactive yet either — there's no
-      // confirmed status to toggle from.
-      final switchFinder = find.byWidgetPredicate(
-        (widget) => widget is GestureDetector && widget.child is AnimatedContainer,
-      );
-      expect(tester.widget<GestureDetector>(switchFinder).onTap, isNull);
-    },
-  );
+    final switchFinder = find.byWidgetPredicate(
+      (widget) =>
+          widget is GestureDetector && widget.child is AnimatedContainer,
+    );
+    expect(tester.widget<GestureDetector>(switchFinder).onTap, isNull);
+  });
 
   testWidgets(
     'applies initialIsOpen once it arrives after the widget already mounted',
     (tester) async {
       final repository = FakeVendorAuthRepository();
 
-      // Mirrors OrdersScreen still loading the vendor profile: OrdersBody
-      // mounts with no value yet...
-      await tester.pumpWidget(_buildTestable(repository, initialIsOpen: null));
+      await tester.pumpWidget(
+        _buildTestable(
+          repository,
+          initialIsOpen: null,
+          isStoreStatusLoading: true,
+        ),
+      );
       await tester.pump(const Duration(milliseconds: 50));
 
       final switchFinder = find.byWidgetPredicate(
         (widget) => widget is GestureDetector && widget.onTap != null,
       );
 
-      // ...then the profile fetch resolves and the parent rebuilds with the
-      // real value.
-      await tester.pumpWidget(_buildTestable(repository, initialIsOpen: true));
+      await tester.pumpWidget(
+        _buildTestable(
+          repository,
+          initialIsOpen: true,
+          isStoreStatusLoading: false,
+        ),
+      );
       await tester.pump(const Duration(milliseconds: 50));
 
-      // Toggling now starts from "open" (true), so the first tap should
-      // request closing it (false).
       await tester.tap(switchFinder.first);
       await tester.pump();
       repository.resolveNextUpdate();
@@ -127,26 +135,44 @@ void main() {
   );
 
   testWidgets(
+    'stops showing the startup spinner once profile loading is over even if '
+    'the initial store-status value is still unavailable',
+    (tester) async {
+      final repository = FakeVendorAuthRepository();
+
+      await tester.pumpWidget(
+        _buildTestable(
+          repository,
+          initialIsOpen: null,
+          isStoreStatusLoading: false,
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 50));
+
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+
+      final switchFinder = find.byWidgetPredicate(
+        (widget) => widget is GestureDetector && widget.onTap != null,
+      );
+      expect(switchFinder, findsWidgets);
+    },
+  );
+
+  testWidgets(
     'tapping the store-status switch again while a toggle is in flight is ignored',
     (tester) async {
       final repository = FakeVendorAuthRepository();
 
       await tester.pumpWidget(_buildTestable(repository, initialIsOpen: false));
-      // A bounded pump, not pumpAndSettle: the tabs beneath OrdersBody make
-      // their own real (unmocked) network calls in this test and never
-      // truly go idle, which would make pumpAndSettle hang.
+
       await tester.pump(const Duration(milliseconds: 50));
 
       final switchFinder = find.byWidgetPredicate(
         (widget) => widget is GestureDetector && widget.onTap != null,
       );
 
-      // First tap starts a request that never resolves until we tell it to.
       await tester.tap(switchFinder.first);
       await tester.pump();
-
-      // A second (and third) tap while the first is still in flight must not
-      // fire additional overlapping requests.
       await tester.tap(switchFinder.first);
       await tester.tap(switchFinder.first);
       await tester.pump();
@@ -160,35 +186,32 @@ void main() {
     },
   );
 
-  testWidgets(
-    'once a toggle resolves, a new tap is accepted and sent',
-    (tester) async {
-      final repository = FakeVendorAuthRepository();
+  testWidgets('once a toggle resolves, a new tap is accepted and sent', (
+    tester,
+  ) async {
+    final repository = FakeVendorAuthRepository();
 
-      await tester.pumpWidget(_buildTestable(repository, initialIsOpen: false));
-      // A bounded pump, not pumpAndSettle: the tabs beneath OrdersBody make
-      // their own real (unmocked) network calls in this test and never
-      // truly go idle, which would make pumpAndSettle hang.
-      await tester.pump(const Duration(milliseconds: 50));
+    await tester.pumpWidget(_buildTestable(repository, initialIsOpen: false));
 
-      final switchFinder = find.byWidgetPredicate(
-        (widget) => widget is GestureDetector && widget.onTap != null,
-      );
+    await tester.pump(const Duration(milliseconds: 50));
 
-      await tester.tap(switchFinder.first);
-      await tester.pump();
-      repository.resolveNextUpdate();
-      await tester.pump(const Duration(milliseconds: 250));
+    final switchFinder = find.byWidgetPredicate(
+      (widget) => widget is GestureDetector && widget.onTap != null,
+    );
 
-      expect(repository.updateCallCount, 1);
+    await tester.tap(switchFinder.first);
+    await tester.pump();
+    repository.resolveNextUpdate();
+    await tester.pump(const Duration(milliseconds: 250));
 
-      await tester.tap(switchFinder.first);
-      await tester.pump();
-      repository.resolveNextUpdate();
-      await tester.pump(const Duration(milliseconds: 250));
+    expect(repository.updateCallCount, 1);
 
-      expect(repository.updateCallCount, 2);
-      expect(repository.updateRequests, [true, false]);
-    },
-  );
+    await tester.tap(switchFinder.first);
+    await tester.pump();
+    repository.resolveNextUpdate();
+    await tester.pump(const Duration(milliseconds: 250));
+
+    expect(repository.updateCallCount, 2);
+    expect(repository.updateRequests, [true, false]);
+  });
 }

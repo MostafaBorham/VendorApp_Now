@@ -13,23 +13,16 @@ class OrdersScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final vendor = ref
-        .watch(vendorProfileProvider)
-        .when(
-          data: (session) => session,
-          loading: () => null,
-          // A load failure renders identically to "still loading" (blank
-          // header) rather than a distinguishable error state — at minimum,
-          // make the failure observable instead of silently discarding it.
-          error: (error, stack) {
-            CrashReporter.recordError(
-              error,
-              stack,
-              reason: 'OrdersScreen: vendorProfileProvider failed',
-            );
-            return null;
-          },
-        );
+    final vendorAsync = ref.watch(vendorProfileProvider);
+    final vendor = vendorAsync.hasValue ? vendorAsync.value : null;
+
+    if (vendorAsync.hasError) {
+      CrashReporter.recordError(
+        vendorAsync.error!,
+        vendorAsync.stackTrace,
+        reason: 'OrdersScreen: vendorProfileProvider failed',
+      );
+    }
 
     return Scaffold(
       appBar: CommonAppBar2(
@@ -39,7 +32,10 @@ class OrdersScreen extends ConsumerWidget {
       ),
       backgroundColor: AppColors.neutral100,
       bottomNavigationBar: const HomeBottomNavigationBar(),
-      body: OrdersBody(initialIsOpen: vendor?.isOpen),
+      body: OrdersBody(
+        initialIsOpen: vendor?.isOpen,
+        isStoreStatusLoading: vendorAsync.isLoading,
+      ),
     );
   }
 }
