@@ -14,6 +14,7 @@ class AppAuthScaffold extends StatelessWidget {
     this.bodyBuilder,
     this.headerBuilder,
     this.backgroundColor = AppColors.white,
+    this.backgroundGradient,
     this.useSafeArea = false,
     this.safeAreaBottom = false,
   }) : assert(
@@ -25,6 +26,10 @@ class AppAuthScaffold extends StatelessWidget {
   final AuthScaffoldSectionBuilder? bodyBuilder;
   final AuthScaffoldSectionBuilder? headerBuilder;
   final Color backgroundColor;
+
+  /// Painted behind [body]/[headerBuilder] instead of [backgroundColor] when
+  /// set — the login screen's green-to-lime wash, for instance.
+  final Gradient? backgroundGradient;
   final bool useSafeArea;
   final bool safeAreaBottom;
 
@@ -46,6 +51,13 @@ class AppAuthScaffold extends StatelessWidget {
 
     if (useSafeArea) {
       content = SafeArea(bottom: safeAreaBottom, child: content);
+    }
+
+    if (backgroundGradient != null) {
+      content = DecoratedBox(
+        decoration: BoxDecoration(gradient: backgroundGradient),
+        child: content,
+      );
     }
 
     return AnnotatedRegion<SystemUiOverlayStyle>(

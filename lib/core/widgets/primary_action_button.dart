@@ -11,6 +11,7 @@ class PrimaryActionButton extends StatelessWidget {
     this.isLoading = false,
     this.height = 40,
     this.borderRadius = 7,
+    this.fontSize = 16,
     this.fontWeight = FontWeight.w500,
   });
 
@@ -20,6 +21,7 @@ class PrimaryActionButton extends StatelessWidget {
   final bool isLoading;
   final double height;
   final double borderRadius;
+  final double fontSize;
   final FontWeight fontWeight;
 
   @override
@@ -70,7 +72,7 @@ class PrimaryActionButton extends StatelessWidget {
                 : Text(
                     label,
                     style: TextStyle(
-                      fontSize: 16,
+                      fontSize: fontSize,
                       fontWeight: fontWeight,
                       color: isEnabled
                           ? AppColors.white

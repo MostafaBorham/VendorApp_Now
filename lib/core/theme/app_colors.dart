@@ -5,6 +5,10 @@ class AppColors {
 
   static const Color primaryGreen = Color(0xFF229360);
   static const Color primary500Main = Color(0xFF4BB749);
+
+  /// Darker shade of [primary500Main] used for inline text links such as the
+  /// "forgot password?" action.
+  static const Color primary600 = Color(0xFF41A03F);
   static const Color secondaryLime = Color(0xFFFDEE17);
   static const Color headerText = Color(0xFFFCFCFC);
   static const Color error = Colors.red;
