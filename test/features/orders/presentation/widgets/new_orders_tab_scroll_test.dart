@@ -31,7 +31,12 @@ VendorOrder _overdueOrder(String uuid, {required DateTime respondByAt}) {
     'total_amount': 130,
     'respond_by_at': respondByAt.toIso8601String(),
     'items': [
-      {'product_name': 'Widget', 'quantity': 1, 'unit_price': 100, 'total_price': 100},
+      {
+        'product_name': 'Widget',
+        'quantity': 1,
+        'unit_price': 100,
+        'total_price': 100,
+      },
     ],
   });
 }
@@ -43,7 +48,9 @@ String? _secondsTextFor(WidgetTester tester, String uuid) {
   );
   if (countdown.evaluate().isEmpty) return null;
   return tester
-      .widgetList<Text>(find.descendant(of: countdown, matching: find.byType(Text)))
+      .widgetList<Text>(
+        find.descendant(of: countdown, matching: find.byType(Text)),
+      )
       .lastOrNull
       ?.data;
 }
@@ -65,9 +72,15 @@ void main() {
       // so scrolling down has somewhere to go, comfortably past any sliver
       // cache extent.
       final repo = _FakeRepo([
-        _overdueOrder('o1', respondByAt: now.subtract(const Duration(seconds: 3))),
+        _overdueOrder(
+          'o1',
+          respondByAt: now.subtract(const Duration(seconds: 3)),
+        ),
         for (var i = 2; i <= 20; i++)
-          _overdueOrder('o$i', respondByAt: now.add(const Duration(minutes: 10))),
+          _overdueOrder(
+            'o$i',
+            respondByAt: now.add(const Duration(minutes: 10)),
+          ),
       ]);
 
       await withClock(Clock.fixed(now), () async {

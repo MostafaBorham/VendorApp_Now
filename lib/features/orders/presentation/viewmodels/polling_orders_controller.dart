@@ -1,11 +1,11 @@
-// ignore_for_file: prefer_initializing_formals
-
 import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 import 'package:nowdelivery_vendor_app/core/failures/app_failure.dart';
+import 'package:nowdelivery_vendor_app/core/presentation/controllers/lifecycle_polling_controller.dart';
+import 'package:nowdelivery_vendor_app/core/presentation/controllers/request_tracking_change_notifier.dart';
+import 'package:nowdelivery_vendor_app/core/presentation/messaging/failure_message_resolver.dart';
 import 'package:nowdelivery_vendor_app/core/result/app_result.dart';
-import 'package:nowdelivery_vendor_app/features/orders/domain/exceptions/vendor_orders_exception.dart';
 import 'package:nowdelivery_vendor_app/features/orders/domain/models/vendor_order.dart';
 import 'package:nowdelivery_vendor_app/features/orders/presentation/mappers/vendor_order_view_mapper.dart';
 import 'package:nowdelivery_vendor_app/features/orders/presentation/widgets/order_model.dart';
@@ -13,30 +13,30 @@ import 'package:nowdelivery_vendor_app/features/orders/presentation/widgets/orde
 import 'orders_tab_state.dart';
 
 abstract class PollingOrdersController extends ChangeNotifier
-    with WidgetsBindingObserver {
+    with RequestTrackingChangeNotifier {
   PollingOrdersController({
-    required Duration pollInterval,
-    required String actionErrorMessage,
-    required String networkActionErrorMessage,
-    required ValueChanged<String> onMessage,
-  }) : _pollInterval = pollInterval,
-       _actionErrorMessage = actionErrorMessage,
-       _networkActionErrorMessage = networkActionErrorMessage,
-       _onMessage = onMessage;
+    required this.pollInterval,
+    required this.actionErrorMessage,
+    required this.networkActionErrorMessage,
+    required this.onMessage,
+  }) {
+    _pollingController = LifecyclePollingController(
+      pollInterval: pollInterval,
+      onPoll: pollForUpdates,
+    );
+  }
 
-  final Duration _pollInterval;
-  final ValueChanged<String> _onMessage;
+  final Duration pollInterval;
+  final ValueChanged<String> onMessage;
+  late final LifecyclePollingController _pollingController;
 
   OrdersTabState _state = OrdersTabState.initial();
   OrdersTabState get state => _state;
 
-  Timer? _pollTimer;
   bool _isInitialized = false;
-  bool _isDisposed = false;
   bool _isActive = true;
-  int _fetchGeneration = 0;
-  String _actionErrorMessage;
-  String _networkActionErrorMessage;
+  String actionErrorMessage;
+  String networkActionErrorMessage;
 
   @protected
   Future<AppResult<List<VendorOrder>>> fetchOrders();
@@ -55,11 +55,9 @@ abstract class PollingOrdersController extends ChangeNotifier
 
     _isInitialized = true;
     _isActive = isActive;
-    WidgetsBinding.instance.addObserver(this);
+    _pollingController.attach();
     unawaited(loadOrders());
-    if (_isActive) {
-      _startPolling();
-    }
+    _pollingController.setActive(_isActive, pollNow: false);
   }
 
   void setActive(bool isActive) {
@@ -68,20 +66,15 @@ abstract class PollingOrdersController extends ChangeNotifier
     }
 
     _isActive = isActive;
-    if (_isActive) {
-      _startPolling();
-      unawaited(pollForUpdates());
-    } else {
-      _stopPolling();
-    }
+    _pollingController.setActive(_isActive);
   }
 
   void updateMessages({
     required String actionErrorMessage,
     required String networkActionErrorMessage,
   }) {
-    _actionErrorMessage = actionErrorMessage;
-    _networkActionErrorMessage = networkActionErrorMessage;
+    this.actionErrorMessage = actionErrorMessage;
+    this.networkActionErrorMessage = networkActionErrorMessage;
   }
 
   bool isProcessing(OrderModel order) {
@@ -89,13 +82,13 @@ abstract class PollingOrdersController extends ChangeNotifier
   }
 
   Future<void> loadOrders() async {
-    final generation = ++_fetchGeneration;
+    final generation = beginTrackedRequest();
     _emit(
       _state.copyWith(isLoading: true, hasError: false, isNetworkError: false),
     );
 
     final result = await fetchOrdersSafely();
-    if (_shouldIgnore(generation)) {
+    if (shouldIgnoreTrackedRequest(generation)) {
       return;
     }
 
@@ -118,13 +111,13 @@ abstract class PollingOrdersController extends ChangeNotifier
   }
 
   Future<void> pollForUpdates() async {
-    if (_isDisposed || _state.isLoading) {
+    if (isDisposed || _state.isLoading) {
       return;
     }
 
-    final generation = ++_fetchGeneration;
+    final generation = beginTrackedRequest();
     final result = await fetchOrdersSafely();
-    if (_shouldIgnore(generation)) {
+    if (shouldIgnoreTrackedRequest(generation)) {
       return;
     }
 
@@ -230,10 +223,14 @@ abstract class PollingOrdersController extends ChangeNotifier
 
   @protected
   void showActionError(Object error) {
-    _onMessage(
-      _isNetworkFailure(error)
-          ? _networkActionErrorMessage
-          : _actionErrorMessage,
+    onMessage(
+      resolveFailureMessage(
+        error,
+        FailureMessageSet(
+          genericMessage: actionErrorMessage,
+          networkMessage: networkActionErrorMessage,
+        ),
+      ),
     );
   }
 
@@ -249,23 +246,14 @@ abstract class PollingOrdersController extends ChangeNotifier
     );
   }
 
-  bool _shouldIgnore(int generation) {
-    return _isDisposed || generation != _fetchGeneration;
-  }
-
-  bool _isNetworkFailure(Object error) {
-    return (error is VendorOrdersException && error.isNetworkFailure) ||
-        (error is AppFailure && error.isNetworkFailure);
-  }
-
   void _emit(OrdersTabState nextState, {bool ordersChanged = false}) {
-    if (_isDisposed) {
+    if (isDisposed) {
       return;
     }
 
     final previousOrders = _state.orders;
     _state = nextState;
-    notifyListeners();
+    notifyListenersIfActive();
 
     if (!ordersChanged) {
       return;
@@ -280,47 +268,13 @@ abstract class PollingOrdersController extends ChangeNotifier
     onOrdersChanged(nextState.orders);
   }
 
-  void _startPolling() {
-    if (!_isActive || _isDisposed) {
-      return;
-    }
-
-    _pollTimer ??= Timer.periodic(_pollInterval, (_) => pollForUpdates());
-  }
-
-  void _stopPolling() {
-    _pollTimer?.cancel();
-    _pollTimer = null;
-  }
-
-  @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    switch (state) {
-      case AppLifecycleState.resumed:
-        if (_isActive) {
-          _startPolling();
-          unawaited(pollForUpdates());
-        }
-        break;
-      case AppLifecycleState.inactive:
-      case AppLifecycleState.hidden:
-      case AppLifecycleState.paused:
-        _stopPolling();
-        break;
-      case AppLifecycleState.detached:
-        break;
-    }
-  }
-
   @override
   void dispose() {
-    if (_isDisposed) {
+    if (isDisposed) {
       return;
     }
 
-    _isDisposed = true;
-    WidgetsBinding.instance.removeObserver(this);
-    _stopPolling();
+    _pollingController.detach();
     super.dispose();
   }
 }

@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gap/gap.dart';
+import 'package:nowdelivery_vendor_app/core/navigation/app_navigator.dart';
 import 'package:nowdelivery_vendor_app/core/extentions.dart';
+import 'package:nowdelivery_vendor_app/core/presentation/controllers/pagination_scroll_controller.dart';
 import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/action_toast.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/common_appbar_with_back.dart';
@@ -9,15 +11,14 @@ import 'package:nowdelivery_vendor_app/core/widgets/common_text.dart';
 import 'package:nowdelivery_vendor_app/features/suggestions_complaints/application/complaints_providers.dart';
 import 'package:nowdelivery_vendor_app/features/suggestions_complaints/domain/contracts/vendor_complaints_repository.dart';
 import 'package:nowdelivery_vendor_app/features/suggestions_complaints/domain/usecases/complaints_use_cases.dart';
+import 'package:nowdelivery_vendor_app/features/suggestions_complaints/presentation/coordinators/submissions_flow_coordinator.dart';
 import 'package:nowdelivery_vendor_app/features/suggestions_complaints/presentation/viewmodels/my_submissions_controller.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
 import '../../domain/constants/complaint_status.dart';
 import '../../domain/constants/complaint_submission_type.dart';
 import '../../domain/models/vendor_complaint.dart';
-import '../viewmodels/my_submissions_state.dart';
 import '../widgets/submission_card.dart';
-import 'submission_details_screen.dart';
 
 class MySubmissionsScreen extends ConsumerStatefulWidget {
   const MySubmissionsScreen({super.key, this.repository});
@@ -31,8 +32,10 @@ class MySubmissionsScreen extends ConsumerStatefulWidget {
 
 class _MySubmissionsScreenState extends ConsumerState<MySubmissionsScreen> {
   static const double _loadMoreThreshold = 300;
+  static const SubmissionsFlowCoordinator _flowCoordinator =
+      SubmissionsFlowCoordinator(navigator: AppNavigator());
 
-  final ScrollController _scrollController = ScrollController();
+  late final PaginationScrollController _paginationController;
   late MySubmissionsController _controller;
 
   FetchVendorComplaintsPageUseCase get _fetchComplaintsPageUseCase {
@@ -47,16 +50,11 @@ class _MySubmissionsScreenState extends ConsumerState<MySubmissionsScreen> {
   void initState() {
     super.initState();
     _controller = _createController();
-    _scrollController.addListener(_onScroll);
-    _controller.initialize();
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _controller.updateMessages(
-      loadMoreFailedMessage: context.translate.submissionsLoadMoreFailedMessage,
+    _paginationController = PaginationScrollController(
+      loadMoreThreshold: _loadMoreThreshold,
+      onLoadMore: _controller.loadMore,
     );
+    _controller.initialize();
   }
 
   @override
@@ -68,6 +66,9 @@ class _MySubmissionsScreenState extends ConsumerState<MySubmissionsScreen> {
 
     _controller.dispose();
     _controller = _createController();
+    _controller.updateMessages(
+      loadMoreFailedMessage: context.translate.submissionsLoadMoreFailedMessage,
+    );
     _controller.initialize();
   }
 
@@ -81,21 +82,9 @@ class _MySubmissionsScreenState extends ConsumerState<MySubmissionsScreen> {
 
   @override
   void dispose() {
-    _scrollController.removeListener(_onScroll);
-    _scrollController.dispose();
+    _paginationController.dispose();
     _controller.dispose();
     super.dispose();
-  }
-
-  void _onScroll() {
-    if (!_scrollController.hasClients) {
-      return;
-    }
-
-    final position = _scrollController.position;
-    if (position.pixels >= position.maxScrollExtent - _loadMoreThreshold) {
-      _controller.loadMore();
-    }
   }
 
   void _showMessage(String message) {
@@ -103,15 +92,14 @@ class _MySubmissionsScreenState extends ConsumerState<MySubmissionsScreen> {
   }
 
   void _openDetails(VendorComplaint submission) {
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => SubmissionDetailsScreen(submission: submission),
-      ),
-    );
+    _flowCoordinator.openSubmissionDetails(context, submission: submission);
   }
 
   @override
   Widget build(BuildContext context) {
+    _controller.updateMessages(
+      loadMoreFailedMessage: context.translate.submissionsLoadMoreFailedMessage,
+    );
     return Scaffold(
       appBar: CommonAppBarWithBackButton(
         title: context.translate.mySubmissionsTitle,
@@ -119,12 +107,13 @@ class _MySubmissionsScreenState extends ConsumerState<MySubmissionsScreen> {
       backgroundColor: AppColors.white,
       body: AnimatedBuilder(
         animation: _controller,
-        builder: (context, _) => _buildBody(_controller.state),
+        builder: (context, _) => _buildBody(),
       ),
     );
   }
 
-  Widget _buildBody(MySubmissionsState state) {
+  Widget _buildBody() {
+    final state = _controller.state;
     if (state.isLoading) {
       return const _SubmissionsSkeleton();
     }
@@ -136,7 +125,7 @@ class _MySubmissionsScreenState extends ConsumerState<MySubmissionsScreen> {
       );
     }
 
-    if (state.submissions.isEmpty) {
+    if (state.items.isEmpty) {
       return Center(
         child: CommonText(
           context.translate.submissionsEmpty,
@@ -152,12 +141,12 @@ class _MySubmissionsScreenState extends ConsumerState<MySubmissionsScreen> {
       color: AppColors.primary500Main,
       onRefresh: _controller.loadSubmissions,
       child: ListView.separated(
-        controller: _scrollController,
+        controller: _paginationController.scrollController,
         padding: const EdgeInsets.all(18),
-        itemCount: state.submissions.length + (state.isLoadingMore ? 1 : 0),
+        itemCount: state.items.length + (state.isLoadingMore ? 1 : 0),
         separatorBuilder: (_, _) => const Gap(12),
         itemBuilder: (context, index) {
-          if (index >= state.submissions.length) {
+          if (index >= state.items.length) {
             return const Padding(
               padding: EdgeInsets.symmetric(vertical: 8),
               child: Center(
@@ -170,7 +159,7 @@ class _MySubmissionsScreenState extends ConsumerState<MySubmissionsScreen> {
             );
           }
 
-          final submission = state.submissions[index];
+          final submission = state.items[index];
           return SubmissionCard(
             key: ValueKey(submission.id),
             submission: submission,

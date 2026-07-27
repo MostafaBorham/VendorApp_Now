@@ -172,7 +172,9 @@ void main() {
         answer: LocalizedText(ar: 'إجابة', en: 'Answer'),
       );
 
-      final restored = FaqPayloadMapper.fromMap(FaqPayloadMapper.toMap(original));
+      final restored = FaqPayloadMapper.fromMap(
+        FaqPayloadMapper.toMap(original),
+      );
 
       expect(restored.id, original.id);
       expect(restored.question.en, original.question.en);

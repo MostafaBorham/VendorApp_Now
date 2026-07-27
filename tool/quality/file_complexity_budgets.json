@@ -1,0 +1,44 @@
+{
+  "budgets": [
+    {
+      "path": "lib/features/support_tickets/data/repositories/vendor_support_tickets_repository.dart",
+      "max_lines": 170
+    },
+    {
+      "path": "lib/features/support_tickets/presentation/pages/support_tickets_screen.dart",
+      "max_lines": 170
+    },
+    {
+      "path": "lib/features/support_tickets/presentation/pages/ticket_chat_screen.dart",
+      "max_lines": 130
+    },
+    {
+      "path": "lib/features/orders/presentation/widgets/new_orders_tab.dart",
+      "max_lines": 240
+    },
+    {
+      "path": "lib/features/orders/presentation/widgets/in_preparation_tab.dart",
+      "max_lines": 220
+    },
+    {
+      "path": "lib/features/orders/presentation/widgets/orders_log.dart",
+      "max_lines": 190
+    },
+    {
+      "path": "lib/features/suggestions_complaints/presentation/pages/my_submissions_screen.dart",
+      "max_lines": 280
+    },
+    {
+      "path": "lib/features/profile/presentation/pages/edit_profile_screen.dart",
+      "max_lines": 170
+    },
+    {
+      "path": "lib/features/faq/presentation/pages/faq_screen.dart",
+      "max_lines": 130
+    },
+    {
+      "path": "lib/features/products/presentation/viewmodels/products_list_controller.dart",
+      "max_lines": 370
+    }
+  ]
+}

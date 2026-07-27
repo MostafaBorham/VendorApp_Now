@@ -128,9 +128,6 @@ void main() {
       of: find.byType(ProductListItem),
       matching: find.byType(IgnorePointer),
     );
-    expect(
-      tester.widget<IgnorePointer>(ignorePointerFinder).ignoring,
-      isFalse,
-    );
+    expect(tester.widget<IgnorePointer>(ignorePointerFinder).ignoring, isFalse);
   });
 }

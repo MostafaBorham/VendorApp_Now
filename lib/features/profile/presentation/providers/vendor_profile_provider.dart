@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nowdelivery_vendor_app/core/presentation/providers/async_command_notifier.dart';
 
 import 'package:nowdelivery_vendor_app/features/auth/application/auth_providers.dart';
 import 'package:nowdelivery_vendor_app/features/auth/presentation/viewmodels/vendor_profile_provider.dart';
@@ -8,7 +9,7 @@ import 'package:nowdelivery_vendor_app/core/result/app_result_async.dart';
 import '../../../../core/l10n/local.dart';
 
 String? _currentLangCode(Ref ref) {
-  return ref.watch(appLocalizationProvider).value?.appLocale?.languageCode;
+  return ref.watch(appLocalizationProvider).value?.languageCode;
 }
 
 final vendorProfileDetailsProvider = FutureProvider.autoDispose<VendorSession>((
@@ -27,39 +28,20 @@ void _invalidateVendorProfileSnapshots(Ref ref) {
     ..invalidate(vendorProfileProvider);
 }
 
-class VendorProfileSaveNotifier extends AsyncNotifier<void> {
-  @override
-  Future<void> build() async {}
-
+class VendorProfileSaveNotifier extends AsyncCommandNotifier {
   Future<void> save({required String name, String? phone}) async {
-    state = const AsyncLoading<void>();
-
-    final lang = ref
-        .read(appLocalizationProvider)
-        .value
-        ?.appLocale
-        ?.languageCode;
-    final result = await ref
-        .read(updateVendorProfileUseCaseProvider)
-        .call(
-          name: name,
-          nameLocale: lang ?? 'en',
-          phone: phone == null ? null : SaudiPhoneNumber.parse(phone),
-          lang: lang,
-        );
-
-    if (!ref.mounted) {
-      return;
-    }
-
-    state = result.when(
-      success: (_) => const AsyncData(null),
-      failure: (failure) => AsyncValue.error(failure, StackTrace.current),
+    final lang = ref.read(appLocalizationProvider).value?.languageCode;
+    await executeCommand(
+      () => ref
+          .read(updateVendorProfileUseCaseProvider)
+          .call(
+            name: name,
+            nameLocale: lang ?? 'en',
+            phone: phone == null ? null : SaudiPhoneNumber.parse(phone),
+            lang: lang,
+          ),
+      onSuccess: () => _invalidateVendorProfileSnapshots(ref),
     );
-
-    if (!state.hasError) {
-      _invalidateVendorProfileSnapshots(ref);
-    }
   }
 }
 
@@ -68,34 +50,15 @@ final vendorProfileSaveProvider =
       VendorProfileSaveNotifier.new,
     );
 
-class VendorProfileLogoUploadNotifier extends AsyncNotifier<void> {
-  @override
-  Future<void> build() async {}
-
+class VendorProfileLogoUploadNotifier extends AsyncCommandNotifier {
   Future<void> upload(String imagePath) async {
-    state = const AsyncLoading<void>();
-
-    final lang = ref
-        .read(appLocalizationProvider)
-        .value
-        ?.appLocale
-        ?.languageCode;
-    final result = await ref
-        .read(uploadVendorLogoUseCaseProvider)
-        .call(imagePath: imagePath, lang: lang);
-
-    if (!ref.mounted) {
-      return;
-    }
-
-    state = result.when(
-      success: (_) => const AsyncData(null),
-      failure: (failure) => AsyncValue.error(failure, StackTrace.current),
+    final lang = ref.read(appLocalizationProvider).value?.languageCode;
+    await executeCommand(
+      () => ref
+          .read(uploadVendorLogoUseCaseProvider)
+          .call(imagePath: imagePath, lang: lang),
+      onSuccess: () => _invalidateVendorProfileSnapshots(ref),
     );
-
-    if (!state.hasError) {
-      _invalidateVendorProfileSnapshots(ref);
-    }
   }
 }
 

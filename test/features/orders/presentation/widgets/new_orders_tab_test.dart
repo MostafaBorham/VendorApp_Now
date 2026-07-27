@@ -23,7 +23,12 @@ VendorOrder _order(String uuid) {
     'tax_amount': 15,
     'total_amount': 130,
     'items': [
-      {'product_name': 'Widget', 'quantity': 1, 'unit_price': 100, 'total_price': 100},
+      {
+        'product_name': 'Widget',
+        'quantity': 1,
+        'unit_price': 100,
+        'total_price': 100,
+      },
     ],
   });
 }
@@ -95,7 +100,8 @@ class FakeVendorOrdersRepository extends VendorOrdersRepository {
 /// never match it. This checks the RichText's combined plain text instead.
 Finder _orderNumberShowing(String substring) {
   return find.byWidgetPredicate(
-    (widget) => widget is RichText && widget.text.toPlainText().contains(substring),
+    (widget) =>
+        widget is RichText && widget.text.toPlainText().contains(substring),
   );
 }
 
@@ -109,7 +115,9 @@ Widget _buildTestable(FakeVendorOrdersRepository repository) {
 }
 
 void main() {
-  testWidgets('fetches and shows pending orders on initial load', (tester) async {
+  testWidgets('fetches and shows pending orders on initial load', (
+    tester,
+  ) async {
     final repository = FakeVendorOrdersRepository()
       ..ordersToReturn = [_order('order-1')];
 
@@ -136,7 +144,9 @@ void main() {
       // (the instantiated widget is a private subclass), so its public
       // SkeletonizerScope is what's actually findable in the tree.
       expect(
-        tester.widget<SkeletonizerScope>(find.byType(SkeletonizerScope)).enabled,
+        tester
+            .widget<SkeletonizerScope>(find.byType(SkeletonizerScope))
+            .enabled,
         isTrue,
       );
       // However many placeholder cards actually fit on screen — the exact
@@ -152,7 +162,9 @@ void main() {
     },
   );
 
-  testWidgets('shows the empty state when there are no pending orders', (tester) async {
+  testWidgets('shows the empty state when there are no pending orders', (
+    tester,
+  ) async {
     final repository = FakeVendorOrdersRepository();
 
     await tester.pumpWidget(_buildTestable(repository));
@@ -164,7 +176,8 @@ void main() {
   testWidgets(
     'shows an error state with retry when the fetch fails, and retry re-fetches',
     (tester) async {
-      final repository = FakeVendorOrdersRepository()..shouldThrowOnFetch = true;
+      final repository = FakeVendorOrdersRepository()
+        ..shouldThrowOnFetch = true;
 
       await tester.pumpWidget(_buildTestable(repository));
       await tester.pumpAndSettle();
@@ -185,36 +198,50 @@ void main() {
     'shows the network-specific message for a transport failure, not the '
     'generic one',
     (tester) async {
-      final repository = FakeVendorOrdersRepository()..shouldThrowNetworkErrorOnFetch = true;
+      final repository = FakeVendorOrdersRepository()
+        ..shouldThrowNetworkErrorOnFetch = true;
 
       await tester.pumpWidget(_buildTestable(repository));
       await tester.pumpAndSettle();
 
       expect(
-        find.text('Unable to load your orders. Please check your connection and try again.'),
+        find.text(
+          'Unable to load your orders. Please check your connection and try again.',
+        ),
         findsOneWidget,
       );
-      expect(find.text('Something went wrong. Please try again.'), findsNothing);
+      expect(
+        find.text('Something went wrong. Please try again.'),
+        findsNothing,
+      );
     },
   );
 
   testWidgets(
     'shows the generic message, not the network one, for a non-network failure',
     (tester) async {
-      final repository = FakeVendorOrdersRepository()..shouldThrowOnFetch = true;
+      final repository = FakeVendorOrdersRepository()
+        ..shouldThrowOnFetch = true;
 
       await tester.pumpWidget(_buildTestable(repository));
       await tester.pumpAndSettle();
 
-      expect(find.text('Something went wrong. Please try again.'), findsOneWidget);
       expect(
-        find.text('Unable to load your orders. Please check your connection and try again.'),
+        find.text('Something went wrong. Please try again.'),
+        findsOneWidget,
+      );
+      expect(
+        find.text(
+          'Unable to load your orders. Please check your connection and try again.',
+        ),
         findsNothing,
       );
     },
   );
 
-  testWidgets('approving an order calls acceptOrder and removes its card', (tester) async {
+  testWidgets('approving an order calls acceptOrder and removes its card', (
+    tester,
+  ) async {
     final repository = FakeVendorOrdersRepository()
       ..ordersToReturn = [_order('order-1')];
 
@@ -319,13 +346,19 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(_orderNumberShowing('#order-1'), findsOneWidget);
-      expect(find.text('Something went wrong. Please try again.'), findsOneWidget);
+      expect(
+        find.text('Something went wrong. Please try again.'),
+        findsOneWidget,
+      );
     },
   );
 
   group('background polling (stopgap for the missing push channel)', () {
-    testWidgets('a newly arrived order appears without any user action', (tester) async {
-      final repository = FakeVendorOrdersRepository()..ordersToReturn = [_order('order-1')];
+    testWidgets('a newly arrived order appears without any user action', (
+      tester,
+    ) async {
+      final repository = FakeVendorOrdersRepository()
+        ..ordersToReturn = [_order('order-1')];
 
       await tester.pumpWidget(_buildTestable(repository));
       await tester.pumpAndSettle();
@@ -361,50 +394,50 @@ void main() {
       },
     );
 
-    testWidgets('never removes a card whose approve/reject is still in flight', (
-      tester,
-    ) async {
-      final repository = FakeVendorOrdersRepository()
-        ..ordersToReturn = [_order('order-1')]
-        ..acceptGate = Completer<void>();
-
-      await tester.pumpWidget(_buildTestable(repository));
-      await tester.pumpAndSettle();
-
-      await tester.tap(find.text('Approve'));
-      await tester.pump();
-
-      // The backend no longer lists it as pending (the accept is mid-flight)
-      // — the poll must not race ahead and rip the card out from under the
-      // in-progress request.
-      repository.ordersToReturn = [];
-      await tester.pump(const Duration(seconds: 20));
-
-      expect(_orderNumberShowing('#order-1'), findsOneWidget);
-
-      repository.acceptGate!.complete();
-      await tester.pumpAndSettle();
-    });
-
     testWidgets(
-      'stops polling while the app is backgrounded and catches up '
-      'immediately on resume instead of waiting for the next tick',
+      'never removes a card whose approve/reject is still in flight',
       (tester) async {
         final repository = FakeVendorOrdersRepository()
-          ..ordersToReturn = [_order('order-1')];
+          ..ordersToReturn = [_order('order-1')]
+          ..acceptGate = Completer<void>();
 
         await tester.pumpWidget(_buildTestable(repository));
         await tester.pumpAndSettle();
-        expect(repository.fetchCallCount, 1);
 
-        tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
-        await tester.pump(const Duration(seconds: 20));
-        expect(repository.fetchCallCount, 1);
-
-        tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+        await tester.tap(find.text('Approve'));
         await tester.pump();
-        expect(repository.fetchCallCount, 2);
+
+        // The backend no longer lists it as pending (the accept is mid-flight)
+        // — the poll must not race ahead and rip the card out from under the
+        // in-progress request.
+        repository.ordersToReturn = [];
+        await tester.pump(const Duration(seconds: 20));
+
+        expect(_orderNumberShowing('#order-1'), findsOneWidget);
+
+        repository.acceptGate!.complete();
+        await tester.pumpAndSettle();
       },
     );
+
+    testWidgets('stops polling while the app is backgrounded and catches up '
+        'immediately on resume instead of waiting for the next tick', (
+      tester,
+    ) async {
+      final repository = FakeVendorOrdersRepository()
+        ..ordersToReturn = [_order('order-1')];
+
+      await tester.pumpWidget(_buildTestable(repository));
+      await tester.pumpAndSettle();
+      expect(repository.fetchCallCount, 1);
+
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      await tester.pump(const Duration(seconds: 20));
+      expect(repository.fetchCallCount, 1);
+
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pump();
+      expect(repository.fetchCallCount, 2);
+    });
   });
 }

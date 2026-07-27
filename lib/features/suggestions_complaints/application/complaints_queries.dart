@@ -1,10 +1,7 @@
 import 'package:nowdelivery_vendor_app/core/value_objects.dart';
 
 class FetchVendorComplaintsPageQuery {
-  const FetchVendorComplaintsPageQuery({
-    required this.page,
-    this.perPage = 20,
-  });
+  const FetchVendorComplaintsPageQuery({required this.page, this.perPage = 20});
 
   final int page;
   final int perPage;

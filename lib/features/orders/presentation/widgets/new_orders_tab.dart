@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nowdelivery_vendor_app/core/navigation/app_navigator.dart';
 import 'package:nowdelivery_vendor_app/core/extentions.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/action_toast.dart';
 import 'package:nowdelivery_vendor_app/features/orders/application/orders_providers.dart';
 import 'package:nowdelivery_vendor_app/features/orders/domain/contracts/vendor_orders_repository.dart';
 import 'package:nowdelivery_vendor_app/features/orders/domain/usecases/orders_use_cases.dart';
+import 'package:nowdelivery_vendor_app/features/orders/presentation/coordinators/orders_flow_coordinator.dart';
 import 'package:nowdelivery_vendor_app/features/orders/presentation/pages/order_details_screen.dart';
 import 'package:nowdelivery_vendor_app/features/orders/presentation/viewmodels/new_orders_controller.dart';
 import 'package:skeletonizer/skeletonizer.dart';
@@ -12,7 +14,6 @@ import 'package:skeletonizer/skeletonizer.dart';
 import 'new_order_card.dart';
 import 'order_model.dart';
 import 'orders_tab_views.dart';
-import 'request_denied_sheet.dart';
 
 class NewOrdersTab extends ConsumerStatefulWidget {
   const NewOrdersTab({super.key, this.repository, this.isActive = true});
@@ -26,6 +27,9 @@ class NewOrdersTab extends ConsumerStatefulWidget {
 
 class _NewOrdersTabState extends ConsumerState<NewOrdersTab>
     with AutomaticKeepAliveClientMixin {
+  static const OrdersFlowCoordinator _flowCoordinator = OrdersFlowCoordinator(
+    navigator: AppNavigator(),
+  );
   final Set<String> _openingDetailsUuids = <String>{};
   late NewOrdersController _controller;
 
@@ -69,16 +73,6 @@ class _NewOrdersTabState extends ConsumerState<NewOrdersTab>
   }
 
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _controller.updateMessages(
-      actionErrorMessage: context.translate.orderActionErrorMessage,
-      networkActionErrorMessage:
-          context.translate.orderActionErrorMessageNetwork,
-    );
-  }
-
-  @override
   void didUpdateWidget(covariant NewOrdersTab oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.repository != widget.repository) {
@@ -116,9 +110,7 @@ class _NewOrdersTabState extends ConsumerState<NewOrdersTab>
 
     final OrderDecision? decision;
     try {
-      decision = await Navigator.of(context).push<OrderDecision>(
-        MaterialPageRoute(builder: (_) => OrderDetailsScreen(order: order)),
-      );
+      decision = await _flowCoordinator.openOrderDetails(context, order: order);
     } finally {
       _openingDetailsUuids.remove(order.uuid);
     }
@@ -140,7 +132,7 @@ class _NewOrdersTabState extends ConsumerState<NewOrdersTab>
       return;
     }
 
-    final reason = await showRequestDeniedSheet(context);
+    final reason = await _flowCoordinator.requestRejectReason(context);
     if (!mounted || reason == null) {
       return;
     }
@@ -157,6 +149,11 @@ class _NewOrdersTabState extends ConsumerState<NewOrdersTab>
   @override
   Widget build(BuildContext context) {
     super.build(context);
+    _controller.updateMessages(
+      actionErrorMessage: context.translate.orderActionErrorMessage,
+      networkActionErrorMessage:
+          context.translate.orderActionErrorMessageNetwork,
+    );
 
     return AnimatedBuilder(
       animation: _controller,

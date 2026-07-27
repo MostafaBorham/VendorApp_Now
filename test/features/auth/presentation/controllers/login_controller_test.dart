@@ -109,32 +109,35 @@ void main() {
       },
     );
 
-    test('login ignores a second call while one is already in flight', () async {
-      var callCount = 0;
-      final controller = LoginController(
-        repository: FakeVendorAuthRepository(
-          loginHandler: ({required email, required password}) async {
-            callCount++;
-            await Future<void>.delayed(const Duration(milliseconds: 20));
-            return VendorSession(
-              token: 'token',
-              actorType: 'vendor',
-              vendorId: 1,
-              email: email,
-              mustChangePassword: false,
-            );
-          },
-        ),
-      );
-      addTearDown(controller.dispose);
+    test(
+      'login ignores a second call while one is already in flight',
+      () async {
+        var callCount = 0;
+        final controller = LoginController(
+          repository: FakeVendorAuthRepository(
+            loginHandler: ({required email, required password}) async {
+              callCount++;
+              await Future<void>.delayed(const Duration(milliseconds: 20));
+              return VendorSession(
+                token: 'token',
+                actorType: 'vendor',
+                vendorId: 1,
+                email: email,
+                mustChangePassword: false,
+              );
+            },
+          ),
+        );
+        addTearDown(controller.dispose);
 
-      final first = controller.login(email: 'a@b.com', password: 'password');
-      final second = controller.login(email: 'a@b.com', password: 'password');
+        final first = controller.login(email: 'a@b.com', password: 'password');
+        final second = controller.login(email: 'a@b.com', password: 'password');
 
-      expect(await second, isNull);
-      expect(await first, isNotNull);
-      expect(callCount, 1);
-    });
+        expect(await second, isNull);
+        expect(await first, isNotNull);
+        expect(callCount, 1);
+      },
+    );
 
     test('clearError resets the error field', () async {
       final controller = LoginController(

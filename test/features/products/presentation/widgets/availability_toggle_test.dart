@@ -4,7 +4,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:nowdelivery_vendor_app/core/l10n/app_localizations.dart';
 import 'package:nowdelivery_vendor_app/features/products/presentation/widgets/availability_toggle.dart';
 
-Widget _buildTestable({required bool isAvailable, required ValueChanged<bool> onChanged}) {
+Widget _buildTestable({
+  required bool isAvailable,
+  required ValueChanged<bool> onChanged,
+}) {
   return MaterialApp(
     locale: const Locale('en'),
     supportedLocales: AppLocalizations.supportedLocales,
@@ -41,29 +44,28 @@ void main() {
     },
   );
 
-  testWidgets(
-    'reflects "Not Available" in its semantics when off',
-    (tester) async {
-      final semantics = tester.ensureSemantics();
+  testWidgets('reflects "Not Available" in its semantics when off', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
 
-      await tester.pumpWidget(
-        _buildTestable(isAvailable: false, onChanged: (_) {}),
-      );
+    await tester.pumpWidget(
+      _buildTestable(isAvailable: false, onChanged: (_) {}),
+    );
 
-      expect(
-        tester.getSemantics(find.byType(AvailabilityToggle)),
-        matchesSemantics(
-          label: 'Not Available',
-          isButton: true,
-          hasToggledState: true,
-          isToggled: false,
-          hasTapAction: true,
-        ),
-      );
+    expect(
+      tester.getSemantics(find.byType(AvailabilityToggle)),
+      matchesSemantics(
+        label: 'Not Available',
+        isButton: true,
+        hasToggledState: true,
+        isToggled: false,
+        hasTapAction: true,
+      ),
+    );
 
-      semantics.dispose();
-    },
-  );
+    semantics.dispose();
+  });
 
   testWidgets(
     'invoking the semantics tap action toggles the value, same as a manual tap',

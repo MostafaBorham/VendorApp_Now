@@ -6,7 +6,7 @@ import '../../features/auth/domain/contracts/vendor_session_store.dart';
 class LocalStorageService implements VendorSessionStore {
   static const String _clientTokenKey = 'client_token';
   static const String _dashboardActorTypeKey = 'vendor_dashboard_actor_type';
-  static const String _deviceId = 'device_id';
+  static const String _deviceIdKey = 'device_id';
   static const String _isMember = 'isMember';
   static const String _currentLocal = 'current_local';
 
@@ -126,16 +126,27 @@ class LocalStorageService implements VendorSessionStore {
 
   Future<void> storeDeviceId(String deviceId) async {
     try {
-      final SharedPreferences pref = await SharedPreferences.getInstance();
-      await pref.setString(_deviceId, deviceId);
+      await _secureStorage.write(key: _deviceIdKey, value: deviceId);
     } on Exception {
       rethrow;
     }
   }
 
   Future<String?> getDeviceId() async {
+    final secureDeviceId = await _secureStorage.read(key: _deviceIdKey);
+    if (secureDeviceId != null && secureDeviceId.isNotEmpty) {
+      return secureDeviceId;
+    }
+
     final SharedPreferences pref = await SharedPreferences.getInstance();
-    return pref.getString(_deviceId);
+    final legacyDeviceId = pref.getString(_deviceIdKey);
+
+    if (legacyDeviceId != null && legacyDeviceId.isNotEmpty) {
+      await _secureStorage.write(key: _deviceIdKey, value: legacyDeviceId);
+      await pref.remove(_deviceIdKey);
+    }
+
+    return legacyDeviceId;
   }
 
   Future<void> storeCurrentLocal(String currentLocal) async {
@@ -155,7 +166,8 @@ class LocalStorageService implements VendorSessionStore {
   Future<void> deleteAllData() async {
     final SharedPreferences pref = await SharedPreferences.getInstance();
     await deleteDashboardSession();
-    await pref.remove(_deviceId);
+    await _secureStorage.delete(key: _deviceIdKey);
+    await pref.remove(_deviceIdKey);
     await pref.remove(_isMember);
   }
 

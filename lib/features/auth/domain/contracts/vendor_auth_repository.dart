@@ -31,10 +31,7 @@ abstract interface class VendorAuthRepositoryContract {
     String? lang,
   });
 
-  Future<VendorSession> uploadLogo({
-    required String imagePath,
-    String? lang,
-  });
+  Future<VendorSession> uploadLogo({required String imagePath, String? lang});
 
   Future<void> logout();
 

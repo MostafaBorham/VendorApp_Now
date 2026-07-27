@@ -5,11 +5,11 @@ import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/async_content_message_state.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/common_appbar_with_back.dart';
 
-import '../components/profile_bottom_button.dart';
-import '../components/profile_identity.dart';
-import '../components/profile_info_card.dart';
-import '../components/profile_info_row.dart';
-import '../components/profile_load_error_state.dart';
+import '../widgets/profile_bottom_button.dart';
+import '../widgets/profile_identity.dart';
+import '../widgets/profile_info_card.dart';
+import '../widgets/profile_info_row.dart';
+import '../widgets/profile_load_error_state.dart';
 import '../providers/vendor_profile_provider.dart';
 import 'edit_profile_screen.dart';
 

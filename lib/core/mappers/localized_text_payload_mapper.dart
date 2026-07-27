@@ -2,9 +2,11 @@ import 'package:nowdelivery_vendor_app/core/models/localized_text.dart';
 
 class LocalizedTextPayloadMapper {
   static LocalizedText fromMap(Map<String, dynamic>? json) {
+    final rawAr = json?['ar'];
+    final rawEn = json?['en'];
     return LocalizedText(
-      ar: json?['ar'] as String? ?? '',
-      en: json?['en'] as String? ?? '',
+      ar: rawAr is String ? rawAr : '',
+      en: rawEn is String ? rawEn : '',
       version: _toInt(json?['version']),
       updatedAt: _toDateTime(json?['updated_at']),
     );

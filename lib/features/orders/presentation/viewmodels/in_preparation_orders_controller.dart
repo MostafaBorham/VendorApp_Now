@@ -1,5 +1,3 @@
-// ignore_for_file: prefer_initializing_formals
-
 import 'package:flutter/foundation.dart';
 import 'package:nowdelivery_vendor_app/core/result/app_result.dart';
 import 'package:nowdelivery_vendor_app/core/value_objects.dart';
@@ -12,15 +10,13 @@ import 'polling_orders_controller.dart';
 
 class InPreparationOrdersController extends PollingOrdersController {
   InPreparationOrdersController({
-    required FetchInProgressOrdersUseCase fetchInProgressOrders,
-    required MarkOrderReadyUseCase markOrderReady,
+    required this._fetchInProgressOrders,
+    required this._markOrderReady,
     required super.actionErrorMessage,
     required super.networkActionErrorMessage,
     required super.onMessage,
     this.onCountChanged,
-  }) : _fetchInProgressOrders = fetchInProgressOrders,
-       _markOrderReady = markOrderReady,
-       super(pollInterval: _pollInterval);
+  }) : super(pollInterval: _pollInterval);
 
   static const Duration _pollInterval = Duration(seconds: 20);
 

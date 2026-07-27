@@ -41,10 +41,7 @@ class CreateSupportTicketCommand {
 }
 
 class ReplySupportTicketCommand {
-  const ReplySupportTicketCommand({
-    required this.ticketId,
-    required this.body,
-  });
+  const ReplySupportTicketCommand({required this.ticketId, required this.body});
 
   final TicketId ticketId;
   final String body;

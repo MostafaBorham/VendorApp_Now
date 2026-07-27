@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nowdelivery_vendor_app/core/presentation/providers/stale_safe_async_notifier.dart';
 import 'package:nowdelivery_vendor_app/core/result/app_result_async.dart';
 
 import '../../application/support_tickets_providers.dart';
@@ -53,13 +54,13 @@ class SupportTicketsState {
   }
 }
 
-class SupportTicketsNotifier extends AsyncNotifier<SupportTicketsState> {
+class SupportTicketsNotifier extends AsyncNotifier<SupportTicketsState>
+    with StaleSafeAsyncNotifier<SupportTicketsState> {
   static const int perPage = 20;
-  int _queryGeneration = 0;
 
   @override
   Future<SupportTicketsState> build() {
-    final generation = _beginQueryGeneration();
+    final generation = beginAsyncRequest();
     return _loadFirstPage(
       search: '',
       statusFilter: null,
@@ -85,7 +86,7 @@ class SupportTicketsNotifier extends AsyncNotifier<SupportTicketsState> {
           ),
         );
     final page = await result.asFuture();
-    _throwIfStale(generation);
+    throwIfStaleAsyncRequest(generation);
 
     return SupportTicketsState(
       tickets: page.tickets,
@@ -103,7 +104,7 @@ class SupportTicketsNotifier extends AsyncNotifier<SupportTicketsState> {
     if (current == null || !current.hasMore || current.isLoadingMore) {
       return;
     }
-    final generation = _queryGeneration;
+    final generation = beginAsyncRequest();
 
     state = AsyncData(current.copyWith(isLoadingMore: true));
 
@@ -121,13 +122,13 @@ class SupportTicketsNotifier extends AsyncNotifier<SupportTicketsState> {
           );
       final page = result.dataOrNull;
       if (page == null) {
-        if (_isActiveGeneration(generation)) {
+        if (isActiveAsyncRequest(generation)) {
           state = AsyncData(current.copyWith(isLoadingMore: false));
         }
         return;
       }
 
-      if (_isActiveGeneration(generation)) {
+      if (isActiveAsyncRequest(generation)) {
         state = AsyncData(
           current.copyWith(
             tickets: [...current.tickets, ...page.tickets],
@@ -139,7 +140,7 @@ class SupportTicketsNotifier extends AsyncNotifier<SupportTicketsState> {
         );
       }
     } catch (_) {
-      if (_isActiveGeneration(generation)) {
+      if (isActiveAsyncRequest(generation)) {
         state = AsyncData(current.copyWith(isLoadingMore: false));
       }
     }
@@ -147,7 +148,7 @@ class SupportTicketsNotifier extends AsyncNotifier<SupportTicketsState> {
 
   Future<void> refresh() async {
     final current = state.value;
-    final generation = _beginQueryGeneration();
+    final generation = beginAsyncRequest();
     state = const AsyncLoading();
     final result = await AsyncValue.guard(
       () => _loadFirstPage(
@@ -157,14 +158,14 @@ class SupportTicketsNotifier extends AsyncNotifier<SupportTicketsState> {
         generation: generation,
       ),
     );
-    if (_isActiveGeneration(generation)) {
+    if (isActiveAsyncRequest(generation)) {
       state = result;
     }
   }
 
   Future<void> updateSearch(String query) async {
     final current = state.value;
-    final generation = _beginQueryGeneration();
+    final generation = beginAsyncRequest();
     state = const AsyncLoading();
     final result = await AsyncValue.guard(
       () => _loadFirstPage(
@@ -174,14 +175,14 @@ class SupportTicketsNotifier extends AsyncNotifier<SupportTicketsState> {
         generation: generation,
       ),
     );
-    if (_isActiveGeneration(generation)) {
+    if (isActiveAsyncRequest(generation)) {
       state = result;
     }
   }
 
   Future<void> updateStatusFilter(SupportTicketStatus? status) async {
     final current = state.value;
-    final generation = _beginQueryGeneration();
+    final generation = beginAsyncRequest();
     state = const AsyncLoading();
     final result = await AsyncValue.guard(
       () => _loadFirstPage(
@@ -191,20 +192,8 @@ class SupportTicketsNotifier extends AsyncNotifier<SupportTicketsState> {
         generation: generation,
       ),
     );
-    if (_isActiveGeneration(generation)) {
+    if (isActiveAsyncRequest(generation)) {
       state = result;
-    }
-  }
-
-  int _beginQueryGeneration() => ++_queryGeneration;
-
-  bool _isActiveGeneration(int generation) {
-    return ref.mounted && generation == _queryGeneration;
-  }
-
-  void _throwIfStale(int generation) {
-    if (!_isActiveGeneration(generation)) {
-      throw _StaleSupportTicketsRequest();
     }
   }
 }
@@ -214,5 +203,3 @@ final supportTicketsProvider =
       SupportTicketsNotifier,
       SupportTicketsState
     >(SupportTicketsNotifier.new);
-
-class _StaleSupportTicketsRequest implements Exception {}

@@ -13,6 +13,7 @@ import '../widgets/ticket_category_picker.dart' show ticketCategoryLabel;
 import '../widgets/ticket_chat_provider.dart';
 import '../widgets/ticket_status_chip.dart';
 import '../../domain/models/support_ticket.dart';
+import '../providers/ui/support_tickets_ui_providers.dart';
 
 class TicketChatScreen extends StatelessWidget {
   const TicketChatScreen({super.key, this.ticket});
@@ -47,33 +48,32 @@ class TicketChatScreen extends StatelessWidget {
   }
 }
 
-class _TicketStatusBar extends ConsumerStatefulWidget {
+class _TicketStatusBar extends ConsumerWidget {
   const _TicketStatusBar();
 
-  @override
-  ConsumerState<_TicketStatusBar> createState() => _TicketStatusBarState();
-}
-
-class _TicketStatusBarState extends ConsumerState<_TicketStatusBar> {
-  bool _isRefreshing = false;
-
-  Future<void> _refresh() async {
-    if (_isRefreshing) return;
-    setState(() => _isRefreshing = true);
+  Future<void> _refresh(BuildContext context, WidgetRef ref) async {
+    final controller = ref.read(ticketChatRefreshControllerProvider);
+    if (controller.value) {
+      return;
+    }
+    controller.value = true;
     try {
       await ref.read(ticketChatProvider.notifier).refresh();
     } catch (_) {
-      if (mounted) {
+      if (context.mounted) {
         ActionToast.show(context, context.translate.ticketRefreshFailedMessage);
       }
     } finally {
-      if (mounted) setState(() => _isRefreshing = false);
+      if (context.mounted) {
+        controller.value = false;
+      }
     }
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final chatState = ref.watch(ticketChatProvider);
+    final refreshController = ref.watch(ticketChatRefreshControllerProvider);
     if (!chatState.hasTicket) {
       return const SizedBox.shrink();
     }
@@ -99,24 +99,27 @@ class _TicketStatusBarState extends ConsumerState<_TicketStatusBar> {
             ),
           ),
           const Spacer(),
-          IconButton(
-            onPressed: _isRefreshing ? null : _refresh,
-            icon: _isRefreshing
-                ? const SizedBox(
-                    width: 16,
-                    height: 16,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      valueColor: AlwaysStoppedAnimation<Color>(
-                        AppColors.neutral500,
+          ValueListenableBuilder<bool>(
+            valueListenable: refreshController,
+            builder: (context, isRefreshing, _) => IconButton(
+              onPressed: isRefreshing ? null : () => _refresh(context, ref),
+              icon: isRefreshing
+                  ? const SizedBox(
+                      width: 16,
+                      height: 16,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        valueColor: AlwaysStoppedAnimation<Color>(
+                          AppColors.neutral500,
+                        ),
                       ),
+                    )
+                  : const Icon(
+                      Icons.refresh,
+                      size: 20,
+                      color: AppColors.neutral500,
                     ),
-                  )
-                : const Icon(
-                    Icons.refresh,
-                    size: 20,
-                    color: AppColors.neutral500,
-                  ),
+            ),
           ),
         ],
       ),

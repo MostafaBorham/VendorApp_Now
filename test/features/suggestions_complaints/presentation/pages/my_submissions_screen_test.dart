@@ -44,7 +44,10 @@ class FakeVendorComplaintsRepository implements VendorComplaintsRepository {
   Completer<void>? fetchGate;
 
   @override
-  Future<VendorComplaintsPage> fetchMySubmissionsPage({required int page, int perPage = 20}) async {
+  Future<VendorComplaintsPage> fetchMySubmissionsPage({
+    required int page,
+    int perPage = 20,
+  }) async {
     fetchCallCount++;
     requestedPages.add(page);
     if (fetchGate != null) {
@@ -58,11 +61,17 @@ class FakeVendorComplaintsRepository implements VendorComplaintsRepository {
     }
 
     if (page == 1) {
-      return VendorComplaintsPage(submissions: firstPage, hasMore: hasMoreAfterFirstPage);
+      return VendorComplaintsPage(
+        submissions: firstPage,
+        hasMore: hasMoreAfterFirstPage,
+      );
     }
 
     final pageItems = extraPages[page] ?? const <VendorComplaint>[];
-    return VendorComplaintsPage(submissions: pageItems, hasMore: extraPages.containsKey(page + 1));
+    return VendorComplaintsPage(
+      submissions: pageItems,
+      hasMore: extraPages.containsKey(page + 1),
+    );
   }
 
   @override
@@ -102,7 +111,9 @@ void main() {
       await tester.pump();
 
       expect(
-        tester.widget<SkeletonizerScope>(find.byType(SkeletonizerScope)).enabled,
+        tester
+            .widget<SkeletonizerScope>(find.byType(SkeletonizerScope))
+            .enabled,
         isTrue,
       );
 
@@ -114,7 +125,9 @@ void main() {
     },
   );
 
-  testWidgets('fetches and shows past submissions on initial load', (tester) async {
+  testWidgets('fetches and shows past submissions on initial load', (
+    tester,
+  ) async {
     final repository = FakeVendorComplaintsRepository()
       ..firstPage = [_submission('CMP-00001'), _submission('CMP-00002')];
 
@@ -126,7 +139,9 @@ void main() {
     expect(repository.fetchCallCount, 1);
   });
 
-  testWidgets('shows the empty state when there are no past submissions', (tester) async {
+  testWidgets('shows the empty state when there are no past submissions', (
+    tester,
+  ) async {
     final repository = FakeVendorComplaintsRepository();
 
     await tester.pumpWidget(_buildTestable(repository));
@@ -138,7 +153,8 @@ void main() {
   testWidgets(
     'shows an error state with retry when the fetch fails, and retry re-fetches',
     (tester) async {
-      final repository = FakeVendorComplaintsRepository()..shouldThrowOnFetch = true;
+      final repository = FakeVendorComplaintsRepository()
+        ..shouldThrowOnFetch = true;
 
       await tester.pumpWidget(_buildTestable(repository));
       await tester.pumpAndSettle();
@@ -158,17 +174,22 @@ void main() {
   testWidgets(
     'shows the network-specific message for a transport failure, not the generic one',
     (tester) async {
-      final repository = FakeVendorComplaintsRepository()..shouldThrowNetworkError = true;
+      final repository = FakeVendorComplaintsRepository()
+        ..shouldThrowNetworkError = true;
 
       await tester.pumpWidget(_buildTestable(repository));
       await tester.pumpAndSettle();
 
       expect(
-        find.text('No internet connection. Please check your network and try again.'),
+        find.text(
+          'No internet connection. Please check your network and try again.',
+        ),
         findsOneWidget,
       );
       expect(
-        find.text('Unable to load your submissions. Please check your connection and try again.'),
+        find.text(
+          'Unable to load your submissions. Please check your connection and try again.',
+        ),
         findsNothing,
       );
     },
@@ -177,7 +198,11 @@ void main() {
   testWidgets('tapping a submission opens its details screen', (tester) async {
     final repository = FakeVendorComplaintsRepository()
       ..firstPage = [
-        _submission('CMP-00001', status: ComplaintStatus.resolved, adminNote: 'All set now.'),
+        _submission(
+          'CMP-00001',
+          status: ComplaintStatus.resolved,
+          adminNote: 'All set now.',
+        ),
       ];
 
     await tester.pumpWidget(_buildTestable(repository));
@@ -199,7 +224,9 @@ void main() {
         final repository = FakeVendorComplaintsRepository()
           ..firstPage = firstPage
           ..hasMoreAfterFirstPage = true
-          ..extraPages = {2: [_submission('CMP-EXTRA')]};
+          ..extraPages = {
+            2: [_submission('CMP-EXTRA')],
+          };
 
         await tester.pumpWidget(_buildTestable(repository));
         await tester.pumpAndSettle();

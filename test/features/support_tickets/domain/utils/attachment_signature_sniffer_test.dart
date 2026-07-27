@@ -12,30 +12,63 @@ void main() {
 
     test('recognizes a PNG signature', () {
       final bytes = Uint8List.fromList([
-        0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0, 0,
+        0x89,
+        0x50,
+        0x4E,
+        0x47,
+        0x0D,
+        0x0A,
+        0x1A,
+        0x0A,
+        0,
+        0,
       ]);
       expect(sniffImageMimeType(bytes), 'image/png');
     });
 
     test('recognizes a WEBP signature (RIFF....WEBP)', () {
       final bytes = Uint8List.fromList([
-        0x52, 0x49, 0x46, 0x46, 0, 0, 0, 0, 0x57, 0x45, 0x42, 0x50,
+        0x52,
+        0x49,
+        0x46,
+        0x46,
+        0,
+        0,
+        0,
+        0,
+        0x57,
+        0x45,
+        0x42,
+        0x50,
       ]);
       expect(sniffImageMimeType(bytes), 'image/webp');
     });
 
-    test('recognizes a GIF signature — but it is not in the supported list',
-        () {
-      final bytes = Uint8List.fromList([0x47, 0x49, 0x46, 0x38, 0x39, 0x61]);
-      expect(sniffImageMimeType(bytes), 'image/gif');
-      expect(supportedAttachmentMimeTypes, isNot(contains('image/gif')));
-    });
+    test(
+      'recognizes a GIF signature — but it is not in the supported list',
+      () {
+        final bytes = Uint8List.fromList([0x47, 0x49, 0x46, 0x38, 0x39, 0x61]);
+        expect(sniffImageMimeType(bytes), 'image/gif');
+        expect(supportedAttachmentMimeTypes, isNot(contains('image/gif')));
+      },
+    );
 
-    test('returns null for anything unrecognized (e.g. genuine HEIC bytes)',
-        () {
-      final bytes = Uint8List.fromList([0, 0, 0, 0x18, 0x66, 0x74, 0x79, 0x70]);
-      expect(sniffImageMimeType(bytes), isNull);
-    });
+    test(
+      'returns null for anything unrecognized (e.g. genuine HEIC bytes)',
+      () {
+        final bytes = Uint8List.fromList([
+          0,
+          0,
+          0,
+          0x18,
+          0x66,
+          0x74,
+          0x79,
+          0x70,
+        ]);
+        expect(sniffImageMimeType(bytes), isNull);
+      },
+    );
 
     test('returns null rather than throwing on a too-short byte array', () {
       expect(sniffImageMimeType(Uint8List.fromList([0xFF])), isNull);
@@ -55,7 +88,14 @@ void main() {
   group('looksLikePdf', () {
     test('recognizes the %PDF signature regardless of file extension', () {
       final bytes = Uint8List.fromList([
-        0x25, 0x50, 0x44, 0x46, 0x2D, 0x31, 0x2E, 0x34,
+        0x25,
+        0x50,
+        0x44,
+        0x46,
+        0x2D,
+        0x31,
+        0x2E,
+        0x34,
       ]);
       expect(looksLikePdf(bytes), isTrue);
     });

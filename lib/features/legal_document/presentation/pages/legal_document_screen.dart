@@ -14,8 +14,6 @@ import '../../domain/models/legal_document_content.dart';
 import '../../domain/exceptions/legal_content_exception.dart';
 import '../providers/legal_content_provider.dart';
 
-/// Owns the scroll controller so the always-visible green scrollbar works
-/// without a [StatefulWidget]; disposed automatically with the screen.
 final _legalScrollControllerProvider = Provider.autoDispose<ScrollController>((
   ref,
 ) {
@@ -24,11 +22,6 @@ final _legalScrollControllerProvider = Provider.autoDispose<ScrollController>((
   return controller;
 });
 
-/// One screen reused for both Privacy Policy and Terms & Conditions — only
-/// [title] and [kind] differ. Content is fetched live from the backend's
-/// Application Information module (see [legalContentProvider]) rather than
-/// baked into the app, so an admin editing it there is reflected here
-/// without a release.
 class LegalDocumentScreen extends ConsumerWidget {
   const LegalDocumentScreen({
     super.key,
@@ -122,17 +115,6 @@ class LegalDocumentScreen extends ConsumerWidget {
   }
 }
 
-/// Renders one paragraph of legal document text:
-///  - a leading "Label: " run-in heading, if the paragraph starts with one
-///    (e.g. "Information We Collect: ..." — exactly how the actual seeded
-///    Privacy Policy/Terms copy is written, in both Arabic and English), set
-///    in bold rather than blending into the body text.
-///  - any email address or URL found in the paragraph, as a tappable,
-///    coloured, underlined span that opens the vendor's mail/browser app.
-///
-/// Both are derived purely from the plain text at render time — no
-/// structured `{title, body}` content model or rich-text/HTML markup is
-/// needed from the backend for either.
 class _LegalParagraph extends StatefulWidget {
   const _LegalParagraph({required this.text});
 
@@ -161,15 +143,8 @@ class _LegalParagraphState extends State<_LegalParagraph> {
     decorationColor: AppColors.primary500Main,
   );
 
-  // A short run of non-colon text at the very start of the paragraph,
-  // followed by a colon and at least one space — deliberately
-  // script-agnostic (no A-Z assumption) so it matches an Arabic run-in
-  // heading exactly as well as an English one. Capped at 80 characters so a
-  // colon appearing naturally deep inside an ordinary sentence is never
-  // mistaken for one.
   static final RegExp _headingPattern = RegExp(r'^([^:\n]{2,80}:)(\s+)');
 
-  // A bare http(s) URL, or something shaped like an email address.
   static final RegExp _linkPattern = RegExp(
     r'(https?://[^\s]+)|([\w.+-]+@[\w-]+\.[\w.-]+)',
   );
@@ -205,10 +180,6 @@ class _LegalParagraphState extends State<_LegalParagraph> {
     _recognizers.clear();
   }
 
-  /// Built once per distinct [text] (not on every `build()`) so the
-  /// [TapGestureRecognizer]s backing any link spans are stable for as long
-  /// as the widget's identity is, rather than being torn down and recreated
-  /// every frame.
   List<InlineSpan> _buildSpans(String text) {
     var body = text;
     final spans = <InlineSpan>[];
@@ -231,11 +202,6 @@ class _LegalParagraphState extends State<_LegalParagraph> {
         );
       }
 
-      // A greedy URL/email match commonly swallows the sentence's own
-      // trailing punctuation too (e.g. "visit https://example.com." or
-      // "(see https://example.com)") — split that back out into plain text
-      // rather than opening a corrupted link with a stray period/paren
-      // stuck on the end of it.
       final rawMatch = match.group(0)!;
       final link = _stripTrailingPunctuation(rawMatch);
       final trailing = rawMatch.substring(link.length);
@@ -275,15 +241,9 @@ class _LegalParagraphState extends State<_LegalParagraph> {
     final isEmail = !link.startsWith('http');
     final uri = isEmail ? Uri(scheme: 'mailto', path: link) : Uri.parse(link);
 
-    // A failure here (no mail/browser app available, or a malformed URL
-    // somehow slipping past the pattern above) isn't worth surfacing on a
-    // screen that is otherwise just static reference text — the vendor
-    // simply can't act on that one link this time.
     try {
       await launchUrl(uri, mode: LaunchMode.externalApplication);
-    } catch (_) {
-      // Ignored — see comment above.
-    }
+    } catch (_) {}
   }
 
   @override

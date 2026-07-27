@@ -151,7 +151,9 @@ void main() {
       // abstract (the instantiated widget is a private subclass), so its
       // public SkeletonizerScope is what's actually findable in the tree.
       expect(
-        tester.widget<SkeletonizerScope>(find.byType(SkeletonizerScope)).enabled,
+        tester
+            .widget<SkeletonizerScope>(find.byType(SkeletonizerScope))
+            .enabled,
         isTrue,
       );
       expect(find.byType(ProductListItem), findsNWidgets(6));
@@ -208,7 +210,11 @@ void main() {
       // Re-arm the gate before triggering the refresh so this second call
       // blocks until the test releases it.
       repository.gate = Completer<void>();
-      await tester.fling(find.byType(ListView).first, const Offset(0, 300), 1000);
+      await tester.fling(
+        find.byType(ListView).first,
+        const Offset(0, 300),
+        1000,
+      );
       await tester.pump();
 
       // Mid-refresh: the previously loaded product must still be on

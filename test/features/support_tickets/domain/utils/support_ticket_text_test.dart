@@ -35,13 +35,16 @@ void main() {
       expect(sanitizeDescriptionText('it&apos;s'), "it's");
     });
 
-    test('decodes &amp; last so literal escaped text is not double-decoded', () {
-      // The source text literally contained the characters "&lt;" (already
-      // escaped once by whoever typed it) — the sanitizer would have
-      // encoded that ampersand too, producing "&amp;lt;". Decoding must
-      // stop at "&lt;" (still text), not continue on into an actual "<".
-      expect(sanitizeDescriptionText('&amp;lt;'), '&lt;');
-    });
+    test(
+      'decodes &amp; last so literal escaped text is not double-decoded',
+      () {
+        // The source text literally contained the characters "&lt;" (already
+        // escaped once by whoever typed it) — the sanitizer would have
+        // encoded that ampersand too, producing "&amp;lt;". Decoding must
+        // stop at "&lt;" (still text), not continue on into an actual "<".
+        expect(sanitizeDescriptionText('&amp;lt;'), '&lt;');
+      },
+    );
 
     test('collapses runs of whitespace left behind by stripped tags', () {
       expect(

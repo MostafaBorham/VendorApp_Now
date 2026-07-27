@@ -86,10 +86,8 @@ class MyApp extends ConsumerWidget {
     final localizationAsync = ref.watch(appLocalizationProvider);
 
     return localizationAsync.when(
-      data: (data) => _buildApp(
-        key: const ValueKey('app_root'),
-        locale: data.appLocale ?? const Locale('en'),
-      ),
+      data: (data) =>
+          _buildApp(key: const ValueKey('app_root'), locale: data.appLocale),
       loading: () => _buildApp(
         key: const ValueKey('app_loading'),
         locale: const Locale('en'),

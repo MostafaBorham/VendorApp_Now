@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nowdelivery_vendor_app/core/assets/app_icons.dart';
 import 'package:nowdelivery_vendor_app/core/failures/app_failure.dart';
-import 'package:nowdelivery_vendor_app/core/route/app_routes.dart';
+import 'package:nowdelivery_vendor_app/core/navigation/app_navigator.dart';
 import 'package:nowdelivery_vendor_app/core/services/crash_reporter.dart';
 import 'package:nowdelivery_vendor_app/features/auth/application/auth_providers.dart';
 import 'package:nowdelivery_vendor_app/features/auth/domain/contracts/vendor_auth_repository.dart';
@@ -12,16 +12,20 @@ import 'package:nowdelivery_vendor_app/features/legal_document/domain/contracts/
 import 'package:nowdelivery_vendor_app/features/legal_document/domain/usecases/legal_content_use_cases.dart';
 import 'package:svg_flutter/svg.dart';
 
+import '../coordinators/startup_coordinator.dart';
+
 class SplashScreen extends StatefulWidget {
   const SplashScreen({
     super.key,
     this.authRepository,
     this.legalContentRepository,
+    this.startupCoordinator,
     this.bootstrapDelay = const Duration(seconds: 2),
     this.logoOverride,
   });
   final VendorAuthRepositoryContract? authRepository;
   final LegalContentRepositoryContract? legalContentRepository;
+  final StartupCoordinator? startupCoordinator;
   final Duration bootstrapDelay;
   final Widget? logoOverride;
 
@@ -60,10 +64,23 @@ class _SplashScreenState extends State<SplashScreen> {
     }
   }
 
+  StartupCoordinator get _startupCoordinator {
+    final injectedCoordinator = widget.startupCoordinator;
+    if (injectedCoordinator != null) {
+      return injectedCoordinator;
+    }
+
+    return StartupCoordinator(
+      restoreSessionUseCase: _restoreSessionUseCase,
+      prefetchLegalContentUseCase: _prefetchLegalContentUseCase,
+      navigator: const AppNavigator(),
+    );
+  }
+
   @override
   void initState() {
     super.initState();
-    _prefetchLegalContentUseCase?.call();
+    _startupCoordinator.prefetch();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _bootstrap();
     });
@@ -76,41 +93,30 @@ class _SplashScreenState extends State<SplashScreen> {
       return;
     }
 
-    late final String nextRoute;
-
     try {
-      final result = await _restoreSessionUseCase();
-      final failure = result.failureOrNull;
-      if (failure != null) {
-        nextRoute = failure.isSuspendedFailure
-            ? AppRoutes.loginScreen
-            : AppRoutes.main;
-      } else {
-        final session = result.dataOrNull;
-        nextRoute = session == null
-            ? AppRoutes.loginScreen
-            : session.mustChangePassword
-            ? AppRoutes.createNewPasswordScreen
-            : AppRoutes.main;
-      }
+      await _startupCoordinator.navigateFromSplash(context);
     } on AppFailure catch (error) {
-      nextRoute = error.isSuspendedFailure
-          ? AppRoutes.loginScreen
-          : AppRoutes.main;
+      final destination = error.isSuspendedFailure
+          ? const StartupDestination.login()
+          : const StartupDestination.main();
+      if (!mounted) {
+        return;
+      }
+      await _startupCoordinator.navigateToDestination(context, destination);
     } catch (error, stack) {
       CrashReporter.recordError(
         error,
         stack,
         reason: 'SplashScreen._bootstrap: restoreSession failed unexpectedly',
       );
-      nextRoute = AppRoutes.main;
+      if (!mounted) {
+        return;
+      }
+      await _startupCoordinator.navigateToDestination(
+        context,
+        const StartupDestination.main(),
+      );
     }
-
-    if (!mounted) {
-      return;
-    }
-
-    Navigator.pushNamedAndRemoveUntil(context, nextRoute, (route) => false);
   }
 
   @override

@@ -1,0 +1,8 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nowdelivery_vendor_app/core/navigation/navigation_providers.dart';
+
+import 'orders_flow_coordinator.dart';
+
+final ordersFlowCoordinatorProvider = Provider<OrdersFlowCoordinator>((ref) {
+  return OrdersFlowCoordinator(navigator: ref.read(appNavigatorProvider));
+});

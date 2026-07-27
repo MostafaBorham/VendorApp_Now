@@ -218,6 +218,51 @@ void main() {
           'layering and testability.',
     );
   });
+
+  test('auth presentation pages use typed route args instead of raw maps', () {
+    final files = _dartFilesUnder('lib/features/auth/presentation/pages');
+
+    final violations = _filesMatchingPattern(
+      files,
+      RegExp(
+        r'ModalRoute\.of\(context\)\?\.settings\.arguments|'
+        r'settings\.arguments as Map<String,\s*dynamic>',
+      ),
+    );
+
+    expect(
+      violations,
+      isEmpty,
+      reason:
+          'Auth presentation pages should consume typed route args objects, '
+          'not raw Map payloads from RouteSettings.',
+    );
+  });
+
+  test('presentation pages and widgets keep named-route navigation and global '
+      'side effects inside coordinators', () {
+    final files = _dartFilesUnder('lib/features').where(
+      (path) =>
+          path.contains(r'\presentation\pages\') ||
+          path.contains(r'\presentation\widgets\'),
+    );
+
+    final violations = _filesMatchingPattern(
+      files,
+      RegExp(
+        r'\bpushNamedAndRemoveUntil\b|\bpushNamed\b|'
+        r'rootScaffoldMessengerKey|showDialog\(',
+      ),
+    );
+
+    expect(
+      violations,
+      isEmpty,
+      reason:
+          'Presentation pages/widgets should delegate named-route '
+          'navigation, dialogs, and global snackbars to coordinators.',
+    );
+  });
 }
 
 List<String> _dartFilesUnder(String relativeRoot) {

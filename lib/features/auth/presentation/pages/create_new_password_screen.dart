@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:nowdelivery_vendor_app/core/failures/app_failure.dart';
-import 'package:nowdelivery_vendor_app/core/constants/app_keys.dart';
 import 'package:nowdelivery_vendor_app/core/extentions.dart';
-import 'package:nowdelivery_vendor_app/core/route/app_routes.dart';
+import 'package:nowdelivery_vendor_app/core/navigation/app_navigator.dart';
 import 'package:nowdelivery_vendor_app/core/value_objects.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/app_auth_scaffold.dart';
 import 'package:nowdelivery_vendor_app/features/auth/application/auth_providers.dart';
+import 'package:nowdelivery_vendor_app/features/auth/presentation/controllers/auth_async_action_controller.dart';
+import 'package:nowdelivery_vendor_app/features/auth/presentation/coordinators/auth_flow_coordinator.dart';
+import 'package:nowdelivery_vendor_app/features/auth/presentation/routes/auth_route_args.dart';
 import 'package:nowdelivery_vendor_app/features/auth/presentation/support/vendor_auth_message_mapper.dart';
 
 import '../../../../core/widgets/auth_intro_text.dart';
@@ -15,7 +16,10 @@ import '../widgets/auth_error_banner.dart';
 import '../widgets/create_password_form.dart';
 
 class CreateNewPasswordScreen extends ConsumerStatefulWidget {
-  const CreateNewPasswordScreen({super.key});
+  const CreateNewPasswordScreen({super.key, this.args, this.flowCoordinator});
+
+  final CreateNewPasswordRouteArgs? args;
+  final AuthFlowCoordinator? flowCoordinator;
 
   @override
   ConsumerState<CreateNewPasswordScreen> createState() =>
@@ -31,8 +35,9 @@ class _CreateNewPasswordScreenState
   final ValueNotifier<bool> _obscureConfirmPasswordNotifier = ValueNotifier(
     true,
   );
-  final ValueNotifier<bool> _isSubmittingNotifier = ValueNotifier(false);
-  final ValueNotifier<String?> _errorMessageNotifier = ValueNotifier(null);
+  final AuthAsyncActionController _actionController =
+      AuthAsyncActionController();
+  late final AuthFlowCoordinator _flowCoordinator;
 
   String? _email;
   String? _resetToken;
@@ -60,26 +65,21 @@ class _CreateNewPasswordScreenState
   @override
   void initState() {
     super.initState();
-    _passwordController.addListener(_clearErrorMessage);
-    _confirmPasswordController.addListener(_clearErrorMessage);
+    _flowCoordinator =
+        widget.flowCoordinator ??
+        const AuthFlowCoordinator(navigator: AppNavigator());
+    _passwordController.addListener(_actionController.clearError);
+    _confirmPasswordController.addListener(_actionController.clearError);
   }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
 
-    final args =
-        ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>? ??
-        const <String, dynamic>{};
-    _email = args[AppKeys.authEmailKey] as String?;
-    _resetToken = args[AppKeys.authResetTokenKey] as String?;
-    _isPasswordResetFlow = args[AppKeys.passwordResetFlowKey] as bool? ?? false;
-  }
-
-  void _clearErrorMessage() {
-    if (_errorMessageNotifier.value != null) {
-      _errorMessageNotifier.value = null;
-    }
+    final args = widget.args;
+    _email = args?.email;
+    _resetToken = args?.resetToken;
+    _isPasswordResetFlow = args?.isPasswordResetFlow ?? false;
   }
 
   void _togglePasswordVisibility() {
@@ -92,15 +92,12 @@ class _CreateNewPasswordScreenState
   }
 
   Future<void> _onConfirmPressed() async {
-    if (!_isFormValid || _isSubmittingNotifier.value) {
+    if (!_isFormValid || _actionController.isSubmitting) {
       return;
     }
 
-    _isSubmittingNotifier.value = true;
-    _errorMessageNotifier.value = null;
-
-    try {
-      final result = await ref
+    await _actionController.run(
+      action: () => ref
           .read(changeVendorPasswordUseCaseProvider)
           .call(
             password: _password,
@@ -108,39 +105,14 @@ class _CreateNewPasswordScreenState
                 ? EmailAddress.parse(_email!)
                 : null,
             resetToken: _isPasswordResetFlow ? _resetToken : null,
-          );
-
-      if (!result.isSuccess) {
-        if (!mounted) {
-          return;
-        }
-        _errorMessageNotifier.value = _mapErrorMessage(
-          result.failureOrNull ?? const UnknownFailure(),
-        );
-        return;
-      }
-
-      if (!mounted) {
-        return;
-      }
-
-      final targetRoute = _isPasswordResetFlow
-          ? AppRoutes.loginScreen
-          : AppRoutes.main;
-      Navigator.of(
+          ),
+      isMounted: () => mounted,
+      mapError: _mapErrorMessage,
+      onSuccess: () => _flowCoordinator.completePasswordChange(
         context,
-      ).pushNamedAndRemoveUntil(targetRoute, (route) => false);
-    } catch (error) {
-      if (!mounted) {
-        return;
-      }
-
-      _errorMessageNotifier.value = _mapErrorMessage(mapToAppFailure(error));
-    } finally {
-      if (mounted) {
-        _isSubmittingNotifier.value = false;
-      }
-    }
+        isPasswordResetFlow: _isPasswordResetFlow,
+      ),
+    );
   }
 
   @override
@@ -160,15 +132,17 @@ class _CreateNewPasswordScreenState
                   _confirmPasswordController,
                   _obscurePasswordNotifier,
                   _obscureConfirmPasswordNotifier,
-                  _isSubmittingNotifier,
-                  _errorMessageNotifier,
+                  _actionController.isSubmittingNotifier,
+                  _actionController.errorMessageNotifier,
                 ]),
                 builder: (context, _) {
-                  final isSubmitting = _isSubmittingNotifier.value;
+                  final isSubmitting =
+                      _actionController.isSubmittingNotifier.value;
                   final obscurePassword = _obscurePasswordNotifier.value;
                   final obscureConfirmPassword =
                       _obscureConfirmPasswordNotifier.value;
-                  final errorMessage = _errorMessageNotifier.value;
+                  final errorMessage =
+                      _actionController.errorMessageNotifier.value;
 
                   return Padding(
                     padding: const EdgeInsets.symmetric(
@@ -241,15 +215,14 @@ class _CreateNewPasswordScreenState
   @override
   void dispose() {
     _passwordController
-      ..removeListener(_clearErrorMessage)
+      ..removeListener(_actionController.clearError)
       ..dispose();
     _confirmPasswordController
-      ..removeListener(_clearErrorMessage)
+      ..removeListener(_actionController.clearError)
       ..dispose();
     _obscurePasswordNotifier.dispose();
     _obscureConfirmPasswordNotifier.dispose();
-    _isSubmittingNotifier.dispose();
-    _errorMessageNotifier.dispose();
+    _actionController.dispose();
     super.dispose();
   }
 }

@@ -41,12 +41,13 @@ class SupportTicketPayloadMapper {
     final id = json['id'];
     final downloadUrl = json['download_url'];
     final originalName = json['original_name'];
+    final mimeType = json['mime_type'];
     final size = json['size'];
 
     return SupportTicketAttachment(
       id: asInt(id),
       originalName: originalName is String ? originalName : 'attachment',
-      mimeType: json['mime_type'] as String?,
+      mimeType: mimeType is String ? mimeType : null,
       downloadUrl: downloadUrl is String ? downloadUrl : '',
       sizeInBytes: size == null ? null : asInt(size),
     );

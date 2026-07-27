@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nowdelivery_vendor_app/core/navigation/app_navigator.dart';
 import 'package:nowdelivery_vendor_app/core/extentions.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/action_toast.dart';
 import 'package:nowdelivery_vendor_app/features/orders/application/orders_providers.dart';
 import 'package:nowdelivery_vendor_app/features/orders/domain/contracts/vendor_orders_repository.dart';
 import 'package:nowdelivery_vendor_app/features/orders/domain/usecases/orders_use_cases.dart';
+import 'package:nowdelivery_vendor_app/features/orders/presentation/coordinators/orders_flow_coordinator.dart';
 import 'package:nowdelivery_vendor_app/features/orders/presentation/pages/order_details_screen.dart';
 import 'package:nowdelivery_vendor_app/features/orders/presentation/viewmodels/in_preparation_orders_controller.dart';
 import 'package:skeletonizer/skeletonizer.dart';
@@ -31,6 +33,9 @@ class InPreparationTab extends ConsumerStatefulWidget {
 
 class _InPreparationTabState extends ConsumerState<InPreparationTab>
     with AutomaticKeepAliveClientMixin {
+  static const OrdersFlowCoordinator _flowCoordinator = OrdersFlowCoordinator(
+    navigator: AppNavigator(),
+  );
   final Set<String> _openingDetailsUuids = <String>{};
   late InPreparationOrdersController _controller;
 
@@ -55,16 +60,6 @@ class _InPreparationTabState extends ConsumerState<InPreparationTab>
     super.initState();
     _controller = _createController();
     _controller.initialize(isActive: widget.isActive);
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _controller.updateMessages(
-      actionErrorMessage: context.translate.orderActionErrorMessage,
-      networkActionErrorMessage:
-          context.translate.orderActionErrorMessageNetwork,
-    );
   }
 
   @override
@@ -108,14 +103,11 @@ class _InPreparationTabState extends ConsumerState<InPreparationTab>
 
     final OrderDecision? decision;
     try {
-      decision = await Navigator.of(context).push<OrderDecision>(
-        MaterialPageRoute(
-          builder: (_) => OrderDetailsScreen(
-            order: order,
-            inPreparation: true,
-            waitingForCourier: waitingForCourier,
-          ),
-        ),
+      decision = await _flowCoordinator.openOrderDetails(
+        context,
+        order: order,
+        inPreparation: true,
+        waitingForCourier: waitingForCourier,
       );
     } finally {
       _openingDetailsUuids.remove(order.uuid);
@@ -137,6 +129,11 @@ class _InPreparationTabState extends ConsumerState<InPreparationTab>
   @override
   Widget build(BuildContext context) {
     super.build(context);
+    _controller.updateMessages(
+      actionErrorMessage: context.translate.orderActionErrorMessage,
+      networkActionErrorMessage:
+          context.translate.orderActionErrorMessageNetwork,
+    );
 
     return AnimatedBuilder(
       animation: _controller,

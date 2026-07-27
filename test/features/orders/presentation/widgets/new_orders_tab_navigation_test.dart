@@ -31,17 +31,24 @@ VendorOrder _overdueOrder(String uuid, {required DateTime respondByAt}) {
     'total_amount': 130,
     'respond_by_at': respondByAt.toIso8601String(),
     'items': [
-      {'product_name': 'Widget', 'quantity': 1, 'unit_price': 100, 'total_price': 100},
+      {
+        'product_name': 'Widget',
+        'quantity': 1,
+        'unit_price': 100,
+        'total_price': 100,
+      },
     ],
   });
 }
 
 String? _lastText(WidgetTester tester) {
   return tester
-      .widgetList<Text>(find.descendant(
-        of: find.byType(OrderCountdown),
-        matching: find.byType(Text),
-      ))
+      .widgetList<Text>(
+        find.descendant(
+          of: find.byType(OrderCountdown),
+          matching: find.byType(Text),
+        ),
+      )
       .lastOrNull
       ?.data;
 }
@@ -63,7 +70,10 @@ void main() {
       await withClock(Clock.fixed(fixedNow), () async {
         // Already 3 seconds overdue when fetched.
         final repo = _FakeRepo([
-          _overdueOrder('o1', respondByAt: fixedNow.subtract(const Duration(seconds: 3))),
+          _overdueOrder(
+            'o1',
+            respondByAt: fixedNow.subtract(const Duration(seconds: 3)),
+          ),
         ]);
 
         final index = ValueNotifier<int>(0);
@@ -119,7 +129,10 @@ void main() {
     (tester) async {
       await withClock(Clock.fixed(fixedNow), () async {
         final repo = _FakeRepo([
-          _overdueOrder('o1', respondByAt: fixedNow.subtract(const Duration(seconds: 3))),
+          _overdueOrder(
+            'o1',
+            respondByAt: fixedNow.subtract(const Duration(seconds: 3)),
+          ),
         ]);
 
         await tester.pumpWidget(
@@ -140,7 +153,9 @@ void main() {
         // details does via Navigator.of(context).push(MaterialPageRoute(...)).
         final navigator = tester.state<NavigatorState>(find.byType(Navigator));
         navigator.push(
-          MaterialPageRoute(builder: (_) => const Scaffold(body: Text('Details'))),
+          MaterialPageRoute(
+            builder: (_) => const Scaffold(body: Text('Details')),
+          ),
         );
         await tester.pumpAndSettle();
         expect(find.text('Details'), findsOneWidget);
@@ -161,58 +176,58 @@ void main() {
     },
   );
 
-  testWidgets(
-    'overtime keeps counting from where it was after switching to a '
-    'sibling tab (In Preparation / Orders Log) and back to New Orders — '
-    'the same keep-alive TabBarView setup OrdersTabs uses',
-    (tester) async {
-      await withClock(Clock.fixed(fixedNow), () async {
-        final repo = _FakeRepo([
-          _overdueOrder('o1', respondByAt: fixedNow.subtract(const Duration(seconds: 3))),
-        ]);
+  testWidgets('overtime keeps counting from where it was after switching to a '
+      'sibling tab (In Preparation / Orders Log) and back to New Orders — '
+      'the same keep-alive TabBarView setup OrdersTabs uses', (tester) async {
+    await withClock(Clock.fixed(fixedNow), () async {
+      final repo = _FakeRepo([
+        _overdueOrder(
+          'o1',
+          respondByAt: fixedNow.subtract(const Duration(seconds: 3)),
+        ),
+      ]);
 
-        final controller = TabController(length: 2, vsync: const TestVSync());
+      final controller = TabController(length: 2, vsync: const TestVSync());
 
-        await tester.pumpWidget(
-          MaterialApp(
-            locale: const Locale('en'),
-            supportedLocales: AppLocalizations.supportedLocales,
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            home: Scaffold(
-              body: TabBarView(
-                controller: controller,
-                children: [
-                  NewOrdersTab(repository: repo),
-                  const Center(child: Text('Orders Log tab')),
-                ],
-              ),
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('en'),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          home: Scaffold(
+            body: TabBarView(
+              controller: controller,
+              children: [
+                NewOrdersTab(repository: repo),
+                const Center(child: Text('Orders Log tab')),
+              ],
             ),
           ),
-        );
-        await tester.pump(const Duration(milliseconds: 50));
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 50));
 
-        expect(_lastText(tester), '03');
-        await tester.pump(const Duration(seconds: 2));
-        expect(_lastText(tester), '05');
+      expect(_lastText(tester), '03');
+      await tester.pump(const Duration(seconds: 2));
+      expect(_lastText(tester), '05');
 
-        // Switch to the sibling tab, the way tapping "Orders Log" does.
-        controller.index = 1;
-        await tester.pumpAndSettle();
-        expect(find.text('Orders Log tab'), findsOneWidget);
+      // Switch to the sibling tab, the way tapping "Orders Log" does.
+      controller.index = 1;
+      await tester.pumpAndSettle();
+      expect(find.text('Orders Log tab'), findsOneWidget);
 
-        await tester.pump(const Duration(seconds: 4));
+      await tester.pump(const Duration(seconds: 4));
 
-        // Switch back to New Orders.
-        controller.index = 0;
-        await tester.pumpAndSettle();
+      // Switch back to New Orders.
+      controller.index = 0;
+      await tester.pumpAndSettle();
 
-        // ~9s total overtime (give or take the tab-switch animation's own
-        // frame-by-frame settle time), not reset to 00 — the point of
-        // this test.
-        final shown = int.parse(_lastText(tester)!);
-        expect(shown, greaterThanOrEqualTo(9));
-        expect(shown, lessThan(20));
-      });
-    },
-  );
+      // ~9s total overtime (give or take the tab-switch animation's own
+      // frame-by-frame settle time), not reset to 00 — the point of
+      // this test.
+      final shown = int.parse(_lastText(tester)!);
+      expect(shown, greaterThanOrEqualTo(9));
+      expect(shown, lessThan(20));
+    });
+  });
 }

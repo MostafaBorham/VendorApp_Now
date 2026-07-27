@@ -18,10 +18,12 @@ Color? _secondsBoxColor(WidgetTester tester) {
   // The seconds box is the second _TimeBox — its Container is the last one
   // in paint order among the countdown's two digit boxes.
   final containers = tester
-      .widgetList<Container>(find.descendant(
-        of: find.byType(OrderCountdown),
-        matching: find.byType(Container),
-      ))
+      .widgetList<Container>(
+        find.descendant(
+          of: find.byType(OrderCountdown),
+          matching: find.byType(Container),
+        ),
+      )
       .toList();
   final decoration = containers.last.decoration as BoxDecoration;
   return decoration.color;
@@ -32,10 +34,12 @@ String? _secondsBoxText(WidgetTester tester) {
   // once both boxes read "00" (minutes under a minute, seconds at :00),
   // find.text('00') would ambiguously match both boxes.
   return tester
-      .widgetList<Text>(find.descendant(
-        of: find.byType(OrderCountdown),
-        matching: find.byType(Text),
-      ))
+      .widgetList<Text>(
+        find.descendant(
+          of: find.byType(OrderCountdown),
+          matching: find.byType(Text),
+        ),
+      )
       .last
       .data;
 }
@@ -52,41 +56,44 @@ void main() {
     expect(_secondsBoxColor(tester), AppColors.surfaceGreenLight);
   });
 
-  testWidgets(
-    'turns red and counts up once well past the response deadline',
-    (tester) async {
-      await tester.pumpWidget(_buildTestable(const Duration(seconds: 2)));
+  testWidgets('turns red and counts up once well past the response deadline', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_buildTestable(const Duration(seconds: 2)));
 
-      // Green while any time remains.
-      expect(_secondsBoxColor(tester), AppColors.surfaceGreenLight);
+    // Green while any time remains.
+    expect(_secondsBoxColor(tester), AppColors.surfaceGreenLight);
 
-      // Elapse well past the deadline in one go.
-      await tester.pump(const Duration(seconds: 10));
-      expect(_secondsBoxColor(tester), AppColors.errorLight);
+    // Elapse well past the deadline in one go.
+    await tester.pump(const Duration(seconds: 10));
+    expect(_secondsBoxColor(tester), AppColors.errorLight);
 
-      final overtimeAt10s = tester
-          .widgetList<Text>(find.descendant(
+    final overtimeAt10s = tester
+        .widgetList<Text>(
+          find.descendant(
             of: find.byType(OrderCountdown),
             matching: find.byType(Text),
-          ))
-          .last
-          .data;
+          ),
+        )
+        .last
+        .data;
 
-      // Still counting up further out — the overtime figure keeps growing
-      // rather than freezing once expired.
-      await tester.pump(const Duration(seconds: 10));
-      expect(_secondsBoxColor(tester), AppColors.errorLight);
-      final overtimeAt20s = tester
-          .widgetList<Text>(find.descendant(
+    // Still counting up further out — the overtime figure keeps growing
+    // rather than freezing once expired.
+    await tester.pump(const Duration(seconds: 10));
+    expect(_secondsBoxColor(tester), AppColors.errorLight);
+    final overtimeAt20s = tester
+        .widgetList<Text>(
+          find.descendant(
             of: find.byType(OrderCountdown),
             matching: find.byType(Text),
-          ))
-          .last
-          .data;
+          ),
+        )
+        .last
+        .data;
 
-      expect(overtimeAt20s, isNot(equals(overtimeAt10s)));
-    },
-  );
+    expect(overtimeAt20s, isNot(equals(overtimeAt10s)));
+  });
 
   testWidgets(
     'does not lose a tick at the exact deadline boundary — overtime tracks '
@@ -131,9 +138,7 @@ void main() {
 
       await withClock(Clock.fixed(start), () async {
         await tester.pumpWidget(_buildTestable(const Duration(minutes: 10)));
-        tester.binding.handleAppLifecycleStateChanged(
-          AppLifecycleState.paused,
-        );
+        tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
       });
       expect(_secondsBoxText(tester), '00'); // 10:00 remaining
 
@@ -174,9 +179,7 @@ void main() {
             ),
           ),
         );
-        tester.binding.handleAppLifecycleStateChanged(
-          AppLifecycleState.paused,
-        );
+        tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
       });
 
       // 5 real minutes pass — 3 minutes past the 2-minute deadline.

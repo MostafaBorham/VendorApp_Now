@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:nowdelivery_vendor_app/core/failures/app_failure.dart';
 import 'package:nowdelivery_vendor_app/core/extentions.dart';
+import 'package:nowdelivery_vendor_app/core/presentation/messaging/failure_message_resolver.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/action_toast.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/primary_action_button.dart';
 
-import '../../domain/exceptions/vendor_complaints_exception.dart';
 import '../providers/complaint_submission_provider.dart';
 import 'suggestion_form_provider.dart';
 
@@ -66,27 +65,11 @@ void _showMessage(BuildContext context, String message) {
 }
 
 String _errorMessage(BuildContext context, Object? error) {
-  if (error is AppFailure) {
-    if (error.isNetworkFailure) {
-      return context.translate.suggestionsSubmitFailedNetwork;
-    }
-
-    if (error.hasMessage) {
-      return error.message!;
-    }
-
-    return context.translate.suggestionsSubmitFailed;
-  }
-
-  if (error is! VendorComplaintsException) {
-    return context.translate.suggestionsSubmitFailed;
-  }
-
-  if (error.isNetworkFailure) {
-    return context.translate.suggestionsSubmitFailedNetwork;
-  }
-
-  return error.hasMessage
-      ? error.message!
-      : context.translate.suggestionsSubmitFailed;
+  return resolveFailureMessage(
+    error,
+    FailureMessageSet(
+      genericMessage: context.translate.suggestionsSubmitFailed,
+      networkMessage: context.translate.suggestionsSubmitFailedNetwork,
+    ),
+  );
 }

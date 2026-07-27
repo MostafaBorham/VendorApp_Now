@@ -1,14 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:nowdelivery_vendor_app/core/constants/app_keys.dart';
 import 'package:nowdelivery_vendor_app/core/extentions.dart';
-import 'package:nowdelivery_vendor_app/core/failures/app_failure.dart';
-import 'package:nowdelivery_vendor_app/core/route/app_routes.dart';
+import 'package:nowdelivery_vendor_app/core/navigation/app_navigator.dart';
 import 'package:nowdelivery_vendor_app/core/value_objects.dart';
 import 'package:nowdelivery_vendor_app/core/theme/text_styles.dart';
 import 'package:nowdelivery_vendor_app/core/validation/email_validator.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/app_auth_scaffold.dart';
 import 'package:nowdelivery_vendor_app/features/auth/application/auth_providers.dart';
+import 'package:nowdelivery_vendor_app/features/auth/presentation/controllers/auth_async_action_controller.dart';
+import 'package:nowdelivery_vendor_app/features/auth/presentation/coordinators/auth_flow_coordinator.dart';
+import 'package:nowdelivery_vendor_app/features/auth/presentation/routes/auth_route_args.dart';
 import 'package:nowdelivery_vendor_app/features/auth/presentation/support/vendor_auth_message_mapper.dart';
 
 import '../../../../core/theme/app_colors.dart';
@@ -17,7 +18,9 @@ import '../widgets/auth_error_banner.dart';
 import '../widgets/forgot_password_email_section.dart';
 
 class ForgotPasswordScreen extends ConsumerStatefulWidget {
-  const ForgotPasswordScreen({super.key});
+  const ForgotPasswordScreen({super.key, this.flowCoordinator});
+
+  final AuthFlowCoordinator? flowCoordinator;
 
   @override
   ConsumerState<ForgotPasswordScreen> createState() =>
@@ -26,8 +29,9 @@ class ForgotPasswordScreen extends ConsumerStatefulWidget {
 
 class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
   final TextEditingController _emailController = TextEditingController();
-  final ValueNotifier<bool> _isSubmittingNotifier = ValueNotifier(false);
-  final ValueNotifier<String?> _errorMessageNotifier = ValueNotifier(null);
+  final AuthAsyncActionController _actionController =
+      AuthAsyncActionController();
+  late final AuthFlowCoordinator _flowCoordinator;
 
   bool get _isFormValid => _emailController.text.trim().isNotEmpty;
   final _emailFormKey = GlobalKey<FormState>();
@@ -35,63 +39,34 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
   @override
   void initState() {
     super.initState();
-    _emailController.addListener(_clearErrorMessage);
-  }
-
-  void _clearErrorMessage() {
-    if (_errorMessageNotifier.value != null) {
-      _errorMessageNotifier.value = null;
-    }
+    _flowCoordinator =
+        widget.flowCoordinator ??
+        const AuthFlowCoordinator(navigator: AppNavigator());
+    _emailController.addListener(_actionController.clearError);
   }
 
   Future<void> _onRequestOtpPressed() async {
     FocusScope.of(context).unfocus();
 
     if (!(_emailFormKey.currentState?.validate() ?? false) ||
-        _isSubmittingNotifier.value) {
+        _actionController.isSubmitting) {
       return;
     }
 
-    _isSubmittingNotifier.value = true;
-    _errorMessageNotifier.value = null;
-
-    try {
-      final result = await ref
+    await _actionController.run(
+      action: () => ref
           .read(requestPasswordResetOtpUseCaseProvider)
-          .call(email: EmailAddress.parse(_emailController.text.trim()));
-
-      if (!result.isSuccess) {
-        if (!mounted) {
-          return;
-        }
-        _errorMessageNotifier.value = _mapErrorMessage(
-          result.failureOrNull ?? const UnknownFailure(),
-        );
-        return;
-      }
-
-      if (!mounted) {
-        return;
-      }
-
-      Navigator.of(context).pushNamed(
-        AppRoutes.verificationScreen,
-        arguments: {
-          AppKeys.authEmailKey: _emailController.text.trim(),
-          AppKeys.passwordResetFlowKey: true,
-        },
-      );
-    } catch (error) {
-      if (!mounted) {
-        return;
-      }
-
-      _errorMessageNotifier.value = _mapErrorMessage(mapToAppFailure(error));
-    } finally {
-      if (mounted) {
-        _isSubmittingNotifier.value = false;
-      }
-    }
+          .call(email: EmailAddress.parse(_emailController.text.trim())),
+      isMounted: () => mounted,
+      mapError: _mapErrorMessage,
+      onSuccess: () => _flowCoordinator.openVerification(
+        context,
+        args: VerificationRouteArgs(
+          email: _emailController.text.trim(),
+          isPasswordResetFlow: true,
+        ),
+      ),
+    );
   }
 
   @override
@@ -108,12 +83,14 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
               child: AnimatedBuilder(
                 animation: Listenable.merge([
                   _emailController,
-                  _isSubmittingNotifier,
-                  _errorMessageNotifier,
+                  _actionController.isSubmittingNotifier,
+                  _actionController.errorMessageNotifier,
                 ]),
                 builder: (context, _) {
-                  final isSubmitting = _isSubmittingNotifier.value;
-                  final errorMessage = _errorMessageNotifier.value;
+                  final isSubmitting =
+                      _actionController.isSubmittingNotifier.value;
+                  final errorMessage =
+                      _actionController.errorMessageNotifier.value;
 
                   return Padding(
                     padding: const EdgeInsets.only(
@@ -197,10 +174,9 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
   @override
   void dispose() {
     _emailController
-      ..removeListener(_clearErrorMessage)
+      ..removeListener(_actionController.clearError)
       ..dispose();
-    _isSubmittingNotifier.dispose();
-    _errorMessageNotifier.dispose();
+    _actionController.dispose();
     super.dispose();
   }
 }

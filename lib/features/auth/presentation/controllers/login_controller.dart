@@ -1,14 +1,16 @@
 import 'package:flutter/foundation.dart';
 
 import 'package:nowdelivery_vendor_app/core/failures/app_failure.dart';
+import 'package:nowdelivery_vendor_app/core/presentation/controllers/request_tracking_change_notifier.dart';
 import 'package:nowdelivery_vendor_app/core/value_objects.dart';
 
 import '../../domain/usecases/auth_use_cases.dart';
 import '../../domain/contracts/vendor_auth_repository.dart';
 import '../../domain/exceptions/vendor_auth_exception.dart';
 import '../../domain/models/vendor_session.dart';
+import 'auth_action_executor.dart';
 
-class LoginController extends ChangeNotifier {
+class LoginController extends ChangeNotifier with RequestTrackingChangeNotifier {
   LoginController({
     LoginVendorUseCase? loginUseCase,
     VendorAuthRepositoryContract? repository,
@@ -19,7 +21,6 @@ class LoginController extends ChangeNotifier {
 
   bool _isSubmitting = false;
   AppFailure? _error;
-  bool _disposed = false;
 
   bool get isSubmitting => _isSubmitting;
   AppFailure? get error => _error;
@@ -35,41 +36,33 @@ class LoginController extends ChangeNotifier {
 
     _isSubmitting = true;
     _error = null;
-    notifyListeners();
+    notifyListenersIfActive();
 
     try {
-      final result = await _loginUseCase(
-        email: EmailAddress.parse(email),
-        password: password,
-        remember: remember,
+      final outcome = await AuthActionExecutor.execute<VendorSession>(
+        action: () => _loginUseCase(
+          email: EmailAddress.parse(email),
+          password: password,
+          remember: remember,
+        ),
+        normalizeFailure: _normalizeFailure,
       );
-
-      if (!result.isSuccess) {
-        final failure = result.failureOrNull ?? const UnknownFailure();
-        _error = failure is UnknownFailure
-            ? const ServerFailure(code: VendorAuthException.serverCode)
-            : failure;
+      if (!outcome.isSuccess) {
+        _error = outcome.failure;
         return null;
       }
 
-      return result.dataOrNull;
-    } catch (error) {
-      final failure = mapToAppFailure(error);
-      _error = failure is UnknownFailure
-          ? const ServerFailure(code: VendorAuthException.serverCode)
-          : failure;
-      return null;
+      return outcome.data;
     } finally {
       _isSubmitting = false;
-      // The screen (and this controller, if it owns one per-screen) may
-      // have been disposed while the request above was in flight — e.g. a
-      // session-expiry redirect firing concurrently. Calling
-      // notifyListeners() on an already-disposed ChangeNotifier asserts in
-      // debug/profile builds and is an unhandled error otherwise.
-      if (!_disposed) {
-        notifyListeners();
-      }
+      notifyListenersIfActive();
     }
+  }
+
+  static AppFailure _normalizeFailure(AppFailure failure) {
+    return failure is UnknownFailure
+        ? const ServerFailure(code: VendorAuthException.serverCode)
+        : failure;
   }
 
   void clearError() {
@@ -78,14 +71,6 @@ class LoginController extends ChangeNotifier {
     }
 
     _error = null;
-    if (!_disposed) {
-      notifyListeners();
-    }
-  }
-
-  @override
-  void dispose() {
-    _disposed = true;
-    super.dispose();
+    notifyListenersIfActive();
   }
 }

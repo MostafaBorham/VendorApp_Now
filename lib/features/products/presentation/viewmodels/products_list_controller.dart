@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
-import 'package:nowdelivery_vendor_app/core/failures/app_failure.dart';
+import 'package:nowdelivery_vendor_app/core/presentation/controllers/optimistic_mutation_runner.dart';
+import 'package:nowdelivery_vendor_app/core/presentation/controllers/request_tracking_change_notifier.dart';
+import 'package:nowdelivery_vendor_app/core/result/app_result.dart';
 import 'package:nowdelivery_vendor_app/core/services/crash_reporter.dart';
 import 'package:nowdelivery_vendor_app/features/products/application/products_commands.dart';
 import 'package:nowdelivery_vendor_app/features/products/domain/models/vendor_product.dart';
@@ -7,7 +9,8 @@ import 'package:nowdelivery_vendor_app/features/products/domain/usecases/product
 
 import 'products_list_state.dart';
 
-class ProductsListController extends ChangeNotifier {
+class ProductsListController extends ChangeNotifier
+    with RequestTrackingChangeNotifier {
   ProductsListController({
     required this._fetchVendorProducts,
     required this._setProductAvailability,
@@ -28,8 +31,6 @@ class ProductsListController extends ChangeNotifier {
   ProductsListState _state = ProductsListState.initial();
   ProductsListState get state => _state;
 
-  int _fetchGeneration = 0;
-  bool _isDisposed = false;
   String _languageCode;
   String _unnamedProductLabel;
   String _loadErrorMessage;
@@ -62,7 +63,7 @@ class ProductsListController extends ChangeNotifier {
       return;
     }
 
-    if (_isDisposed) {
+    if (isDisposed) {
       return;
     }
 
@@ -81,7 +82,7 @@ class ProductsListController extends ChangeNotifier {
 
   Future<void> loadProducts({bool forceRefresh = false}) async {
     final isInitialLoad = _state.products.isEmpty;
-    final generation = ++_fetchGeneration;
+    final generation = beginTrackedRequest();
 
     if (isInitialLoad) {
       _emit(_state.copyWith(isLoading: true, hasError: false));
@@ -91,7 +92,7 @@ class ProductsListController extends ChangeNotifier {
       final result = await _fetchVendorProducts(
         FetchVendorProductsQuery(forceRefresh: forceRefresh),
       );
-      if (_shouldIgnore(generation)) {
+      if (shouldIgnoreTrackedRequest(generation)) {
         return;
       }
 
@@ -122,7 +123,7 @@ class ProductsListController extends ChangeNotifier {
         _onMessage(_partialLoadMessage);
       }
     } catch (error, stack) {
-      if (_shouldIgnore(generation)) {
+      if (shouldIgnoreTrackedRequest(generation)) {
         return;
       }
 
@@ -143,7 +144,7 @@ class ProductsListController extends ChangeNotifier {
     ProductListItemVm item,
     bool value,
   ) async {
-    if (_isDisposed) {
+    if (isDisposed) {
       return const ProductAvailabilityFeedback.noop();
     }
 
@@ -160,73 +161,65 @@ class ProductsListController extends ChangeNotifier {
     }
 
     final previous = item.product;
-    _replaceItem(
-      item.slug,
-      item.copyWith(
-        isUpdating: true,
-        product: previous.copyWith(status: value ? 'published' : 'draft'),
-      ),
+    final optimisticItem = item.copyWith(
+      isUpdating: true,
+      product: previous.copyWith(status: value ? 'published' : 'draft'),
     );
 
-    try {
-      final result = await _setProductAvailability(
+    final outcome = await runOptimisticMutation<AppResult<VendorProduct>>(
+      applyOptimistic: () => _replaceItem(item.slug, optimisticItem),
+      action: () => _setProductAvailability(
         SetProductAvailabilityCommand(
           slug: previous.slug,
           lockVersion: previous.lockVersion,
           isAvailable: value,
         ),
-      );
-      if (_isDisposed) {
-        return const ProductAvailabilityFeedback.noop();
-      }
-
-      final updated = result.dataOrNull;
-      final failure = result.failureOrNull;
-      if (updated == null) {
+      ),
+      isActive: () => !isDisposed,
+      commit: (result) {
+        final updated = result.dataOrNull;
+        if (updated == null) {
+          _replaceItem(
+            item.slug,
+            item.copyWith(product: previous, isUpdating: false),
+          );
+          return;
+        }
+        _replaceItem(item.slug, _mapProduct(updated, isUpdating: false));
+      },
+      rollback: () {
         _replaceItem(
           item.slug,
           item.copyWith(product: previous, isUpdating: false),
         );
-        return ProductAvailabilityFeedback(
-          shouldReload: failure?.isConflictFailure == true,
-          shouldShowConflictMessage: failure?.isConflictFailure == true,
-          shouldShowGenericError: failure?.isConflictFailure != true,
-          customMessage: failure?.message,
+      },
+      onUnexpectedError: (error, stack) {
+        CrashReporter.recordError(
+          error,
+          stack,
+          reason: 'ProductsListController.updateAvailability',
         );
-      }
+      },
+    );
 
-      _replaceItem(item.slug, _mapProduct(updated, isUpdating: false));
+    if (isDisposed) {
       return const ProductAvailabilityFeedback.noop();
-    } on AppFailure catch (error) {
-      if (_isDisposed) {
-        return const ProductAvailabilityFeedback.noop();
-      }
-
-      _replaceItem(
-        item.slug,
-        item.copyWith(product: previous, isUpdating: false),
-      );
-      return ProductAvailabilityFeedback(
-        shouldReload: error.isConflictFailure,
-        shouldShowConflictMessage: error.isConflictFailure,
-        shouldShowGenericError: !error.isConflictFailure,
-      );
-    } catch (error, stack) {
-      if (_isDisposed) {
-        return const ProductAvailabilityFeedback.noop();
-      }
-
-      CrashReporter.recordError(
-        error,
-        stack,
-        reason: 'ProductsListController.updateAvailability',
-      );
-      _replaceItem(
-        item.slug,
-        item.copyWith(product: previous, isUpdating: false),
-      );
-      return const ProductAvailabilityFeedback(shouldShowGenericError: true);
     }
+
+    final result = outcome.data;
+    final failure = result?.failureOrNull ?? outcome.failure;
+    final updated = result?.dataOrNull;
+    if (updated != null) {
+      return const ProductAvailabilityFeedback.noop();
+    }
+
+    final isConflict = failure?.isConflictFailure == true;
+    return ProductAvailabilityFeedback(
+      shouldReload: isConflict,
+      shouldShowConflictMessage: isConflict,
+      shouldShowGenericError: !isConflict,
+      customMessage: failure?.message,
+    );
   }
 
   ProductListItemVm _mapProduct(
@@ -245,7 +238,7 @@ class ProductsListController extends ChangeNotifier {
   }
 
   void _replaceItem(String slug, ProductListItemVm item) {
-    if (_isDisposed) {
+    if (isDisposed) {
       return;
     }
 
@@ -262,7 +255,7 @@ class ProductsListController extends ChangeNotifier {
     required bool isLoading,
     required bool hasError,
   }) {
-    if (_isDisposed) {
+    if (isDisposed) {
       return;
     }
 
@@ -302,26 +295,20 @@ class ProductsListController extends ChangeNotifier {
   }
 
   void _emit(ProductsListState nextState) {
-    if (_isDisposed) {
+    if (isDisposed) {
       return;
     }
 
     _state = nextState;
-    notifyListeners();
-  }
-
-  bool _shouldIgnore(int generation) {
-    return _isDisposed || generation != _fetchGeneration;
+    notifyListenersIfActive();
   }
 
   @override
   void dispose() {
-    if (_isDisposed) {
+    if (isDisposed) {
       return;
     }
 
-    _isDisposed = true;
-    _fetchGeneration++;
     _products = const [];
     for (final notifier in _itemNotifiers.values) {
       notifier.dispose();

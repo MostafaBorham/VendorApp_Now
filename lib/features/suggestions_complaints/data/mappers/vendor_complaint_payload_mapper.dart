@@ -4,14 +4,18 @@ import '../../domain/models/vendor_complaint.dart';
 
 class VendorComplaintPayloadMapper {
   static VendorComplaint fromMap(Map<String, dynamic> json) {
+    final rawType = json['type'];
+    final rawStatus = json['status'];
     return VendorComplaint(
       id: _toInt(json['id']),
       reference: json['reference'] is String ? json['reference'] as String : '',
       type: ComplaintSubmissionTypeApiValue.fromApiValue(
-        json['type'] as String?,
+        rawType is String ? rawType : null,
       ),
       message: json['message'] is String ? json['message'] as String : '',
-      status: ComplaintStatusApiValue.fromApiValue(json['status'] as String?),
+      status: ComplaintStatusApiValue.fromApiValue(
+        rawStatus is String ? rawStatus : null,
+      ),
       adminNote:
           json['admin_note'] is String &&
               (json['admin_note'] as String).trim().isNotEmpty

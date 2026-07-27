@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/common_text.dart';
 
-/// Section: the flat green full-width action button pinned to the bottom of the
-/// profile screens ("Edit Profile" / "Save Changes").
 class ProfileBottomButton extends StatelessWidget {
   const ProfileBottomButton({
     super.key,
@@ -15,8 +13,6 @@ class ProfileBottomButton extends StatelessWidget {
   final String label;
   final VoidCallback onPressed;
 
-  /// Swaps the label for a spinner and disables tapping — for the "Save
-  /// Changes" button while an update request is in flight.
   final bool isLoading;
 
   @override

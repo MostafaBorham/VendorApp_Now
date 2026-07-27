@@ -7,16 +7,19 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
-// Release signing is loaded from android/key.properties, which is git-ignored.
-// Generate an upload keystore yourself (keytool -genkey -v -keystore upload-keystore.jks
-// -keyalg RSA -keysize 2048 -validity 10000 -alias upload) and create key.properties:
-//   storePassword=<password>
-//   keyPassword=<password>
-//   keyAlias=upload
-//   storeFile=<path to the .jks, e.g. upload-keystore.jks>
 val keystorePropertiesFile = rootProject.file("key.properties")
 val keystoreProperties = Properties()
 val hasReleaseSigning = keystorePropertiesFile.exists()
+val requestedTaskNames = gradle.startParameter.taskNames.map { it.lowercase() }
+val isReleaseArtifactRequested = requestedTaskNames.any { taskName ->
+    taskName.contains("release") &&
+        (
+            taskName.contains("assemble") ||
+                taskName.contains("bundle") ||
+                taskName.contains("install") ||
+                taskName.contains("package")
+        )
+}
 if (hasReleaseSigning) {
     keystoreProperties.load(FileInputStream(keystorePropertiesFile))
 }
@@ -55,17 +58,8 @@ android {
 
     buildTypes {
         release {
-            // Falls back to the debug key only when no release keystore has been
-            // provisioned (e.g. a local `flutter run --release` smoke test) so that
-            // `key.properties` stays mandatory for any build meant for distribution.
-            signingConfig = if (hasReleaseSigning) {
-                signingConfigs.getByName("release")
-            } else {
-                logger.warn(
-                    "WARNING: android/key.properties not found - release build is signed " +
-                        "with the DEBUG keystore and MUST NOT be uploaded to Play Console."
-                )
-                signingConfigs.getByName("debug")
+            if (hasReleaseSigning) {
+                signingConfig = signingConfigs.getByName("release")
             }
             isMinifyEnabled = true
             isShrinkResources = true
@@ -85,4 +79,11 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+if (isReleaseArtifactRequested && !hasReleaseSigning) {
+    throw GradleException(
+        "android/key.properties is required for release builds. " +
+            "Configure a release keystore before generating a release artifact."
+    )
 }

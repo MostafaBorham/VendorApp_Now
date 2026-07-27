@@ -3,13 +3,14 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:nowdelivery_vendor_app/core/failures/app_failure.dart';
-import 'package:nowdelivery_vendor_app/core/constants/app_keys.dart';
 import 'package:nowdelivery_vendor_app/core/extentions.dart';
-import 'package:nowdelivery_vendor_app/core/route/app_routes.dart';
+import 'package:nowdelivery_vendor_app/core/navigation/app_navigator.dart';
 import 'package:nowdelivery_vendor_app/core/value_objects.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/app_auth_scaffold.dart';
 import 'package:nowdelivery_vendor_app/features/auth/application/auth_providers.dart';
+import 'package:nowdelivery_vendor_app/features/auth/presentation/controllers/auth_async_action_controller.dart';
+import 'package:nowdelivery_vendor_app/features/auth/presentation/coordinators/auth_flow_coordinator.dart';
+import 'package:nowdelivery_vendor_app/features/auth/presentation/routes/auth_route_args.dart';
 import 'package:nowdelivery_vendor_app/features/auth/presentation/support/vendor_auth_message_mapper.dart';
 
 import '../../../../core/widgets/primary_action_button.dart';
@@ -21,7 +22,10 @@ import '../widgets/verification_paste_code_chip.dart';
 import '../widgets/verification_resend_section.dart';
 
 class VerificationScreen extends ConsumerStatefulWidget {
-  const VerificationScreen({super.key});
+  const VerificationScreen({super.key, this.args, this.flowCoordinator});
+
+  final VerificationRouteArgs? args;
+  final AuthFlowCoordinator? flowCoordinator;
 
   @override
   ConsumerState<VerificationScreen> createState() => _VerificationScreenState();
@@ -40,9 +44,10 @@ class _VerificationScreenState extends ConsumerState<VerificationScreen> {
   Timer? _resendTimer;
   late final List<TextEditingController> _controllers;
   late final List<FocusNode> _focusNodes;
-  final ValueNotifier<bool> _isSubmittingNotifier = ValueNotifier(false);
-  final ValueNotifier<String?> _errorMessageNotifier = ValueNotifier(null);
+  final AuthAsyncActionController _actionController =
+      AuthAsyncActionController();
   final ValueNotifier<int> _resendRemainingNotifier = ValueNotifier(0);
+  late final AuthFlowCoordinator _flowCoordinator;
 
   bool get _isCodeComplete => _controllers.every(
     (controller) => _singleDigit.hasMatch(controller.text.trim()),
@@ -51,6 +56,9 @@ class _VerificationScreenState extends ConsumerState<VerificationScreen> {
   @override
   void initState() {
     super.initState();
+    _flowCoordinator =
+        widget.flowCoordinator ??
+        const AuthFlowCoordinator(navigator: AppNavigator());
     _controllers = List.generate(_codeLength, (_) => TextEditingController());
     _focusNodes = List.generate(_codeLength, (_) => FocusNode());
 
@@ -86,11 +94,9 @@ class _VerificationScreenState extends ConsumerState<VerificationScreen> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final args =
-        ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>? ??
-        const <String, dynamic>{};
-    _email = (args[AppKeys.authEmailKey] as String? ?? '').trim();
-    _isPasswordResetFlow = args[AppKeys.passwordResetFlowKey] as bool? ?? false;
+    final args = widget.args;
+    _email = args?.email.trim() ?? '';
+    _isPasswordResetFlow = args?.isPasswordResetFlow ?? false;
   }
 
   void _onCodeChanged(int index, String value) {
@@ -100,13 +106,20 @@ class _VerificationScreenState extends ConsumerState<VerificationScreen> {
       _focusNodes[index - 1].requestFocus();
     }
 
-    _errorMessageNotifier.value = null;
+    _actionController.clearError();
   }
 
   Future<void> _pasteCode() async {
-    final clipboardData = await Clipboard.getData(Clipboard.kTextPlain);
-    final rawText = clipboardData?.text ?? '';
-    final digits = rawText.replaceAll(RegExp(r'[^0-9]'), '');
+    String digits;
+    try {
+      final clipboardData = await Clipboard.getData(Clipboard.kTextPlain);
+      final rawText = clipboardData?.text ?? '';
+      digits = rawText.replaceAll(RegExp(r'[^0-9]'), '');
+    } on PlatformException {
+      return;
+    } on MissingPluginException {
+      return;
+    }
 
     if (digits.isEmpty) {
       return;
@@ -120,11 +133,11 @@ class _VerificationScreenState extends ConsumerState<VerificationScreen> {
         ? _codeLength - 1
         : digits.length;
     _focusNodes[nextIndex].requestFocus();
-    _errorMessageNotifier.value = null;
+    _actionController.clearError();
   }
 
   Future<void> _onConfirmPressed() async {
-    if (_isSubmittingNotifier.value || !_isCodeComplete) {
+    if (_actionController.isSubmitting || !_isCodeComplete) {
       return;
     }
 
@@ -132,56 +145,25 @@ class _VerificationScreenState extends ConsumerState<VerificationScreen> {
         .map((controller) => controller.text.trim())
         .join();
     if (!_isPasswordResetFlow || _email.isEmpty) {
-      Navigator.of(context).pushNamedAndRemoveUntil(
-        AppRoutes.forgotPasswordScreen,
-        (route) => false,
-      );
+      await _flowCoordinator.openForgotPassword(context);
       return;
     }
 
-    _isSubmittingNotifier.value = true;
-    _errorMessageNotifier.value = null;
-
-    try {
-      final result = await ref
+    await _actionController.runWithData<String>(
+      action: () => ref
           .read(verifyPasswordResetOtpUseCaseProvider)
-          .call(email: EmailAddress.parse(_email), code: code);
-
-      if (!result.isSuccess) {
-        if (!mounted) {
-          return;
-        }
-        _errorMessageNotifier.value = _mapErrorMessage(
-          result.failureOrNull ?? const UnknownFailure(),
-        );
-        return;
-      }
-
-      final resetToken = result.dataOrNull!;
-
-      if (!mounted) {
-        return;
-      }
-
-      Navigator.of(context).pushNamed(
-        AppRoutes.createNewPasswordScreen,
-        arguments: {
-          AppKeys.authEmailKey: _email,
-          AppKeys.authResetTokenKey: resetToken,
-          AppKeys.passwordResetFlowKey: true,
-        },
-      );
-    } catch (error) {
-      if (!mounted) {
-        return;
-      }
-
-      _errorMessageNotifier.value = _mapErrorMessage(mapToAppFailure(error));
-    } finally {
-      if (mounted) {
-        _isSubmittingNotifier.value = false;
-      }
-    }
+          .call(email: EmailAddress.parse(_email), code: code),
+      isMounted: () => mounted,
+      mapError: _mapErrorMessage,
+      onSuccess: (resetToken) => _flowCoordinator.openCreateNewPassword(
+        context,
+        args: CreateNewPasswordRouteArgs(
+          email: _email,
+          resetToken: resetToken,
+          isPasswordResetFlow: true,
+        ),
+      ),
+    );
   }
 
   @override
@@ -204,7 +186,8 @@ class _VerificationScreenState extends ConsumerState<VerificationScreen> {
                       children: [
                         VerificationHeader(
                           email: _email,
-                          onChangeEmail: () => Navigator.pop(context),
+                          onChangeEmail: () =>
+                              _flowCoordinator.returnToForgotPassword(context),
                         ),
                         const SizedBox(height: 22),
                         AnimatedBuilder(
@@ -247,12 +230,14 @@ class _VerificationScreenState extends ConsumerState<VerificationScreen> {
                       child: AnimatedBuilder(
                         animation: Listenable.merge([
                           ..._controllers,
-                          _isSubmittingNotifier,
-                          _errorMessageNotifier,
+                          _actionController.isSubmittingNotifier,
+                          _actionController.errorMessageNotifier,
                         ]),
                         builder: (context, _) {
-                          final isSubmitting = _isSubmittingNotifier.value;
-                          final errorMessage = _errorMessageNotifier.value;
+                          final isSubmitting =
+                              _actionController.isSubmittingNotifier.value;
+                          final errorMessage =
+                              _actionController.errorMessageNotifier.value;
 
                           return Column(
                             children: [
@@ -288,45 +273,19 @@ class _VerificationScreenState extends ConsumerState<VerificationScreen> {
   Future<void> _onResendPressed() async {
     if (!_isPasswordResetFlow ||
         _email.isEmpty ||
-        _isSubmittingNotifier.value ||
+        _actionController.isSubmitting ||
         _resendRemaining > 0) {
       return;
     }
 
-    _isSubmittingNotifier.value = true;
-    _errorMessageNotifier.value = null;
-
-    try {
-      final result = await ref
+    await _actionController.run(
+      action: () => ref
           .read(requestPasswordResetOtpUseCaseProvider)
-          .call(email: EmailAddress.parse(_email));
-
-      if (!result.isSuccess) {
-        if (!mounted) {
-          return;
-        }
-        _errorMessageNotifier.value = _mapErrorMessage(
-          result.failureOrNull ?? const UnknownFailure(),
-        );
-        return;
-      }
-
-      if (!mounted) {
-        return;
-      }
-
-      _startResendCooldown();
-    } catch (error) {
-      if (!mounted) {
-        return;
-      }
-
-      _errorMessageNotifier.value = _mapErrorMessage(mapToAppFailure(error));
-    } finally {
-      if (mounted) {
-        _isSubmittingNotifier.value = false;
-      }
-    }
+          .call(email: EmailAddress.parse(_email)),
+      isMounted: () => mounted,
+      mapError: _mapErrorMessage,
+      onSuccess: _startResendCooldown,
+    );
   }
 
   String _mapErrorMessage(Object error) {
@@ -336,8 +295,7 @@ class _VerificationScreenState extends ConsumerState<VerificationScreen> {
   @override
   void dispose() {
     _resendTimer?.cancel();
-    _isSubmittingNotifier.dispose();
-    _errorMessageNotifier.dispose();
+    _actionController.dispose();
     _resendRemainingNotifier.dispose();
     for (final controller in _controllers) {
       controller.dispose();

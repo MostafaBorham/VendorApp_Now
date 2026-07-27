@@ -1,105 +1,41 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gap/gap.dart';
 import 'package:nowdelivery_vendor_app/core/extentions.dart';
+import 'package:nowdelivery_vendor_app/core/presentation/controllers/pagination_scroll_controller.dart';
 import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/action_toast.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/common_appbar_with_back.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/primary_action_button.dart';
 
-import '../../domain/models/support_ticket.dart';
+import '../coordinators/support_tickets_flow_coordinator.dart';
+import '../coordinators/support_tickets_flow_providers.dart';
 import '../providers/support_tickets_provider.dart';
+import '../providers/ui/support_tickets_ui_providers.dart';
 import '../widgets/support_ticket_card.dart';
 import '../widgets/support_tickets_empty_state.dart';
 import '../widgets/support_tickets_error_state.dart';
 import '../widgets/support_tickets_skeleton.dart';
 import '../widgets/ticket_search_field.dart';
 import '../widgets/ticket_status_filter_bar.dart';
-import 'ticket_chat_screen.dart';
 
-const double _loadMoreThreshold = 300;
-
-class SupportTicketsScreen extends ConsumerStatefulWidget {
+class SupportTicketsScreen extends ConsumerWidget {
   const SupportTicketsScreen({super.key});
 
-  Future<void> _openTicket(
-    BuildContext context,
-    WidgetRef ref,
-    SupportTicket? ticket,
-  ) async {
-    await Navigator.of(
-      context,
-    ).push(MaterialPageRoute(builder: (_) => TicketChatScreen(ticket: ticket)));
-    if (!context.mounted) return;
-    await ref.read(supportTicketsProvider.notifier).refresh();
-  }
-
   @override
-  ConsumerState<SupportTicketsScreen> createState() =>
-      _SupportTicketsScreenState();
-}
+  Widget build(BuildContext context, WidgetRef ref) {
+    final searchController = ref.watch(supportTicketsSearchControllerProvider);
+    final paginationController = ref.watch(
+      supportTicketsPaginationControllerProvider,
+    );
+    final flowCoordinator = ref.read(supportTicketsFlowCoordinatorProvider);
 
-class _SupportTicketsScreenState extends ConsumerState<SupportTicketsScreen> {
-  static const Duration _searchDebounce = Duration(milliseconds: 300);
-
-  final ScrollController _scrollController = ScrollController();
-  final TextEditingController _searchController = TextEditingController();
-  Timer? _debounceTimer;
-
-  @override
-  void initState() {
-    super.initState();
-    _scrollController.addListener(_onScroll);
-    ref.listenManual(supportTicketsProvider, (previous, next) {
+    ref.listen(supportTicketsProvider, (previous, next) {
       if (next.hasError && previous?.hasError != true) {
         ActionToast.show(context, context.translate.supportTicketsLoadFailed);
       }
     });
-  }
 
-  @override
-  void dispose() {
-    _debounceTimer?.cancel();
-    _scrollController.removeListener(_onScroll);
-    _scrollController.dispose();
-    _searchController.dispose();
-    super.dispose();
-  }
-
-  void _onScroll() {
-    if (!_scrollController.hasClients) return;
-    final position = _scrollController.position;
-    if (position.pixels >= position.maxScrollExtent - _loadMoreThreshold) {
-      ref.read(supportTicketsProvider.notifier).loadMore();
-    }
-  }
-
-  void _onSearchChanged(String value) {
-    _debounceTimer?.cancel();
-
-    if (value.isEmpty) {
-      ref.read(supportTicketsProvider.notifier).updateSearch('');
-      return;
-    }
-
-    _debounceTimer = Timer(_searchDebounce, () {
-      if (mounted) {
-        ref.read(supportTicketsProvider.notifier).updateSearch(value);
-      }
-    });
-  }
-
-  void _resetFiltersUi() {
-    _debounceTimer?.cancel();
-    if (_searchController.text.isNotEmpty) {
-      _searchController.clear();
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
     return Scaffold(
       appBar: CommonAppBarWithBackButton(
         title: context.translate.helpSupportTicketsTitle,
@@ -110,8 +46,8 @@ class _SupportTicketsScreenState extends ConsumerState<SupportTicketsScreen> {
           Padding(
             padding: const EdgeInsets.fromLTRB(18, 12, 18, 10),
             child: TicketSearchField(
-              controller: _searchController,
-              onChanged: _onSearchChanged,
+              controller: searchController.textController,
+              onChanged: searchController.onTextChanged,
             ),
           ),
           Padding(
@@ -144,11 +80,17 @@ class _SupportTicketsScreenState extends ConsumerState<SupportTicketsScreen> {
               builder: (context, ref, _) {
                 final ticketsState = ref.watch(supportTicketsProvider);
                 return ticketsState.when(
-                  data: (state) => _buildList(context, state),
+                  data: (state) => _buildList(
+                    context,
+                    ref,
+                    state,
+                    paginationController,
+                    flowCoordinator,
+                  ),
                   loading: () => const SupportTicketsSkeleton(),
                   error: (error, stackTrace) => SupportTicketsErrorState(
                     onRetry: () {
-                      _resetFiltersUi();
+                      searchController.reset();
                       ref.invalidate(supportTicketsProvider);
                     },
                   ),
@@ -167,14 +109,21 @@ class _SupportTicketsScreenState extends ConsumerState<SupportTicketsScreen> {
             height: 56,
             borderRadius: 12,
             fontWeight: FontWeight.w700,
-            onPressed: () => widget._openTicket(context, ref, null),
+            onPressed: () =>
+                flowCoordinator.openTicketChat(context, ref, ticket: null),
           ),
         ),
       ],
     );
   }
 
-  Widget _buildList(BuildContext context, SupportTicketsState state) {
+  Widget _buildList(
+    BuildContext context,
+    WidgetRef ref,
+    SupportTicketsState state,
+    PaginationScrollController paginationController,
+    SupportTicketsFlowCoordinator flowCoordinator,
+  ) {
     if (state.tickets.isEmpty) {
       return SupportTicketsEmptyState(
         hasActiveFilter: state.search.isNotEmpty || state.statusFilter != null,
@@ -186,7 +135,7 @@ class _SupportTicketsScreenState extends ConsumerState<SupportTicketsScreen> {
       color: AppColors.primary500Main,
       onRefresh: () => ref.read(supportTicketsProvider.notifier).refresh(),
       child: ListView.separated(
-        controller: _scrollController,
+        controller: paginationController.scrollController,
         padding: const EdgeInsets.symmetric(horizontal: 18),
         itemCount: state.tickets.length + (state.isLoadingMore ? 1 : 0),
         separatorBuilder: (_, _) =>
@@ -208,7 +157,8 @@ class _SupportTicketsScreenState extends ConsumerState<SupportTicketsScreen> {
           final ticket = state.tickets[index];
           return SupportTicketCard(
             ticket: ticket,
-            onTap: () => widget._openTicket(context, ref, ticket),
+            onTap: () =>
+                flowCoordinator.openTicketChat(context, ref, ticket: ticket),
           );
         },
       ),

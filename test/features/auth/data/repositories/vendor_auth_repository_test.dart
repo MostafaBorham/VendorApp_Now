@@ -1053,7 +1053,11 @@ void main() {
       final tempFile = await File(
         '${Directory.systemTemp.path}/vendor_logo_test.png',
       ).writeAsBytes([0, 1, 2, 3]);
-      addTearDown(() => tempFile.delete());
+      addTearDown(() async {
+        if (await tempFile.exists()) {
+          await tempFile.delete();
+        }
+      });
 
       final session = await repository.uploadLogo(
         imagePath: tempFile.path,
@@ -1104,7 +1108,11 @@ void main() {
         final tempFile = await File(
           '${Directory.systemTemp.path}/vendor_logo_slow_test.png',
         ).writeAsBytes([0, 1, 2, 3]);
-        addTearDown(() => tempFile.delete());
+        addTearDown(() async {
+          if (await tempFile.exists()) {
+            await tempFile.delete();
+          }
+        });
 
         final session = await repository.uploadLogo(
           imagePath: tempFile.path,

@@ -3,7 +3,8 @@ import 'dart:math';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:nowdelivery_vendor_app/core/failures/app_failure.dart';
+import 'package:nowdelivery_vendor_app/core/presentation/controllers/lifecycle_polling_controller.dart';
+import 'package:nowdelivery_vendor_app/core/presentation/controllers/optimistic_mutation_runner.dart';
 import 'package:nowdelivery_vendor_app/core/result/app_result_async.dart';
 import 'package:nowdelivery_vendor_app/core/services/crash_reporter.dart';
 import 'package:nowdelivery_vendor_app/core/value_objects.dart';
@@ -19,14 +20,23 @@ import 'ticket_chat_state.dart';
 
 const Duration ticketChatPollInterval = Duration(seconds: 20);
 
-class TicketChatNotifier extends Notifier<TicketChatState>
-    with WidgetsBindingObserver {
-  TicketChatNotifier([this._ticket]);
+class TicketChatNotifier extends Notifier<TicketChatState> {
+  TicketChatNotifier([this._ticket]) {
+    _pollingController = LifecyclePollingController(
+      pollInterval: ticketChatPollInterval,
+      onPoll: () async {
+        final ticketId = _ticketId;
+        if (ticketId == null || ticketId == 0) {
+          return;
+        }
+        await _refreshFromBackend(ticketId);
+      },
+    );
+  }
 
   final SupportTicket? _ticket;
   int? _ticketId;
-  Timer? _pollTimer;
-  bool _pollSuspendedForLifecycle = false;
+  late final LifecyclePollingController _pollingController;
 
   String? _pendingCreateIdempotencyKey;
 
@@ -42,10 +52,9 @@ class TicketChatNotifier extends Notifier<TicketChatState>
 
   @override
   TicketChatState build() {
-    WidgetsBinding.instance.addObserver(this);
+    _pollingController.attach();
     ref.onDispose(() {
-      WidgetsBinding.instance.removeObserver(this);
-      _pollTimer?.cancel();
+      _pollingController.detach();
     });
 
     final ticket = _ticket;
@@ -55,7 +64,7 @@ class TicketChatNotifier extends Notifier<TicketChatState>
 
     _ticketId = ticket.id;
     _refreshFromBackend(ticket.id);
-    _startPolling(ticket.id);
+    _pollingController.setActive(true, pollNow: false);
 
     return TicketChatState(
       messages: [ChatMessage(text: ticket.preview, sender: ChatSender.me)],
@@ -84,78 +93,71 @@ class TicketChatNotifier extends Notifier<TicketChatState>
     state = previous.copyWith(
       messages: [...previous.messages, optimisticMessage],
     );
-    _pollTimer?.cancel();
-    _pollTimer = null;
+    _pollingController.pause();
 
     try {
-      final ticketId = _ticketId;
-      late final SupportTicketThread ticket;
+      final outcome = await runOptimisticMutation<SupportTicketThread>(
+        applyOptimistic: () {},
+        action: () async {
+          final ticketId = _ticketId;
+          if (ticketId == null || ticketId == 0) {
+            final title = _truncateForTitle(trimmed);
+            final result = await ref
+                .read(createSupportTicketUseCaseProvider)
+                .call(
+                  CreateSupportTicketCommand(
+                    title: title,
+                    description: trimmed,
+                    category: category,
+                    attachments: attachments,
+                    idempotencyKey: _createIdempotencyKey(),
+                  ),
+                );
+            final ticket = await result.asFuture();
+            _ticketId = ticket.id;
+            _pendingCreateIdempotencyKey = null;
+            return ticket;
+          }
 
-      if (ticketId == null || ticketId == 0) {
-        final title = _truncateForTitle(trimmed);
-        final result = await ref
-            .read(createSupportTicketUseCaseProvider)
-            .call(
-              CreateSupportTicketCommand(
-                title: title,
-                description: trimmed,
-                category: category,
-                attachments: attachments,
-                idempotencyKey: _createIdempotencyKey(),
-              ),
-            );
-        ticket = await result.asFuture();
-        _ticketId = ticket.id;
-        // A ticket id was obtained — any retry from here on is a `reply`,
-        // not another `createTicket`, so this key has done its job.
-        _pendingCreateIdempotencyKey = null;
-
-        if (ref.mounted && _ticketId != null && _ticketId != 0) {
-          _startPolling(_ticketId!);
-        }
-      } else {
-        final result = await ref
-            .read(replySupportTicketUseCaseProvider)
-            .call(
-              ReplySupportTicketCommand(
-                ticketId: TicketId.parse(ticketId),
-                body: trimmed,
-              ),
-            );
-        ticket = await result.asFuture();
-      }
-
-      if (ref.mounted) {
-        _replaceStateIfChanged(_mapConversation(ticket));
-      }
-      return TicketChatSendResult.success();
-    } on AppFailure catch (error) {
-      if (ref.mounted) {
-        state = state.copyWith(
-          messages: state.messages
-              .where((message) => !identical(message, optimisticMessage))
-              .toList(),
-        );
-      }
-      return TicketChatSendResult.failure(error.message);
-    } catch (error, stack) {
-      CrashReporter.recordError(
-        error,
-        stack,
-        reason: 'TicketChatNotifier.sendFromMe',
+          final result = await ref
+              .read(replySupportTicketUseCaseProvider)
+              .call(
+                ReplySupportTicketCommand(
+                  ticketId: TicketId.parse(ticketId),
+                  body: trimmed,
+                ),
+              );
+          return result.asFuture();
+        },
+        isActive: () => ref.mounted,
+        commit: (ticket) {
+          _replaceStateIfChanged(_mapConversation(ticket));
+        },
+        rollback: () {
+          state = state.copyWith(
+            messages: state.messages
+                .where((message) => !identical(message, optimisticMessage))
+                .toList(),
+          );
+        },
+        onUnexpectedError: (error, stack) {
+          CrashReporter.recordError(
+            error,
+            stack,
+            reason: 'TicketChatNotifier.sendFromMe',
+          );
+        },
       );
-      if (ref.mounted) {
-        state = state.copyWith(
-          messages: state.messages
-              .where((message) => !identical(message, optimisticMessage))
-              .toList(),
-        );
+
+      if (!outcome.isSuccess) {
+        return TicketChatSendResult.failure(outcome.failure?.message);
       }
-      return TicketChatSendResult.failure(null);
+
+      return TicketChatSendResult.success();
     } finally {
       final ticketId = _ticketId;
       if (ref.mounted && ticketId != null && ticketId != 0) {
-        _startPolling(ticketId);
+        _pollingController.resume();
       }
     }
   }
@@ -166,37 +168,6 @@ class TicketChatNotifier extends Notifier<TicketChatState>
       return;
     }
     await _refreshFromBackend(ticketId, silent: false);
-  }
-
-  void _startPolling(int ticketId) {
-    _pollTimer?.cancel();
-    _pollTimer = Timer.periodic(
-      ticketChatPollInterval,
-      (_) => _refreshFromBackend(ticketId),
-    );
-  }
-
-  @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    switch (state) {
-      case AppLifecycleState.resumed:
-        if (!_pollSuspendedForLifecycle) return;
-        _pollSuspendedForLifecycle = false;
-        final ticketId = _ticketId;
-        if (ticketId != null && ticketId != 0) {
-          _startPolling(ticketId);
-          unawaited(_refreshFromBackend(ticketId));
-        }
-      case AppLifecycleState.inactive:
-      case AppLifecycleState.hidden:
-      case AppLifecycleState.paused:
-        if (_pollTimer == null) return;
-        _pollSuspendedForLifecycle = true;
-        _pollTimer?.cancel();
-        _pollTimer = null;
-      case AppLifecycleState.detached:
-        break;
-    }
   }
 
   Future<void> _refreshFromBackend(int ticketId, {bool silent = true}) async {

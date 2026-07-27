@@ -3,7 +3,8 @@ import 'package:nowdelivery_vendor_app/features/auth/presentation/pages/create_n
 import 'package:nowdelivery_vendor_app/features/auth/presentation/pages/forgot_password_screen.dart';
 import 'package:nowdelivery_vendor_app/features/auth/presentation/pages/login_screen.dart';
 import 'package:nowdelivery_vendor_app/features/auth/presentation/pages/verification_screen.dart';
-import 'package:nowdelivery_vendor_app/features/home/presentation/main_screen.dart';
+import 'package:nowdelivery_vendor_app/features/auth/presentation/routes/auth_route_args.dart';
+import 'package:nowdelivery_vendor_app/features/home/presentation/pages/main_screen.dart';
 import 'package:nowdelivery_vendor_app/features/suggestions_complaints/presentation/pages/suggestions_screen.dart';
 import 'package:nowdelivery_vendor_app/features/splash/presentation/pages/splash_screen.dart';
 
@@ -25,9 +26,12 @@ abstract class AppRouter {
         );
       ////////////////////////////////////////////////////////////////
       case AppRoutes.createNewPasswordScreen:
+        final args = settings.arguments;
         return MaterialPageRoute(
           settings: settings,
-          builder: (_) => const CreateNewPasswordScreen(),
+          builder: (_) => CreateNewPasswordScreen(
+            args: args is CreateNewPasswordRouteArgs ? args : null,
+          ),
         );
       ////////////////////////////////////////////////////////////////
       case AppRoutes.forgotPasswordScreen:
@@ -37,9 +41,12 @@ abstract class AppRouter {
         );
       ////////////////////////////////////////////////////////////////
       case AppRoutes.verificationScreen:
+        final args = settings.arguments;
         return MaterialPageRoute(
           settings: settings,
-          builder: (_) => const VerificationScreen(),
+          builder: (_) => VerificationScreen(
+            args: args is VerificationRouteArgs ? args : null,
+          ),
         );
       ////////////////////////////////////////////////////////////////
       case AppRoutes.main:
@@ -70,15 +77,14 @@ class _UnknownRouteScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final label = routeName == null || routeName!.isEmpty ? 'unknown' : routeName!;
+    final label = routeName == null || routeName!.isEmpty
+        ? 'unknown'
+        : routeName!;
     return Scaffold(
       body: Center(
         child: Padding(
           padding: const EdgeInsets.all(24),
-          child: Text(
-            'Unknown route: $label',
-            textAlign: TextAlign.center,
-          ),
+          child: Text('Unknown route: $label', textAlign: TextAlign.center),
         ),
       ),
     );

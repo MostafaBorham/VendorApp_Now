@@ -7,13 +7,15 @@ class LegalDocumentContentPayloadMapper {
   static LegalDocumentContent fromMap(Map<String, dynamic> json) {
     final content = json['content'];
     final sections = content is Map<String, dynamic> ? content : const {};
+    final privacy = sections['privacy'];
+    final terms = sections['terms'];
 
     return LegalDocumentContent(
       privacy: LocalizedTextPayloadMapper.fromMap(
-        sections['privacy'] as Map<String, dynamic>?,
+        privacy is Map<String, dynamic> ? privacy : null,
       ),
       terms: LocalizedTextPayloadMapper.fromMap(
-        sections['terms'] as Map<String, dynamic>?,
+        terms is Map<String, dynamic> ? terms : null,
       ),
       faqs: FaqPayloadMapper.listFromRaw(json['faqs']),
     );

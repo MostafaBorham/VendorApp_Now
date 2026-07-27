@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nowdelivery_vendor_app/core/constants/enums.dart';
@@ -23,12 +22,7 @@ const _baseSession = VendorSession(
 class _FakeAppLocalizationViewModel extends AppLocalizationViewModel {
   @override
   Future<AppLocalizationState> build() async {
-    return AppLocalizationState(
-      appLocale: const Locale('en'),
-      lang: AppLanguages.en,
-      isEnglishLangSelected: true,
-      isArabicLangSelected: false,
-    );
+    return const AppLocalizationState(lang: AppLanguages.en);
   }
 }
 

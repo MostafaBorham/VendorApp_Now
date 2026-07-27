@@ -1,7 +1,6 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:nowdelivery_vendor_app/core/extentions.dart';
+import 'package:nowdelivery_vendor_app/core/presentation/controllers/debounced_text_query_controller.dart';
 import 'package:nowdelivery_vendor_app/features/products/domain/contracts/vendor_products_repository.dart';
 
 import 'product_search_field.dart';
@@ -17,39 +16,13 @@ class ProductsBody extends StatefulWidget {
 }
 
 class _ProductsBodyState extends State<ProductsBody> {
-  static const Duration _searchDebounce = Duration(milliseconds: 300);
-
-  final TextEditingController _searchController = TextEditingController();
-  final ValueNotifier<String> _queryNotifier = ValueNotifier<String>('');
-  Timer? _debounceTimer;
+  final DebouncedTextQueryController _queryController =
+      DebouncedTextQueryController();
 
   @override
   void dispose() {
-    _debounceTimer?.cancel();
-    _searchController.dispose();
-    _queryNotifier.dispose();
+    _queryController.dispose();
     super.dispose();
-  }
-
-  void _onQueryChanged(String value) {
-    _debounceTimer?.cancel();
-
-    if (value.isEmpty) {
-      _queryNotifier.value = value;
-      return;
-    }
-
-    _debounceTimer = Timer(_searchDebounce, () {
-      if (mounted) {
-        _queryNotifier.value = value;
-      }
-    });
-  }
-
-  void _resetToDefault() {
-    _debounceTimer?.cancel();
-    _searchController.clear();
-    _queryNotifier.value = '';
   }
 
   @override
@@ -59,14 +32,14 @@ class _ProductsBodyState extends State<ProductsBody> {
     return Column(
       children: [
         ProductSearchField(
-          controller: _searchController,
-          onChanged: _onQueryChanged,
-          onBack: _resetToDefault,
+          controller: _queryController.textController,
+          onChanged: _queryController.onTextChanged,
+          onBack: _queryController.reset,
         ),
         const SizedBox(height: 8),
         Expanded(
           child: ValueListenableBuilder<String>(
-            valueListenable: _queryNotifier,
+            valueListenable: _queryController.queryNotifier,
             builder: (context, query, _) {
               return ProductsList(
                 query: query,
