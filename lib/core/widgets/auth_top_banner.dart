@@ -4,6 +4,9 @@ import 'package:svg_flutter/svg_flutter.dart';
 
 import '../theme/app_colors.dart';
 
+/// Green auth header: 68px of content below the status bar, a 44px circular
+/// back button inset 18/12 from the leading top corner, and the watermark logo
+/// hanging 70px past the leading edge so it clips like the design.
 class AuthTopBanner extends StatelessWidget {
   const AuthTopBanner({super.key, required this.onBackPressed});
 
@@ -14,54 +17,69 @@ class AuthTopBanner extends StatelessWidget {
     final backTooltip = MaterialLocalizations.of(context).backButtonTooltip;
 
     return Container(
-      height: MediaQuery.sizeOf(context).width * 0.3,
+      clipBehavior: Clip.antiAlias,
       decoration: const BoxDecoration(
-        color: AppColors.primaryGreen,
+        color: AppColors.primary500Main,
         borderRadius: BorderRadius.only(
-          bottomLeft: Radius.circular(10),
-          bottomRight: Radius.circular(10),
+          bottomLeft: Radius.circular(12),
+          bottomRight: Radius.circular(12),
         ),
       ),
-      child: Stack(
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(bottom: 8.0),
-            child: Align(
-              alignment: AlignmentDirectional.bottomStart,
-              child: SvgPicture.asset(AppSvgIcons.clippedLogoIcon, width: 150),
-            ),
-          ),
-          PositionedDirectional(
-            bottom: 12,
-            start: 20,
-            child: Tooltip(
-              message: backTooltip,
-              child: Semantics(
-                button: true,
-                label: backTooltip,
-                child: Material(
-                  color: Colors.transparent,
-                  child: InkResponse(
-                    onTap: onBackPressed,
-                    radius: 24,
-                    customBorder: const CircleBorder(),
-                    child: Container(
-                      padding: const EdgeInsets.all(10),
-                      decoration: const BoxDecoration(
-                        color: AppColors.white,
-                        shape: BoxShape.circle,
-                        border: Border.fromBorderSide(
-                          BorderSide(color: AppColors.buttonEnabled, width: 1),
+      child: SafeArea(
+        bottom: false,
+        child: SizedBox(
+          height: 68,
+          child: Stack(
+            children: [
+              const PositionedDirectional(
+                start: -00,
+                top: 9,
+                child: SvgPicture(
+                  SvgAssetLoader(AppSvgIcons.clippedLogoIcon),
+                  width: 150,
+                  height: 50,
+                ),
+              ),
+              PositionedDirectional(
+                top: 12,
+                start: 18,
+                child: Tooltip(
+                  message: backTooltip,
+                  child: Semantics(
+                    button: true,
+                    label: backTooltip,
+                    child: Material(
+                      color: Colors.transparent,
+                      child: InkResponse(
+                        onTap: onBackPressed,
+                        radius: 24,
+                        customBorder: const CircleBorder(),
+                        child: Container(
+                          width: 44,
+                          height: 44,
+                          alignment: Alignment.center,
+                          decoration: const BoxDecoration(
+                            color: AppColors.neutral100,
+                            shape: BoxShape.circle,
+                            border: Border.fromBorderSide(
+                              BorderSide(color: AppColors.primary600),
+                            ),
+                          ),
+                          child: SvgPicture.asset(
+                            AppSvgIcons.brokenArrowIcon,
+                            width: 20,
+                            height: 20,
+                            matchTextDirection: true,
+                          ),
                         ),
                       ),
-                      child: SvgPicture.asset(AppSvgIcons.brokenArrowIcon),
                     ),
                   ),
                 ),
               ),
-            ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
