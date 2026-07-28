@@ -204,24 +204,20 @@ class _VerificationScreenState extends ConsumerState<VerificationScreen> {
                           },
                         ),
                         const SizedBox(height: 10),
-                        Align(
-                          alignment: Alignment.centerLeft,
-                          child: ValueListenableBuilder<int>(
-                            valueListenable: _resendRemainingNotifier,
-                            builder: (context, resendRemaining, _) {
-                              return VerificationResendSection(
-                                onResendPressed: _onResendPressed,
-                                remainingSeconds: resendRemaining,
-                              );
-                            },
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        Align(
-                          alignment: Alignment.centerLeft,
-                          child: VerificationPasteCodeChip(
-                            onPressed: _pasteCode,
-                          ),
+                        Row(
+                          mainAxisAlignment: .spaceBetween,
+                          children: [
+                            ValueListenableBuilder<int>(
+                              valueListenable: _resendRemainingNotifier,
+                              builder: (context, resendRemaining, _) {
+                                return VerificationResendSection(
+                                  onResendPressed: _onResendPressed,
+                                  remainingSeconds: resendRemaining,
+                                );
+                              },
+                            ),
+                            VerificationPasteCodeChip(onPressed: _pasteCode),
+                          ],
                         ),
                       ],
                     ),

@@ -41,10 +41,7 @@ class VerificationResendSection extends StatelessWidget {
           ),
           TextSpan(
             text: _formattedCountdown,
-            style: const TextStyle(
-              color: AppColors.primary500Main,
-              fontWeight: FontWeight.w600,
-            ),
+            style: TextStyle(color: counterColor, fontWeight: FontWeight.w600),
           ),
           const TextSpan(
             text: ' )',
@@ -74,5 +71,13 @@ class VerificationResendSection extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  Color get counterColor {
+    return switch (remainingSeconds) {
+      <= 20 => AppColors.danger,
+      <= 30 => AppColors.secondaryLime,
+      _ => AppColors.primary500Main,
+    };
   }
 }
