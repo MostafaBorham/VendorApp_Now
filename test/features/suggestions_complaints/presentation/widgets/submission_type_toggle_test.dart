@@ -1,3 +1,5 @@
+import 'dart:ui' show Tristate;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nowdelivery_vendor_app/core/l10n/app_localizations.dart';
@@ -19,9 +21,7 @@ Widget _buildTestable({
 }
 
 void main() {
-  testWidgets('shows both labels regardless of which is currently selected', (
-    tester,
-  ) async {
+  testWidgets('offers both types as options', (tester) async {
     await tester.pumpWidget(
       _buildTestable(
         type: ComplaintSubmissionType.suggestion,
@@ -33,99 +33,47 @@ void main() {
     expect(find.text('Complaint'), findsOneWidget);
   });
 
-  testWidgets(
-    'exposes a single toggled, labelled, tappable semantics node reflecting '
-    'the current selection',
-    (tester) async {
-      final semantics = tester.ensureSemantics();
-
-      await tester.pumpWidget(
-        _buildTestable(
-          type: ComplaintSubmissionType.complaint,
-          onChanged: (_) {},
-        ),
-      );
-
-      expect(
-        tester.getSemantics(find.byType(SubmissionTypeToggle)),
-        matchesSemantics(
-          label: 'Complaint',
-          isButton: true,
-          hasToggledState: true,
-          isToggled: true,
-          hasTapAction: true,
-        ),
-      );
-
-      semantics.dispose();
-    },
-  );
-
-  testWidgets('reflects "Suggestion" in its semantics when not a complaint', (
+  testWidgets('marks only the current type as the selected option', (
     tester,
   ) async {
     final semantics = tester.ensureSemantics();
 
     await tester.pumpWidget(
       _buildTestable(
-        type: ComplaintSubmissionType.suggestion,
+        type: ComplaintSubmissionType.complaint,
         onChanged: (_) {},
       ),
     );
 
-    expect(
-      tester.getSemantics(find.byType(SubmissionTypeToggle)),
-      matchesSemantics(
-        label: 'Suggestion',
-        isButton: true,
-        hasToggledState: true,
-        isToggled: false,
-        hasTapAction: true,
-      ),
-    );
+    Tristate isSelected(String label) => tester
+        .getSemantics(find.text(label))
+        .getSemanticsData()
+        .flagsCollection
+        .isSelected;
+
+    expect(isSelected('Complaint'), Tristate.isTrue);
+    expect(isSelected('Suggestion'), Tristate.isFalse);
 
     semantics.dispose();
   });
 
-  testWidgets(
-    'tapping the visible pill switch while on suggestion selects complaint',
-    (tester) async {
-      ComplaintSubmissionType? selected;
+  testWidgets('reports whichever option the vendor taps', (tester) async {
+    final selections = <ComplaintSubmissionType>[];
 
-      await tester.pumpWidget(
-        _buildTestable(
-          type: ComplaintSubmissionType.suggestion,
-          onChanged: (value) => selected = value,
-        ),
-      );
+    await tester.pumpWidget(
+      _buildTestable(
+        type: ComplaintSubmissionType.suggestion,
+        onChanged: selections.add,
+      ),
+    );
 
-      expect(find.byTooltip('Switch submission type'), findsOneWidget);
+    await tester.tap(find.text('Complaint'));
+    await tester.tap(find.text('Suggestion'));
+    await tester.pump();
 
-      await tester.tap(find.byType(InkResponse));
-      await tester.pump();
-
-      expect(selected, ComplaintSubmissionType.complaint);
-    },
-  );
-
-  testWidgets(
-    'tapping the visible pill switch while on complaint selects suggestion',
-    (tester) async {
-      ComplaintSubmissionType? selected;
-
-      await tester.pumpWidget(
-        _buildTestable(
-          type: ComplaintSubmissionType.complaint,
-          onChanged: (value) => selected = value,
-        ),
-      );
-
-      expect(find.byTooltip('Switch submission type'), findsOneWidget);
-
-      await tester.tap(find.byType(InkResponse));
-      await tester.pump();
-
-      expect(selected, ComplaintSubmissionType.suggestion);
-    },
-  );
+    expect(selections, [
+      ComplaintSubmissionType.complaint,
+      ComplaintSubmissionType.suggestion,
+    ]);
+  });
 }

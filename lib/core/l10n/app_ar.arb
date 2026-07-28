@@ -866,10 +866,6 @@
   "@suggestionsTitle": {
     "description": "Metadata for suggestionsTitle"
   },
-  "suggestionTypeLabel": "ماذا تريد أن ترسل؟",
-  "@suggestionTypeLabel": {
-    "description": "Metadata for suggestionTypeLabel"
-  },
   "suggestionTypeSuggestion": "اقتراح",
   "@suggestionTypeSuggestion": {
     "description": "Metadata for suggestionTypeSuggestion"
@@ -877,10 +873,6 @@
   "suggestionTypeComplaint": "شكوى",
   "@suggestionTypeComplaint": {
     "description": "Metadata for suggestionTypeComplaint"
-  },
-  "suggestionTypeToggleTooltip": "تبديل نوع الرسالة",
-  "@suggestionTypeToggleTooltip": {
-    "description": "Tooltip for switching between suggestion and complaint"
   },
   "mySubmissionsTitle": "طلباتي",
   "@mySubmissionsTitle": {

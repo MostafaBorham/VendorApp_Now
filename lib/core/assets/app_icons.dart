@@ -78,6 +78,13 @@ sealed class AppSvgIcons {
   static const String suggestionsFieldUnfocusedIcon =
       '${_suggestionsPath}suggestions_complaints_unfocused.svg';
 
+  /// Glyphs on the two submission-type options. Unlike the field icons these
+  /// keep one colour whether or not their option is picked.
+  static const String submissionTypeComplaintIcon =
+      '${_suggestionsPath}type_complaint.svg';
+  static const String submissionTypeSuggestionIcon =
+      '${_suggestionsPath}type_suggestion.svg';
+
   // ── My Submissions icons ─────────────────────────────────────────────
   // Line glyphs from the submissions designs. Each is tinted at the call
   // site, so the colour baked into the asset is irrelevant.

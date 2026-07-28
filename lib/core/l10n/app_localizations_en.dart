@@ -705,16 +705,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get suggestionsTitle => 'Suggestions & Complaints';
 
   @override
-  String get suggestionTypeLabel => 'What would you like to send?';
-
-  @override
   String get suggestionTypeSuggestion => 'Suggestion';
 
   @override
   String get suggestionTypeComplaint => 'Complaint';
-
-  @override
-  String get suggestionTypeToggleTooltip => 'Switch submission type';
 
   @override
   String get mySubmissionsTitle => 'My Submissions';

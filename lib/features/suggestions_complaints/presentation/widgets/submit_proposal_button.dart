@@ -23,8 +23,9 @@ class SubmitProposalButton extends ConsumerWidget {
       label: context.translate.suggestionsSubmit,
       isEnabled: isComplete && !isLoading,
       isLoading: isLoading,
-      height: 56,
-      borderRadius: 12,
+      height: 50,
+      borderRadius: 8,
+      fontSize: 14,
       fontWeight: FontWeight.w700,
       onPressed: () async {
         FocusScope.of(context).unfocus();

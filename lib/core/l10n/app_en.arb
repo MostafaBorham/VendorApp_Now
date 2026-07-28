@@ -866,10 +866,6 @@
   "@suggestionsTitle": {
     "description": "Metadata for suggestionsTitle"
   },
-  "suggestionTypeLabel": "What would you like to send?",
-  "@suggestionTypeLabel": {
-    "description": "Metadata for suggestionTypeLabel"
-  },
   "suggestionTypeSuggestion": "Suggestion",
   "@suggestionTypeSuggestion": {
     "description": "Metadata for suggestionTypeSuggestion"
@@ -877,10 +873,6 @@
   "suggestionTypeComplaint": "Complaint",
   "@suggestionTypeComplaint": {
     "description": "Metadata for suggestionTypeComplaint"
-  },
-  "suggestionTypeToggleTooltip": "Switch submission type",
-  "@suggestionTypeToggleTooltip": {
-    "description": "Tooltip for switching between suggestion and complaint"
   },
   "mySubmissionsTitle": "My Submissions",
   "@mySubmissionsTitle": {

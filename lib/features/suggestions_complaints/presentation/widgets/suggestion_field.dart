@@ -34,7 +34,9 @@ class SuggestionField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color borderColor = isFilled ? AppColors.black : AppColors.neutral300;
+    final Color borderColor = isFilled
+        ? AppColors.neutral1000
+        : AppColors.neutral400;
     final String iconAsset = isFilled ? focusedIcon : unfocusedIcon;
 
     return MergeSemantics(
@@ -44,18 +46,15 @@ class SuggestionField extends StatelessWidget {
           CommonText(
             label,
             fontSize: 16,
-            weight: FontWeight.w600,
-            color: AppColors.black,
+            weight: FontWeight.w500,
+            color: AppColors.neutral1200,
           ),
-          const Gap(10),
+          const Gap(8),
           Container(
-            padding: EdgeInsets.symmetric(
-              horizontal: 14,
-              vertical: multiline ? 16 : 14,
-            ),
+            padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
               color: AppColors.white,
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(6),
               border: Border.all(color: borderColor),
             ),
             child: Row(
@@ -65,15 +64,17 @@ class SuggestionField extends StatelessWidget {
               children: [
                 Padding(
                   padding: EdgeInsets.only(top: multiline ? 2 : 0),
-                  child: SvgPicture.asset(iconAsset, width: 22, height: 22),
+                  child: SvgPicture.asset(iconAsset, width: 18, height: 18),
                 ),
-                const Gap(12),
+                const Gap(8),
                 Expanded(
                   child: TextField(
                     controller: controller,
                     onChanged: onChanged,
                     keyboardType: keyboardType,
-                    minLines: multiline ? 5 : 1,
+                    // Six lines fills the design's fixed 150px box; longer
+                    // messages scroll inside it instead of growing the form.
+                    minLines: multiline ? 6 : 1,
                     maxLines: multiline ? 6 : 1,
                     textInputAction: multiline
                         ? TextInputAction.newline
@@ -81,17 +82,19 @@ class SuggestionField extends StatelessWidget {
                     onTapOutside: (_) => FocusScope.of(context).unfocus(),
                     cursorColor: AppColors.primaryGreen,
                     style: const TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w500,
-                      color: AppColors.neutral1000,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w400,
+                      color: AppColors.neutral1200,
                     ),
                     decoration: InputDecoration(
                       isCollapsed: true,
                       border: InputBorder.none,
                       hintText: hint,
                       hintStyle: const TextStyle(
-                        fontSize: 15,
+                        fontSize: 14,
                         fontWeight: FontWeight.w400,
+                        // The design's neutral300 is ~1.6:1 against white —
+                        // too faint for a placeholder to be readable.
                         color: AppColors.neutral400,
                       ),
                     ),

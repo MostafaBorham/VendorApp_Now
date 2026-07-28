@@ -299,7 +299,7 @@ void main() {
       await tester.tap(
         find.descendant(
           of: find.byType(SubmissionTypeToggle),
-          matching: find.byType(GestureDetector),
+          matching: find.text('Complaint'),
         ),
       );
       await tester.pump();

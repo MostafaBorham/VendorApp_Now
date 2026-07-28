@@ -1358,12 +1358,6 @@ abstract class AppLocalizations {
   /// **'المقترحات والشكاوى'**
   String get suggestionsTitle;
 
-  /// Metadata for suggestionTypeLabel
-  ///
-  /// In ar, this message translates to:
-  /// **'ماذا تريد أن ترسل؟'**
-  String get suggestionTypeLabel;
-
   /// Metadata for suggestionTypeSuggestion
   ///
   /// In ar, this message translates to:
@@ -1375,12 +1369,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'شكوى'**
   String get suggestionTypeComplaint;
-
-  /// Tooltip for switching between suggestion and complaint
-  ///
-  /// In ar, this message translates to:
-  /// **'تبديل نوع الرسالة'**
-  String get suggestionTypeToggleTooltip;
 
   /// Metadata for mySubmissionsTitle
   ///

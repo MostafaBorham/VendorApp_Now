@@ -32,19 +32,19 @@ class SuggestionsForm extends ConsumerWidget {
     final controller = ref.watch(suggestionFormControllerProvider);
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.symmetric(horizontal: 18),
+      padding: const EdgeInsets.all(18),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           CommonText(
-            context.translate.suggestionTypeLabel,
+            context.translate.submissionTypeLabel,
             fontSize: 16,
-            weight: FontWeight.w600,
-            color: AppColors.black,
+            weight: FontWeight.w500,
+            color: AppColors.neutral1200,
           ),
-          const Gap(10),
+          const Gap(8),
           SubmissionTypeToggle(type: type, onChanged: notifier.setType),
-          const Gap(20),
+          const Gap(12),
           SuggestionField(
             label: context.translate.suggestionsNameLabel,
             hint: context.translate.suggestionsNameHint,
@@ -55,7 +55,7 @@ class SuggestionsForm extends ConsumerWidget {
             keyboardType: TextInputType.name,
             onChanged: notifier.setName,
           ),
-          const Gap(20),
+          const Gap(12),
           SuggestionField(
             label: context.translate.suggestionsMobileLabel,
             hint: context.translate.suggestionsMobileHint,
@@ -66,7 +66,7 @@ class SuggestionsForm extends ConsumerWidget {
             keyboardType: TextInputType.phone,
             onChanged: notifier.setMobile,
           ),
-          const Gap(20),
+          const Gap(12),
           SuggestionField(
             label: context.translate.commonEmailAddressLabel,
             hint: context.translate.commonEnterEmailHint,
@@ -77,7 +77,7 @@ class SuggestionsForm extends ConsumerWidget {
             keyboardType: TextInputType.emailAddress,
             onChanged: notifier.setEmail,
           ),
-          const Gap(20),
+          const Gap(12),
           SuggestionField(
             label: context.translate.suggestionsTitle,
             hint: context.translate.suggestionsMessageHint,
@@ -88,7 +88,6 @@ class SuggestionsForm extends ConsumerWidget {
             multiline: true,
             onChanged: notifier.setMessage,
           ),
-          Gap(10),
         ],
       ),
     );

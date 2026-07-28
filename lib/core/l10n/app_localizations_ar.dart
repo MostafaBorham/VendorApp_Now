@@ -695,16 +695,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get suggestionsTitle => 'المقترحات والشكاوى';
 
   @override
-  String get suggestionTypeLabel => 'ماذا تريد أن ترسل؟';
-
-  @override
   String get suggestionTypeSuggestion => 'اقتراح';
 
   @override
   String get suggestionTypeComplaint => 'شكوى';
-
-  @override
-  String get suggestionTypeToggleTooltip => 'تبديل نوع الرسالة';
 
   @override
   String get mySubmissionsTitle => 'طلباتي';
