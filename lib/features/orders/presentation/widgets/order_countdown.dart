@@ -134,6 +134,7 @@ class _OrderCountdownState extends State<OrderCountdown>
         const Gap(14),
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
+          textDirection: TextDirection.ltr,
           children: [
             _TimeBox(value: _two(minutes), isExpired: _isExpired),
             const Padding(

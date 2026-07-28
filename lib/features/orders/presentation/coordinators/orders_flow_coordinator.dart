@@ -15,6 +15,8 @@ class OrdersFlowCoordinator {
     required OrderModel order,
     bool inPreparation = false,
     bool waitingForCourier = false,
+    bool showItemAvailability = false,
+    bool readOnly = false,
   }) {
     return navigator.pushPage<OrderDecision>(
       context,
@@ -22,6 +24,8 @@ class OrdersFlowCoordinator {
         order: order,
         inPreparation: inPreparation,
         waitingForCourier: waitingForCourier,
+        showItemAvailability: showItemAvailability,
+        readOnly: readOnly,
       ),
     );
   }

@@ -5,6 +5,8 @@ import 'package:nowdelivery_vendor_app/core/extentions.dart';
 import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/common_text.dart';
 
+import '../../../../core/widgets/reversed.dart';
+
 class OrderDetailsButton extends StatelessWidget {
   const OrderDetailsButton({super.key, this.onTap});
 
@@ -35,7 +37,9 @@ class OrderDetailsButton extends StatelessWidget {
               color: AppColors.primary500Main,
             ),
             const Spacer(),
-            SvgPicture.asset(AppSvgIcons.orderDetailsArrowIcon),
+            ReverseWidget(
+              child: SvgPicture.asset(AppSvgIcons.orderDetailsArrowIcon),
+            ),
           ],
         ),
       ),

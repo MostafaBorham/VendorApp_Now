@@ -27,6 +27,7 @@ class VendorOrderViewMapper {
                   ? item.totalPrice + item.discount
                   : null,
               imageUrl: item.imageUrl,
+              product: item.product,
             ),
           )
           .toList(),

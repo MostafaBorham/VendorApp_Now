@@ -33,12 +33,12 @@ class StoreStatusCard extends StatelessWidget {
           ),
           const Spacer(),
           CommonText(
-            context.translate.storeStatusClosed,
+            context.translate.storeStatusActive,
             fontSize: 15,
             weight: FontWeight.w700,
-            color: isLoading || isActive
-                ? AppColors.neutral400
-                : AppColors.error,
+            color: !isLoading && isActive
+                ? AppColors.primary500Main
+                : AppColors.neutral400,
           ),
           const SizedBox(width: 10),
           _StatusSwitch(
@@ -48,12 +48,12 @@ class StoreStatusCard extends StatelessWidget {
           ),
           const SizedBox(width: 10),
           CommonText(
-            context.translate.storeStatusActive,
+            context.translate.storeStatusClosed,
             fontSize: 15,
             weight: FontWeight.w700,
-            color: !isLoading && isActive
-                ? AppColors.primary500Main
-                : AppColors.neutral400,
+            color: isLoading || isActive
+                ? AppColors.neutral400
+                : AppColors.error,
           ),
         ],
       ),

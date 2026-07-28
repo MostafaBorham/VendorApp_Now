@@ -16,18 +16,22 @@ class OrdersTabs extends StatefulWidget {
     required this.onSelected,
     required this.isStoreActive,
     required this.inPreparationCountListenable,
+    required this.newCountListenable,
     this.isVisible = true,
     this.isStoreStatusLoading = false,
     this.onInPreparationCountChanged,
+    this.onNewCountChanged,
   });
 
   final int selectedIndex;
   final ValueChanged<int> onSelected;
   final ValueListenable<int> inPreparationCountListenable;
+  final ValueListenable<int> newCountListenable;
   final bool isStoreActive;
   final bool isVisible;
   final bool isStoreStatusLoading;
   final ValueChanged<int>? onInPreparationCountChanged;
+  final ValueChanged<int>? onNewCountChanged;
 
   @override
   State<OrdersTabs> createState() => _OrdersTabsState();
@@ -82,9 +86,13 @@ class _OrdersTabsState extends State<OrdersTabs>
           dividerHeight: 1,
           overlayColor: const WidgetStatePropertyAll(Colors.transparent),
           tabs: [
-            TapWithCount(
-              tabLabel: context.translate.ordersTabNew,
-              isTabSelected: ifTapSelected(0),
+            ValueListenableBuilder<int>(
+              valueListenable: widget.newCountListenable,
+              builder: (context, count, child) => TapWithCount(
+                tabLabel: context.translate.ordersTabNew,
+                isTabSelected: ifTapSelected(0),
+                count: count > 0 ? count : null,
+              ),
             ),
             ValueListenableBuilder<int>(
               valueListenable: widget.inPreparationCountListenable,
@@ -117,7 +125,10 @@ class _OrdersTabsState extends State<OrdersTabs>
       controller: _controller,
       physics: const NeverScrollableScrollPhysics(),
       children: [
-        NewOrdersTab(isActive: widget.isVisible && widget.selectedIndex == 0),
+        NewOrdersTab(
+          isActive: widget.isVisible && widget.selectedIndex == 0,
+          onCountChanged: widget.onNewCountChanged,
+        ),
         InPreparationTab(
           onCountChanged: widget.onInPreparationCountChanged,
           isActive: widget.isVisible && widget.selectedIndex == 1,

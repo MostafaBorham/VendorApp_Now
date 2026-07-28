@@ -48,6 +48,30 @@ void main() {
       expect(order.items.single.imageUrl, 'https://cdn.example.com/widget.png');
     });
 
+    test('carries the embedded product so availability can be toggled', () {
+      final order = VendorOrderMapper.fromMap({
+        'uuid': 'abc-123',
+        'items': [
+          {
+            'product_name': 'Widget',
+            'product': {
+              'id': 7,
+              'slug': 'widget',
+              'lock_version': 3,
+              'status': 'published',
+            },
+          },
+          {'product_name': 'Deleted product'},
+        ],
+      });
+
+      final product = order.items.first.product;
+      expect(product?.slug, 'widget');
+      expect(product?.lockVersion, 3);
+      expect(product?.status, 'published');
+      expect(order.items.last.product, isNull);
+    });
+
     test('uses safe defaults for malformed payloads', () {
       final order = VendorOrderMapper.fromMap(const {});
 

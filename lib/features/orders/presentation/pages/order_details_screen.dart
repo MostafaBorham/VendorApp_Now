@@ -27,12 +27,18 @@ class OrderDetailsScreen extends ConsumerStatefulWidget {
     required this.order,
     this.inPreparation = false,
     this.waitingForCourier = false,
+    this.showItemAvailability = false,
+    this.readOnly = false,
     this.repository,
   });
 
   final OrderModel order;
   final bool inPreparation;
   final bool waitingForCourier;
+  final bool showItemAvailability;
+
+  /// Hides the approve/reject action bar (order log entries are history only).
+  final bool readOnly;
   final VendorOrdersRepositoryContract? repository;
 
   @override
@@ -103,7 +109,10 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
                     ),
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 16),
-                    child: OrderDetailLineItem(item: items[i]),
+                    child: OrderDetailLineItem(
+                      item: items[i],
+                      showAvailability: widget.showItemAvailability,
+                    ),
                   ),
                 ],
               ),
@@ -139,12 +148,15 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
           ),
         ],
       ),
-      bottomNavigationBar: ActionBar(
-        isPreparation: widget.inPreparation,
-        waitingForCourier: widget.waitingForCourier,
-        onApprove: () => Navigator.of(context).pop(OrderDecision.approved),
-        onReject: () => Navigator.of(context).pop(OrderDecision.rejected),
-      ),
+      bottomNavigationBar: widget.readOnly
+          ? null
+          : ActionBar(
+              isPreparation: widget.inPreparation,
+              waitingForCourier: widget.waitingForCourier,
+              onApprove: () =>
+                  Navigator.of(context).pop(OrderDecision.approved),
+              onReject: () => Navigator.of(context).pop(OrderDecision.rejected),
+            ),
     );
   }
 }

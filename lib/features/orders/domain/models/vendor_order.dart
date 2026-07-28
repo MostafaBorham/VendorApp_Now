@@ -1,4 +1,5 @@
 import 'package:nowdelivery_vendor_app/core/value_objects.dart';
+import 'package:nowdelivery_vendor_app/features/products/domain/models/vendor_product.dart';
 
 class VendorOrderItem {
   const VendorOrderItem({
@@ -8,6 +9,7 @@ class VendorOrderItem {
     required this.totalPrice,
     this.discount = 0,
     this.imageUrl,
+    this.product,
   });
 
   final String productName;
@@ -16,6 +18,10 @@ class VendorOrderItem {
   final double totalPrice;
   final double discount;
   final String? imageUrl;
+
+  /// The catalogue product behind this line, when the order payload embeds it.
+  /// Null for deleted products — availability cannot be toggled then.
+  final VendorProduct? product;
 }
 
 class VendorOrder {

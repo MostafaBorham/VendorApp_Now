@@ -31,6 +31,13 @@ class RiyalPrice extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
+        CommonText(
+          _format.format(amount),
+          fontSize: amountFontSize,
+          weight: weight,
+          color: color,
+        ),
+        const Gap(3),
         SvgPicture.asset(
           AppSvgIcons.riyalIcon,
           height: symbolHeight,
@@ -39,13 +46,6 @@ class RiyalPrice extends StatelessWidget {
           colorFilter: tintSymbol
               ? ColorFilter.mode(color, BlendMode.srcIn)
               : null,
-        ),
-        const Gap(3),
-        CommonText(
-          _format.format(amount),
-          fontSize: amountFontSize,
-          weight: weight,
-          color: color,
         ),
       ],
     );

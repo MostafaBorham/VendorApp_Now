@@ -6,19 +6,33 @@ import 'package:intl/intl.dart';
 import 'package:nowdelivery_vendor_app/core/assets/app_icons.dart';
 import 'package:nowdelivery_vendor_app/core/extentions.dart';
 import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
+import 'package:nowdelivery_vendor_app/core/presentation/messaging/failure_message_resolver.dart';
+import 'package:nowdelivery_vendor_app/core/widgets/action_toast.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/common_text.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
 import 'package:nowdelivery_vendor_app/features/orders/application/orders_providers.dart';
+import 'package:nowdelivery_vendor_app/features/products/application/products_commands.dart';
+import 'package:nowdelivery_vendor_app/features/products/application/products_providers.dart';
+import 'package:nowdelivery_vendor_app/features/products/domain/models/vendor_product.dart';
+import 'package:nowdelivery_vendor_app/features/products/presentation/widgets/availability_toggle.dart';
 import 'order_model.dart';
 import 'riyal_price.dart';
 
 const double _imageSize = 60;
 
 class OrderDetailLineItem extends ConsumerWidget {
-  const OrderDetailLineItem({super.key, required this.item});
+  const OrderDetailLineItem({
+    super.key,
+    required this.item,
+    this.showAvailability = false,
+  });
 
   final OrderLineItem item;
+
+  /// Only the new-order flow lets the vendor flip a product's availability
+  /// while reviewing the request.
+  final bool showAvailability;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -71,10 +85,87 @@ class OrderDetailLineItem extends ConsumerWidget {
                   _Price(item: item, discounted: discounted),
                 ],
               ),
+              if (showAvailability && item.product != null)
+                _ItemAvailability(product: item.product!),
             ],
           ),
         ),
       ],
+    );
+  }
+}
+
+class _ItemAvailability extends ConsumerStatefulWidget {
+  const _ItemAvailability({required this.product});
+
+  final VendorProduct product;
+
+  @override
+  ConsumerState<_ItemAvailability> createState() => _ItemAvailabilityState();
+}
+
+class _ItemAvailabilityState extends ConsumerState<_ItemAvailability> {
+  late VendorProduct _product = widget.product;
+  bool _isUpdating = false;
+
+  Future<void> _setAvailable(bool value) async {
+    if (_isUpdating) return;
+
+    if (_product.slug.isEmpty) {
+      ActionToast.show(
+        context,
+        context.translate.productAvailabilityUpdateError,
+      );
+      return;
+    }
+
+    setState(() => _isUpdating = true);
+
+    final result = await ref.read(setProductAvailabilityUseCaseProvider)(
+      SetProductAvailabilityCommand(
+        slug: _product.slug,
+        lockVersion: _product.lockVersion,
+        isAvailable: value,
+      ),
+    );
+    if (!mounted) return;
+
+    final updated = result.dataOrNull;
+    setState(() {
+      _isUpdating = false;
+      if (updated != null) _product = updated;
+    });
+
+    if (updated != null) return;
+
+    ActionToast.show(
+      context,
+      resolveFailureMessage(
+        result.failureOrNull,
+        FailureMessageSet(
+          genericMessage: context.translate.productAvailabilityUpdateError,
+          networkMessage: context.translate.orderActionErrorMessageNetwork,
+          conflictMessage: context.translate.productAvailabilityConflictError,
+          preferBackendMessage: false,
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedOpacity(
+      opacity: _isUpdating ? 0.5 : 1,
+      duration: const Duration(milliseconds: 150),
+      child: IgnorePointer(
+        ignoring: _isUpdating,
+        // ponytail: no optimistic flip — the pill only moves once the server
+        // confirms. Add optimistic + rollback if the latency shows.
+        child: AvailabilityToggle(
+          isAvailable: _product.status == 'published',
+          onChanged: _setAvailable,
+        ),
+      ),
     );
   }
 }

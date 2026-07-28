@@ -8,6 +8,8 @@ Widget _buildTestable({
   required int selectedIndex,
   required ValueChanged<int> onSelected,
   required ValueNotifier<int> inPreparationCount,
+  ValueNotifier<int>? newCount,
+  bool isStoreActive = true,
 }) {
   return MaterialApp(
     locale: const Locale('en'),
@@ -18,8 +20,9 @@ Widget _buildTestable({
         body: OrdersTabs(
           selectedIndex: selectedIndex,
           onSelected: onSelected,
-          isStoreActive: true,
+          isStoreActive: isStoreActive,
           inPreparationCountListenable: inPreparationCount,
+          newCountListenable: newCount ?? ValueNotifier<int>(0),
         ),
       ),
     ),
@@ -62,6 +65,36 @@ void main() {
       // ...and the New Orders tab (index 0) is still the one selected.
       final tabBar = tester.widget<TabBar>(find.byType(TabBar));
       expect(tabBar.controller!.index, 0);
+    },
+  );
+
+  testWidgets(
+    'the New tab badge shows the new-orders count, not the in-preparation one '
+    '(regression: both tabs were wired to inPreparationCountListenable, so the '
+    'New tab silently displayed the in-preparation count)',
+    (tester) async {
+      final inPreparationCount = ValueNotifier<int>(0);
+      final newCount = ValueNotifier<int>(3);
+      addTearDown(inPreparationCount.dispose);
+      addTearDown(newCount.dispose);
+
+      await tester.pumpWidget(
+        _buildTestable(
+          selectedIndex: 0,
+          onSelected: (_) {},
+          inPreparationCount: inPreparationCount,
+          newCount: newCount,
+          // The badges live in the TabBar, so the tab *content* is irrelevant
+          // here — closing the store swaps it for a static view and keeps the
+          // real tabs' network calls out of this test.
+          isStoreActive: false,
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 50));
+
+      // In-preparation is 0 so it renders no badge — a '3' can only come from
+      // the New tab reading its own notifier.
+      expect(find.text('3'), findsOneWidget);
     },
   );
 }

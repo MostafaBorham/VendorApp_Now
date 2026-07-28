@@ -36,23 +36,23 @@ class AvailabilityToggle extends StatelessWidget {
           child: Row(
             children: [
               CommonText(
-                notAvailableLabel,
-                fontSize: 14,
-                weight: FontWeight.w500,
-                color: isAvailable
-                    ? AppColors.neutral400
-                    : AppColors.notAvailColor,
-              ),
-              const Gap(10),
-              _PillSwitch(value: isAvailable, onChanged: onChanged),
-              const Gap(10),
-              CommonText(
                 availableLabel,
                 fontSize: 14,
                 weight: FontWeight.w500,
                 color: isAvailable
                     ? AppColors.primary500Main
                     : AppColors.neutral400,
+              ),
+              const Gap(10),
+              _PillSwitch(value: isAvailable, onChanged: onChanged),
+              const Gap(10),
+              CommonText(
+                notAvailableLabel,
+                fontSize: 14,
+                weight: FontWeight.w500,
+                color: isAvailable
+                    ? AppColors.neutral400
+                    : AppColors.notAvailColor,
               ),
             ],
           ),

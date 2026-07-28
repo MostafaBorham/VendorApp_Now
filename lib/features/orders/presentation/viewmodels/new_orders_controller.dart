@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/material.dart';
 import 'package:nowdelivery_vendor_app/core/result/app_result.dart';
 import 'package:nowdelivery_vendor_app/core/value_objects.dart';
 import 'package:nowdelivery_vendor_app/features/orders/application/orders_queries.dart';
@@ -14,6 +15,7 @@ class NewOrdersController extends PollingOrdersController {
     required this._fetchPendingOrders,
     required this._fetchOrder,
     required this._acceptOrder,
+    this.onCountChanged,
     required this._rejectOrder,
     required super.actionErrorMessage,
     required super.networkActionErrorMessage,
@@ -29,6 +31,7 @@ class NewOrdersController extends PollingOrdersController {
   final AcceptOrderUseCase _acceptOrder;
   final RejectOrderUseCase _rejectOrder;
   final Map<String, Timer> _expiryChecks = {};
+  final ValueChanged<int>? onCountChanged;
 
   @override
   Future<AppResult<List<VendorOrder>>> fetchOrders() {
@@ -120,6 +123,11 @@ class NewOrdersController extends PollingOrdersController {
     for (final uuid in orderUuids) {
       _expiryChecks.remove(uuid)?.cancel();
     }
+  }
+
+  @override
+  void onOrdersChanged(List<OrderModel> orders) {
+    onCountChanged?.call(orders.length);
   }
 
   @override

@@ -84,7 +84,7 @@ class _OrdersLogTabState extends ConsumerState<OrdersLogTab>
   }
 
   void _openDetails(OrderModel order) {
-    _flowCoordinator.openOrderDetails(context, order: order);
+    _flowCoordinator.openOrderDetails(context, order: order, readOnly: true);
   }
 
   @override

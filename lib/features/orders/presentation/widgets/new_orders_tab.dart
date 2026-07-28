@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:nowdelivery_vendor_app/core/navigation/app_navigator.dart';
 import 'package:nowdelivery_vendor_app/core/extentions.dart';
+import 'package:nowdelivery_vendor_app/core/navigation/app_navigator.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/action_toast.dart';
 import 'package:nowdelivery_vendor_app/features/orders/application/orders_providers.dart';
 import 'package:nowdelivery_vendor_app/features/orders/domain/contracts/vendor_orders_repository.dart';
@@ -16,9 +16,15 @@ import 'order_model.dart';
 import 'orders_tab_views.dart';
 
 class NewOrdersTab extends ConsumerStatefulWidget {
-  const NewOrdersTab({super.key, this.repository, this.isActive = true});
+  const NewOrdersTab({
+    super.key,
+    this.repository,
+    this.onCountChanged,
+    this.isActive = true,
+  });
 
   final VendorOrdersRepositoryContract? repository;
+  final ValueChanged<int>? onCountChanged;
   final bool isActive;
 
   @override
@@ -75,7 +81,8 @@ class _NewOrdersTabState extends ConsumerState<NewOrdersTab>
   @override
   void didUpdateWidget(covariant NewOrdersTab oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.repository != widget.repository) {
+    if (oldWidget.repository != widget.repository ||
+        oldWidget.onCountChanged != widget.onCountChanged) {
       _controller.dispose();
       _controller = _createController();
       _controller.initialize(isActive: widget.isActive);
@@ -96,6 +103,7 @@ class _NewOrdersTabState extends ConsumerState<NewOrdersTab>
       actionErrorMessage: '',
       networkActionErrorMessage: '',
       onMessage: _showMessage,
+      onCountChanged: widget.onCountChanged,
     );
   }
 
@@ -110,7 +118,11 @@ class _NewOrdersTabState extends ConsumerState<NewOrdersTab>
 
     final OrderDecision? decision;
     try {
-      decision = await _flowCoordinator.openOrderDetails(context, order: order);
+      decision = await _flowCoordinator.openOrderDetails(
+        context,
+        order: order,
+        showItemAvailability: true,
+      );
     } finally {
       _openingDetailsUuids.remove(order.uuid);
     }

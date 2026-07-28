@@ -1,3 +1,5 @@
+import 'package:nowdelivery_vendor_app/features/products/data/mappers/vendor_product_payload_mapper.dart';
+
 import '../../domain/models/vendor_order.dart';
 
 class VendorOrderMapper {
@@ -43,6 +45,9 @@ class VendorOrderMapper {
       discount: _toDouble(json['discount']),
       imageUrl: downloadUrl is String && downloadUrl.isNotEmpty
           ? downloadUrl
+          : null,
+      product: product is Map<String, dynamic>
+          ? VendorProductPayloadMapper.fromMap(product)
           : null,
     );
   }

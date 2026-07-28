@@ -1,3 +1,5 @@
+import 'package:nowdelivery_vendor_app/features/products/domain/models/vendor_product.dart';
+
 class OrderModel {
   const OrderModel({
     this.uuid = '',
@@ -46,6 +48,7 @@ class OrderLineItem {
     required this.price,
     this.oldPrice,
     this.imageUrl,
+    this.product,
   });
 
   final String name;
@@ -54,6 +57,7 @@ class OrderLineItem {
   final double price;
   final double? oldPrice;
   final String? imageUrl;
+  final VendorProduct? product;
 }
 
 class OrderSummary {

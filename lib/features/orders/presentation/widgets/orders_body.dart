@@ -33,12 +33,14 @@ class OrdersBody extends ConsumerStatefulWidget {
 class _OrdersBodyState extends ConsumerState<OrdersBody> {
   int _selectedTab = 0;
   final ValueNotifier<int> _inPreparationCountNotifier = ValueNotifier<int>(0);
+  final ValueNotifier<int> _newCountNotifier = ValueNotifier<int>(0);
   bool _isUpdatingStoreStatus = false;
   bool? _pendingStoreStatus;
 
   @override
   void dispose() {
     _inPreparationCountNotifier.dispose();
+    _newCountNotifier.dispose();
     super.dispose();
   }
 
@@ -97,6 +99,11 @@ class _OrdersBodyState extends ConsumerState<OrdersBody> {
     _inPreparationCountNotifier.value = count;
   }
 
+  void _onNewCountChanged(int count) {
+    if (!mounted || _newCountNotifier.value == count) return;
+    _newCountNotifier.value = count;
+  }
+
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -124,6 +131,8 @@ class _OrdersBodyState extends ConsumerState<OrdersBody> {
                     onSelected: _onTabSelected,
                     inPreparationCountListenable: _inPreparationCountNotifier,
                     onInPreparationCountChanged: _onInPreparationCountChanged,
+                    newCountListenable: _newCountNotifier,
+                    onNewCountChanged: _onNewCountChanged,
                   ),
                 ),
               ],
