@@ -3,75 +3,89 @@ import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 import 'package:nowdelivery_vendor_app/core/assets/app_icons.dart';
 import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
+import 'package:nowdelivery_vendor_app/core/widgets/app_header_background.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/common_text.dart';
 import 'package:svg_flutter/svg.dart';
 
-class OrdersHeader extends StatelessWidget {
-  const OrdersHeader({
+/// App bar for the home/orders screen: store logo and names on the start edge,
+/// notifications on the end edge, and the watermark behind them on the end edge
+/// (left in Arabic, right in English).
+class CommonAppBar2 extends StatelessWidget implements PreferredSizeWidget {
+  const CommonAppBar2({
     super.key,
     required this.name,
-    required this.subtitle,
-    this.onNotificationsTap,
+    required this.storeName,
+    this.logoUrl,
   });
 
+  final String storeName;
   final String name;
-  final String subtitle;
-  final VoidCallback? onNotificationsTap;
+  final String? logoUrl;
+
+  static const double _toolbarHeight = 78;
 
   @override
   Widget build(BuildContext context) {
-    final double topInset = MediaQuery.of(context).padding.top;
-
-    return SizedBox(
-      height: topInset + 96,
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          SvgPicture.asset(AppSvgIcons.headerIcon2, fit: BoxFit.fill),
-          Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(18, 6, 18, 14),
-            child: Row(
-              children: [
-                const _AvatarPlaceholder(),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      CommonText(
-                        subtitle,
-                        fontSize: 13,
-                        weight: FontWeight.w400,
-                        color: AppColors.headerText,
-                        maxlines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      const SizedBox(height: 4),
-                      CommonText(
-                        name,
-                        fontSize: 20,
-                        weight: FontWeight.w700,
-                        color: AppColors.white,
-                        maxlines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ],
+    return AppBar(
+      toolbarHeight: _toolbarHeight,
+      automaticallyImplyLeading: false,
+      backgroundColor: Colors.transparent,
+      elevation: 0,
+      scrolledUnderElevation: 0,
+      titleSpacing: 0,
+      flexibleSpace: const AppHeaderBackground(logoAtStart: false),
+      title: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 18),
+        child: Row(
+          children: [
+            _StoreLogo(imageUrl: logoUrl),
+            const Gap(12),
+            Expanded(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  CommonText(
+                    storeName,
+                    fontSize: 14,
+                    weight: FontWeight.w500,
+                    color: AppColors.neutral100,
+                    maxlines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
-                ),
-                const SizedBox(width: 12),
-                _NotificationButton(onTap: onNotificationsTap),
-              ],
+                  const Gap(6),
+                  CommonText(
+                    name,
+                    fontSize: 18,
+                    weight: FontWeight.w700,
+                    color: AppColors.neutral100,
+                    maxlines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
+              ),
             ),
-          ),
-        ],
+            const Gap(12),
+            // The asset bakes in its own white circle.
+            SvgPicture.asset(
+              AppSvgIcons.notificationsIcon,
+              width: 50,
+              height: 50,
+            ),
+          ],
+        ),
       ),
     );
   }
+
+  @override
+  Size get preferredSize => const Size.fromHeight(_toolbarHeight);
 }
 
-class _AvatarPlaceholder extends StatelessWidget {
-  const _AvatarPlaceholder({this.imageUrl});
+class _StoreLogo extends StatelessWidget {
+  const _StoreLogo({this.imageUrl});
+
+  static const double _size = 54;
 
   final String? imageUrl;
 
@@ -80,13 +94,12 @@ class _AvatarPlaceholder extends StatelessWidget {
     final url = imageUrl;
 
     return Container(
-      width: 52,
-      height: 52,
+      width: _size,
+      height: _size,
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         color: AppColors.neutral300,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.white, width: 2),
+        borderRadius: BorderRadius.circular(4),
       ),
       child: url == null || url.isEmpty
           ? const Icon(Icons.person, size: 28, color: AppColors.neutral100)
@@ -94,9 +107,9 @@ class _AvatarPlaceholder extends StatelessWidget {
               imageUrl: url,
               cacheKey: url,
               fit: BoxFit.cover,
-              memCacheWidth: (52 * MediaQuery.of(context).devicePixelRatio)
+              memCacheWidth: (_size * MediaQuery.of(context).devicePixelRatio)
                   .round(),
-              memCacheHeight: (52 * MediaQuery.of(context).devicePixelRatio)
+              memCacheHeight: (_size * MediaQuery.of(context).devicePixelRatio)
                   .round(),
               fadeInDuration: const Duration(milliseconds: 150),
               placeholder: (_, _) => const Icon(
@@ -112,76 +125,4 @@ class _AvatarPlaceholder extends StatelessWidget {
             ),
     );
   }
-}
-
-class _NotificationButton extends StatelessWidget {
-  const _NotificationButton({this.onTap});
-
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsetsDirectional.only(top: 10, end: 2),
-        child: SvgPicture.asset(AppSvgIcons.notificationsIcon),
-      ),
-    );
-  }
-}
-
-class CommonAppBar2 extends StatelessWidget implements PreferredSizeWidget {
-  const CommonAppBar2({
-    super.key,
-    required this.name,
-    required this.storeName,
-    this.logoUrl,
-  });
-  final String storeName;
-  final String name;
-  final String? logoUrl;
-  @override
-  Widget build(BuildContext context) {
-    return AppBar(
-      toolbarHeight: 100,
-      title: Row(
-        crossAxisAlignment: .start,
-        children: [
-          _AvatarPlaceholder(imageUrl: logoUrl),
-          Gap(12),
-          Column(
-            mainAxisSize: .min,
-            crossAxisAlignment: .start,
-            children: [
-              CommonText(
-                storeName,
-                fontSize: 18,
-                weight: FontWeight.w500,
-                color: AppColors.neutral100,
-              ),
-              Gap(6),
-              CommonText(
-                name,
-                fontSize: 18,
-                weight: FontWeight.w500,
-                color: AppColors.neutral100,
-              ),
-            ],
-          ),
-          Spacer(),
-          _NotificationButton(onTap: () {}),
-        ],
-      ),
-      centerTitle: false,
-      flexibleSpace: SvgPicture.asset(
-        AppSvgIcons.headerIcon2,
-        fit: BoxFit.fill,
-      ),
-    );
-  }
-
-  @override
-  Size get preferredSize => Size.fromHeight(90);
 }

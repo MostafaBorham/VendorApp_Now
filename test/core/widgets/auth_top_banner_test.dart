@@ -39,10 +39,12 @@ void main() {
       const Rect.fromLTWH(390 - 18 - 44, 47 + 12, 44, 44),
     );
 
-    // Watermark logo hangs 70px past the leading edge, vertically centred.
+    // Watermark logo sits flush against the leading edge, vertically centred.
+    // The asset is already cropped to the 112px that stay on screen, so it must
+    // not also hang off the edge — that would crop it a second time.
     expect(
       tester.getRect(find.byType(SvgPicture).first),
-      const Rect.fromLTWH(390 - 150 + 70, 47 + 9, 150, 50),
+      const Rect.fromLTWH(390 - 112, 47 + 9, 112, 50),
     );
 
     await tester.tap(find.byType(InkResponse));

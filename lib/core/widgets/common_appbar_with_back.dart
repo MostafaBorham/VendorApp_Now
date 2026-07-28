@@ -1,67 +1,64 @@
 import 'package:flutter/material.dart';
-import 'package:nowdelivery_vendor_app/core/assets/app_icons.dart';
+import 'package:gap/gap.dart';
 import 'package:nowdelivery_vendor_app/core/extentions.dart';
 import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
+import 'package:nowdelivery_vendor_app/core/widgets/app_header_background.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/common_text.dart';
-import 'package:svg_flutter/svg.dart';
 
+/// App bar for every screen except the home/orders screen: centred title, the
+/// watermark on the start edge, and a back button sitting on top of it whenever
+/// there is a route to pop.
 class CommonAppBarWithBackButton extends StatelessWidget
     implements PreferredSizeWidget {
   const CommonAppBarWithBackButton({super.key, this.title});
 
   final String? title;
 
+  static const double _toolbarHeight = 68;
+
   @override
   Widget build(BuildContext context) {
+    final bool canPop = ModalRoute.of(context)?.canPop ?? false;
+
     return AppBar(
-      toolbarHeight: 100,
+      toolbarHeight: _toolbarHeight,
       automaticallyImplyLeading: false,
       backgroundColor: Colors.transparent,
       elevation: 0,
-      centerTitle: true,
-      title: CommonText(
-        title ?? context.translate.commonOrderDetails,
-        fontSize: 18,
-        weight: FontWeight.w500,
-        color: AppColors.neutral100,
-      ),
-      leadingWidth: 64,
-      leading: const Padding(
-        padding: EdgeInsetsDirectional.only(start: 18),
-        child: _BackButton(),
-      ),
-      flexibleSpace: SvgPicture.asset(AppSvgIcons.headerIcon, fit: BoxFit.fill),
-    );
-  }
-
-  @override
-  Size get preferredSize => const Size.fromHeight(98);
-}
-
-class _BackButton extends StatelessWidget {
-  const _BackButton();
-
-  @override
-  Widget build(BuildContext context) {
-    final backTooltip = MaterialLocalizations.of(context).backButtonTooltip;
-
-    return Tooltip(
-      message: backTooltip,
-      child: Semantics(
-        button: true,
-        label: backTooltip,
-        child: Material(
-          color: Colors.transparent,
-          child: InkResponse(
-            onTap: () => Navigator.of(context).maybePop(),
-            radius: 24,
-            child: Padding(
-              padding: EdgeInsetsDirectional.only(top: 5),
-              child: SvgPicture.asset(AppSvgIcons.arrowBack),
+      scrolledUnderElevation: 0,
+      titleSpacing: 0,
+      flexibleSpace: const AppHeaderBackground(logoAtStart: true),
+      title: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 18),
+        child: Row(
+          children: [
+            SizedBox(
+              width: AppHeaderBackButton.size,
+              height: AppHeaderBackButton.size,
+              child: canPop ? const AppHeaderBackButton() : null,
             ),
-          ),
+            const Gap(12),
+            Expanded(
+              child: CommonText(
+                title ?? context.translate.commonOrderDetails,
+                fontSize: 18,
+                weight: FontWeight.w500,
+                color: AppColors.neutral100,
+                alignment: TextAlign.center,
+                maxlines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            const Gap(12),
+            // Mirrors the back button's slot so the title stays optically
+            // centred, matching the design's hidden trailing button.
+            const SizedBox(width: AppHeaderBackButton.size),
+          ],
         ),
       ),
     );
   }
+
+  @override
+  Size get preferredSize => const Size.fromHeight(_toolbarHeight);
 }
