@@ -754,6 +754,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String get submissionDateLabel => 'تاريخ الإرسال';
 
   @override
+  String get submissionDetailsSectionTitle => 'تفاصيل الطلب';
+
+  @override
+  String get submissionStatusLabel => 'حالة الطلب';
+
+  @override
+  String get submissionTypeLabel => 'النوع';
+
+  @override
+  String get submissionsSubmitNewCta => 'تقديم اقتراح او شكوي';
+
+  @override
   String get termsConditionsDesc => 'قواعد وضوابط استخدام تطبيق NOW';
 
   @override

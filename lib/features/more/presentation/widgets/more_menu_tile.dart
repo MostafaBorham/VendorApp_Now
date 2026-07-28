@@ -3,6 +3,7 @@ import 'package:gap/gap.dart';
 import 'package:nowdelivery_vendor_app/core/assets/app_icons.dart';
 import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/common_text.dart';
+import 'package:nowdelivery_vendor_app/core/widgets/reversed.dart';
 import 'package:svg_flutter/svg.dart';
 
 /// A single tappable row in the More menu list.
@@ -76,7 +77,13 @@ class MoreMenuTile extends StatelessWidget {
               ),
             ],
             const Gap(12),
-            SvgPicture.asset(AppSvgIcons.arrowRightIcon, width: 16, height: 16),
+            ReverseWidget(
+              child: SvgPicture.asset(
+                AppSvgIcons.arrowRightIcon,
+                width: 16,
+                height: 16,
+              ),
+            ),
           ],
         ),
       ),

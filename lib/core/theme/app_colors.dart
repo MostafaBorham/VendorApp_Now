@@ -63,4 +63,17 @@ class AppColors {
   /// 10% tint of [primary500Main] — the hairline ring around the profile
   /// avatar and the divider line above the profile card/form.
   static const Color primaryAlpha10 = Color(0x1A4BB749);
+
+  /// Dark mustard used for the "in review" status text, dot and card stripe.
+  /// Paired with [yellowAlpha10] — a 10% tint of the brighter #FFD008 the
+  /// design fills the badge with.
+  static const Color yellow500 = Color(0xFF907500);
+  static const Color yellowAlpha10 = Color(0x1AFFD008);
+
+  /// 10% tint of [color_1ED29C], behind the "resolved" status badge.
+  static const Color greenAlpha10 = Color(0x1A1ED29C);
+
+  /// Near-black with a blue cast — section headings on the submission
+  /// details screen.
+  static const Color baseBlack = Color(0xFF1D2035);
 }

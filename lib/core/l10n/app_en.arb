@@ -942,6 +942,22 @@
   "@submissionDateLabel": {
     "description": "Metadata for submissionDateLabel"
   },
+  "submissionDetailsSectionTitle": "Request Details",
+  "@submissionDetailsSectionTitle": {
+    "description": "Heading above the details card on the submission details screen"
+  },
+  "submissionStatusLabel": "Status",
+  "@submissionStatusLabel": {
+    "description": "Metadata for submissionStatusLabel"
+  },
+  "submissionTypeLabel": "Type",
+  "@submissionTypeLabel": {
+    "description": "Metadata for submissionTypeLabel"
+  },
+  "submissionsSubmitNewCta": "Submit a Suggestion or Complaint",
+  "@submissionsSubmitNewCta": {
+    "description": "Footer button on the submissions list that opens the submission form"
+  },
   "termsConditionsDesc": "Rules and terms for using the NOW app",
   "@termsConditionsDesc": {
     "description": "Metadata for termsConditionsDesc"

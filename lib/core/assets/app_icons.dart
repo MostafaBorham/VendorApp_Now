@@ -78,6 +78,34 @@ sealed class AppSvgIcons {
   static const String suggestionsFieldUnfocusedIcon =
       '${_suggestionsPath}suggestions_complaints_unfocused.svg';
 
+  // ── My Submissions icons ─────────────────────────────────────────────
+  // Line glyphs from the submissions designs. Each is tinted at the call
+  // site, so the colour baked into the asset is irrelevant.
+  static const String _submissionsPath = '${basePath}submissions/';
+
+  /// Status glyphs for the counters above the submissions list.
+  static const String submissionInReviewIcon =
+      '${_submissionsPath}status_in_review.svg';
+  static const String submissionResolvedIcon =
+      '${_submissionsPath}status_resolved.svg';
+
+  /// Stopwatch: the "new" counter and the type row on the details screen.
+  static const String submissionTimerIcon = '${_submissionsPath}timer.svg';
+
+  /// Calendar, in the two sizes the designs use: 20px inside the details
+  /// rows' icon tiles, 14px in the card footer.
+  static const String submissionCalendarIcon =
+      '${_submissionsPath}calendar.svg';
+  static const String submissionCalendarSmallIcon =
+      '${_submissionsPath}calendar_small.svg';
+
+  /// Hash glyph ahead of a submission's type in the card footer.
+  static const String submissionTypeIcon = '${_submissionsPath}hash.svg';
+
+  /// Bulb next to the vendor's own message on the details screen.
+  static const String submissionMessageIcon =
+      '${_submissionsPath}lamp_charge.svg';
+
   // ── Help Center / support chat icons ─────────────────────────────────
   /// Send button glyph on the ticket-chat composer.
   static const String sendMessageIcon = '${basePath}send_msg.svg';

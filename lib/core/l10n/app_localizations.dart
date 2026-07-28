@@ -1472,6 +1472,30 @@ abstract class AppLocalizations {
   /// **'تاريخ الإرسال'**
   String get submissionDateLabel;
 
+  /// Heading above the details card on the submission details screen
+  ///
+  /// In ar, this message translates to:
+  /// **'تفاصيل الطلب'**
+  String get submissionDetailsSectionTitle;
+
+  /// Metadata for submissionStatusLabel
+  ///
+  /// In ar, this message translates to:
+  /// **'حالة الطلب'**
+  String get submissionStatusLabel;
+
+  /// Metadata for submissionTypeLabel
+  ///
+  /// In ar, this message translates to:
+  /// **'النوع'**
+  String get submissionTypeLabel;
+
+  /// Footer button on the submissions list that opens the submission form
+  ///
+  /// In ar, this message translates to:
+  /// **'تقديم اقتراح او شكوي'**
+  String get submissionsSubmitNewCta;
+
   /// Metadata for termsConditionsDesc
   ///
   /// In ar, this message translates to:

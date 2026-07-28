@@ -766,6 +766,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get submissionDateLabel => 'Submitted On';
 
   @override
+  String get submissionDetailsSectionTitle => 'Request Details';
+
+  @override
+  String get submissionStatusLabel => 'Status';
+
+  @override
+  String get submissionTypeLabel => 'Type';
+
+  @override
+  String get submissionsSubmitNewCta => 'Submit a Suggestion or Complaint';
+
+  @override
   String get termsConditionsDesc => 'Rules and terms for using the NOW app';
 
   @override

@@ -98,6 +98,7 @@ class _LanguageOption extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 22),
           child: Row(
+            textDirection: TextDirection.ltr,
             children: [
               if (isSelected) SvgPicture.asset(AppSvgIcons.checkmarkIcon),
               const Spacer(),

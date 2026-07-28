@@ -93,6 +93,7 @@ flutter:
   assets:
     - assets/icons/
     - assets/icons/suggestions/
+    - assets/icons/submissions/
     - assets/icons/profile/
     
 

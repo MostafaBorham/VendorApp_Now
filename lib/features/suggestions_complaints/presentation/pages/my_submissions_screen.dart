@@ -8,17 +8,18 @@ import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/action_toast.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/common_appbar_with_back.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/common_text.dart';
+import 'package:nowdelivery_vendor_app/core/widgets/primary_action_button.dart';
 import 'package:nowdelivery_vendor_app/features/suggestions_complaints/application/complaints_providers.dart';
 import 'package:nowdelivery_vendor_app/features/suggestions_complaints/domain/contracts/vendor_complaints_repository.dart';
 import 'package:nowdelivery_vendor_app/features/suggestions_complaints/domain/usecases/complaints_use_cases.dart';
 import 'package:nowdelivery_vendor_app/features/suggestions_complaints/presentation/coordinators/submissions_flow_coordinator.dart';
 import 'package:nowdelivery_vendor_app/features/suggestions_complaints/presentation/viewmodels/my_submissions_controller.dart';
-import 'package:skeletonizer/skeletonizer.dart';
 
-import '../../domain/constants/complaint_status.dart';
-import '../../domain/constants/complaint_submission_type.dart';
 import '../../domain/models/vendor_complaint.dart';
 import '../widgets/submission_card.dart';
+import '../widgets/submission_stats_row.dart';
+import '../widgets/submissions_error_state.dart';
+import '../widgets/submissions_skeleton.dart';
 
 class MySubmissionsScreen extends ConsumerStatefulWidget {
   const MySubmissionsScreen({super.key, this.repository});
@@ -95,6 +96,12 @@ class _MySubmissionsScreenState extends ConsumerState<MySubmissionsScreen> {
     _flowCoordinator.openSubmissionDetails(context, submission: submission);
   }
 
+  Future<void> _openNewSubmission() async {
+    await _flowCoordinator.openNewSubmission(context);
+    if (!mounted) return;
+    await _controller.loadSubmissions();
+  }
+
   @override
   Widget build(BuildContext context) {
     _controller.updateMessages(
@@ -109,17 +116,31 @@ class _MySubmissionsScreenState extends ConsumerState<MySubmissionsScreen> {
         animation: _controller,
         builder: (context, _) => _buildBody(),
       ),
+      persistentFooterButtons: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(18, 8, 18, 12),
+          child: PrimaryActionButton(
+            label: context.translate.submissionsSubmitNewCta,
+            isEnabled: true,
+            height: 50,
+            borderRadius: 8,
+            fontSize: 14,
+            fontWeight: FontWeight.w700,
+            onPressed: _openNewSubmission,
+          ),
+        ),
+      ],
     );
   }
 
   Widget _buildBody() {
     final state = _controller.state;
     if (state.isLoading) {
-      return const _SubmissionsSkeleton();
+      return const SubmissionsSkeleton();
     }
 
     if (state.hasError) {
-      return _SubmissionsErrorState(
+      return SubmissionsErrorState(
         isNetworkError: state.isNetworkError,
         onRetry: _controller.loadSubmissions,
       );
@@ -137,16 +158,28 @@ class _MySubmissionsScreenState extends ConsumerState<MySubmissionsScreen> {
       );
     }
 
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(18, 18, 18, 18),
+          child: SubmissionStatsRow(submissions: state.items),
+        ),
+        Expanded(child: _buildList(state.items, state.isLoadingMore)),
+      ],
+    );
+  }
+
+  Widget _buildList(List<VendorComplaint> submissions, bool isLoadingMore) {
     return RefreshIndicator(
       color: AppColors.primary500Main,
       onRefresh: _controller.loadSubmissions,
       child: ListView.separated(
         controller: _paginationController.scrollController,
-        padding: const EdgeInsets.all(18),
-        itemCount: state.items.length + (state.isLoadingMore ? 1 : 0),
-        separatorBuilder: (_, _) => const Gap(12),
+        padding: const EdgeInsets.fromLTRB(18, 0, 18, 18),
+        itemCount: submissions.length + (isLoadingMore ? 1 : 0),
+        separatorBuilder: (_, _) => const Gap(16),
         itemBuilder: (context, index) {
-          if (index >= state.items.length) {
+          if (index >= submissions.length) {
             return const Padding(
               padding: EdgeInsets.symmetric(vertical: 8),
               child: Center(
@@ -159,104 +192,13 @@ class _MySubmissionsScreenState extends ConsumerState<MySubmissionsScreen> {
             );
           }
 
-          final submission = state.items[index];
+          final submission = submissions[index];
           return SubmissionCard(
             key: ValueKey(submission.id),
             submission: submission,
             onTap: () => _openDetails(submission),
           );
         },
-      ),
-    );
-  }
-}
-
-class _SubmissionsErrorState extends StatelessWidget {
-  const _SubmissionsErrorState({
-    required this.isNetworkError,
-    required this.onRetry,
-  });
-
-  final bool isNetworkError;
-  final VoidCallback onRetry;
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            CommonText(
-              context.translate.submissionsLoadErrorTitle,
-              fontSize: 20,
-              weight: FontWeight.w600,
-              color: AppColors.neutral1200,
-            ),
-            const Gap(8),
-            CommonText(
-              isNetworkError
-                  ? context.translate.suggestionsSubmitFailedNetwork
-                  : context.translate.submissionsLoadErrorMessage,
-              fontSize: 15,
-              weight: FontWeight.w500,
-              color: AppColors.neutral600,
-              alignment: TextAlign.center,
-            ),
-            const Gap(12),
-            TextButton(
-              onPressed: onRetry,
-              child: CommonText(
-                context.translate.retryButtonLabel,
-                fontSize: 16,
-                weight: FontWeight.w600,
-                color: AppColors.primary500Main,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _SubmissionsSkeleton extends StatelessWidget {
-  const _SubmissionsSkeleton();
-
-  static const int _itemCount = 4;
-
-  static final List<VendorComplaint> _placeholders = [
-    VendorComplaint(
-      id: 0,
-      reference: 'CMP-00000',
-      type: ComplaintSubmissionType.suggestion,
-      message: 'Sample submission message for the loading skeleton.',
-      status: ComplaintStatus.newSubmission,
-      adminNote: null,
-      createdAt: null,
-    ),
-    VendorComplaint(
-      id: 1,
-      reference: 'CMP-00000',
-      type: ComplaintSubmissionType.complaint,
-      message: 'Shorter sample message.',
-      status: ComplaintStatus.resolved,
-      adminNote: null,
-      createdAt: null,
-    ),
-  ];
-
-  @override
-  Widget build(BuildContext context) {
-    return Skeletonizer(
-      child: ListView.separated(
-        padding: const EdgeInsets.all(18),
-        itemCount: _itemCount,
-        separatorBuilder: (_, _) => const Gap(12),
-        itemBuilder: (context, index) => SubmissionCard(
-          submission: _placeholders[index % _placeholders.length],
-        ),
       ),
     );
   }

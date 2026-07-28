@@ -31,6 +31,7 @@ class _ProductsBodyState extends State<ProductsBody> {
 
     return Column(
       children: [
+        const SizedBox(height: 8),
         ProductSearchField(
           controller: _queryController.textController,
           onChanged: _queryController.onTextChanged,

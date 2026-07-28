@@ -942,6 +942,22 @@
   "@submissionDateLabel": {
     "description": "Metadata for submissionDateLabel"
   },
+  "submissionDetailsSectionTitle": "تفاصيل الطلب",
+  "@submissionDetailsSectionTitle": {
+    "description": "Heading above the details card on the submission details screen"
+  },
+  "submissionStatusLabel": "حالة الطلب",
+  "@submissionStatusLabel": {
+    "description": "Metadata for submissionStatusLabel"
+  },
+  "submissionTypeLabel": "النوع",
+  "@submissionTypeLabel": {
+    "description": "Metadata for submissionTypeLabel"
+  },
+  "submissionsSubmitNewCta": "تقديم اقتراح او شكوي",
+  "@submissionsSubmitNewCta": {
+    "description": "Footer button on the submissions list that opens the submission form"
+  },
   "termsConditionsDesc": "قواعد وضوابط استخدام تطبيق NOW",
   "@termsConditionsDesc": {
     "description": "Metadata for termsConditionsDesc"
