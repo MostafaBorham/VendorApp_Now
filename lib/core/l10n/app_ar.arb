@@ -508,6 +508,18 @@
   "@navProducts": {
     "description": "Metadata for navProducts"
   },
+  "notificationsTitle": "الاشعارات",
+  "@notificationsTitle": {
+    "description": "Metadata for notificationsTitle"
+  },
+  "notificationsToday": "اليوم",
+  "@notificationsToday": {
+    "description": "Metadata for notificationsToday"
+  },
+  "notificationsYesterday": "أمس",
+  "@notificationsYesterday": {
+    "description": "Metadata for notificationsYesterday"
+  },
   "orderActionErrorMessage": "حدث خطأ ما. يرجى المحاولة مرة أخرى.",
   "@orderActionErrorMessage": {
     "description": "Metadata for orderActionErrorMessage"

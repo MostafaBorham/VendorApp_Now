@@ -76,4 +76,13 @@ class AppColors {
   /// Near-black with a blue cast — section headings on the submission
   /// details screen.
   static const Color baseBlack = Color(0xFF1D2035);
+
+  /// Violet the notifications design uses for a card's action link, matched by
+  /// the gift glyph on its cards. Paired with [purpleAlpha10] behind the glyph.
+  static const Color accentPurple = Color(0xFF7643F8);
+  static const Color purpleAlpha10 = Color(0x1A7643F8);
+
+  /// Warm amber tint behind the delivery and discount glyphs on the
+  /// notification cards.
+  static const Color secondary100 = Color(0xFFFEF2C7);
 }

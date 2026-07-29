@@ -403,6 +403,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get navProducts => 'المنتجات';
 
   @override
+  String get notificationsTitle => 'الاشعارات';
+
+  @override
+  String get notificationsToday => 'اليوم';
+
+  @override
+  String get notificationsYesterday => 'أمس';
+
+  @override
   String get orderActionErrorMessage => 'حدث خطأ ما. يرجى المحاولة مرة أخرى.';
 
   @override

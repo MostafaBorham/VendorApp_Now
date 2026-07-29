@@ -95,6 +95,7 @@ flutter:
     - assets/icons/suggestions/
     - assets/icons/submissions/
     - assets/icons/profile/
+    - assets/icons/notifications/
     
 
   # An image asset can refer to one or more resolution-specific "variants", see

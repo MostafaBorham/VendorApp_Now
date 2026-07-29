@@ -5,6 +5,7 @@ import 'package:nowdelivery_vendor_app/features/auth/presentation/pages/login_sc
 import 'package:nowdelivery_vendor_app/features/auth/presentation/pages/verification_screen.dart';
 import 'package:nowdelivery_vendor_app/features/auth/presentation/routes/auth_route_args.dart';
 import 'package:nowdelivery_vendor_app/features/home/presentation/pages/main_screen.dart';
+import 'package:nowdelivery_vendor_app/features/notifications/presentation/pages/notifications_screen.dart';
 import 'package:nowdelivery_vendor_app/features/suggestions_complaints/presentation/pages/suggestions_screen.dart';
 import 'package:nowdelivery_vendor_app/features/splash/presentation/pages/splash_screen.dart';
 
@@ -59,6 +60,12 @@ abstract class AppRouter {
         return MaterialPageRoute(
           settings: settings,
           builder: (_) => const SuggestionsScreen(),
+        );
+      ////////////////////////////////////////////////////////////////
+      case AppRoutes.notificationsScreen:
+        return MaterialPageRoute(
+          settings: settings,
+          builder: (_) => const NotificationsScreen(),
         );
       ////////////////////////////////////////////////////////////////
       default:

@@ -124,6 +124,18 @@ sealed class AppSvgIcons {
   /// online.
   static const String onlineIndicatorIcon = '${basePath}online_indicator.svg';
 
+  // ── Notifications screen icons ───────────────────────────────────────
+  // Glyphs on the notification cards' round tiles. Each keeps the colour the
+  // design bakes into the asset; the tile behind it carries the matching tint.
+  static const String _notificationsPath = '${basePath}notifications/';
+  static const String notificationDeliveryIcon =
+      '${_notificationsPath}delivery.svg';
+  static const String notificationGiftIcon = '${_notificationsPath}gift.svg';
+  static const String notificationDiscountIcon =
+      '${_notificationsPath}discount.svg';
+  static const String notificationMessagesIcon =
+      '${_notificationsPath}messages.svg';
+
   // ── Profile screen icons ─────────────────────────────────────────────
   static const String _profilePath = '${basePath}profile/';
   static const String profileAvatarIcon = '${_profilePath}person.svg';

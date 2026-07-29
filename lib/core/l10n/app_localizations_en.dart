@@ -409,6 +409,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navProducts => 'Products';
 
   @override
+  String get notificationsTitle => 'Notifications';
+
+  @override
+  String get notificationsToday => 'Today';
+
+  @override
+  String get notificationsYesterday => 'Yesterday';
+
+  @override
   String get orderActionErrorMessage =>
       'Something went wrong. Please try again.';
 

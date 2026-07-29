@@ -508,6 +508,18 @@
   "@navProducts": {
     "description": "Metadata for navProducts"
   },
+  "notificationsTitle": "Notifications",
+  "@notificationsTitle": {
+    "description": "Metadata for notificationsTitle"
+  },
+  "notificationsToday": "Today",
+  "@notificationsToday": {
+    "description": "Metadata for notificationsToday"
+  },
+  "notificationsYesterday": "Yesterday",
+  "@notificationsYesterday": {
+    "description": "Metadata for notificationsYesterday"
+  },
   "orderActionErrorMessage": "Something went wrong. Please try again.",
   "@orderActionErrorMessage": {
     "description": "Metadata for orderActionErrorMessage"

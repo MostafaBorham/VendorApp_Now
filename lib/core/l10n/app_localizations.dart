@@ -812,6 +812,24 @@ abstract class AppLocalizations {
   /// **'المنتجات'**
   String get navProducts;
 
+  /// Metadata for notificationsTitle
+  ///
+  /// In ar, this message translates to:
+  /// **'الاشعارات'**
+  String get notificationsTitle;
+
+  /// Metadata for notificationsToday
+  ///
+  /// In ar, this message translates to:
+  /// **'اليوم'**
+  String get notificationsToday;
+
+  /// Metadata for notificationsYesterday
+  ///
+  /// In ar, this message translates to:
+  /// **'أمس'**
+  String get notificationsYesterday;
+
   /// Metadata for orderActionErrorMessage
   ///
   /// In ar, this message translates to:

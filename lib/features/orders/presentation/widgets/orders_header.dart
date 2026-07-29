@@ -2,6 +2,8 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 import 'package:nowdelivery_vendor_app/core/assets/app_icons.dart';
+import 'package:nowdelivery_vendor_app/core/navigation/app_navigator.dart';
+import 'package:nowdelivery_vendor_app/core/route/app_routes.dart';
 import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/app_header_background.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/common_text.dart';
@@ -66,11 +68,18 @@ class CommonAppBar2 extends StatelessWidget implements PreferredSizeWidget {
               ),
             ),
             const Gap(12),
-            // The asset bakes in its own white circle.
-            SvgPicture.asset(
-              AppSvgIcons.notificationsIcon,
-              width: 50,
-              height: 50,
+            InkWell(
+              onTap: () => const AppNavigator().pushNamed<void>(
+                context,
+                AppRoutes.notificationsScreen,
+              ),
+              customBorder: const CircleBorder(),
+              // The asset bakes in its own white circle.
+              child: SvgPicture.asset(
+                AppSvgIcons.notificationsIcon,
+                width: 50,
+                height: 50,
+              ),
             ),
           ],
         ),
