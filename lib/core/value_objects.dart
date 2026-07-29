@@ -30,13 +30,28 @@ final class SaudiPhoneNumber extends ValueObject<String> {
   SaudiPhoneNumber._(super.value);
 
   static final RegExp _pattern = RegExp(r'^05\d{8}$');
+  static final RegExp _nonDigits = RegExp(r'\D+');
 
+  /// Normalizes the shapes the backend and users actually produce — `+966…`,
+  /// `00966…`, spaced/dashed digits, a bare `5…` — to the canonical
+  /// `05XXXXXXXX` the API stores, instead of rejecting everything but that.
   static SaudiPhoneNumber parse(String raw) {
-    final normalized = raw.trim();
-    if (!_pattern.hasMatch(normalized)) {
+    var digits = raw.replaceAll(_nonDigits, '');
+
+    if (digits.startsWith('00966')) {
+      digits = digits.substring(5);
+    } else if (digits.startsWith('966')) {
+      digits = digits.substring(3);
+    }
+
+    if (digits.length == 9 && digits.startsWith('5')) {
+      digits = '0$digits';
+    }
+
+    if (!_pattern.hasMatch(digits)) {
       throw VendorAuthException.validation();
     }
-    return SaudiPhoneNumber._(normalized);
+    return SaudiPhoneNumber._(digits);
   }
 }
 

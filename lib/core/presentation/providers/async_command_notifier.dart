@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nowdelivery_vendor_app/core/failures/app_failure.dart';
 import 'package:nowdelivery_vendor_app/core/result/app_result.dart';
 
 abstract class AsyncCommandNotifier extends AsyncNotifier<void> {
@@ -17,7 +18,20 @@ abstract class AsyncCommandNotifier extends AsyncNotifier<void> {
   }) async {
     state = const AsyncLoading<void>();
 
-    final result = await request();
+    final AppResult<void> result;
+    try {
+      result = await request();
+    } catch (error, stack) {
+      // The closure can throw before it ever returns a Future — value objects
+      // parsed in its argument list do exactly that. Left unhandled, the throw
+      // escapes as an unhandled async error and the command stays in
+      // AsyncLoading forever (spinner never stops, PopScope never unblocks).
+      if (ref.mounted) {
+        state = AsyncValue.error(mapToAppFailure(error), stack);
+      }
+      return;
+    }
+
     if (!ref.mounted) {
       return;
     }

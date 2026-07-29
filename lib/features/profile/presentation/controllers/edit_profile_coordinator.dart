@@ -136,6 +136,9 @@ String _saveErrorMessage(BuildContext context, Object? error) {
     FailureMessageSet(
       genericMessage: context.translate.profileSaveFailed,
       networkMessage: context.translate.profileSaveFailedNetwork,
+      // Only reached when the failure carries no backend message — i.e. the
+      // locally rejected phone number, the one thing this form can validate.
+      validationMessage: context.translate.suggestionsInvalidSaudiMobile,
     ),
   );
 }
