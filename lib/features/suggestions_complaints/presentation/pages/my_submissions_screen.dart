@@ -5,7 +5,7 @@ import 'package:nowdelivery_vendor_app/core/navigation/app_navigator.dart';
 import 'package:nowdelivery_vendor_app/core/extentions.dart';
 import 'package:nowdelivery_vendor_app/core/presentation/controllers/pagination_scroll_controller.dart';
 import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
-import 'package:nowdelivery_vendor_app/core/widgets/action_toast.dart';
+import 'package:nowdelivery_vendor_app/core/widgets/app_toast.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/common_appbar_with_back.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/common_text.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/primary_action_button.dart';
@@ -90,7 +90,7 @@ class _MySubmissionsScreenState extends ConsumerState<MySubmissionsScreen> {
   }
 
   void _showMessage(String message) {
-    ActionToast.show(context, message);
+    AppToast.showError(context, message);
   }
 
   void _openDetails(VendorComplaint submission) {

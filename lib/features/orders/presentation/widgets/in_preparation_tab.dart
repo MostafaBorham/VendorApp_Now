@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nowdelivery_vendor_app/core/navigation/app_navigator.dart';
 import 'package:nowdelivery_vendor_app/core/extentions.dart';
-import 'package:nowdelivery_vendor_app/core/widgets/action_toast.dart';
+import 'package:nowdelivery_vendor_app/core/widgets/app_toast.dart';
 import 'package:nowdelivery_vendor_app/features/orders/application/orders_providers.dart';
 import 'package:nowdelivery_vendor_app/features/orders/domain/contracts/vendor_orders_repository.dart';
 import 'package:nowdelivery_vendor_app/features/orders/domain/usecases/orders_use_cases.dart';
@@ -90,7 +90,7 @@ class _InPreparationTabState extends ConsumerState<InPreparationTab>
   }
 
   void _showMessage(String message) {
-    ActionToast.show(context, message);
+    AppToast.showError(context, message);
   }
 
   Future<void> _openDetails(

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nowdelivery_vendor_app/core/extentions.dart';
 import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
-import 'package:nowdelivery_vendor_app/core/widgets/action_toast.dart';
+import 'package:nowdelivery_vendor_app/core/widgets/app_toast.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/async_content_message_state.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/common_appbar_with_back.dart';
 
@@ -82,6 +82,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
 
     final didSave = await _coordinator.save(context, name: name, phone: phone);
     if (didSave && mounted) {
+      AppToast.showSuccess(context, context.translate.profileSaveSuccess);
       Navigator.of(context).maybePop();
     }
   }
@@ -155,5 +156,5 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
 }
 
 void _showMessage(BuildContext context, String message) {
-  ActionToast.show(context, message);
+  AppToast.showError(context, message);
 }

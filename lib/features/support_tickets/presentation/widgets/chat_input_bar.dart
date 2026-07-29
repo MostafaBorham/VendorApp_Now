@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gap/gap.dart';
 import 'package:nowdelivery_vendor_app/core/extentions.dart';
 import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
-import 'package:nowdelivery_vendor_app/core/widgets/action_toast.dart';
+import 'package:nowdelivery_vendor_app/core/widgets/app_toast.dart';
 
 import 'attachment_picker.dart';
 import 'composer_action_buttons.dart';
@@ -52,7 +52,7 @@ class ChatInputBar extends ConsumerWidget {
         if (!context.mounted) return;
 
         if (!result.isSuccess) {
-          ActionToast.show(
+          AppToast.showError(
             context,
             result.errorMessage?.trim().isNotEmpty == true
                 ? result.errorMessage!

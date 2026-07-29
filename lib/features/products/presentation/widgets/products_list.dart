@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nowdelivery_vendor_app/core/assets/app_icons.dart';
 import 'package:nowdelivery_vendor_app/core/extentions.dart';
 import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
-import 'package:nowdelivery_vendor_app/core/widgets/action_toast.dart';
+import 'package:nowdelivery_vendor_app/core/widgets/app_toast.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/common_text.dart';
 import 'package:nowdelivery_vendor_app/features/products/application/products_providers.dart';
 import 'package:nowdelivery_vendor_app/features/products/domain/contracts/vendor_products_repository.dart';
@@ -136,7 +136,7 @@ class _ProductsListState extends ConsumerState<ProductsList> {
   }
 
   void _showMessage(String message) {
-    ActionToast.show(context, message);
+    AppToast.showError(context, message);
   }
 
   List<ProductListItemVm> _visibleProducts(ProductsListState state) {

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nowdelivery_vendor_app/core/extentions.dart';
 import 'package:nowdelivery_vendor_app/core/presentation/messaging/failure_message_resolver.dart';
-import 'package:nowdelivery_vendor_app/core/widgets/action_toast.dart';
+import 'package:nowdelivery_vendor_app/core/widgets/app_toast.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/primary_action_button.dart';
 
 import '../providers/complaint_submission_provider.dart';
@@ -55,14 +55,17 @@ class SubmitProposalButton extends ConsumerWidget {
         }
 
         ref.read(suggestionFormProvider.notifier).reset();
-        _showMessage(context, context.translate.suggestionsSubmitSuccess);
+        AppToast.showSuccess(
+          context,
+          context.translate.suggestionsSubmitSuccess,
+        );
       },
     );
   }
 }
 
 void _showMessage(BuildContext context, String message) {
-  ActionToast.show(context, message);
+  AppToast.showError(context, message);
 }
 
 String _errorMessage(BuildContext context, Object? error) {

@@ -4,7 +4,7 @@ import 'package:gap/gap.dart';
 import 'package:nowdelivery_vendor_app/core/extentions.dart';
 import 'package:nowdelivery_vendor_app/core/presentation/controllers/pagination_scroll_controller.dart';
 import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
-import 'package:nowdelivery_vendor_app/core/widgets/action_toast.dart';
+import 'package:nowdelivery_vendor_app/core/widgets/app_toast.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/common_appbar_with_back.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/primary_action_button.dart';
 
@@ -32,7 +32,7 @@ class SupportTicketsScreen extends ConsumerWidget {
 
     ref.listen(supportTicketsProvider, (previous, next) {
       if (next.hasError && previous?.hasError != true) {
-        ActionToast.show(context, context.translate.supportTicketsLoadFailed);
+        AppToast.showError(context, context.translate.supportTicketsLoadFailed);
       }
     });
 

@@ -8,7 +8,7 @@ import 'package:gap/gap.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:nowdelivery_vendor_app/core/extentions.dart';
 import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
-import 'package:nowdelivery_vendor_app/core/widgets/action_toast.dart';
+import 'package:nowdelivery_vendor_app/core/widgets/app_toast.dart';
 
 import '../../domain/utils/attachment_signature_sniffer.dart';
 import 'ticket_chat_provider.dart';
@@ -76,7 +76,7 @@ Future<void> pickAttachment(BuildContext context, WidgetRef ref) async {
   final current = composer.pendingAttachments;
   final remainingSlots = maxTicketAttachments - current.length;
   if (remainingSlots <= 0) {
-    ActionToast.show(context, context.translate.attachmentLimitReached);
+    AppToast.showError(context, context.translate.attachmentLimitReached);
     return;
   }
 
@@ -175,15 +175,15 @@ Future<void> pickAttachment(BuildContext context, WidgetRef ref) async {
 
     if (!context.mounted) return;
     if (anyUnsupportedFormat) {
-      ActionToast.show(context, context.translate.attachmentUnsupportedFormat);
+      AppToast.showError(context, context.translate.attachmentUnsupportedFormat);
     } else if (anyTooLarge) {
-      ActionToast.show(context, context.translate.attachmentTooLarge);
+      AppToast.showError(context, context.translate.attachmentTooLarge);
     } else if (wasTruncated) {
-      ActionToast.show(context, context.translate.attachmentLimitReached);
+      AppToast.showError(context, context.translate.attachmentLimitReached);
     }
   } catch (_) {
     if (!context.mounted) return;
-    ActionToast.show(context, context.translate.attachmentPickFailed);
+    AppToast.showError(context, context.translate.attachmentPickFailed);
   } finally {
     composerController.setIsPickingAttachment(false);
   }

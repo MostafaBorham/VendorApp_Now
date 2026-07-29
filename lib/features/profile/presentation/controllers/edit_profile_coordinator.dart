@@ -126,7 +126,6 @@ class EditProfileCoordinator {
       return false;
     }
 
-    onMessage(context.translate.profileSaveSuccess);
     return true;
   }
 }

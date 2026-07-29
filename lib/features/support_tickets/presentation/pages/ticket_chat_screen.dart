@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nowdelivery_vendor_app/core/extentions.dart';
 import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
-import 'package:nowdelivery_vendor_app/core/widgets/action_toast.dart';
+import 'package:nowdelivery_vendor_app/core/widgets/app_toast.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/common_appbar_with_back.dart';
 
 import 'package:nowdelivery_vendor_app/core/widgets/common_text.dart';
@@ -61,7 +61,7 @@ class _TicketStatusBar extends ConsumerWidget {
       await ref.read(ticketChatProvider.notifier).refresh();
     } catch (_) {
       if (context.mounted) {
-        ActionToast.show(context, context.translate.ticketRefreshFailedMessage);
+        AppToast.showError(context, context.translate.ticketRefreshFailedMessage);
       }
     } finally {
       if (context.mounted) {

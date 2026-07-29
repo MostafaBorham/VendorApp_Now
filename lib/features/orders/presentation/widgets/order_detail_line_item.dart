@@ -7,7 +7,7 @@ import 'package:nowdelivery_vendor_app/core/assets/app_icons.dart';
 import 'package:nowdelivery_vendor_app/core/extentions.dart';
 import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
 import 'package:nowdelivery_vendor_app/core/presentation/messaging/failure_message_resolver.dart';
-import 'package:nowdelivery_vendor_app/core/widgets/action_toast.dart';
+import 'package:nowdelivery_vendor_app/core/widgets/app_toast.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/common_text.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
@@ -112,7 +112,7 @@ class _ItemAvailabilityState extends ConsumerState<_ItemAvailability> {
     if (_isUpdating) return;
 
     if (_product.slug.isEmpty) {
-      ActionToast.show(
+      AppToast.showError(
         context,
         context.translate.productAvailabilityUpdateError,
       );
@@ -138,7 +138,7 @@ class _ItemAvailabilityState extends ConsumerState<_ItemAvailability> {
 
     if (updated != null) return;
 
-    ActionToast.show(
+    AppToast.showError(
       context,
       resolveFailureMessage(
         result.failureOrNull,

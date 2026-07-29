@@ -6,7 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gap/gap.dart';
 import 'package:nowdelivery_vendor_app/core/extentions.dart';
 import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
-import 'package:nowdelivery_vendor_app/core/widgets/action_toast.dart';
+import 'package:nowdelivery_vendor_app/core/widgets/app_toast.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/common_text.dart';
 import 'package:open_filex/open_filex.dart';
 import 'package:path_provider/path_provider.dart';
@@ -186,7 +186,7 @@ class _OpenableAttachmentState extends ConsumerState<_OpenableAttachment> {
   }
 
   void _showFailure() {
-    ActionToast.show(context, context.translate.attachmentOpenFailed);
+    AppToast.showError(context, context.translate.attachmentOpenFailed);
   }
 
   @override

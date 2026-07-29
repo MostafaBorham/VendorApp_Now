@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gap/gap.dart';
 import 'package:nowdelivery_vendor_app/core/extentions.dart';
 import 'package:nowdelivery_vendor_app/core/result/app_result.dart';
-import 'package:nowdelivery_vendor_app/core/widgets/action_toast.dart';
+import 'package:nowdelivery_vendor_app/core/widgets/app_toast.dart';
 import 'package:nowdelivery_vendor_app/features/auth/application/auth_providers.dart';
 import 'package:nowdelivery_vendor_app/features/auth/domain/contracts/vendor_auth_repository.dart';
 import 'package:nowdelivery_vendor_app/features/auth/domain/usecases/auth_use_cases.dart';
@@ -76,7 +76,7 @@ class _OrdersBodyState extends ConsumerState<OrdersBody> {
           _pendingStoreStatus = null;
           _isUpdatingStoreStatus = false;
         });
-        ActionToast.show(context, context.translate.orderActionErrorMessage);
+        AppToast.showError(context, context.translate.orderActionErrorMessage);
         return;
       }
       widget.onStoreStatusPersisted?.call();
@@ -88,7 +88,7 @@ class _OrdersBodyState extends ConsumerState<OrdersBody> {
         _pendingStoreStatus = null;
         _isUpdatingStoreStatus = false;
       });
-      ActionToast.show(context, context.translate.orderActionErrorMessage);
+      AppToast.showError(context, context.translate.orderActionErrorMessage);
     }
   }
 
