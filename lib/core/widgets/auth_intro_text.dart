@@ -34,9 +34,7 @@ class AuthIntroText extends StatelessWidget {
         Text(
           description,
           textAlign: TextAlign.center,
-          style: AppTextStyles.style16Medium.copyWith(
-            color: AppColors.buttonDisabled,
-          ),
+          style: AppTextStyles.style16Medium.copyWith(color: AppColors.grey),
         ),
         SizedBox(height: bottomSpacing),
       ],

@@ -5,12 +5,12 @@ import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/async_content_message_state.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/common_appbar_with_back.dart';
 
+import '../providers/vendor_profile_provider.dart';
 import '../widgets/profile_bottom_button.dart';
 import '../widgets/profile_identity.dart';
 import '../widgets/profile_info_card.dart';
 import '../widgets/profile_info_row.dart';
 import '../widgets/profile_load_error_state.dart';
-import '../providers/vendor_profile_provider.dart';
 import 'edit_profile_screen.dart';
 
 class ProfileScreen extends ConsumerWidget {
@@ -52,14 +52,6 @@ class ProfileScreen extends ConsumerWidget {
                         ProfileInfoRow(
                           label: t.profileEmailLabel,
                           value: session.email,
-                        ),
-                        ProfileInfoRow(
-                          label: t.profileCountryLabel,
-                          value: t.profileCountrySaudiArabia,
-                        ),
-                        ProfileInfoRow(
-                          label: t.profileCityLabel,
-                          value: session.cityName ?? t.profileCityFallback,
                         ),
                       ],
                     ),

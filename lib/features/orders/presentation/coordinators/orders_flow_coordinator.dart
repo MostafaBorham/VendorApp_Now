@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:nowdelivery_vendor_app/core/navigation/app_navigator.dart';
+import 'package:nowdelivery_vendor_app/core/route/app_routes.dart';
 
 import '../pages/order_details_screen.dart';
 import '../widgets/order_model.dart';
@@ -32,5 +33,9 @@ class OrdersFlowCoordinator {
 
   Future<String?> requestRejectReason(BuildContext context) {
     return showRequestDeniedSheet(context);
+  }
+
+  Future<void> openNotifications(BuildContext context) {
+    return navigator.pushNamed<void>(context, AppRoutes.notificationsScreen);
   }
 }

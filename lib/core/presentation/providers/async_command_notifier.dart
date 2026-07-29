@@ -3,8 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nowdelivery_vendor_app/core/result/app_result.dart';
 
 abstract class AsyncCommandNotifier extends AsyncNotifier<void> {
+  // Synchronous on purpose: a command has nothing to load, so it must start in
+  // AsyncData rather than passing through AsyncLoading. An async build() makes
+  // every first read emit loading -> data, which listeners watching for "a
+  // command finished" cannot tell apart from a real completion.
   @override
-  Future<void> build() async {}
+  void build() {}
 
   @protected
   Future<void> executeCommand(

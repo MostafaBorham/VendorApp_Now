@@ -39,38 +39,6 @@ class _NewOrdersTabState extends ConsumerState<NewOrdersTab>
   final Set<String> _openingDetailsUuids = <String>{};
   late NewOrdersController _controller;
 
-  FetchPendingOrdersUseCase get _fetchPendingOrders {
-    final repository = widget.repository;
-    if (repository != null) {
-      return FetchPendingOrdersUseCase(repository);
-    }
-    return ref.read(fetchPendingOrdersUseCaseProvider);
-  }
-
-  FetchOrderUseCase get _fetchOrder {
-    final repository = widget.repository;
-    if (repository != null) {
-      return FetchOrderUseCase(repository);
-    }
-    return ref.read(fetchOrderUseCaseProvider);
-  }
-
-  AcceptOrderUseCase get _acceptOrder {
-    final repository = widget.repository;
-    if (repository != null) {
-      return AcceptOrderUseCase(repository);
-    }
-    return ref.read(acceptOrderUseCaseProvider);
-  }
-
-  RejectOrderUseCase get _rejectOrder {
-    final repository = widget.repository;
-    if (repository != null) {
-      return RejectOrderUseCase(repository);
-    }
-    return ref.read(rejectOrderUseCaseProvider);
-  }
-
   @override
   void initState() {
     super.initState();
@@ -95,11 +63,20 @@ class _NewOrdersTabState extends ConsumerState<NewOrdersTab>
   }
 
   NewOrdersController _createController() {
+    final repository = widget.repository;
     return NewOrdersController(
-      fetchPendingOrders: _fetchPendingOrders,
-      fetchOrder: _fetchOrder,
-      acceptOrder: _acceptOrder,
-      rejectOrder: _rejectOrder,
+      fetchPendingOrders: repository != null
+          ? FetchPendingOrdersUseCase(repository)
+          : ref.read(fetchPendingOrdersUseCaseProvider),
+      fetchOrder: repository != null
+          ? FetchOrderUseCase(repository)
+          : ref.read(fetchOrderUseCaseProvider),
+      acceptOrder: repository != null
+          ? AcceptOrderUseCase(repository)
+          : ref.read(acceptOrderUseCaseProvider),
+      rejectOrder: repository != null
+          ? RejectOrderUseCase(repository)
+          : ref.read(rejectOrderUseCaseProvider),
       actionErrorMessage: '',
       networkActionErrorMessage: '',
       onMessage: _showMessage,

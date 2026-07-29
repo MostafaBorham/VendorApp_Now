@@ -21,13 +21,11 @@ class ProfileEditForm extends StatelessWidget {
     required this.usernameController,
     required this.phoneController,
     required this.email,
-    required this.cityLabel,
   });
 
   final TextEditingController usernameController;
   final TextEditingController phoneController;
   final String email;
-  final String cityLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -49,20 +47,6 @@ class ProfileEditForm extends StatelessWidget {
           label: t.profileEmailLabel,
           value: email,
           iconAsset: AppSvgIcons.profileEmailFieldIcon,
-          enabled: false,
-        ),
-        const Gap(16),
-        ProfileField(
-          label: t.profileCountryLabel,
-          value: t.profileCountrySaudiArabia,
-          iconAsset: AppSvgIcons.profileCountryFieldIcon,
-          enabled: false,
-        ),
-        const Gap(16),
-        ProfileField(
-          label: t.profileCityLabel,
-          value: cityLabel,
-          iconAsset: AppSvgIcons.profileCityFieldIcon,
           enabled: false,
         ),
       ],

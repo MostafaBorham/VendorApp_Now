@@ -3,11 +3,12 @@ import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 import 'package:nowdelivery_vendor_app/core/assets/app_icons.dart';
 import 'package:nowdelivery_vendor_app/core/navigation/app_navigator.dart';
-import 'package:nowdelivery_vendor_app/core/route/app_routes.dart';
 import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/app_header_background.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/common_text.dart';
 import 'package:svg_flutter/svg.dart';
+
+import '../coordinators/orders_flow_coordinator.dart';
 
 /// App bar for the home/orders screen: store logo and names on the start edge,
 /// notifications on the end edge, and the watermark behind them on the end edge
@@ -25,6 +26,9 @@ class CommonAppBar2 extends StatelessWidget implements PreferredSizeWidget {
   final String? logoUrl;
 
   static const double _toolbarHeight = 78;
+  static const OrdersFlowCoordinator _flowCoordinator = OrdersFlowCoordinator(
+    navigator: AppNavigator(),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -69,10 +73,7 @@ class CommonAppBar2 extends StatelessWidget implements PreferredSizeWidget {
             ),
             const Gap(12),
             InkWell(
-              onTap: () => const AppNavigator().pushNamed<void>(
-                context,
-                AppRoutes.notificationsScreen,
-              ),
+              onTap: () => _flowCoordinator.openNotifications(context),
               customBorder: const CircleBorder(),
               // The asset bakes in its own white circle.
               child: SvgPicture.asset(

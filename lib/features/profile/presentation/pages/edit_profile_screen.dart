@@ -7,12 +7,12 @@ import 'package:nowdelivery_vendor_app/core/widgets/async_content_message_state.
 import 'package:nowdelivery_vendor_app/core/widgets/common_appbar_with_back.dart';
 
 import '../../../auth/domain/models/vendor_session.dart';
+import '../controllers/edit_profile_coordinator.dart';
+import '../providers/vendor_profile_provider.dart';
 import '../widgets/profile_bottom_button.dart';
 import '../widgets/profile_edit_form.dart';
 import '../widgets/profile_identity.dart';
 import '../widgets/profile_load_error_state.dart';
-import '../controllers/edit_profile_coordinator.dart';
-import '../providers/vendor_profile_provider.dart';
 
 class EditProfileScreen extends ConsumerStatefulWidget {
   const EditProfileScreen({super.key});
@@ -132,7 +132,6 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                           usernameController: _usernameController,
                           phoneController: _phoneController,
                           email: session.email,
-                          cityLabel: session.cityName ?? t.profileCityFallback,
                         ),
                       ),
                     ),

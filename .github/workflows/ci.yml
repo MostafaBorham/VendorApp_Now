@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+
+jobs:
+  analyze-and-test:
+    # Deliberately Linux, not Windows: the suite previously passed on Windows
+    # while 57 tests failed and 10 architecture rules matched nothing on POSIX
+    # path separators. Running on a different host than the authoring machine is
+    # the point of this job.
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.44.1
+          channel: stable
+          cache: true
+
+      - run: flutter pub get
+
+      - name: Analyze
+        run: flutter analyze --fatal-infos
+
+      - name: Test
+        run: flutter test
+
+      # Not gated yet: `dart format --output=none --set-exit-if-changed .`
+      # currently reports 13 pre-existing unformatted files. Run `dart format .`
+      # once, then add it as a step here.

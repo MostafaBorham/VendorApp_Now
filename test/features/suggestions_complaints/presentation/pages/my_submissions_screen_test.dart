@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nowdelivery_vendor_app/core/l10n/app_localizations.dart';
 import 'package:nowdelivery_vendor_app/features/suggestions_complaints/domain/models/vendor_complaint.dart';
@@ -90,11 +91,15 @@ class FakeVendorComplaintsRepository implements VendorComplaintsRepository {
 Finder _referenceShowing(String reference) => find.text(reference);
 
 Widget _buildTestable(FakeVendorComplaintsRepository repository) {
-  return MaterialApp(
-    locale: const Locale('en'),
-    supportedLocales: AppLocalizations.supportedLocales,
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
-    home: MySubmissionsScreen(repository: repository),
+  // The injected repository only covers the data dependency; the screen also
+  // does ref.listen(complaintSubmissionProvider), so it still needs a scope.
+  return ProviderScope(
+    child: MaterialApp(
+      locale: const Locale('en'),
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      home: MySubmissionsScreen(repository: repository),
+    ),
   );
 }
 

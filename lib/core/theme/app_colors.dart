@@ -27,6 +27,7 @@ class AppColors {
   static const Color neutral300 = Color(0xFFCFCFCF);
   static const Color neutral500 = Color(0xFFA3A3A3);
   static const Color neutral600 = Color(0xFF8B8B8B);
+  static const Color grey = Color(0xFFC5C5C5);
 
   /// A darker muted gray than [neutral400]/[neutral600] — ~4.5:1 contrast
   /// against a white background, meeting the WCAG AA minimum for normal-size

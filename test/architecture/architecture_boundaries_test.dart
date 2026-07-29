@@ -3,9 +3,43 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  final presentationFiles = _dartFilesUnder(
-    'lib/features',
-  ).where((path) => path.contains(r'\presentation\'));
+  final runtimeFiles = _dartFilesUnder('lib');
+  final featureFiles = _dartFilesUnder('lib/features');
+
+  final presentationFiles = _under(featureFiles, '/presentation/');
+  final applicationFiles = _under(featureFiles, '/application/');
+  final useCaseFiles = _under(featureFiles, '/domain/usecases/');
+  final domainModelFiles = [
+    ..._under(featureFiles, '/domain/models/'),
+    ..._dartFilesUnder('lib/core/models'),
+  ];
+  final dataFiles = _under(featureFiles, '/data/');
+  final pageAndWidgetFiles = [
+    ..._under(featureFiles, '/presentation/pages/'),
+    ..._under(featureFiles, '/presentation/widgets/'),
+  ];
+  final authPageFiles = _dartFilesUnder('lib/features/auth/presentation/pages');
+
+  // Every rule below is a "no file matches this bad pattern" assertion, which
+  // also passes when the scanned set is empty. These filters were previously
+  // written with Windows separators, so on macOS/Linux they matched nothing and
+  // ten rules passed while checking nothing at all. Assert the inputs first —
+  // a broken scanner must fail loudly instead of reporting success.
+  test('scanners match files (guards against silently checking nothing)', () {
+    expect(runtimeFiles, isNotEmpty, reason: 'lib/');
+    expect(featureFiles, isNotEmpty, reason: 'lib/features/');
+    expect(presentationFiles, isNotEmpty, reason: '**/presentation/**');
+    expect(applicationFiles, isNotEmpty, reason: '**/application/**');
+    expect(useCaseFiles, isNotEmpty, reason: '**/domain/usecases/**');
+    expect(domainModelFiles, isNotEmpty, reason: '**/domain/models/**');
+    expect(dataFiles, isNotEmpty, reason: '**/data/**');
+    expect(
+      pageAndWidgetFiles,
+      isNotEmpty,
+      reason: '**/presentation/pages|widgets/**',
+    );
+    expect(authPageFiles, isNotEmpty, reason: 'auth/presentation/pages/');
+  });
 
   test(
     'presentation never imports the central app_providers barrel directly',
@@ -51,17 +85,10 @@ void main() {
   });
 
   test('presentation never reads repository providers directly', () {
-    final violations = <String>[];
-    final repositoryProviderPattern = RegExp(
-      r'(read|watch)\([^)]*RepositoryProvider',
+    final violations = _filesMatchingPattern(
+      presentationFiles,
+      RegExp(r'(read|watch)\([^)]*RepositoryProvider'),
     );
-
-    for (final path in presentationFiles) {
-      final content = File(path).readAsStringSync();
-      if (repositoryProviderPattern.hasMatch(content)) {
-        violations.add(path);
-      }
-    }
 
     expect(
       violations,
@@ -71,17 +98,10 @@ void main() {
   });
 
   test('presentation never reads service providers directly', () {
-    final violations = <String>[];
-    final serviceProviderPattern = RegExp(
-      r'(read|watch)\([^)]*ServiceProvider',
+    final violations = _filesMatchingPattern(
+      presentationFiles,
+      RegExp(r'(read|watch)\([^)]*ServiceProvider'),
     );
-
-    for (final path in presentationFiles) {
-      final content = File(path).readAsStringSync();
-      if (serviceProviderPattern.hasMatch(content)) {
-        violations.add(path);
-      }
-    }
 
     expect(
       violations,
@@ -93,17 +113,12 @@ void main() {
   });
 
   test('presentation never constructs repositories directly', () {
-    final violations = <String>[];
-    final repositoryConstructionPattern = RegExp(
-      r'Vendor(Auth|Orders|Products|Complaints|SupportTickets)Repository\(',
+    final violations = _filesMatchingPattern(
+      presentationFiles,
+      RegExp(
+        r'Vendor(Auth|Orders|Products|Complaints|SupportTickets)Repository\(',
+      ),
     );
-
-    for (final path in presentationFiles) {
-      final content = File(path).readAsStringSync();
-      if (repositoryConstructionPattern.hasMatch(content)) {
-        violations.add(path);
-      }
-    }
 
     expect(
       violations,
@@ -116,7 +131,6 @@ void main() {
   test(
     'runtime code no longer imports the legacy data session-store contract',
     () {
-      final runtimeFiles = _dartFilesUnder('lib');
       final violations = _filesContaining(
         runtimeFiles,
         'features/auth/data/contracts/vendor_session_store.dart',
@@ -133,19 +147,10 @@ void main() {
   );
 
   test('application avoids raw Map payloads', () {
-    final files = _dartFilesUnder(
-      'lib/features',
-    ).where((path) => path.contains(r'\application\'));
-
-    final violations = <String>[];
-    final rawMapPattern = RegExp(r'Map<String,\s*dynamic>');
-
-    for (final path in files) {
-      final content = File(path).readAsStringSync();
-      if (rawMapPattern.hasMatch(content)) {
-        violations.add(path);
-      }
-    }
+    final violations = _filesMatchingPattern(
+      applicationFiles,
+      RegExp(r'Map<String,\s*dynamic>'),
+    );
 
     expect(
       violations,
@@ -159,12 +164,8 @@ void main() {
   test(
     'domain use cases depend on repository contracts, not data repositories',
     () {
-      final files = _dartFilesUnder(
-        'lib/features',
-      ).where((path) => path.contains(r'\domain\usecases\'));
-
       final violations = _filesMatchingPattern(
-        files,
+        useCaseFiles,
         RegExp("import\\s+['\\\"].*data/repositories/"),
       );
 
@@ -179,15 +180,8 @@ void main() {
   );
 
   test('domain and shared models avoid transport serialization helpers', () {
-    final files = [
-      ..._dartFilesUnder(
-        'lib/features',
-      ).where((path) => path.contains(r'\domain\models\')),
-      ..._dartFilesUnder('lib/core/models'),
-    ];
-
     final violations = _filesMatchingPattern(
-      files,
+      domainModelFiles,
       RegExp(r'\b(fromJson|toJson|listFromJson|listToJson)\b'),
     );
 
@@ -201,12 +195,8 @@ void main() {
   });
 
   test('data never imports presentation', () {
-    final files = _dartFilesUnder(
-      'lib/features',
-    ).where((path) => path.contains(r'\data\'));
-
     final violations = _filesMatchingPattern(
-      files,
+      dataFiles,
       RegExp("import\\s+['\\\"].*presentation/"),
     );
 
@@ -220,10 +210,8 @@ void main() {
   });
 
   test('auth presentation pages use typed route args instead of raw maps', () {
-    final files = _dartFilesUnder('lib/features/auth/presentation/pages');
-
     final violations = _filesMatchingPattern(
-      files,
+      authPageFiles,
       RegExp(
         r'ModalRoute\.of\(context\)\?\.settings\.arguments|'
         r'settings\.arguments as Map<String,\s*dynamic>',
@@ -241,14 +229,8 @@ void main() {
 
   test('presentation pages and widgets keep named-route navigation and global '
       'side effects inside coordinators', () {
-    final files = _dartFilesUnder('lib/features').where(
-      (path) =>
-          path.contains(r'\presentation\pages\') ||
-          path.contains(r'\presentation\widgets\'),
-    );
-
     final violations = _filesMatchingPattern(
-      files,
+      pageAndWidgetFiles,
       RegExp(
         r'\bpushNamedAndRemoveUntil\b|\bpushNamed\b|'
         r'rootScaffoldMessengerKey|showDialog\(',
@@ -265,14 +247,20 @@ void main() {
   });
 }
 
+/// Lists Dart files under [relativeRoot] with separators normalized to `/`, so
+/// path filters behave identically on Windows and POSIX hosts.
 List<String> _dartFilesUnder(String relativeRoot) {
   return Directory(relativeRoot)
       .listSync(recursive: true)
       .whereType<File>()
-      .map((file) => file.path)
+      .map((file) => file.path.replaceAll(r'\', '/'))
       .where((path) => path.endsWith('.dart'))
       .toList()
     ..sort();
+}
+
+List<String> _under(Iterable<String> files, String segment) {
+  return files.where((path) => path.contains(segment)).toList();
 }
 
 List<String> _filesContaining(Iterable<String> files, String needle) {
