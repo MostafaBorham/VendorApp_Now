@@ -647,6 +647,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsLanguageEnglish => 'English';
 
   @override
+  String get splashVendorLabel => 'البائع';
+
+  @override
   String get storeClosedBody =>
       'لن تتمكن من استقبال أي طلبات جديدة من العملاء طالما أن حالة المتجر \"مغلق\". يرجى تفعيل زر \"حالة المتجر\" في الأعلى لتبدأ في استقبال الطلبات فوراً.';
 

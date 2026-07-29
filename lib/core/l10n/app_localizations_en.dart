@@ -655,6 +655,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsLanguageEnglish => 'English';
 
   @override
+  String get splashVendorLabel => 'Vendor';
+
+  @override
   String get storeClosedBody =>
       'You Will Not Be Able To Receive Any New Customer Orders While The Store Status Is \"Closed.\" Please Activate The \"Store Status\" Button At The Top To Start Receiving Orders Immediately.';
 

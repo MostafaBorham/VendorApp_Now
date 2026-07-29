@@ -813,6 +813,10 @@
   "@settingsLanguageEnglish": {
     "description": "Metadata for settingsLanguageEnglish"
   },
+  "splashVendorLabel": "Vendor",
+  "@splashVendorLabel": {
+    "description": "Metadata for splashVendorLabel"
+  },
   "storeClosedBody": "You Will Not Be Able To Receive Any New Customer Orders While The Store Status Is \"Closed.\" Please Activate The \"Store Status\" Button At The Top To Start Receiving Orders Immediately.",
   "@storeClosedBody": {
     "description": "Metadata for storeClosedBody"

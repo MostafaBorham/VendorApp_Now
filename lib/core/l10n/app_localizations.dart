@@ -1274,6 +1274,12 @@ abstract class AppLocalizations {
   /// **'English'**
   String get settingsLanguageEnglish;
 
+  /// Metadata for splashVendorLabel
+  ///
+  /// In ar, this message translates to:
+  /// **'البائع'**
+  String get splashVendorLabel;
+
   /// Metadata for storeClosedBody
   ///
   /// In ar, this message translates to:

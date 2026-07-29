@@ -813,6 +813,10 @@
   "@settingsLanguageEnglish": {
     "description": "Metadata for settingsLanguageEnglish"
   },
+  "splashVendorLabel": "البائع",
+  "@splashVendorLabel": {
+    "description": "Metadata for splashVendorLabel"
+  },
   "storeClosedBody": "لن تتمكن من استقبال أي طلبات جديدة من العملاء طالما أن حالة المتجر \"مغلق\". يرجى تفعيل زر \"حالة المتجر\" في الأعلى لتبدأ في استقبال الطلبات فوراً.",
   "@storeClosedBody": {
     "description": "Metadata for storeClosedBody"

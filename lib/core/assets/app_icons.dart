@@ -8,6 +8,7 @@ sealed class AppSvgIcons {
   static const String clippedLogoIconArabic =
       '${basePath}clipped-logo-arabic.svg';
   static const String splashLogoIcon = '${basePath}splash_logo.svg';
+  static const String splashAnimation = '${basePath}splash.json';
   static const String filterIcon = '${basePath}filter.svg';
   static const String productPlaceholderIcon = '${basePath}product.png';
   static const String inputResetIcon = '${basePath}input_reset.svg';
