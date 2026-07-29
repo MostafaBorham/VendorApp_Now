@@ -25,10 +25,6 @@ class MoreFlowCoordinator {
     return navigator.pushPage<void>(context, (_) => const ProfileScreen());
   }
 
-  Future<void> openSuggestions(BuildContext context) {
-    return navigator.pushNamed<void>(context, AppRoutes.suggestionsScreen);
-  }
-
   Future<void> openMySubmissions(BuildContext context) {
     return navigator.pushPage<void>(
       context,

@@ -701,12 +701,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get suggestionTypeComplaint => 'شكوى';
 
   @override
-  String get mySubmissionsTitle => 'طلباتي';
-
-  @override
-  String get moreMySubmissionsSubtitle => 'تابع اقتراحاتك وشكاواك';
-
-  @override
   String get submissionStatusNew => 'جديد';
 
   @override

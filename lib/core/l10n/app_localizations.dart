@@ -1370,18 +1370,6 @@ abstract class AppLocalizations {
   /// **'شكوى'**
   String get suggestionTypeComplaint;
 
-  /// Metadata for mySubmissionsTitle
-  ///
-  /// In ar, this message translates to:
-  /// **'طلباتي'**
-  String get mySubmissionsTitle;
-
-  /// Metadata for moreMySubmissionsSubtitle
-  ///
-  /// In ar, this message translates to:
-  /// **'تابع اقتراحاتك وشكاواك'**
-  String get moreMySubmissionsSubtitle;
-
   /// Metadata for submissionStatusNew
   ///
   /// In ar, this message translates to:

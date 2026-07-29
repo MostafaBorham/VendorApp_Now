@@ -711,13 +711,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get suggestionTypeComplaint => 'Complaint';
 
   @override
-  String get mySubmissionsTitle => 'My Submissions';
-
-  @override
-  String get moreMySubmissionsSubtitle =>
-      'Track your suggestions and complaints';
-
-  @override
   String get submissionStatusNew => 'New';
 
   @override

@@ -874,14 +874,6 @@
   "@suggestionTypeComplaint": {
     "description": "Metadata for suggestionTypeComplaint"
   },
-  "mySubmissionsTitle": "طلباتي",
-  "@mySubmissionsTitle": {
-    "description": "Metadata for mySubmissionsTitle"
-  },
-  "moreMySubmissionsSubtitle": "تابع اقتراحاتك وشكاواك",
-  "@moreMySubmissionsSubtitle": {
-    "description": "Metadata for moreMySubmissionsSubtitle"
-  },
   "submissionStatusNew": "جديد",
   "@submissionStatusNew": {
     "description": "Metadata for submissionStatusNew"

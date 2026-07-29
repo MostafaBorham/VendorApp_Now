@@ -13,6 +13,7 @@ import 'package:nowdelivery_vendor_app/features/suggestions_complaints/applicati
 import 'package:nowdelivery_vendor_app/features/suggestions_complaints/domain/contracts/vendor_complaints_repository.dart';
 import 'package:nowdelivery_vendor_app/features/suggestions_complaints/domain/usecases/complaints_use_cases.dart';
 import 'package:nowdelivery_vendor_app/features/suggestions_complaints/presentation/coordinators/submissions_flow_coordinator.dart';
+import 'package:nowdelivery_vendor_app/features/suggestions_complaints/presentation/providers/complaint_submission_provider.dart';
 import 'package:nowdelivery_vendor_app/features/suggestions_complaints/presentation/viewmodels/my_submissions_controller.dart';
 
 import '../../domain/models/vendor_complaint.dart';
@@ -96,20 +97,23 @@ class _MySubmissionsScreenState extends ConsumerState<MySubmissionsScreen> {
     _flowCoordinator.openSubmissionDetails(context, submission: submission);
   }
 
-  Future<void> _openNewSubmission() async {
-    await _flowCoordinator.openNewSubmission(context);
-    if (!mounted) return;
-    await _controller.loadSubmissions();
-  }
-
   @override
   Widget build(BuildContext context) {
     _controller.updateMessages(
       loadMoreFailedMessage: context.translate.submissionsLoadMoreFailedMessage,
     );
+    // Coming back from the form doesn't mean anything was sent — a completed
+    // submit does, and it's the only thing that leaves this list stale.
+    ref.listen(complaintSubmissionProvider, (previous, next) {
+      final submitted =
+          previous?.isLoading == true && !next.isLoading && !next.hasError;
+      if (submitted) {
+        _controller.loadSubmissions();
+      }
+    });
     return Scaffold(
       appBar: CommonAppBarWithBackButton(
-        title: context.translate.mySubmissionsTitle,
+        title: context.translate.suggestionsTitle,
       ),
       backgroundColor: AppColors.white,
       body: AnimatedBuilder(
@@ -126,7 +130,7 @@ class _MySubmissionsScreenState extends ConsumerState<MySubmissionsScreen> {
             borderRadius: 8,
             fontSize: 14,
             fontWeight: FontWeight.w700,
-            onPressed: _openNewSubmission,
+            onPressed: () => _flowCoordinator.openNewSubmission(context),
           ),
         ),
       ],

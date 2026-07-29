@@ -874,14 +874,6 @@
   "@suggestionTypeComplaint": {
     "description": "Metadata for suggestionTypeComplaint"
   },
-  "mySubmissionsTitle": "My Submissions",
-  "@mySubmissionsTitle": {
-    "description": "Metadata for mySubmissionsTitle"
-  },
-  "moreMySubmissionsSubtitle": "Track your suggestions and complaints",
-  "@moreMySubmissionsSubtitle": {
-    "description": "Metadata for moreMySubmissionsSubtitle"
-  },
   "submissionStatusNew": "New",
   "@submissionStatusNew": {
     "description": "Metadata for submissionStatusNew"

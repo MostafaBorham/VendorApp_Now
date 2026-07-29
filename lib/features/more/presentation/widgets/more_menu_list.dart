@@ -53,12 +53,6 @@ class MoreMenuList extends ConsumerWidget {
         iconAsset: AppSvgIcons.suggestionsIcon,
         title: context.translate.suggestionsTitle,
         subtitle: context.translate.moreSuggestionsSubtitle,
-        onTap: () => coordinator.openSuggestions(context),
-      ),
-      MoreMenuTile(
-        iconAsset: AppSvgIcons.suggestionsIcon,
-        title: context.translate.mySubmissionsTitle,
-        subtitle: context.translate.moreMySubmissionsSubtitle,
         onTap: () => coordinator.openMySubmissions(context),
       ),
       MoreMenuTile(
