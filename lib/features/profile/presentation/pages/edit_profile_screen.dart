@@ -7,7 +7,7 @@ import 'package:nowdelivery_vendor_app/core/widgets/async_content_message_state.
 import 'package:nowdelivery_vendor_app/core/widgets/common_appbar_with_back.dart';
 
 import '../../../auth/domain/models/vendor_session.dart';
-import '../controllers/edit_profile_coordinator.dart';
+import '../handlers/edit_profile_handler.dart';
 import '../providers/vendor_profile_provider.dart';
 import '../widgets/profile_bottom_button.dart';
 import '../widgets/profile_edit_form.dart';
@@ -49,7 +49,9 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
       _usernameController.text.trim() != _initialUsername.trim() ||
       _phoneController.text.trim() != _initialPhone.trim();
 
-  EditProfileCoordinator get _coordinator => EditProfileCoordinator(
+  // Built once: the previous `get` rebuilt the handler — and a fresh
+  // ImagePicker — on every one of its call sites.
+  late final EditProfileHandler _handler = EditProfileHandler(
     saveNotifier: ref.read(vendorProfileSaveProvider.notifier),
     logoUploadNotifier: ref.read(vendorProfileLogoUploadProvider.notifier),
     readSaveState: () => ref.read(vendorProfileSaveProvider),
@@ -58,7 +60,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
   );
 
   Future<void> _pickPhoto() async {
-    await _coordinator.pickPhoto(context);
+    await _handler.pickPhoto(context);
   }
 
   Future<void> _handlePopInvoked(bool didPop, bool canLeaveFreely) async {
@@ -67,7 +69,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
       return;
     }
 
-    final shouldPop = await _coordinator.confirmDiscardChanges(
+    final shouldPop = await _handler.confirmDiscardChanges(
       context,
       hasUnsavedChanges: _hasUnsavedChanges,
     );
@@ -80,7 +82,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     final name = _usernameController.text.trim();
     final phone = _phoneController.text.trim();
 
-    final didSave = await _coordinator.save(context, name: name, phone: phone);
+    final didSave = await _handler.save(context, name: name, phone: phone);
     if (didSave && mounted) {
       AppToast.showSuccess(context, context.translate.profileSaveSuccess);
       Navigator.of(context).maybePop();

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nowdelivery_vendor_app/core/l10n/app_localizations.dart';
 import 'package:nowdelivery_vendor_app/features/auth/domain/models/vendor_session.dart';
@@ -40,11 +41,15 @@ class FakeVendorAuthRepository extends VendorAuthRepository {
 }
 
 Widget buildTestableLoginScreen(LoginController controller) {
-  return MaterialApp(
-    locale: const Locale('en'),
-    supportedLocales: AppLocalizations.supportedLocales,
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
-    home: LoginScreen(loginController: controller),
+  // ProviderScope is required because the screen resolves its AuthFlowCoordinator
+  // from `authFlowCoordinatorProvider`; the controller stays injected directly.
+  return ProviderScope(
+    child: MaterialApp(
+      locale: const Locale('en'),
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      home: LoginScreen(loginController: controller),
+    ),
   );
 }
 

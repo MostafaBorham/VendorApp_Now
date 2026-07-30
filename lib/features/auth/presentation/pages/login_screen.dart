@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:nowdelivery_vendor_app/core/assets/app_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nowdelivery_vendor_app/core/extentions.dart';
-import 'package:nowdelivery_vendor_app/core/navigation/app_navigator.dart';
 import 'package:nowdelivery_vendor_app/core/validation/email_validator.dart';
 import 'package:nowdelivery_vendor_app/features/auth/application/auth_providers.dart';
 import 'package:svg_flutter/svg.dart';
@@ -12,16 +11,16 @@ import '../../../../core/widgets/app_auth_scaffold.dart';
 import '../../../../core/widgets/auth_text_field.dart';
 import '../../../../core/widgets/primary_action_button.dart';
 import '../coordinators/auth_flow_coordinator.dart';
+import '../coordinators/auth_flow_providers.dart';
 import '../controllers/login_controller.dart';
 import '../support/vendor_auth_message_mapper.dart';
 import '../widgets/auth_error_banner.dart';
 import '../widgets/login_header.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
-  const LoginScreen({super.key, this.loginController, this.flowCoordinator});
+  const LoginScreen({super.key, this.loginController});
 
   final LoginController? loginController;
-  final AuthFlowCoordinator? flowCoordinator;
 
   @override
   ConsumerState<LoginScreen> createState() => _LoginScreenState();
@@ -44,9 +43,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   void initState() {
     super.initState();
     _ownsLoginController = widget.loginController == null;
-    _flowCoordinator =
-        widget.flowCoordinator ??
-        const AuthFlowCoordinator(navigator: AppNavigator());
+    _flowCoordinator = ref.read(authFlowCoordinatorProvider);
     _loginController =
         widget.loginController ??
         LoginController(loginUseCase: ref.read(loginVendorUseCaseProvider));

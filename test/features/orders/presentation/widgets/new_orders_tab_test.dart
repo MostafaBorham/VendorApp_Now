@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nowdelivery_vendor_app/core/l10n/app_localizations.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/primary_action_button.dart';
@@ -106,11 +107,15 @@ Finder _orderNumberShowing(String substring) {
 }
 
 Widget _buildTestable(FakeVendorOrdersRepository repository) {
-  return MaterialApp(
-    locale: const Locale('en'),
-    supportedLocales: AppLocalizations.supportedLocales,
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
-    home: Scaffold(body: NewOrdersTab(repository: repository)),
+  // ProviderScope is required because the tab resolves its OrdersFlowCoordinator
+  // from `ordersFlowCoordinatorProvider`; the repository stays injected directly.
+  return ProviderScope(
+    child: MaterialApp(
+      locale: const Locale('en'),
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      home: Scaffold(body: NewOrdersTab(repository: repository)),
+    ),
   );
 }
 

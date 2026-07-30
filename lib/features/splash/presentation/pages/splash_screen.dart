@@ -4,87 +4,36 @@ import 'package:lottie/lottie.dart';
 import 'package:nowdelivery_vendor_app/core/assets/app_icons.dart';
 import 'package:nowdelivery_vendor_app/core/extentions.dart';
 import 'package:nowdelivery_vendor_app/core/failures/app_failure.dart';
-import 'package:nowdelivery_vendor_app/core/navigation/app_navigator.dart';
 import 'package:nowdelivery_vendor_app/core/services/crash_reporter.dart';
 import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
 import 'package:nowdelivery_vendor_app/core/theme/text_styles.dart';
-import 'package:nowdelivery_vendor_app/features/auth/application/auth_providers.dart';
-import 'package:nowdelivery_vendor_app/features/auth/domain/contracts/vendor_auth_repository.dart';
-import 'package:nowdelivery_vendor_app/features/auth/domain/usecases/auth_use_cases.dart';
-import 'package:nowdelivery_vendor_app/features/legal_document/application/legal_content_providers.dart';
-import 'package:nowdelivery_vendor_app/features/legal_document/domain/contracts/legal_content_repository.dart';
-import 'package:nowdelivery_vendor_app/features/legal_document/domain/usecases/legal_content_use_cases.dart';
 
 import '../coordinators/startup_coordinator.dart';
+import '../coordinators/startup_coordinator_providers.dart';
 
-class SplashScreen extends StatefulWidget {
+class SplashScreen extends ConsumerStatefulWidget {
   const SplashScreen({
     super.key,
-    this.authRepository,
-    this.legalContentRepository,
-    this.startupCoordinator,
     // Long enough for the Lottie intro (~3s) plus a beat on the vendor label
     // before the first route takes over.
     this.bootstrapDelay = const Duration(milliseconds: 3600),
     this.logoOverride,
   });
-  final VendorAuthRepositoryContract? authRepository;
-  final LegalContentRepositoryContract? legalContentRepository;
-  final StartupCoordinator? startupCoordinator;
   final Duration bootstrapDelay;
   final Widget? logoOverride;
 
   @override
-  State<SplashScreen> createState() => _SplashScreenState();
+  ConsumerState<SplashScreen> createState() => _SplashScreenState();
 }
 
-class _SplashScreenState extends State<SplashScreen>
+class _SplashScreenState extends ConsumerState<SplashScreen>
     with SingleTickerProviderStateMixin {
   late final AnimationController _introController;
   bool _showVendorLabel = false;
 
-  ProviderContainer _container() {
-    try {
-      return ProviderScope.containerOf(context, listen: false);
-    } catch (_) {
-      throw StateError(
-        'SplashScreen requires ProviderScope or injected repositories.',
-      );
-    }
-  }
-
-  RestoreVendorSessionUseCase get _restoreSessionUseCase {
-    final injectedRepository = widget.authRepository;
-    if (injectedRepository != null) {
-      return RestoreVendorSessionUseCase(injectedRepository);
-    }
-    return _container().read(restoreVendorSessionUseCaseProvider);
-  }
-
-  PrefetchLegalContentUseCase? get _prefetchLegalContentUseCase {
-    final injectedRepository = widget.legalContentRepository;
-    if (injectedRepository != null) {
-      return PrefetchLegalContentUseCase(injectedRepository);
-    }
-    try {
-      return _container().read(prefetchLegalContentUseCaseProvider);
-    } on StateError {
-      return null;
-    }
-  }
-
-  StartupCoordinator get _startupCoordinator {
-    final injectedCoordinator = widget.startupCoordinator;
-    if (injectedCoordinator != null) {
-      return injectedCoordinator;
-    }
-
-    return StartupCoordinator(
-      restoreSessionUseCase: _restoreSessionUseCase,
-      prefetchLegalContentUseCase: _prefetchLegalContentUseCase,
-      navigator: const AppNavigator(),
-    );
-  }
+  late final StartupCoordinator _startupCoordinator = ref.read(
+    startupCoordinatorProvider,
+  );
 
   @override
   void initState() {

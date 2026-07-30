@@ -6,7 +6,7 @@ import 'package:nowdelivery_vendor_app/core/extentions.dart';
 import 'package:nowdelivery_vendor_app/features/faq/presentation/pages/faq_screen.dart';
 import 'package:nowdelivery_vendor_app/features/legal_document/domain/models/legal_document_content.dart';
 import 'package:nowdelivery_vendor_app/features/legal_document/presentation/pages/legal_document_screen.dart';
-import 'package:nowdelivery_vendor_app/features/more/presentation/controllers/more_logout_coordinator.dart';
+import 'package:nowdelivery_vendor_app/features/more/presentation/coordinators/more_logout_coordinator.dart';
 import 'package:nowdelivery_vendor_app/features/more/presentation/widgets/language_bottom_sheet.dart';
 import 'package:nowdelivery_vendor_app/features/profile/presentation/pages/profile_screen.dart';
 import 'package:nowdelivery_vendor_app/features/suggestions_complaints/presentation/pages/my_submissions_screen.dart';

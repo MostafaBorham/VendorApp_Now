@@ -6,6 +6,24 @@ import 'package:nowdelivery_vendor_app/features/auth/domain/models/vendor_sessio
 import '../pages/forgot_password_screen.dart';
 import '../routes/auth_route_args.dart';
 
+/// Owns "what screen comes next" for the auth flow, so no screen has to know
+/// about another. Two reasons this layer exists rather than screens calling
+/// `Navigator` themselves:
+///
+/// 1. Flow decisions are real logic worth isolating and testing — see
+///    [completeLogin], which routes on `session.mustChangePassword`.
+/// 2. `test/architecture/architecture_boundaries_test.dart` forbids
+///    `pushNamed`, `pushNamedAndRemoveUntil`, `rootScaffoldMessengerKey`, and
+///    `showDialog(` inside `presentation/pages/` and `presentation/widgets/`,
+///    and names coordinators as where that work belongs.
+///
+/// Obtain one from `authFlowCoordinatorProvider` — never construct it inline,
+/// or the injection seam the provider exists for is lost. Tests override the
+/// provider.
+///
+/// A class that shows dialogs or drives pickers but navigates nowhere is a
+/// *handler*, not a coordinator (see
+/// `profile/presentation/handlers/edit_profile_handler.dart`).
 class AuthFlowCoordinator {
   const AuthFlowCoordinator({required this.navigator});
 
@@ -40,7 +58,7 @@ class AuthFlowCoordinator {
     );
   }
 
-  Future<void> returnToForgotPassword(BuildContext context) async {
+  void returnToForgotPassword(BuildContext context) {
     navigator.pop(context);
   }
 

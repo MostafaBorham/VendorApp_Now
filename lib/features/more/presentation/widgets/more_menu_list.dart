@@ -6,8 +6,8 @@ import 'package:nowdelivery_vendor_app/core/extentions.dart';
 import 'package:nowdelivery_vendor_app/core/l10n/local.dart';
 import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
 import 'package:nowdelivery_vendor_app/features/legal_document/domain/models/legal_document_content.dart';
-import 'package:nowdelivery_vendor_app/features/more/presentation/controllers/more_flow_coordinator.dart';
-import 'package:nowdelivery_vendor_app/features/more/presentation/controllers/more_flow_providers.dart';
+import 'package:nowdelivery_vendor_app/features/more/presentation/coordinators/more_flow_coordinator.dart';
+import 'package:nowdelivery_vendor_app/features/more/presentation/coordinators/more_flow_providers.dart';
 
 import 'more_menu_tile.dart';
 

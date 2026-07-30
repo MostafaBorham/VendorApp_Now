@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gap/gap.dart';
 import 'package:nowdelivery_vendor_app/core/extentions.dart';
-import 'package:nowdelivery_vendor_app/core/navigation/app_navigator.dart';
 import 'package:nowdelivery_vendor_app/core/theme/text_styles.dart';
 import 'package:nowdelivery_vendor_app/core/validation/email_validator.dart';
 import 'package:nowdelivery_vendor_app/core/value_objects.dart';
@@ -10,6 +9,7 @@ import 'package:nowdelivery_vendor_app/core/widgets/app_auth_scaffold.dart';
 import 'package:nowdelivery_vendor_app/features/auth/application/auth_providers.dart';
 import 'package:nowdelivery_vendor_app/features/auth/presentation/controllers/auth_async_action_controller.dart';
 import 'package:nowdelivery_vendor_app/features/auth/presentation/coordinators/auth_flow_coordinator.dart';
+import 'package:nowdelivery_vendor_app/features/auth/presentation/coordinators/auth_flow_providers.dart';
 import 'package:nowdelivery_vendor_app/features/auth/presentation/routes/auth_route_args.dart';
 import 'package:nowdelivery_vendor_app/features/auth/presentation/support/vendor_auth_message_mapper.dart';
 
@@ -19,9 +19,7 @@ import '../widgets/auth_error_banner.dart';
 import '../widgets/forgot_password_email_section.dart';
 
 class ForgotPasswordScreen extends ConsumerStatefulWidget {
-  const ForgotPasswordScreen({super.key, this.flowCoordinator});
-
-  final AuthFlowCoordinator? flowCoordinator;
+  const ForgotPasswordScreen({super.key});
 
   @override
   ConsumerState<ForgotPasswordScreen> createState() =>
@@ -40,9 +38,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
   @override
   void initState() {
     super.initState();
-    _flowCoordinator =
-        widget.flowCoordinator ??
-        const AuthFlowCoordinator(navigator: AppNavigator());
+    _flowCoordinator = ref.read(authFlowCoordinatorProvider);
     _emailController.addListener(_actionController.clearError);
   }
 

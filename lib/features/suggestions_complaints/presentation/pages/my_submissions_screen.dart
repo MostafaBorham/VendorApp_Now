@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gap/gap.dart';
-import 'package:nowdelivery_vendor_app/core/navigation/app_navigator.dart';
 import 'package:nowdelivery_vendor_app/core/extentions.dart';
 import 'package:nowdelivery_vendor_app/core/presentation/controllers/pagination_scroll_controller.dart';
 import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
@@ -13,6 +12,7 @@ import 'package:nowdelivery_vendor_app/features/suggestions_complaints/applicati
 import 'package:nowdelivery_vendor_app/features/suggestions_complaints/domain/contracts/vendor_complaints_repository.dart';
 import 'package:nowdelivery_vendor_app/features/suggestions_complaints/domain/usecases/complaints_use_cases.dart';
 import 'package:nowdelivery_vendor_app/features/suggestions_complaints/presentation/coordinators/submissions_flow_coordinator.dart';
+import 'package:nowdelivery_vendor_app/features/suggestions_complaints/presentation/coordinators/submissions_flow_providers.dart';
 import 'package:nowdelivery_vendor_app/features/suggestions_complaints/presentation/providers/complaint_submission_provider.dart';
 import 'package:nowdelivery_vendor_app/features/suggestions_complaints/presentation/viewmodels/my_submissions_controller.dart';
 
@@ -34,8 +34,9 @@ class MySubmissionsScreen extends ConsumerStatefulWidget {
 
 class _MySubmissionsScreenState extends ConsumerState<MySubmissionsScreen> {
   static const double _loadMoreThreshold = 300;
-  static const SubmissionsFlowCoordinator _flowCoordinator =
-      SubmissionsFlowCoordinator(navigator: AppNavigator());
+  late final SubmissionsFlowCoordinator _flowCoordinator = ref.read(
+    submissionsFlowCoordinatorProvider,
+  );
 
   late final PaginationScrollController _paginationController;
   late MySubmissionsController _controller;

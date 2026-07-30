@@ -10,8 +10,8 @@ import 'package:nowdelivery_vendor_app/features/support_tickets/domain/utils/att
 
 const int maxProfileAvatarBytes = 8 * 1024 * 1024;
 
-class EditProfileCoordinator {
-  EditProfileCoordinator({
+class EditProfileHandler {
+  EditProfileHandler({
     required this.saveNotifier,
     required this.logoUploadNotifier,
     required this.readSaveState,

@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nowdelivery_vendor_app/core/extentions.dart';
-import 'package:nowdelivery_vendor_app/core/navigation/app_navigator.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/app_toast.dart';
 import 'package:nowdelivery_vendor_app/features/orders/application/orders_providers.dart';
 import 'package:nowdelivery_vendor_app/features/orders/domain/contracts/vendor_orders_repository.dart';
 import 'package:nowdelivery_vendor_app/features/orders/domain/usecases/orders_use_cases.dart';
 import 'package:nowdelivery_vendor_app/features/orders/presentation/coordinators/orders_flow_coordinator.dart';
+import 'package:nowdelivery_vendor_app/features/orders/presentation/coordinators/orders_flow_providers.dart';
 import 'package:nowdelivery_vendor_app/features/orders/presentation/pages/order_details_screen.dart';
 import 'package:nowdelivery_vendor_app/features/orders/presentation/viewmodels/new_orders_controller.dart';
 import 'package:skeletonizer/skeletonizer.dart';
@@ -33,8 +33,8 @@ class NewOrdersTab extends ConsumerStatefulWidget {
 
 class _NewOrdersTabState extends ConsumerState<NewOrdersTab>
     with AutomaticKeepAliveClientMixin {
-  static const OrdersFlowCoordinator _flowCoordinator = OrdersFlowCoordinator(
-    navigator: AppNavigator(),
+  late final OrdersFlowCoordinator _flowCoordinator = ref.read(
+    ordersFlowCoordinatorProvider,
   );
   final Set<String> _openingDetailsUuids = <String>{};
   late NewOrdersController _controller;

@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nowdelivery_vendor_app/core/extentions.dart';
-import 'package:nowdelivery_vendor_app/core/navigation/app_navigator.dart';
 import 'package:nowdelivery_vendor_app/core/value_objects.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/app_auth_scaffold.dart';
 import 'package:nowdelivery_vendor_app/features/auth/application/auth_providers.dart';
 import 'package:nowdelivery_vendor_app/features/auth/presentation/controllers/auth_async_action_controller.dart';
 import 'package:nowdelivery_vendor_app/features/auth/presentation/coordinators/auth_flow_coordinator.dart';
+import 'package:nowdelivery_vendor_app/features/auth/presentation/coordinators/auth_flow_providers.dart';
 import 'package:nowdelivery_vendor_app/features/auth/presentation/routes/auth_route_args.dart';
 import 'package:nowdelivery_vendor_app/features/auth/presentation/support/vendor_auth_message_mapper.dart';
 
@@ -16,10 +16,9 @@ import '../widgets/auth_error_banner.dart';
 import '../widgets/create_password_form.dart';
 
 class CreateNewPasswordScreen extends ConsumerStatefulWidget {
-  const CreateNewPasswordScreen({super.key, this.args, this.flowCoordinator});
+  const CreateNewPasswordScreen({super.key, this.args});
 
   final CreateNewPasswordRouteArgs? args;
-  final AuthFlowCoordinator? flowCoordinator;
 
   @override
   ConsumerState<CreateNewPasswordScreen> createState() =>
@@ -65,9 +64,7 @@ class _CreateNewPasswordScreenState
   @override
   void initState() {
     super.initState();
-    _flowCoordinator =
-        widget.flowCoordinator ??
-        const AuthFlowCoordinator(navigator: AppNavigator());
+    _flowCoordinator = ref.read(authFlowCoordinatorProvider);
     _passwordController.addListener(_actionController.clearError);
     _confirmPasswordController.addListener(_actionController.clearError);
   }
