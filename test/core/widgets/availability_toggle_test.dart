@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nowdelivery_vendor_app/core/l10n/app_localizations.dart';
-import 'package:nowdelivery_vendor_app/features/products/presentation/widgets/availability_toggle.dart';
+import 'package:nowdelivery_vendor_app/core/widgets/availability_toggle.dart';
 
 Widget _buildTestable({
   required bool isAvailable,

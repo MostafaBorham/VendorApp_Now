@@ -5,7 +5,7 @@ import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/common_text.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
-import 'availability_toggle.dart';
+import 'package:nowdelivery_vendor_app/core/widgets/availability_toggle.dart';
 
 const double _imageSize = 64;
 

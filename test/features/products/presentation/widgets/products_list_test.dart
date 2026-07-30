@@ -8,7 +8,7 @@ import 'package:nowdelivery_vendor_app/features/products/data/mappers/vendor_pro
 import 'package:nowdelivery_vendor_app/features/products/domain/models/vendor_product.dart';
 import 'package:nowdelivery_vendor_app/features/products/domain/models/vendor_products_fetch_result.dart';
 import 'package:nowdelivery_vendor_app/features/products/data/repositories/vendor_products_repository.dart';
-import 'package:nowdelivery_vendor_app/features/products/presentation/widgets/availability_toggle.dart';
+import 'package:nowdelivery_vendor_app/core/widgets/availability_toggle.dart';
 import 'package:nowdelivery_vendor_app/features/products/presentation/widgets/product_list_item.dart';
 import 'package:nowdelivery_vendor_app/features/products/presentation/widgets/products_list.dart';
 import 'package:shared_preferences/shared_preferences.dart';

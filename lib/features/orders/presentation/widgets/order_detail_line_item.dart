@@ -15,7 +15,7 @@ import 'package:nowdelivery_vendor_app/features/orders/application/orders_provid
 import 'package:nowdelivery_vendor_app/features/products/domain/usecases/products_commands.dart';
 import 'package:nowdelivery_vendor_app/features/products/application/products_providers.dart';
 import 'package:nowdelivery_vendor_app/features/products/domain/models/vendor_product.dart';
-import 'package:nowdelivery_vendor_app/features/products/presentation/widgets/availability_toggle.dart';
+import 'package:nowdelivery_vendor_app/core/widgets/availability_toggle.dart';
 import 'order_model.dart';
 import 'riyal_price.dart';
 
