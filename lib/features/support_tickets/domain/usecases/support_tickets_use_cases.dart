@@ -3,7 +3,7 @@ import 'package:nowdelivery_vendor_app/core/result/app_result.dart';
 import '../contracts/vendor_support_tickets_repository.dart';
 import '../models/support_ticket_thread.dart';
 import '../models/support_tickets_page.dart';
-import '../../application/support_tickets_queries.dart';
+import 'support_tickets_queries.dart';
 
 class ListSupportTicketsUseCase {
   const ListSupportTicketsUseCase(this._repository);

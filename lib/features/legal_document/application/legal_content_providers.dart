@@ -5,7 +5,6 @@ import '../data/datasources/application_information_remote_data_source.dart';
 import '../data/datasources/legal_content_cache_data_source.dart';
 import '../data/repositories/legal_content_repository.dart';
 import '../domain/usecases/legal_content_use_cases.dart';
-import 'legal_content_service.dart';
 
 final legalContentRemoteDataSourceProvider =
     Provider<ApplicationInformationRemoteDataSource>((ref) {
@@ -28,10 +27,6 @@ final legalContentRepositoryProvider = Provider<LegalContentRepository>((ref) {
   );
   ref.onDispose(repository.dispose);
   return repository;
-});
-
-final legalContentServiceProvider = Provider<LegalContentService>((ref) {
-  return LegalContentService(ref.watch(legalContentRepositoryProvider));
 });
 
 final fetchLegalContentUseCaseProvider = Provider<FetchLegalContentUseCase>((

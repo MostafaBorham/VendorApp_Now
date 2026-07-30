@@ -4,11 +4,9 @@ import 'package:nowdelivery_vendor_app/core/di/session_providers.dart';
 
 import '../data/repositories/vendor_auth_repository.dart';
 import '../domain/usecases/auth_use_cases.dart';
-import 'vendor_auth_service.dart';
-import 'vendor_store_status_service.dart';
 
-/// Feature composition root for auth: repository, transitional services,
-/// and the application-facing use cases consumed by presentation.
+/// Feature composition root for auth: the repository and the use cases
+/// consumed by presentation.
 final authRepositoryProvider = Provider<VendorAuthRepository>((ref) {
   final repository = VendorAuthRepository(
     client: ref.watch(httpClientProvider),
@@ -19,16 +17,6 @@ final authRepositoryProvider = Provider<VendorAuthRepository>((ref) {
   );
   ref.onDispose(repository.dispose);
   return repository;
-});
-
-final vendorStoreStatusServiceProvider = Provider<VendorStoreStatusService>((
-  ref,
-) {
-  return VendorStoreStatusService(ref.watch(authRepositoryProvider));
-});
-
-final authServiceProvider = Provider<VendorAuthService>((ref) {
-  return VendorAuthService(ref.watch(authRepositoryProvider));
 });
 
 final loginVendorUseCaseProvider = Provider<LoginVendorUseCase>((ref) {

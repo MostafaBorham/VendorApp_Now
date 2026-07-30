@@ -5,7 +5,6 @@ import 'package:nowdelivery_vendor_app/core/di/session_providers.dart';
 import 'order_image_access_service.dart';
 import '../data/repositories/vendor_orders_repository.dart';
 import '../domain/usecases/orders_use_cases.dart';
-import 'orders_service.dart';
 
 final ordersRepositoryProvider = Provider<VendorOrdersRepository>((ref) {
   final repository = VendorOrdersRepository(
@@ -17,10 +16,6 @@ final ordersRepositoryProvider = Provider<VendorOrdersRepository>((ref) {
   );
   ref.onDispose(repository.dispose);
   return repository;
-});
-
-final ordersServiceProvider = Provider<OrdersService>((ref) {
-  return OrdersService(ref.watch(ordersRepositoryProvider));
 });
 
 final orderImageAccessServiceProvider = Provider<OrderImageAccessService>((

@@ -4,7 +4,6 @@ import 'package:nowdelivery_vendor_app/core/di/session_providers.dart';
 
 import '../data/repositories/vendor_complaints_repository.dart';
 import '../domain/usecases/complaints_use_cases.dart';
-import 'complaints_service.dart';
 
 final complaintsRepositoryProvider = Provider<VendorComplaintsRepository>((
   ref,
@@ -18,10 +17,6 @@ final complaintsRepositoryProvider = Provider<VendorComplaintsRepository>((
   );
   ref.onDispose(repository.dispose);
   return repository;
-});
-
-final complaintsServiceProvider = Provider<ComplaintsService>((ref) {
-  return ComplaintsService(ref.watch(complaintsRepositoryProvider));
 });
 
 final fetchVendorComplaintsPageUseCaseProvider =

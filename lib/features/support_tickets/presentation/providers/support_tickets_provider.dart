@@ -3,7 +3,7 @@ import 'package:nowdelivery_vendor_app/core/presentation/providers/stale_safe_as
 import 'package:nowdelivery_vendor_app/core/result/app_result_async.dart';
 
 import '../../application/support_tickets_providers.dart';
-import '../../application/support_tickets_queries.dart';
+import '../../domain/usecases/support_tickets_queries.dart';
 import '../../domain/models/support_ticket.dart';
 import '../../domain/models/support_tickets_stats.dart';
 

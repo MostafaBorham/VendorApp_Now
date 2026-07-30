@@ -1,6 +1,6 @@
 import 'package:nowdelivery_vendor_app/core/result/app_result.dart';
 
-import '../../application/complaints_queries.dart';
+import 'complaints_queries.dart';
 import '../contracts/vendor_complaints_repository.dart';
 import '../models/vendor_complaints_page.dart';
 

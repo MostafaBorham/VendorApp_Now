@@ -10,7 +10,7 @@ import 'package:nowdelivery_vendor_app/core/services/crash_reporter.dart';
 import 'package:nowdelivery_vendor_app/core/value_objects.dart';
 
 import '../../application/support_tickets_providers.dart';
-import '../../application/support_tickets_queries.dart';
+import '../../domain/usecases/support_tickets_queries.dart';
 import '../../domain/models/pending_attachment.dart';
 import '../../domain/models/support_ticket_attachment.dart';
 import '../../domain/models/support_ticket.dart';

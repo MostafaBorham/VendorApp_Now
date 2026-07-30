@@ -2,7 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nowdelivery_vendor_app/core/presentation/providers/async_command_notifier.dart';
 import 'package:nowdelivery_vendor_app/core/value_objects.dart';
 import 'package:nowdelivery_vendor_app/features/suggestions_complaints/application/complaints_providers.dart';
-import 'package:nowdelivery_vendor_app/features/suggestions_complaints/application/complaints_queries.dart';
+import 'package:nowdelivery_vendor_app/features/suggestions_complaints/domain/usecases/complaints_queries.dart';
 
 import '../../domain/constants/complaint_submission_type.dart';
 import '../widgets/suggestion_form_provider.dart';

@@ -12,7 +12,7 @@ import 'package:open_filex/open_filex.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../../application/support_tickets_providers.dart';
-import '../../application/support_tickets_queries.dart';
+import '../../domain/usecases/support_tickets_queries.dart';
 import '../../domain/models/support_ticket_attachment.dart';
 import '../providers/attachment_bytes_provider.dart';
 

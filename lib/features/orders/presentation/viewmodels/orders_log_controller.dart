@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:nowdelivery_vendor_app/core/failures/app_failure.dart';
 import 'package:nowdelivery_vendor_app/core/presentation/controllers/paginated_list_controller.dart';
 import 'package:nowdelivery_vendor_app/core/result/app_result.dart';
-import 'package:nowdelivery_vendor_app/features/orders/application/orders_queries.dart';
+import 'package:nowdelivery_vendor_app/features/orders/domain/usecases/orders_queries.dart';
 import 'package:nowdelivery_vendor_app/features/orders/domain/exceptions/vendor_orders_exception.dart';
 import 'package:nowdelivery_vendor_app/features/orders/domain/usecases/orders_use_cases.dart';
 import 'package:nowdelivery_vendor_app/features/orders/presentation/mappers/vendor_order_view_mapper.dart';

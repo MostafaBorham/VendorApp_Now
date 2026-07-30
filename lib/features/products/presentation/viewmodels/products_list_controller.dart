@@ -3,7 +3,7 @@ import 'package:nowdelivery_vendor_app/core/presentation/controllers/optimistic_
 import 'package:nowdelivery_vendor_app/core/presentation/controllers/request_tracking_change_notifier.dart';
 import 'package:nowdelivery_vendor_app/core/result/app_result.dart';
 import 'package:nowdelivery_vendor_app/core/services/crash_reporter.dart';
-import 'package:nowdelivery_vendor_app/features/products/application/products_commands.dart';
+import 'package:nowdelivery_vendor_app/features/products/domain/usecases/products_commands.dart';
 import 'package:nowdelivery_vendor_app/features/products/domain/models/vendor_product.dart';
 import 'package:nowdelivery_vendor_app/features/products/domain/usecases/products_use_cases.dart';
 

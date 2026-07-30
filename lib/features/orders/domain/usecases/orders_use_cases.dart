@@ -4,7 +4,7 @@ import '../../domain/models/order_timeline_entry.dart';
 import '../../domain/models/vendor_order.dart';
 import '../../domain/models/vendor_orders_page.dart';
 import '../contracts/vendor_orders_repository.dart';
-import '../../application/orders_queries.dart';
+import 'orders_queries.dart';
 
 class FetchPendingOrdersUseCase {
   const FetchPendingOrdersUseCase(this._repository);
