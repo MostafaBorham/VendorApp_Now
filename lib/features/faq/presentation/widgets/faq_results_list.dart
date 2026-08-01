@@ -3,6 +3,7 @@ import 'package:gap/gap.dart';
 import 'package:nowdelivery_vendor_app/core/assets/app_icons.dart';
 import 'package:nowdelivery_vendor_app/core/extentions.dart';
 import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
+import 'package:nowdelivery_vendor_app/core/widgets/async_content_message_state.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/common_text.dart';
 import 'package:nowdelivery_vendor_app/features/faq/presentation/viewmodels/faq_search_controller.dart';
 import 'package:svg_flutter/svg.dart';
@@ -58,32 +59,10 @@ class _FaqNoResultsState extends StatelessWidget {
           physics: const AlwaysScrollableScrollPhysics(),
           child: ConstrainedBox(
             constraints: BoxConstraints(minHeight: constraints.maxHeight),
-            child: Center(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 24),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    CommonText(
-                      context.translate.faqNoResultsMessage,
-                      fontSize: 15,
-                      weight: FontWeight.w500,
-                      color: AppColors.neutral600,
-                      alignment: TextAlign.center,
-                    ),
-                    const Gap(12),
-                    TextButton(
-                      onPressed: onContactSupport,
-                      child: CommonText(
-                        context.translate.faqContactSupportCta,
-                        fontSize: 16,
-                        weight: FontWeight.w600,
-                        color: AppColors.primary500Main,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+            child: AsyncContentMessageState(
+              message: context.translate.faqNoResultsMessage,
+              onRetry: onContactSupport,
+              retryLabel: context.translate.faqContactSupportCta,
             ),
           ),
         );

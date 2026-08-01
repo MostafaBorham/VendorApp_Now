@@ -1,3 +1,4 @@
+import 'package:nowdelivery_vendor_app/core/validation/email_validator.dart';
 import 'package:nowdelivery_vendor_app/features/auth/domain/exceptions/vendor_auth_exception.dart';
 
 abstract base class ValueObject<T> {
@@ -12,14 +13,9 @@ abstract base class ValueObject<T> {
 final class EmailAddress extends ValueObject<String> {
   EmailAddress._(super.value);
 
-  static final RegExp _pattern = RegExp(
-    r"^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$",
-    caseSensitive: false,
-  );
-
   static EmailAddress parse(String raw) {
     final normalized = raw.trim();
-    if (!_pattern.hasMatch(normalized)) {
+    if (!isValidEmail(normalized)) {
       throw VendorAuthException.validation();
     }
     return EmailAddress._(normalized);
@@ -35,7 +31,7 @@ final class SaudiPhoneNumber extends ValueObject<String> {
   /// Normalizes the shapes the backend and users actually produce — `+966…`,
   /// `00966…`, spaced/dashed digits, a bare `5…` — to the canonical
   /// `05XXXXXXXX` the API stores, instead of rejecting everything but that.
-  static SaudiPhoneNumber parse(String raw) {
+  static String _normalize(String raw) {
     var digits = raw.replaceAll(_nonDigits, '');
 
     if (digits.startsWith('00966')) {
@@ -48,6 +44,15 @@ final class SaudiPhoneNumber extends ValueObject<String> {
       digits = '0$digits';
     }
 
+    return digits;
+  }
+
+  /// Whether [raw], once normalized, is a valid Saudi mobile number — the
+  /// non-throwing counterpart to [parse], for form validation.
+  static bool isValid(String raw) => _pattern.hasMatch(_normalize(raw));
+
+  static SaudiPhoneNumber parse(String raw) {
+    final digits = _normalize(raw);
     if (!_pattern.hasMatch(digits)) {
       throw VendorAuthException.validation();
     }

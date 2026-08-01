@@ -53,6 +53,14 @@ class ProfileScreen extends ConsumerWidget {
                           label: t.profileEmailLabel,
                           value: session.email,
                         ),
+                        ProfileInfoRow(
+                          label: t.profileCountryLabel,
+                          value: t.profileCountrySaudiArabia,
+                        ),
+                        ProfileInfoRow(
+                          label: t.profileCityLabel,
+                          value: session.cityName ?? t.profileCityFallback,
+                        ),
                       ],
                     ),
                   ),

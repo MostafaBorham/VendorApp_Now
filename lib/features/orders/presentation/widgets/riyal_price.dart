@@ -6,6 +6,9 @@ import 'package:nowdelivery_vendor_app/core/assets/app_icons.dart';
 import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/common_text.dart';
 
+/// Shared money format for Riyal amounts: thousands separators, up to 2 dp.
+final NumberFormat kPriceFormat = NumberFormat('#,##0.##');
+
 class RiyalPrice extends StatelessWidget {
   const RiyalPrice({
     super.key,
@@ -16,8 +19,6 @@ class RiyalPrice extends StatelessWidget {
     this.weight = FontWeight.w500,
     this.tintSymbol = false,
   });
-
-  static final NumberFormat _format = NumberFormat('#,##0.##');
 
   final double amount;
   final Color color;
@@ -32,7 +33,7 @@ class RiyalPrice extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         CommonText(
-          _format.format(amount),
+          kPriceFormat.format(amount),
           fontSize: amountFontSize,
           weight: weight,
           color: color,

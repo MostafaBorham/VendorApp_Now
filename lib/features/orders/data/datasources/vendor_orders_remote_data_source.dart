@@ -1,25 +1,17 @@
 import 'dart:convert';
 
 import 'package:nowdelivery_vendor_app/core/network/backend_api_config.dart';
+import 'package:nowdelivery_vendor_app/core/network/vendor_api_response.dart';
 import 'package:nowdelivery_vendor_app/core/network/vendor_api_transport.dart';
 
 import '../../domain/exceptions/vendor_orders_exception.dart';
-
-class VendorOrdersApiResponse {
-  const VendorOrdersApiResponse({required this.statusCode, required this.body});
-
-  final int statusCode;
-  final Map<String, dynamic> body;
-
-  bool get isSuccess => statusCode >= 200 && statusCode < 300;
-}
 
 class VendorOrdersRemoteDataSource extends VendorApiTransport {
   VendorOrdersRemoteDataSource({super.client});
 
   static const int maxPerPage = 50;
 
-  Future<VendorOrdersApiResponse> fetchOrders({
+  Future<VendorApiResponse> fetchOrders({
     required String token,
     String? status,
     List<String>? statuses,
@@ -43,13 +35,13 @@ class VendorOrdersRemoteDataSource extends VendorApiTransport {
       retries: 2,
     );
 
-    return VendorOrdersApiResponse(
+    return VendorApiResponse(
       statusCode: response.statusCode,
       body: decodeBody(response.body),
     );
   }
 
-  Future<VendorOrdersApiResponse> fetchOrder({
+  Future<VendorApiResponse> fetchOrder({
     required String token,
     required String uuid,
   }) async {
@@ -64,13 +56,13 @@ class VendorOrdersRemoteDataSource extends VendorApiTransport {
       retries: 2,
     );
 
-    return VendorOrdersApiResponse(
+    return VendorApiResponse(
       statusCode: response.statusCode,
       body: decodeBody(response.body),
     );
   }
 
-  Future<VendorOrdersApiResponse> fetchTimeline({
+  Future<VendorApiResponse> fetchTimeline({
     required String token,
     required String uuid,
   }) async {
@@ -85,13 +77,13 @@ class VendorOrdersRemoteDataSource extends VendorApiTransport {
       retries: 2,
     );
 
-    return VendorOrdersApiResponse(
+    return VendorApiResponse(
       statusCode: response.statusCode,
       body: decodeBody(response.body),
     );
   }
 
-  Future<VendorOrdersApiResponse> updateStatus({
+  Future<VendorApiResponse> updateStatus({
     required String token,
     required String uuid,
     required String status,
@@ -111,7 +103,7 @@ class VendorOrdersRemoteDataSource extends VendorApiTransport {
           throw VendorOrdersException.transportFailure(message),
     );
 
-    return VendorOrdersApiResponse(
+    return VendorApiResponse(
       statusCode: response.statusCode,
       body: decodeBody(response.body),
     );

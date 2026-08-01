@@ -57,8 +57,7 @@ class _PendingAttachmentThumbnail extends StatelessWidget {
           child: _isImage
               ? Builder(
                   builder: (context) {
-                    final cacheDimension =
-                        (56 * MediaQuery.of(context).devicePixelRatio).round();
+                    final cacheDimension = context.cachePixels(56);
                     final filePath = attachment.filePath;
                     if (filePath != null && filePath.trim().isNotEmpty) {
                       return Image.file(

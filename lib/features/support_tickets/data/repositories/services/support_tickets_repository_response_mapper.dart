@@ -1,4 +1,4 @@
-import 'package:nowdelivery_vendor_app/features/support_tickets/data/datasources/vendor_support_tickets_remote_data_source.dart';
+import 'package:nowdelivery_vendor_app/core/network/vendor_api_response.dart';
 import 'package:nowdelivery_vendor_app/features/support_tickets/data/repositories/support_tickets_response_parser.dart';
 import 'package:nowdelivery_vendor_app/features/support_tickets/domain/exceptions/vendor_support_tickets_exception.dart';
 import 'package:nowdelivery_vendor_app/features/support_tickets/domain/models/support_ticket_thread.dart';
@@ -7,7 +7,7 @@ import 'package:nowdelivery_vendor_app/features/support_tickets/domain/models/su
 class SupportTicketsRepositoryResponseMapper {
   const SupportTicketsRepositoryResponseMapper();
 
-  SupportTicketsPage mapPage(VendorSupportTicketsApiResponse response) {
+  SupportTicketsPage mapPage(VendorApiResponse response) {
     _throwIfUnsuccessful(response);
     final parsed = parseTicketsListResponse(response.body['data']);
     return SupportTicketsPage(
@@ -17,12 +17,12 @@ class SupportTicketsRepositoryResponseMapper {
     );
   }
 
-  SupportTicketThread mapThread(VendorSupportTicketsApiResponse response) {
+  SupportTicketThread mapThread(VendorApiResponse response) {
     _throwIfUnsuccessful(response);
     return parseTicketThread(response.body['data']);
   }
 
-  void _throwIfUnsuccessful(VendorSupportTicketsApiResponse response) {
+  void _throwIfUnsuccessful(VendorApiResponse response) {
     if (response.statusCode == 401) {
       throw const VendorSupportTicketsException(null, 401);
     }

@@ -1,34 +1,21 @@
+import 'package:nowdelivery_vendor_app/core/mappers/json_coerce.dart';
+
 import '../../domain/models/vendor_product.dart';
 
 class VendorProductPayloadMapper {
   static VendorProduct fromMap(Map<String, dynamic> json) {
-    final stock = _stock(json['stock']);
+    final stock = coerceInt(json['stock']);
 
     return VendorProduct(
-      id: _id(json['id']),
-      slug: json['slug'] is String ? json['slug'] as String : '',
-      lockVersion: _lockVersion(json['lock_version']),
+      id: coerceInt(json['id']),
+      slug: coerceString(json['slug']),
+      lockVersion: coerceInt(json['lock_version']),
       nameTranslations: _nameTranslations(json['name']),
       imageUrl: _imageUrl(json['primary_image']),
-      status: json['status'] is String ? json['status'] as String : 'draft',
+      status: coerceString(json['status'], fallback: 'draft'),
       stock: stock,
       inStock: json['in_stock'] is bool ? json['in_stock'] as bool : stock > 0,
     );
-  }
-
-  static int _id(Object? rawId) {
-    if (rawId is int) return rawId;
-    return int.tryParse('$rawId') ?? 0;
-  }
-
-  static int _lockVersion(Object? rawLockVersion) {
-    if (rawLockVersion is int) return rawLockVersion;
-    return int.tryParse('$rawLockVersion') ?? 0;
-  }
-
-  static int _stock(Object? rawStock) {
-    if (rawStock is int) return rawStock;
-    return int.tryParse('$rawStock') ?? 0;
   }
 
   static Map<String, String> _nameTranslations(Object? rawName) {

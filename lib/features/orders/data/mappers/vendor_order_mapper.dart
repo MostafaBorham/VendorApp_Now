@@ -1,3 +1,4 @@
+import 'package:nowdelivery_vendor_app/core/mappers/json_coerce.dart';
 import 'package:nowdelivery_vendor_app/features/products/data/mappers/vendor_product_payload_mapper.dart';
 
 import '../../domain/models/vendor_order.dart';
@@ -7,11 +8,9 @@ class VendorOrderMapper {
     final rawItems = json['items'];
 
     return VendorOrder(
-      uuid: json['uuid'] is String ? json['uuid'] as String : '',
-      orderNumber: json['order_number'] is String
-          ? json['order_number'] as String
-          : '',
-      status: json['status'] is String ? json['status'] as String : '',
+      uuid: coerceString(json['uuid']),
+      orderNumber: coerceString(json['order_number']),
+      status: coerceString(json['status']),
       deliveryAddress: json['delivery_address'] is String
           ? json['delivery_address'] as String
           : null,
@@ -19,7 +18,7 @@ class VendorOrderMapper {
       deliveryFee: _toDouble(json['delivery_fee']),
       taxAmount: _toDouble(json['tax_amount']),
       totalAmount: _toDouble(json['total_amount']),
-      respondByAt: _toDateTime(json['respond_by_at']),
+      respondByAt: coerceDateTime(json['respond_by_at']),
       items: rawItems is List
           ? rawItems.whereType<Map<String, dynamic>>().map(itemFromMap).toList()
           : const [],
@@ -36,10 +35,8 @@ class VendorOrderMapper {
         : null;
 
     return VendorOrderItem(
-      productName: json['product_name'] is String
-          ? json['product_name'] as String
-          : 'Item',
-      quantity: _toInt(json['quantity']),
+      productName: coerceString(json['product_name'], fallback: 'Item'),
+      quantity: coerceInt(json['quantity']),
       unitPrice: _toDouble(json['unit_price']),
       totalPrice: _toDouble(json['total_price']),
       discount: _toDouble(json['discount']),
@@ -52,18 +49,8 @@ class VendorOrderMapper {
     );
   }
 
-  static int _toInt(Object? raw) {
-    if (raw is int) return raw;
-    return int.tryParse('$raw') ?? 0;
-  }
-
   static double _toDouble(Object? raw) {
     if (raw is num) return raw.toDouble();
     return double.tryParse('$raw') ?? 0;
-  }
-
-  static DateTime? _toDateTime(Object? raw) {
-    if (raw is! String || raw.isEmpty) return null;
-    return DateTime.tryParse(raw)?.toLocal();
   }
 }

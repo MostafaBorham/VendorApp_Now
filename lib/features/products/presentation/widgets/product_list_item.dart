@@ -1,6 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:nowdelivery_vendor_app/core/assets/app_icons.dart';
+import 'package:nowdelivery_vendor_app/core/extentions.dart';
 import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/common_text.dart';
 import 'package:skeletonizer/skeletonizer.dart';
@@ -86,8 +87,7 @@ class ProductListItem extends StatelessWidget {
     // decoded into memory for every row just to render this 64x64
     // thumbnail — real OOM risk scrolling a catalog of a few hundred
     // products on a low-end device.
-    final cacheDimension =
-        (_imageSize * MediaQuery.of(context).devicePixelRatio).round();
+    final cacheDimension = context.cachePixels(_imageSize);
 
     return CachedNetworkImage(
       imageUrl: url,

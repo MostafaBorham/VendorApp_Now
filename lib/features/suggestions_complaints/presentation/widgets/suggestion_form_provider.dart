@@ -1,13 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nowdelivery_vendor_app/core/validation/email_validator.dart';
+import 'package:nowdelivery_vendor_app/core/value_objects.dart';
 
 import '../../domain/constants/complaint_submission_type.dart';
 
 class SuggestionForm {
-  static final RegExp _saudiMobileRegex = RegExp(r'^05\d{8}$');
-  static final RegExp _emailRegex = RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$');
-  static final RegExp _nonDigits = RegExp(r'\D+');
-
   const SuggestionForm({
     this.type = vendorDefaultSubmissionType,
     this.name = '',
@@ -29,26 +27,9 @@ class SuggestionForm {
       email.trim().isNotEmpty &&
       message.trim().isNotEmpty;
 
-  bool get hasValidSaudiMobile =>
-      _saudiMobileRegex.hasMatch(_normalizedMobileDigits);
+  bool get hasValidSaudiMobile => SaudiPhoneNumber.isValid(mobile);
 
-  String get _normalizedMobileDigits {
-    var digits = mobile.trim().replaceAll(_nonDigits, '');
-
-    if (digits.startsWith('00966')) {
-      digits = digits.substring(5);
-    } else if (digits.startsWith('966')) {
-      digits = digits.substring(3);
-    }
-
-    if (digits.length == 9 && digits.startsWith('5')) {
-      digits = '0$digits';
-    }
-
-    return digits;
-  }
-
-  bool get hasValidEmail => _emailRegex.hasMatch(email.trim());
+  bool get hasValidEmail => isValidEmail(email.trim());
 
   SuggestionForm copyWith({
     ComplaintSubmissionType? type,

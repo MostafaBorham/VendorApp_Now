@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
-import 'package:intl/intl.dart';
 import 'package:nowdelivery_vendor_app/core/assets/app_icons.dart';
 import 'package:nowdelivery_vendor_app/core/extentions.dart';
 import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
@@ -10,6 +9,7 @@ import 'package:svg_flutter/svg.dart';
 
 import '../../domain/models/vendor_complaint.dart';
 import '../../domain/constants/complaint_submission_type.dart';
+import '../utils/submission_date_format.dart';
 import '../widgets/submission_status_badge.dart';
 
 class SubmissionDetailsScreen extends StatelessWidget {
@@ -20,7 +20,6 @@ class SubmissionDetailsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final createdAt = submission.createdAt;
-    final locale = Localizations.localeOf(context).toString();
     final adminNote = submission.adminNote;
 
     return Scaffold(
@@ -69,7 +68,7 @@ class SubmissionDetailsScreen extends StatelessWidget {
                     iconAsset: AppSvgIcons.submissionCalendarIcon,
                     label: context.translate.submissionDateLabel,
                     value: _DetailValue(
-                      DateFormat('yyyy / M / d', locale).format(createdAt),
+                      formatSubmissionDate(context, createdAt),
                     ),
                   ),
                 ],

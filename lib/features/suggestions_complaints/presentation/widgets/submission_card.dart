@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
-import 'package:intl/intl.dart';
 import 'package:nowdelivery_vendor_app/core/assets/app_icons.dart';
 import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/common_text.dart';
@@ -8,6 +7,7 @@ import 'package:svg_flutter/svg.dart';
 
 import '../../domain/models/vendor_complaint.dart';
 import '../../domain/constants/complaint_submission_type.dart';
+import '../utils/submission_date_format.dart';
 import 'submission_status_badge.dart';
 
 /// One row in the submissions list: the reference and status badge, a two-line
@@ -22,7 +22,6 @@ class SubmissionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final createdAt = submission.createdAt;
-    final locale = Localizations.localeOf(context).toString();
     final palette = submissionStatusPalette(submission.status);
 
     return InkWell(
@@ -74,10 +73,7 @@ class SubmissionCard extends StatelessWidget {
                       if (createdAt != null) ...[
                         _CardMeta(
                           iconAsset: AppSvgIcons.submissionCalendarSmallIcon,
-                          label: DateFormat(
-                            'yyyy / M / d',
-                            locale,
-                          ).format(createdAt),
+                          label: formatSubmissionDate(context, createdAt),
                         ),
                         const Gap(16),
                       ],

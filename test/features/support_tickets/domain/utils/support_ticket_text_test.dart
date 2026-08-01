@@ -2,21 +2,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:nowdelivery_vendor_app/features/support_tickets/domain/utils/support_ticket_text.dart';
 
 void main() {
-  group('asInt', () {
-    test('passes through an int unchanged', () {
-      expect(asInt(42), 42);
-    });
-
-    test('parses a numeric string', () {
-      expect(asInt('42'), 42);
-    });
-
-    test('defaults to 0 for anything unparseable', () {
-      expect(asInt('not a number'), 0);
-      expect(asInt(null), 0);
-    });
-  });
-
   group('sanitizeDescriptionText', () {
     test('strips tags the backend sanitizer may have kept', () {
       expect(

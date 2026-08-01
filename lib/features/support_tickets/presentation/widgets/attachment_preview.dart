@@ -57,9 +57,7 @@ class AttachmentPreview extends ConsumerWidget {
               borderRadius: BorderRadius.circular(10),
               child: Builder(
                 builder: (context) {
-                  final cacheDimension =
-                      (_thumbnailSize * MediaQuery.of(context).devicePixelRatio)
-                          .round();
+                  final cacheDimension = context.cachePixels(_thumbnailSize);
                   return Image.memory(
                     bytes,
                     width: _thumbnailSize,

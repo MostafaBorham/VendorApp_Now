@@ -112,9 +112,7 @@ class _ProfileAvatar extends StatelessWidget {
                       // Without memCacheWidth/Height, a full-resolution
                       // uploaded logo (accepted up to 8 MB) is decoded at
                       // native size just to render this 80x80 circle.
-                      final cacheDimension =
-                          (80 * MediaQuery.of(context).devicePixelRatio)
-                              .round();
+                      final cacheDimension = context.cachePixels(80);
                       return CachedNetworkImage(
                         imageUrl: photoUrl!,
                         fit: BoxFit.cover,

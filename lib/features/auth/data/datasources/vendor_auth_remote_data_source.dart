@@ -2,23 +2,10 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 import 'package:nowdelivery_vendor_app/core/network/backend_api_config.dart';
+import 'package:nowdelivery_vendor_app/core/network/vendor_api_response.dart';
 import 'package:nowdelivery_vendor_app/core/network/vendor_api_transport.dart';
 
 import '../../domain/exceptions/vendor_auth_exception.dart';
-
-class VendorApiResponse {
-  const VendorApiResponse({
-    required this.statusCode,
-    required this.body,
-    required this.cookies,
-  });
-
-  final int statusCode;
-  final Map<String, dynamic> body;
-  final Map<String, String> cookies;
-
-  bool get isSuccess => statusCode >= 200 && statusCode < 300;
-}
 
 class VendorAuthRemoteDataSource extends VendorApiTransport {
   VendorAuthRemoteDataSource({super.client});

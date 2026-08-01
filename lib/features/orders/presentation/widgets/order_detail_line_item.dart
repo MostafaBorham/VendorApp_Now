@@ -2,7 +2,6 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gap/gap.dart';
-import 'package:intl/intl.dart';
 import 'package:nowdelivery_vendor_app/core/assets/app_icons.dart';
 import 'package:nowdelivery_vendor_app/core/extentions.dart';
 import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
@@ -176,8 +175,6 @@ class _Price extends StatelessWidget {
   final OrderLineItem item;
   final bool discounted;
 
-  static final NumberFormat _oldPriceFormat = NumberFormat('#,##0.##');
-
   @override
   Widget build(BuildContext context) {
     if (!discounted) {
@@ -194,7 +191,7 @@ class _Price extends StatelessWidget {
         ),
         const Gap(8),
         Text(
-          _oldPriceFormat.format(item.oldPrice!),
+          kPriceFormat.format(item.oldPrice!),
           style: const TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.w500,
@@ -222,8 +219,7 @@ class _ItemImage extends StatelessWidget {
       return _placeholder();
     }
 
-    final cacheDimension =
-        (_imageSize * MediaQuery.of(context).devicePixelRatio).round();
+    final cacheDimension = context.cachePixels(_imageSize);
 
     return CachedNetworkImage(
       imageUrl: imageUrl,

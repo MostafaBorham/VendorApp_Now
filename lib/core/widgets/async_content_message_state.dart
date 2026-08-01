@@ -5,17 +5,26 @@ import '../extentions.dart';
 import '../theme/app_colors.dart';
 import 'common_text.dart';
 
+/// Centred title / message / retry layout shown in place of async content that
+/// failed to load or came back empty. [title] and [onRetry] are optional so the
+/// same widget covers "message only", "message + retry", and the full
+/// "title + message + retry" variants that features previously re-implemented.
 class AsyncContentMessageState extends StatelessWidget {
   const AsyncContentMessageState({
     super.key,
-    required this.title,
+    this.title,
     required this.message,
-    required this.onRetry,
+    this.onRetry,
+    this.retryLabel,
   });
 
-  final String title;
+  final String? title;
   final String message;
-  final VoidCallback onRetry;
+  final VoidCallback? onRetry;
+
+  /// Overrides the retry button's label (defaults to the shared "retry"
+  /// string) — e.g. FAQ's "contact support" call-to-action.
+  final String? retryLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -25,13 +34,15 @@ class AsyncContentMessageState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            CommonText(
-              title,
-              fontSize: 20,
-              weight: FontWeight.w600,
-              color: AppColors.neutral1200,
-            ),
-            const Gap(8),
+            if (title != null) ...[
+              CommonText(
+                title!,
+                fontSize: 20,
+                weight: FontWeight.w600,
+                color: AppColors.neutral1200,
+              ),
+              const Gap(8),
+            ],
             CommonText(
               message,
               fontSize: 15,
@@ -39,16 +50,18 @@ class AsyncContentMessageState extends StatelessWidget {
               color: AppColors.neutral600,
               alignment: TextAlign.center,
             ),
-            const Gap(12),
-            TextButton(
-              onPressed: onRetry,
-              child: CommonText(
-                context.translate.retryButtonLabel,
-                fontSize: 16,
-                weight: FontWeight.w600,
-                color: AppColors.primary500Main,
+            if (onRetry != null) ...[
+              const Gap(12),
+              TextButton(
+                onPressed: onRetry,
+                child: CommonText(
+                  retryLabel ?? context.translate.retryButtonLabel,
+                  fontSize: 16,
+                  weight: FontWeight.w600,
+                  color: AppColors.primary500Main,
+                ),
               ),
-            ),
+            ],
           ],
         ),
       ),

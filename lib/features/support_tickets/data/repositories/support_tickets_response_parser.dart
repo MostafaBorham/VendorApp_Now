@@ -1,5 +1,7 @@
 library;
 
+import 'package:nowdelivery_vendor_app/core/mappers/json_coerce.dart';
+
 import '../../domain/exceptions/vendor_support_tickets_exception.dart';
 import '../../domain/models/chat_message.dart';
 import '../../domain/models/support_ticket.dart';
@@ -8,7 +10,6 @@ import '../../domain/models/support_ticket_category.dart';
 import '../../domain/models/support_ticket_reply.dart';
 import '../../domain/models/support_ticket_thread.dart';
 import '../../domain/models/support_tickets_stats.dart';
-import '../../domain/utils/support_ticket_text.dart';
 import '../mappers/support_ticket_payload_mapper.dart';
 
 class ParsedTicketsListResponse {
@@ -65,7 +66,8 @@ ParsedTicketsListResponse parseTicketsListResponse(Object? responseData) {
       500,
     );
   }
-  final hasMore = asInt(meta['current_page']) < asInt(meta['last_page']);
+  final hasMore =
+      coerceInt(meta['current_page']) < coerceInt(meta['last_page']);
 
   final rawStats = data['stats'];
   final stats = rawStats == null
@@ -91,12 +93,12 @@ SupportTicketThread parseTicketThread(Object? responseData) {
     throw const VendorSupportTicketsException();
   }
   return SupportTicketThread(
-    id: asInt(rawTicket['id']),
+    id: coerceInt(rawTicket['id']),
     number: _readTicketNumber(rawTicket),
     description: _readDescription(rawTicket),
     status: SupportTicketStatus.fromRaw(rawTicket['status']),
     category: SupportTicketCategory.fromRaw(rawTicket['category']),
-    repliesCount: asInt(rawTicket['replies_count']),
+    repliesCount: coerceInt(rawTicket['replies_count']),
     attachments: _parseAttachments(rawTicket['attachments']),
     replies: _parseReplies(rawTicket['replies']),
   );

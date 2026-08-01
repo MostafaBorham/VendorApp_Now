@@ -1,3 +1,5 @@
+import 'package:nowdelivery_vendor_app/core/mappers/json_coerce.dart';
+
 import '../../domain/models/support_ticket.dart';
 import '../../domain/models/support_ticket_attachment.dart';
 import '../../domain/models/support_ticket_category.dart';
@@ -18,22 +20,22 @@ class SupportTicketPayloadMapper {
         : (title is String ? title : '');
 
     return SupportTicket(
-      id: asInt(id),
+      id: coerceInt(id),
       number: ticketNumber is String ? ticketNumber : '$ticketNumber',
       preview: sanitizeDescriptionText(previewSource),
       status: SupportTicketStatus.fromRaw(json['status']),
       category: SupportTicketCategory.fromRaw(json['category']),
-      repliesCount: asInt(repliesCount),
+      repliesCount: coerceInt(repliesCount),
     );
   }
 
   static SupportTicketsStats statsFromMap(Map<String, dynamic> json) {
     return SupportTicketsStats(
-      total: asInt(json['total']),
-      pending: asInt(json['pending']),
-      processing: asInt(json['processing']),
-      underReview: asInt(json['under_review']),
-      closed: asInt(json['closed']),
+      total: coerceInt(json['total']),
+      pending: coerceInt(json['pending']),
+      processing: coerceInt(json['processing']),
+      underReview: coerceInt(json['under_review']),
+      closed: coerceInt(json['closed']),
     );
   }
 
@@ -45,11 +47,11 @@ class SupportTicketPayloadMapper {
     final size = json['size'];
 
     return SupportTicketAttachment(
-      id: asInt(id),
+      id: coerceInt(id),
       originalName: originalName is String ? originalName : 'attachment',
       mimeType: mimeType is String ? mimeType : null,
       downloadUrl: downloadUrl is String ? downloadUrl : '',
-      sizeInBytes: size == null ? null : asInt(size),
+      sizeInBytes: size == null ? null : coerceInt(size),
     );
   }
 }

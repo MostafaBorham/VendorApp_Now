@@ -1,12 +1,3 @@
-/// Parses a backend id/count field that is usually an int but arrives as a
-/// string in a few edge cases (e.g. large numbers serialized oddly) —
-/// centralised here since the same two-line pattern was previously
-/// duplicated across the model, repository and chat provider.
-int asInt(Object? value) {
-  if (value is int) return value;
-  return int.tryParse('$value') ?? 0;
-}
-
 /// Cleans up a ticket **description** for plain-text display.
 ///
 /// The backend's `SupportTicketContentSanitizer` runs description text

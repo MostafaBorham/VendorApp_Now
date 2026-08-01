@@ -1,4 +1,5 @@
 import 'package:http/http.dart' as http;
+import 'package:nowdelivery_vendor_app/core/mappers/json_coerce.dart';
 import 'package:nowdelivery_vendor_app/core/network/vendor_api_transport.dart';
 import 'package:nowdelivery_vendor_app/core/services/crash_reporter.dart';
 import 'package:nowdelivery_vendor_app/core/services/local_storage.dart';
@@ -114,10 +115,10 @@ class VendorOrdersRepository implements VendorOrdersRepositoryContract {
 
     final pagination = data is Map<String, dynamic> ? data['pagination'] : null;
     final currentPage = pagination is Map<String, dynamic>
-        ? _toInt(pagination['current_page'], fallback: page)
+        ? coerceInt(pagination['current_page'], fallback: page)
         : page;
     final lastPage = pagination is Map<String, dynamic>
-        ? _toInt(pagination['last_page'], fallback: page)
+        ? coerceInt(pagination['last_page'], fallback: page)
         : page;
 
     return VendorOrdersPage(orders: orders, hasMore: currentPage < lastPage);
@@ -267,11 +268,6 @@ class VendorOrdersRepository implements VendorOrdersRepositoryContract {
   }
 
   void dispose() => _remote.dispose();
-}
-
-int _toInt(Object? raw, {required int fallback}) {
-  if (raw is int) return raw;
-  return int.tryParse('$raw') ?? fallback;
 }
 
 Map<String, dynamic> _requireResponseDataMap(

@@ -1,3 +1,5 @@
+import 'package:nowdelivery_vendor_app/core/mappers/json_coerce.dart';
+
 import '../../domain/constants/complaint_status.dart';
 import '../../domain/constants/complaint_submission_type.dart';
 import '../../domain/models/vendor_complaint.dart';
@@ -7,12 +9,12 @@ class VendorComplaintPayloadMapper {
     final rawType = json['type'];
     final rawStatus = json['status'];
     return VendorComplaint(
-      id: _toInt(json['id']),
-      reference: json['reference'] is String ? json['reference'] as String : '',
+      id: coerceInt(json['id']),
+      reference: coerceString(json['reference']),
       type: ComplaintSubmissionTypeApiValue.fromApiValue(
         rawType is String ? rawType : null,
       ),
-      message: json['message'] is String ? json['message'] as String : '',
+      message: coerceString(json['message']),
       status: ComplaintStatusApiValue.fromApiValue(
         rawStatus is String ? rawStatus : null,
       ),
@@ -21,17 +23,7 @@ class VendorComplaintPayloadMapper {
               (json['admin_note'] as String).trim().isNotEmpty
           ? json['admin_note'] as String
           : null,
-      createdAt: _toDateTime(json['created_at']),
+      createdAt: coerceDateTime(json['created_at']),
     );
-  }
-
-  static int _toInt(Object? raw) {
-    if (raw is int) return raw;
-    return int.tryParse('$raw') ?? 0;
-  }
-
-  static DateTime? _toDateTime(Object? raw) {
-    if (raw is! String || raw.isEmpty) return null;
-    return DateTime.tryParse(raw)?.toLocal();
   }
 }

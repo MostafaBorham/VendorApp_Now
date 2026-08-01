@@ -1,28 +1,17 @@
 import 'dart:convert';
 
 import 'package:nowdelivery_vendor_app/core/network/backend_api_config.dart';
+import 'package:nowdelivery_vendor_app/core/network/vendor_api_response.dart';
 import 'package:nowdelivery_vendor_app/core/network/vendor_api_transport.dart';
 
 import '../../domain/exceptions/vendor_support_tickets_exception.dart';
-
-class VendorSupportTicketsApiResponse {
-  const VendorSupportTicketsApiResponse({
-    required this.statusCode,
-    required this.body,
-  });
-
-  final int statusCode;
-  final Map<String, dynamic> body;
-
-  bool get isSuccess => statusCode >= 200 && statusCode < 300;
-}
 
 class VendorSupportTicketsRemoteDataSource extends VendorApiTransport {
   VendorSupportTicketsRemoteDataSource({super.client});
 
   static const Duration _uploadTimeout = Duration(seconds: 90);
 
-  Future<VendorSupportTicketsApiResponse> list({
+  Future<VendorApiResponse> list({
     required String token,
     int page = 1,
     int perPage = 30,
@@ -47,13 +36,13 @@ class VendorSupportTicketsRemoteDataSource extends VendorApiTransport {
       retries: 2,
     );
 
-    return VendorSupportTicketsApiResponse(
+    return VendorApiResponse(
       statusCode: response.statusCode,
       body: decodeBody(response.body),
     );
   }
 
-  Future<VendorSupportTicketsApiResponse> show({
+  Future<VendorApiResponse> show({
     required String token,
     required int ticketId,
   }) async {
@@ -68,13 +57,13 @@ class VendorSupportTicketsRemoteDataSource extends VendorApiTransport {
       retries: 2,
     );
 
-    return VendorSupportTicketsApiResponse(
+    return VendorApiResponse(
       statusCode: response.statusCode,
       body: decodeBody(response.body),
     );
   }
 
-  Future<VendorSupportTicketsApiResponse> create({
+  Future<VendorApiResponse> create({
     required String token,
     required Map<String, dynamic> payload,
   }) async {
@@ -94,13 +83,13 @@ class VendorSupportTicketsRemoteDataSource extends VendorApiTransport {
       timeout: hasAttachments ? _uploadTimeout : null,
     );
 
-    return VendorSupportTicketsApiResponse(
+    return VendorApiResponse(
       statusCode: response.statusCode,
       body: decodeBody(response.body),
     );
   }
 
-  Future<VendorSupportTicketsApiResponse> reply({
+  Future<VendorApiResponse> reply({
     required String token,
     required int ticketId,
     required String body,
@@ -119,7 +108,7 @@ class VendorSupportTicketsRemoteDataSource extends VendorApiTransport {
           throw VendorSupportTicketsException.transportFailure(message),
     );
 
-    return VendorSupportTicketsApiResponse(
+    return VendorApiResponse(
       statusCode: response.statusCode,
       body: decodeBody(response.body),
     );

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gap/gap.dart';
 import 'package:nowdelivery_vendor_app/core/assets/app_icons.dart';
+import 'package:nowdelivery_vendor_app/core/extentions.dart';
 import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/app_header_background.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/common_text.dart';
@@ -116,10 +117,8 @@ class _StoreLogo extends StatelessWidget {
               imageUrl: url,
               cacheKey: url,
               fit: BoxFit.cover,
-              memCacheWidth: (_size * MediaQuery.of(context).devicePixelRatio)
-                  .round(),
-              memCacheHeight: (_size * MediaQuery.of(context).devicePixelRatio)
-                  .round(),
+              memCacheWidth: context.cachePixels(_size),
+              memCacheHeight: context.cachePixels(_size),
               fadeInDuration: const Duration(milliseconds: 150),
               placeholder: (_, _) => const Icon(
                 Icons.person,

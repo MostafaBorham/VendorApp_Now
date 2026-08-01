@@ -1,15 +1,12 @@
+import 'package:nowdelivery_vendor_app/core/mappers/json_coerce.dart';
+
 import '../../domain/models/order_timeline_entry.dart';
 
 class OrderTimelineMapper {
   static OrderTimelineEntry fromMap(Map<String, dynamic> json) {
     return OrderTimelineEntry(
-      status: json['status'] is String ? json['status'] as String : '',
-      occurredAt: _toDateTime(json['createdAt']),
+      status: coerceString(json['status']),
+      occurredAt: coerceDateTime(json['createdAt']),
     );
-  }
-
-  static DateTime? _toDateTime(Object? raw) {
-    if (raw is! String || raw.isEmpty) return null;
-    return DateTime.tryParse(raw)?.toLocal();
   }
 }
