@@ -13,11 +13,11 @@ import 'package:nowdelivery_vendor_app/features/support_tickets/domain/models/su
 import 'package:nowdelivery_vendor_app/features/support_tickets/presentation/pages/ticket_chat_screen.dart';
 import 'package:nowdelivery_vendor_app/features/support_tickets/presentation/providers/support_tickets_provider.dart';
 
-/// A repository whose `createTicket` only resolves once the test tells it
-/// to — lets a test pop the screen while the request is still in flight,
-/// deterministically, the way a vendor backing out mid-send would.
+/// A repository whose `reply` only resolves once the test tells it to — lets a
+/// test pop the screen while the request is still in flight, deterministically,
+/// the way a vendor backing out mid-send would.
 class _SlowRepository implements VendorSupportTicketsRepository {
-  final Completer<SupportTicketThread> createTicketCompleter =
+  final Completer<SupportTicketThread> replyCompleter =
       Completer<SupportTicketThread>();
 
   @override
@@ -27,7 +27,7 @@ class _SlowRepository implements VendorSupportTicketsRepository {
     String category = 'other',
     List<PendingAttachment> attachments = const [],
     String? idempotencyKey,
-  }) => createTicketCompleter.future;
+  }) async => throw UnsupportedError('the chat screen never creates tickets');
 
   @override
   Future<SupportTicketsPage> listPage({
@@ -45,7 +45,7 @@ class _SlowRepository implements VendorSupportTicketsRepository {
   Future<SupportTicketThread> reply({
     required int ticketId,
     required String body,
-  }) async => _thread(id: ticketId);
+  }) => replyCompleter.future;
 
   @override
   Future<List<int>> downloadAttachmentBytes(String url) async => const [];
@@ -97,13 +97,17 @@ void main() {
 
       final navigator = tester.state<NavigatorState>(find.byType(Navigator));
       navigator.push(
-        MaterialPageRoute(builder: (_) => const TicketChatScreen()),
+        MaterialPageRoute(
+          builder: (_) => const TicketChatScreen(
+            ticket: SupportTicket(id: 1, number: '1001', preview: 'Issue'),
+          ),
+        ),
       );
       await tester.pumpAndSettle();
 
       await tester.enterText(find.byType(TextField), 'Hello there');
       await tester.testTextInput.receiveAction(TextInputAction.send);
-      await tester.pump(); // the create-ticket request is now in flight
+      await tester.pump(); // the reply request is now in flight
 
       // Back out while the repository call is still unresolved — this
       // disposes TicketChatScreen's nested ProviderScope, and with it
@@ -115,7 +119,7 @@ void main() {
       // `ref.mounted` guards, `sendFromMe` would try to write to a disposed
       // Notifier's `state` here and throw — which flutter_test would
       // surface as a failing test via FlutterError.onError.
-      repository.createTicketCompleter.complete(
+      repository.replyCompleter.complete(
         _thread(id: 1, number: '1001', description: 'Hello there'),
       );
       await tester.pumpAndSettle();

@@ -4,64 +4,8 @@ import 'package:nowdelivery_vendor_app/core/extentions.dart';
 import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
 import 'package:svg_flutter/svg.dart';
 
-class ChatAttachButton extends StatelessWidget {
-  const ChatAttachButton({
-    super.key,
-    required this.onTap,
-    this.isLoading = false,
-  });
-
-  final VoidCallback onTap;
-  final bool isLoading;
-
-  @override
-  Widget build(BuildContext context) {
-    final tooltip = context.translate.supportTicketsAttachButtonTooltip;
-
-    return Tooltip(
-      message: tooltip,
-      child: Semantics(
-        button: true,
-        enabled: !isLoading,
-        label: tooltip,
-        child: Material(
-          color: Colors.transparent,
-          child: InkResponse(
-            onTap: isLoading ? null : onTap,
-            radius: 24,
-            child: Container(
-              width: 44,
-              height: 44,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: AppColors.surface,
-                borderRadius: BorderRadius.circular(6),
-                border: Border.all(color: AppColors.neutral200),
-              ),
-              child: isLoading
-                  ? const SizedBox(
-                      width: 18,
-                      height: 18,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2.2,
-                        valueColor: AlwaysStoppedAnimation<Color>(
-                          AppColors.neutral600,
-                        ),
-                      ),
-                    )
-                  : const Icon(
-                      Icons.attach_file,
-                      size: 20,
-                      color: AppColors.neutral600,
-                    ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
+/// The round green send button on the end edge of the reply composer. The
+/// asset bakes in its own 56px circle.
 class ChatSendButton extends StatelessWidget {
   const ChatSendButton({
     super.key,
@@ -69,6 +13,8 @@ class ChatSendButton extends StatelessWidget {
     this.isSending = false,
     this.isEnabled = true,
   });
+
+  static const double size = 56;
 
   final VoidCallback onTap;
   final bool isSending;
@@ -78,10 +24,10 @@ class ChatSendButton extends StatelessWidget {
   Widget build(BuildContext context) {
     if (isSending) {
       return const SizedBox(
-        width: 44,
-        height: 44,
+        width: size,
+        height: size,
         child: Padding(
-          padding: EdgeInsets.all(12),
+          padding: EdgeInsets.all(16),
           child: CircularProgressIndicator(
             strokeWidth: 2.4,
             valueColor: AlwaysStoppedAnimation<Color>(AppColors.primary500Main),
@@ -100,10 +46,14 @@ class ChatSendButton extends StatelessWidget {
         label: tooltip,
         child: InkResponse(
           onTap: isEnabled ? onTap : null,
-          radius: 24,
+          radius: size / 2,
           child: Opacity(
             opacity: isEnabled ? 1 : 0.4,
-            child: SvgPicture.asset(AppSvgIcons.sendMessageIcon),
+            child: SvgPicture.asset(
+              AppSvgIcons.sendMessageIcon,
+              width: size,
+              height: size,
+            ),
           ),
         ),
       ),

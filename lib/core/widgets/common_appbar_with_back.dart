@@ -10,9 +10,14 @@ import 'package:nowdelivery_vendor_app/core/widgets/common_text.dart';
 /// there is a route to pop.
 class CommonAppBarWithBackButton extends StatelessWidget
     implements PreferredSizeWidget {
-  const CommonAppBarWithBackButton({super.key, this.title});
+  const CommonAppBarWithBackButton({super.key, this.title, this.trailing});
 
   final String? title;
+
+  /// Optional widget on the end edge, opposite the back button — the ticket
+  /// chat puts its status badge there. Without one the slot stays an empty
+  /// mirror of the back button so the title keeps its optical centre.
+  final Widget? trailing;
 
   static const double _toolbarHeight = 68;
 
@@ -52,7 +57,7 @@ class CommonAppBarWithBackButton extends StatelessWidget
             const Gap(12),
             // Mirrors the back button's slot so the title stays optically
             // centred, matching the design's hidden trailing button.
-            const SizedBox(width: AppHeaderBackButton.size),
+            trailing ?? const SizedBox(width: AppHeaderBackButton.size),
           ],
         ),
       ),

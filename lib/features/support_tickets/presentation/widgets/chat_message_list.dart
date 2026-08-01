@@ -20,9 +20,9 @@ class ChatMessageList extends ConsumerWidget {
 
     return ListView.separated(
       reverse: true,
-      padding: const EdgeInsets.fromLTRB(18, 20, 18, 20),
+      padding: const EdgeInsets.all(18),
       itemCount: messages.length,
-      separatorBuilder: (_, _) => const Gap(16),
+      separatorBuilder: (_, _) => const Gap(12),
       itemBuilder: (_, index) {
         // Map the reversed index back to chronological order.
         final message = messages[messages.length - 1 - index];

@@ -1,13 +1,14 @@
 import 'dart:async';
-import 'dart:convert';
-import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nowdelivery_vendor_app/core/l10n/app_localizations.dart';
 import 'package:nowdelivery_vendor_app/features/support_tickets/data/repositories/vendor_support_tickets_repository.dart';
+import 'package:nowdelivery_vendor_app/features/support_tickets/domain/models/pending_attachment.dart';
 import 'package:nowdelivery_vendor_app/features/support_tickets/domain/models/support_ticket.dart';
 import 'package:nowdelivery_vendor_app/features/support_tickets/domain/models/support_ticket_category.dart';
+import 'package:nowdelivery_vendor_app/features/support_tickets/domain/models/support_ticket_reply.dart';
 import 'package:nowdelivery_vendor_app/features/support_tickets/domain/models/support_ticket_thread.dart';
 import 'package:nowdelivery_vendor_app/features/support_tickets/domain/models/support_tickets_page.dart';
 import 'package:nowdelivery_vendor_app/features/support_tickets/presentation/providers/support_tickets_provider.dart';
@@ -15,10 +16,12 @@ import 'package:nowdelivery_vendor_app/features/support_tickets/presentation/wid
 import 'package:nowdelivery_vendor_app/features/support_tickets/presentation/widgets/ticket_chat_provider.dart';
 
 class _RecordingRepository implements VendorSupportTicketsRepository {
-  final List<List<PendingAttachment>> createTicketAttachmentCalls = [];
-  final List<String> createTicketCategoryCalls = [];
+  _RecordingRepository({this.status = SupportTicketStatus.pending});
 
-  Completer<SupportTicketThread>? pendingCreateTicketCompleter;
+  final SupportTicketStatus status;
+  final List<String> replyCalls = [];
+
+  Completer<SupportTicketThread>? pendingReplyCompleter;
 
   @override
   Future<SupportTicketThread> createTicket({
@@ -27,15 +30,7 @@ class _RecordingRepository implements VendorSupportTicketsRepository {
     String category = 'other',
     List<PendingAttachment> attachments = const [],
     String? idempotencyKey,
-  }) async {
-    createTicketAttachmentCalls.add(attachments);
-    createTicketCategoryCalls.add(category);
-    final completer = pendingCreateTicketCompleter;
-    if (completer != null) {
-      return completer.future;
-    }
-    return _thread(id: 42, number: 'TKT-42', description: description);
-  }
+  }) async => throw UnsupportedError('the chat composer never creates tickets');
 
   @override
   Future<SupportTicketsPage> listPage({
@@ -47,13 +42,20 @@ class _RecordingRepository implements VendorSupportTicketsRepository {
 
   @override
   Future<SupportTicketThread> showTicket(int ticketId) async =>
-      _thread(id: ticketId);
+      _thread(id: ticketId, status: status);
 
   @override
   Future<SupportTicketThread> reply({
     required int ticketId,
     required String body,
-  }) async => _thread(id: ticketId);
+  }) async {
+    replyCalls.add(body);
+    final completer = pendingReplyCompleter;
+    if (completer != null) {
+      return completer.future;
+    }
+    return _thread(id: ticketId, status: status, replies: [body]);
+  }
 
   @override
   Future<List<int>> downloadAttachmentBytes(String url) async => const [];
@@ -66,65 +68,31 @@ SupportTicketThread _thread({
   required int id,
   String number = '',
   String description = '',
+  SupportTicketStatus status = SupportTicketStatus.pending,
+  List<String> replies = const [],
 }) {
   return SupportTicketThread(
     id: id,
     number: number,
     description: description,
-    status: SupportTicketStatus.pending,
+    status: status,
     category: SupportTicketCategory.other,
-    repliesCount: 0,
+    repliesCount: replies.length,
+    replies: [
+      for (final body in replies)
+        SupportTicketReply(body: body, sender: ChatSender.me),
+    ],
   );
 }
 
-class _SeededTicketChatComposerController extends TicketChatComposerController {
-  _SeededTicketChatComposerController({required this.initialAttachments});
+const _ticket = SupportTicket(id: 7, number: '1207', preview: 'Issue');
 
-  final List<PendingAttachment> initialAttachments;
-
-  @override
-  TicketChatComposerState build() {
-    super.build();
-    return TicketChatComposerState(
-      pendingAttachments: List.unmodifiable(initialAttachments),
-    );
-  }
-}
-
-final Uint8List _onePixelPng = base64Decode(
-  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUB'
-  'AScY42YAAAAASUVORK5CYII=',
-);
-
-PendingAttachment _attachment(String name) {
-  return PendingAttachment(
-    bytes: _onePixelPng,
-    fileName: name,
-    mimeType: 'image/jpeg',
-  );
-}
-
-PendingAttachment _pdfAttachment(String name) {
-  return PendingAttachment(
-    bytes: Uint8List.fromList([0x25, 0x50, 0x44, 0x46]),
-    fileName: name,
-    mimeType: 'application/pdf',
-  );
-}
-
-Widget _buildTestable({
-  required _RecordingRepository repository,
-  required List<PendingAttachment> initialAttachments,
-}) {
+Widget _buildTestable(_RecordingRepository repository) {
   return ProviderScope(
     overrides: [
       vendorSupportTicketsRepositoryProvider.overrideWith((ref) => repository),
-      ticketChatProvider.overrideWith(() => TicketChatNotifier()),
-      ticketChatComposerProvider.overrideWith(
-        () => _SeededTicketChatComposerController(
-          initialAttachments: initialAttachments,
-        ),
-      ),
+      ticketChatProvider.overrideWith(() => TicketChatNotifier(_ticket)),
+      ticketChatComposerProvider.overrideWith(TicketChatComposerController.new),
     ],
     child: MaterialApp(
       locale: const Locale('en'),
@@ -136,203 +104,98 @@ Widget _buildTestable({
 }
 
 void main() {
-  testWidgets('attach and send controls expose localized tooltips', (
-    tester,
-  ) async {
-    final repository = _RecordingRepository();
-
-    await tester.pumpWidget(
-      _buildTestable(repository: repository, initialAttachments: const []),
-    );
+  testWidgets('the send control exposes its localized tooltip', (tester) async {
+    await tester.pumpWidget(_buildTestable(_RecordingRepository()));
     await tester.pump();
 
-    expect(find.byTooltip('Attach file'), findsOneWidget);
     expect(find.byTooltip('Send message'), findsOneWidget);
   });
 
   testWidgets(
-    'renders a thumbnail for every pending attachment picked from the '
-    'gallery',
+    'the composer no longer offers attachments or a category — both moved to '
+    'the create-ticket form, and the backend only accepts them there',
     (tester) async {
-      final repository = _RecordingRepository();
-
-      await tester.pumpWidget(
-        _buildTestable(
-          repository: repository,
-          initialAttachments: [_attachment('a.jpg'), _attachment('b.jpg')],
-        ),
-      );
+      await tester.pumpWidget(_buildTestable(_RecordingRepository()));
       await tester.pump();
 
-      expect(find.byType(Image), findsNWidgets(2));
+      expect(find.byTooltip('Attach file'), findsNothing);
+      expect(find.text('Financial'), findsNothing);
     },
   );
 
-  testWidgets('removing one pending attachment leaves the others in place', (
+  testWidgets('sending reaches the repository as a reply on this ticket', (
     tester,
   ) async {
     final repository = _RecordingRepository();
 
-    await tester.pumpWidget(
-      _buildTestable(
-        repository: repository,
-        initialAttachments: [
-          _attachment('a.jpg'),
-          _attachment('b.jpg'),
-          _attachment('c.jpg'),
-        ],
-      ),
-    );
+    await tester.pumpWidget(_buildTestable(repository));
     await tester.pump();
 
-    expect(find.byType(Image), findsNWidgets(3));
-
-    await tester.tap(find.byIcon(Icons.close).first);
-    await tester.pump();
-
-    expect(find.byType(Image), findsNWidgets(2));
-  });
-
-  testWidgets(
-    'sending hands the repository every remaining pending attachment, in '
-    'order',
-    (tester) async {
-      final repository = _RecordingRepository();
-
-      await tester.pumpWidget(
-        _buildTestable(
-          repository: repository,
-          initialAttachments: [_attachment('a.jpg'), _attachment('b.jpg')],
-        ),
-      );
-      await tester.pump();
-
-      await tester.enterText(find.byType(TextField), 'Please see attached');
-      await tester.testTextInput.receiveAction(TextInputAction.send);
-      await tester.pumpAndSettle();
-
-      expect(repository.createTicketAttachmentCalls, hasLength(1));
-      final sent = repository.createTicketAttachmentCalls.single;
-      expect(sent, hasLength(2));
-      expect(sent[0].fileName, 'a.jpg');
-      expect(sent[1].fileName, 'b.jpg');
-
-      expect(find.byType(Image), findsNothing);
-    },
-  );
-
-  testWidgets('a second send attempt while one is still in flight is a no-op, '
-      'preventing a duplicate ticket', (tester) async {
-    final repository = _RecordingRepository()
-      ..pendingCreateTicketCompleter = Completer<SupportTicketThread>();
-
-    await tester.pumpWidget(
-      _buildTestable(repository: repository, initialAttachments: const []),
-    );
-    await tester.pump();
-
-    await tester.enterText(find.byType(TextField), 'Hello there');
+    await tester.enterText(find.byType(TextField), 'Any update?');
     await tester.testTextInput.receiveAction(TextInputAction.send);
-    await tester.pump(); // the request is now in flight, unresolved
-
-    await tester.testTextInput.receiveAction(TextInputAction.send);
-    await tester.pump();
-
-    expect(repository.createTicketAttachmentCalls, hasLength(1));
-
-    repository.pendingCreateTicketCompleter!.complete(
-      _thread(id: 42, number: 'TKT-42', description: 'Hello there'),
-    );
     await tester.pumpAndSettle();
 
-    expect(repository.createTicketAttachmentCalls, hasLength(1));
+    expect(repository.replyCalls, ['Any update?']);
   });
 
   testWidgets(
-    'tapping a category pill before sending reaches the repository as that '
-    "category, instead of always defaulting to 'other'",
+    'a second send attempt while one is still in flight is a no-op, '
+    'preventing a duplicate reply',
     (tester) async {
-      final repository = _RecordingRepository();
+      final repository = _RecordingRepository()
+        ..pendingReplyCompleter = Completer<SupportTicketThread>();
 
-      await tester.pumpWidget(
-        _buildTestable(repository: repository, initialAttachments: const []),
-      );
+      await tester.pumpWidget(_buildTestable(repository));
       await tester.pump();
 
-      await tester.tap(find.text('Financial'));
-      await tester.pump();
-
-      await tester.enterText(find.byType(TextField), 'Billing question');
+      await tester.enterText(find.byType(TextField), 'Hello there');
       await tester.testTextInput.receiveAction(TextInputAction.send);
+      await tester.pump(); // the request is now in flight, unresolved
+
+      await tester.testTextInput.receiveAction(TextInputAction.send);
+      await tester.pump();
+
+      expect(repository.replyCalls, hasLength(1));
+
+      repository.pendingReplyCompleter!.complete(
+        _thread(id: 7, number: '1207', replies: const ['Hello there']),
+      );
       await tester.pumpAndSettle();
 
-      expect(repository.createTicketCategoryCalls, ['financial']);
+      expect(repository.replyCalls, hasLength(1));
     },
   );
 
-  testWidgets(
-    'sending is a no-op when the text field is empty, even with attachments '
-    'picked — the backend always requires description/reply text, never '
-    'attachments alone '
-    '(regression: the composer used to allow this, silently failing later '
-    'with a misleading generic error instead of just not sending)',
-    (tester) async {
-      final repository = _RecordingRepository();
-
-      await tester.pumpWidget(
-        _buildTestable(
-          repository: repository,
-          initialAttachments: [_attachment('a.jpg')],
-        ),
-      );
-      await tester.pump();
-
-      await tester.testTextInput.receiveAction(TextInputAction.send);
-      await tester.pumpAndSettle();
-
-      expect(repository.createTicketAttachmentCalls, isEmpty);
-      expect(find.byType(Image), findsOneWidget);
-    },
-  );
-
-  testWidgets('a PDF attachment shows a document icon, not an image preview', (
+  testWidgets('sending is a no-op when the text field is empty', (
     tester,
   ) async {
     final repository = _RecordingRepository();
 
-    await tester.pumpWidget(
-      _buildTestable(
-        repository: repository,
-        initialAttachments: [_pdfAttachment('invoice.pdf')],
-      ),
-    );
+    await tester.pumpWidget(_buildTestable(repository));
     await tester.pump();
 
-    expect(find.byIcon(Icons.picture_as_pdf_outlined), findsOneWidget);
-    expect(find.byType(Image), findsNothing);
+    await tester.testTextInput.receiveAction(TextInputAction.send);
+    await tester.pumpAndSettle();
+
+    expect(repository.replyCalls, isEmpty);
   });
 
   testWidgets(
-    'sending a PDF alongside text reaches the repository with the pdf mime '
-    'type intact',
+    'a closed ticket replaces the composer with the read-only notice, so no '
+    'reply the backend would reject can even be typed',
     (tester) async {
-      final repository = _RecordingRepository();
-
-      await tester.pumpWidget(
-        _buildTestable(
-          repository: repository,
-          initialAttachments: [_pdfAttachment('invoice.pdf')],
-        ),
+      final repository = _RecordingRepository(
+        status: SupportTicketStatus.closed,
       );
-      await tester.pump();
 
-      await tester.enterText(find.byType(TextField), 'Please see invoice');
-      await tester.testTextInput.receiveAction(TextInputAction.send);
+      await tester.pumpWidget(_buildTestable(repository));
       await tester.pumpAndSettle();
 
-      final sent = repository.createTicketAttachmentCalls.single.single;
-      expect(sent.fileName, 'invoice.pdf');
-      expect(sent.mimeType, 'application/pdf');
+      expect(find.byType(TextField), findsNothing);
+      expect(
+        find.text('This ticket is closed and can no longer receive replies.'),
+        findsOneWidget,
+      );
     },
   );
 }

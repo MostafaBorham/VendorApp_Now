@@ -125,6 +125,16 @@ sealed class AppSvgIcons {
   /// online.
   static const String onlineIndicatorIcon = '${basePath}online_indicator.svg';
 
+  // ── "New support ticket" form icons ──────────────────────────────────
+  /// Trailing glyph on the free-text fields (title, description).
+  static const String ticketWarningFieldIcon = '${basePath}warning-2.svg';
+
+  /// Trailing glyph on the category dropdown.
+  static const String ticketCategoryFieldIcon = '${basePath}category-2.svg';
+
+  /// Glyph inside the attachments dropzone.
+  static const String ticketUploadIcon = '${basePath}gallery-export.svg';
+
   // ── Notifications screen icons ───────────────────────────────────────
   // Glyphs on the notification cards' round tiles. Each keeps the colour the
   // design bakes into the asset; the tile behind it carries the matching tint.

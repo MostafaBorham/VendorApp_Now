@@ -98,7 +98,7 @@ SupportTicketThread _thread({
 
 Widget _buildTestable({
   required VendorSupportTicketsRepository repository,
-  SupportTicket? ticket,
+  required SupportTicket ticket,
 }) {
   return ProviderScope(
     overrides: [
@@ -134,17 +134,25 @@ void main() {
     expect(find.text('Issue about order A'), findsOneWidget);
   });
 
-  testWidgets('a brand-new ticket (no ticket passed) starts with an empty '
-      "conversation rather than reusing an existing ticket's history", (
+  testWidgets('the header carries the ticket number and its current status', (
     tester,
   ) async {
-    final repository = _FakeVendorSupportTicketsRepository({});
+    final repository = _FakeVendorSupportTicketsRepository({
+      1: _thread(id: 1, number: '1201', description: 'Issue about order A'),
+    });
+    const ticket = SupportTicket(
+      id: 1,
+      number: '1201',
+      preview: 'Issue about order A',
+    );
 
-    await tester.pumpWidget(_buildTestable(repository: repository));
+    await tester.pumpWidget(
+      _buildTestable(repository: repository, ticket: ticket),
+    );
+    await tester.pumpAndSettle();
 
-    expect(find.text('New Ticket'), findsOneWidget);
-    // No seed message of any kind — the composer is the only content.
-    expect(find.byType(TextField), findsOneWidget);
+    expect(find.text('Ticket Number 1201#'), findsOneWidget);
+    expect(find.text('Pending'), findsOneWidget);
   });
 
   testWidgets(

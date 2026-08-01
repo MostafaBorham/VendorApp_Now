@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nowdelivery_vendor_app/core/navigation/app_navigator.dart';
 
 import '../../domain/models/support_ticket.dart';
+import '../pages/create_ticket_screen.dart';
 import '../pages/ticket_chat_screen.dart';
 import '../providers/support_tickets_provider.dart';
 
@@ -14,13 +15,29 @@ class SupportTicketsFlowCoordinator {
   Future<void> openTicketChat(
     BuildContext context,
     WidgetRef ref, {
-    SupportTicket? ticket,
+    required SupportTicket ticket,
   }) async {
-    await navigator.pushPage(
+    await navigator.pushPage(context, (_) => TicketChatScreen(ticket: ticket));
+    if (!context.mounted) {
+      return;
+    }
+
+    await ref.read(supportTicketsProvider.notifier).refresh();
+  }
+
+  /// Opens the "new ticket" form. On success the form pops with the ticket it
+  /// created, and we hand straight over to its conversation.
+  Future<void> openCreateTicket(BuildContext context, WidgetRef ref) async {
+    final created = await navigator.pushPage<SupportTicket>(
       context,
-      (_) => TicketChatScreen(ticket: ticket),
+      (_) => const CreateTicketScreen(),
     );
     if (!context.mounted) {
+      return;
+    }
+
+    if (created != null) {
+      await openTicketChat(context, ref, ticket: created);
       return;
     }
 

@@ -5,9 +5,9 @@ import 'package:nowdelivery_vendor_app/core/assets/app_icons.dart';
 import 'package:nowdelivery_vendor_app/core/extentions.dart';
 import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/common_text.dart';
+import 'package:nowdelivery_vendor_app/core/widgets/labeled_input_field.dart';
 
 import 'submission_type_toggle.dart';
-import 'suggestion_field.dart';
 import 'suggestion_form_provider.dart';
 
 class SuggestionsForm extends ConsumerWidget {
@@ -45,44 +45,44 @@ class SuggestionsForm extends ConsumerWidget {
           const Gap(8),
           SubmissionTypeToggle(type: type, onChanged: notifier.setType),
           const Gap(12),
-          SuggestionField(
+          LabeledInputField(
             label: context.translate.suggestionsNameLabel,
             hint: context.translate.suggestionsNameHint,
-            focusedIcon: AppSvgIcons.nameFieldFocusedIcon,
-            unfocusedIcon: AppSvgIcons.nameFieldUnfocusedIcon,
+            filledIcon: AppSvgIcons.nameFieldFocusedIcon,
+            unfilledIcon: AppSvgIcons.nameFieldUnfocusedIcon,
             isFilled: nameFilled,
             controller: controller.nameController,
             keyboardType: TextInputType.name,
             onChanged: notifier.setName,
           ),
           const Gap(12),
-          SuggestionField(
+          LabeledInputField(
             label: context.translate.suggestionsMobileLabel,
             hint: context.translate.suggestionsMobileHint,
-            focusedIcon: AppSvgIcons.phoneFieldFocusedIcon,
-            unfocusedIcon: AppSvgIcons.phoneFieldUnfocusedIcon,
+            filledIcon: AppSvgIcons.phoneFieldFocusedIcon,
+            unfilledIcon: AppSvgIcons.phoneFieldUnfocusedIcon,
             isFilled: mobileFilled,
             controller: controller.mobileController,
             keyboardType: TextInputType.phone,
             onChanged: notifier.setMobile,
           ),
           const Gap(12),
-          SuggestionField(
+          LabeledInputField(
             label: context.translate.commonEmailAddressLabel,
             hint: context.translate.commonEnterEmailHint,
-            focusedIcon: AppSvgIcons.emailFieldFocusedIcon,
-            unfocusedIcon: AppSvgIcons.emailFieldUnfocusedIcon,
+            filledIcon: AppSvgIcons.emailFieldFocusedIcon,
+            unfilledIcon: AppSvgIcons.emailFieldUnfocusedIcon,
             isFilled: emailFilled,
             controller: controller.emailController,
             keyboardType: TextInputType.emailAddress,
             onChanged: notifier.setEmail,
           ),
           const Gap(12),
-          SuggestionField(
+          LabeledInputField(
             label: context.translate.suggestionsTitle,
             hint: context.translate.suggestionsMessageHint,
-            focusedIcon: AppSvgIcons.suggestionsFieldFocusedIcon,
-            unfocusedIcon: AppSvgIcons.suggestionsFieldUnfocusedIcon,
+            filledIcon: AppSvgIcons.suggestionsFieldFocusedIcon,
+            unfilledIcon: AppSvgIcons.suggestionsFieldUnfocusedIcon,
             isFilled: messageFilled,
             controller: controller.messageController,
             multiline: true,

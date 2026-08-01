@@ -3,15 +3,17 @@ import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gap/gap.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:nowdelivery_vendor_app/core/extentions.dart';
 import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/app_toast.dart';
 
+import '../../domain/models/pending_attachment.dart';
 import '../../domain/utils/attachment_signature_sniffer.dart';
-import 'ticket_chat_provider.dart';
+
+/// The backend only accepts this many files on a new ticket.
+const int maxTicketAttachments = 5;
 
 const int _maxImageAttachmentBytes = 8 * 1024 * 1024;
 
@@ -66,21 +68,21 @@ class _RawPick {
   }
 }
 
-Future<void> pickAttachment(BuildContext context, WidgetRef ref) async {
-  final source = await _chooseAttachmentSource(context);
-  if (source == null) return;
-  if (!context.mounted) return;
-
-  final composer = ref.read(ticketChatComposerProvider);
-  final composerController = ref.read(ticketChatComposerProvider.notifier);
-  final current = composer.pendingAttachments;
-  final remainingSlots = maxTicketAttachments - current.length;
+/// Asks the vendor for files and returns the ones that passed the size and
+/// format checks — at most [remainingSlots] of them. Reports every rejection
+/// as a toast itself; the caller only has to store what comes back.
+Future<List<PendingAttachment>> pickTicketAttachments(
+  BuildContext context, {
+  required int remainingSlots,
+}) async {
   if (remainingSlots <= 0) {
     AppToast.showError(context, context.translate.attachmentLimitReached);
-    return;
+    return const [];
   }
 
-  composerController.setIsPickingAttachment(true);
+  final source = await _chooseAttachmentSource(context);
+  if (source == null || !context.mounted) return const [];
+
   try {
     final List<_RawPick> picked;
     switch (source) {
@@ -108,7 +110,7 @@ Future<void> pickAttachment(BuildContext context, WidgetRef ref) async {
             : [for (final file in result.files) _RawPick.document(file)];
     }
 
-    if (picked.isEmpty) return;
+    if (picked.isEmpty) return const [];
 
     final wasTruncated = picked.length > remainingSlots;
     final toProcess = picked.take(remainingSlots).toList();
@@ -171,9 +173,7 @@ Future<void> pickAttachment(BuildContext context, WidgetRef ref) async {
       }
     }
 
-    composerController.addPendingAttachments(readAttachments);
-
-    if (!context.mounted) return;
+    if (!context.mounted) return readAttachments;
     if (anyUnsupportedFormat) {
       AppToast.showError(context, context.translate.attachmentUnsupportedFormat);
     } else if (anyTooLarge) {
@@ -181,11 +181,13 @@ Future<void> pickAttachment(BuildContext context, WidgetRef ref) async {
     } else if (wasTruncated) {
       AppToast.showError(context, context.translate.attachmentLimitReached);
     }
+
+    return readAttachments;
   } catch (_) {
-    if (!context.mounted) return;
-    AppToast.showError(context, context.translate.attachmentPickFailed);
-  } finally {
-    composerController.setIsPickingAttachment(false);
+    if (context.mounted) {
+      AppToast.showError(context, context.translate.attachmentPickFailed);
+    }
+    return const [];
   }
 }
 

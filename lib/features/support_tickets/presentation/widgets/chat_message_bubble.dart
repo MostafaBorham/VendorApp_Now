@@ -8,16 +8,12 @@ import 'package:svg_flutter/svg.dart';
 import 'attachment_preview.dart';
 import 'ticket_chat_provider.dart';
 
-/// A bubble never spans the full screen width — leaving this fraction clear
-/// keeps a short message from looking like a wall of text and, more
-/// importantly, keeps the support avatar readable next to it.
-const double _maxBubbleWidthFraction = 0.72;
-
-/// A single chat bubble.
+/// A single chat bubble. Both kinds span the conversation's full width, as in
+/// the design:
 ///
-///  - [ChatSender.me] → green bubble aligned to the left, no avatar.
-///  - [ChatSender.support] → bordered white bubble aligned to the right with a
-///    support avatar beside it.
+///  - [ChatSender.me] → green bubble, no avatar.
+///  - [ChatSender.support] → bordered white bubble with the support avatar on
+///    the end edge beside it.
 class ChatMessageBubble extends StatelessWidget {
   const ChatMessageBubble({super.key, required this.message});
 
@@ -26,15 +22,12 @@ class ChatMessageBubble extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bool isMe = message.sender == ChatSender.me;
-    final double maxWidth =
-        MediaQuery.of(context).size.width * _maxBubbleWidthFraction;
 
     final Widget bubble = Container(
-      constraints: BoxConstraints(maxWidth: maxWidth),
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
       decoration: BoxDecoration(
         color: isMe ? AppColors.primary500Main : AppColors.white,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(10),
         border: isMe ? null : Border.all(color: AppColors.neutral200),
       ),
       child: Column(
@@ -44,9 +37,9 @@ class ChatMessageBubble extends StatelessWidget {
           if (message.text.isNotEmpty)
             CommonText(
               message.text,
-              fontSize: 13,
+              fontSize: 14,
               weight: FontWeight.w500,
-              color: isMe ? AppColors.white : AppColors.neutral1000,
+              color: isMe ? AppColors.neutral100 : AppColors.neutral1200,
             ),
           for (final attachment in message.attachments) ...[
             if (message.text.isNotEmpty ||
@@ -59,38 +52,56 @@ class ChatMessageBubble extends StatelessWidget {
     );
 
     if (isMe) {
-      return Align(alignment: Alignment.centerLeft, child: bubble);
+      return bubble;
     }
 
     return Row(
-      mainAxisAlignment: MainAxisAlignment.end,
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
-        Flexible(child: bubble),
-        const Gap(8),
+        Expanded(child: bubble),
+        const Gap(9),
         const _SupportAvatar(),
       ],
     );
   }
 }
 
-/// Pale green avatar placeholder with an online dot — not redesigned.
+/// Pale green avatar with an online dot, on the conversation's end edge.
 class _SupportAvatar extends StatelessWidget {
   const _SupportAvatar();
+
+  static const double _size = 48;
 
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width: 36,
-      height: 36,
+      width: _size,
+      height: _size,
       child: Stack(
         clipBehavior: Clip.none,
         children: [
-          SvgPicture.asset(AppSvgIcons.personIcon),
-          Positioned(
-            right: 0,
+          Container(
+            width: _size,
+            height: _size,
+            alignment: Alignment.center,
+            decoration: const BoxDecoration(
+              color: AppColors.primaryAlpha10,
+              shape: BoxShape.circle,
+            ),
+            child: SvgPicture.asset(
+              AppSvgIcons.personIcon,
+              width: 24,
+              height: 24,
+            ),
+          ),
+          PositionedDirectional(
+            end: 0,
             bottom: 0,
-            child: SvgPicture.asset(AppSvgIcons.onlineIndicatorIcon),
+            child: SvgPicture.asset(
+              AppSvgIcons.onlineIndicatorIcon,
+              width: 16,
+              height: 16,
+            ),
           ),
         ],
       ),

@@ -434,12 +434,6 @@ abstract class AppLocalizations {
   /// **'صيغة هذه الصورة غير مدعومة. يرجى اختيار صورة بصيغة JPEG أو PNG أو WEBP.'**
   String get attachmentUnsupportedFormat;
 
-  /// Tooltip for the support ticket attachment button
-  ///
-  /// In ar, this message translates to:
-  /// **'إرفاق ملف'**
-  String get supportTicketsAttachButtonTooltip;
-
   /// Tooltip for the support ticket send button
   ///
   /// In ar, this message translates to:
@@ -461,7 +455,7 @@ abstract class AppLocalizations {
   /// Metadata for ticketCategoryLabel
   ///
   /// In ar, this message translates to:
-  /// **'نوع التذكرة'**
+  /// **'نوع القسم / التصنيف'**
   String get ticketCategoryLabel;
 
   /// Metadata for ticketCategoryTechnical
@@ -1514,18 +1508,6 @@ abstract class AppLocalizations {
   /// **'فتح تذكرة جديده'**
   String get ticketCreateNew;
 
-  /// رسالة تظهر عند فشل تحديث محادثة التذكرة
-  ///
-  /// In ar, this message translates to:
-  /// **'تعذر تحديث هذه التذكرة. يرجى المحاولة مرة أخرى.'**
-  String get ticketRefreshFailedMessage;
-
-  /// Metadata for ticketNew
-  ///
-  /// In ar, this message translates to:
-  /// **'تذكرة جديده'**
-  String get ticketNew;
-
   /// No description provided for @ticketNumber.
   ///
   /// In ar, this message translates to:
@@ -1567,6 +1549,60 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'رمز التحقق'**
   String get verificationTitle;
+
+  /// Metadata for ticketTitleLabel
+  ///
+  /// In ar, this message translates to:
+  /// **'عنوان المشكلة'**
+  String get ticketTitleLabel;
+
+  /// Metadata for ticketTitleHint
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل عنوان المشكلة الخاص بك هنا'**
+  String get ticketTitleHint;
+
+  /// Metadata for ticketCategoryHint
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر نوع القسم / التصنيف الخاص بك هنا'**
+  String get ticketCategoryHint;
+
+  /// Metadata for ticketAttachmentsLabel
+  ///
+  /// In ar, this message translates to:
+  /// **'المرفقات وإثبات المشكلة'**
+  String get ticketAttachmentsLabel;
+
+  /// Metadata for ticketAttachmentsUploadCta
+  ///
+  /// In ar, this message translates to:
+  /// **'انقر للتحميل'**
+  String get ticketAttachmentsUploadCta;
+
+  /// Metadata for ticketAttachmentsFormatsNote
+  ///
+  /// In ar, this message translates to:
+  /// **'صيغ الصور المدعومة: JPEG, PNG, JPG, WEBP\n(الحد الأقصى للحجم 8 ميجابايت للصور، 15 ميجابايت لملفات PDF)'**
+  String get ticketAttachmentsFormatsNote;
+
+  /// Metadata for ticketDescriptionLabel
+  ///
+  /// In ar, this message translates to:
+  /// **'شرح المشكلة'**
+  String get ticketDescriptionLabel;
+
+  /// Metadata for ticketDescriptionHint
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب شرح المشكلة الخاص بك هنا'**
+  String get ticketDescriptionHint;
+
+  /// Metadata for ticketCreateSubmit
+  ///
+  /// In ar, this message translates to:
+  /// **'إنشاء تذكرة جديدة'**
+  String get ticketCreateSubmit;
 }
 
 class _AppLocalizationsDelegate

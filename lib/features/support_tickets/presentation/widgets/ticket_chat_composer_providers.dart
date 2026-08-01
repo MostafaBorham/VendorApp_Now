@@ -1,83 +1,33 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../domain/models/pending_attachment.dart';
-import '../../domain/models/support_ticket_category.dart';
-import 'ticket_chat_composer_state.dart';
-
-export '../../domain/models/pending_attachment.dart';
-export 'ticket_chat_composer_state.dart';
-
-const int maxTicketAttachments = 5;
-
-class TicketChatComposerController extends Notifier<TicketChatComposerState> {
+/// The reply composer's own state. Attachments and the category only apply to
+/// the message that *creates* a ticket, and that now happens on
+/// `CreateTicketScreen` — so all that is left here is the text field and
+/// whether a send is in flight.
+class TicketChatComposerController extends Notifier<bool> {
   late final TextEditingController inputController = TextEditingController();
 
   @override
-  TicketChatComposerState build() {
+  bool build() {
     ref.onDispose(inputController.dispose);
-    return const TicketChatComposerState();
-  }
-
-  void setPendingAttachments(List<PendingAttachment> attachments) {
-    state = state.copyWith(pendingAttachments: List.unmodifiable(attachments));
-  }
-
-  void addPendingAttachments(Iterable<PendingAttachment> attachments) {
-    state = state.copyWith(
-      pendingAttachments: List.unmodifiable([
-        ...state.pendingAttachments,
-        ...attachments,
-      ]),
-    );
-  }
-
-  void removePendingAttachmentAt(int index) {
-    final updated = [...state.pendingAttachments]..removeAt(index);
-    state = state.copyWith(pendingAttachments: List.unmodifiable(updated));
-  }
-
-  void clearPendingAttachments() {
-    if (state.pendingAttachments.isEmpty) {
-      return;
-    }
-    state = state.copyWith(pendingAttachments: const []);
-  }
-
-  void setIsPickingAttachment(bool value) {
-    if (state.isPickingAttachment == value) {
-      return;
-    }
-    state = state.copyWith(isPickingAttachment: value);
+    return false;
   }
 
   void setIsSending(bool value) {
-    if (state.isSending == value) {
+    if (state == value) {
       return;
     }
-    state = state.copyWith(isSending: value);
-  }
-
-  void selectCategory(SupportTicketCategory category) {
-    if (state.selectedCategory == category) {
-      return;
-    }
-    state = state.copyWith(selectedCategory: category);
+    state = value;
   }
 
   void clearComposer() {
     inputController.clear();
-    state = state.copyWith(
-      pendingAttachments: const [],
-      isPickingAttachment: false,
-      isSending: false,
-      selectedCategory: SupportTicketCategory.other,
-    );
+    state = false;
   }
 }
 
 final ticketChatComposerProvider =
-    NotifierProvider.autoDispose<
-      TicketChatComposerController,
-      TicketChatComposerState
-    >(TicketChatComposerController.new);
+    NotifierProvider.autoDispose<TicketChatComposerController, bool>(
+      TicketChatComposerController.new,
+    );

@@ -7,11 +7,11 @@ import 'package:nowdelivery_vendor_app/core/widgets/common_text.dart';
 import 'package:svg_flutter/svg.dart';
 
 import '../../domain/models/support_ticket.dart';
-import 'ticket_category_picker.dart' show ticketCategoryLabel;
 import 'ticket_status_chip.dart';
 
-/// A tappable Support Tickets row: avatar placeholder, ticket number, status,
-/// message preview and an optional unread-count badge.
+/// A tappable Support Tickets row: avatar on the start edge, ticket number and
+/// status on the first line, and the message preview underneath — prefixed by
+/// an unread-count badge whenever there are replies the vendor hasn't seen.
 class SupportTicketCard extends StatelessWidget {
   const SupportTicketCard({
     super.key,
@@ -27,19 +27,19 @@ class SupportTicketCard extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 18),
+        padding: const EdgeInsets.symmetric(vertical: 12),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const _TicketAvatar(),
-            const Gap(12),
+            const Gap(8),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
                     children: [
-                      Flexible(
+                      Expanded(
                         child: CommonText(
                           context.translate.ticketNumber(ticket.number),
                           fontSize: 16,
@@ -49,33 +49,33 @@ class SupportTicketCard extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
-                      const Gap(8),
+                      const Gap(4),
                       TicketStatusChip(status: ticket.status),
                     ],
                   ),
-                  const Gap(4),
-                  CommonText(
-                    ticketCategoryLabel(context, ticket.category),
-                    fontSize: 11,
-                    weight: FontWeight.w600,
-                    color: AppColors.neutral500,
-                  ),
-                  const Gap(6),
-                  CommonText(
-                    ticket.preview,
-                    fontSize: 12,
-                    weight: FontWeight.w400,
-                    color: AppColors.neutral400,
-                    maxlines: 3,
-                    overflow: TextOverflow.ellipsis,
+                  const Gap(8),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: CommonText(
+                          ticket.preview,
+                          fontSize: 12,
+                          weight: FontWeight.w400,
+                          color: AppColors.neutral600,
+                          maxlines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      if (ticket.unreadCount > 0) ...[
+                        const Gap(4),
+                        _UnreadBadge(count: ticket.unreadCount),
+                      ],
+                    ],
                   ),
                 ],
               ),
             ),
-            if (ticket.unreadCount > 0) ...[
-              const Gap(10),
-              _UnreadBadge(count: ticket.unreadCount),
-            ],
           ],
         ),
       ),
@@ -83,29 +83,21 @@ class SupportTicketCard extends StatelessWidget {
   }
 }
 
-/// Pale circular avatar placeholder — not redesigned.
+/// Pale green circle with the design's user glyph.
 class _TicketAvatar extends StatelessWidget {
   const _TicketAvatar();
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 40,
-      height: 40,
+      width: 48,
+      height: 48,
       alignment: Alignment.center,
       decoration: const BoxDecoration(
-        color: AppColors.neutral200,
+        color: AppColors.primaryAlpha10,
         shape: BoxShape.circle,
       ),
-      child: SvgPicture.asset(
-        AppSvgIcons.personIcon,
-        width: 22,
-        height: 22,
-        colorFilter: const ColorFilter.mode(
-          AppColors.neutral500,
-          BlendMode.srcIn,
-        ),
-      ),
+      child: SvgPicture.asset(AppSvgIcons.personIcon, width: 24, height: 24),
     );
   }
 }
@@ -119,8 +111,8 @@ class _UnreadBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 22,
-      height: 22,
+      width: 25,
+      height: 25,
       alignment: Alignment.center,
       decoration: const BoxDecoration(
         color: AppColors.primary500Main,
@@ -130,7 +122,7 @@ class _UnreadBadge extends StatelessWidget {
         '$count',
         fontSize: 12,
         weight: FontWeight.w700,
-        color: AppColors.white,
+        color: AppColors.neutral100,
       ),
     );
   }

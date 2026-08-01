@@ -196,9 +196,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'This image format isn\'t supported. Please choose a JPEG, PNG, or WEBP image.';
 
   @override
-  String get supportTicketsAttachButtonTooltip => 'Attach file';
-
-  @override
   String get supportTicketsSendButtonTooltip => 'Send message';
 
   @override
@@ -208,7 +205,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get supportTicketsOpenAttachmentTooltip => 'Open attachment';
 
   @override
-  String get ticketCategoryLabel => 'Ticket Category';
+  String get ticketCategoryLabel => 'Section / Category';
 
   @override
   String get ticketCategoryTechnical => 'Technical';
@@ -786,13 +783,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ticketCreateNew => 'Create New Ticket';
 
   @override
-  String get ticketRefreshFailedMessage =>
-      'Couldn\'t refresh this ticket. Please try again.';
-
-  @override
-  String get ticketNew => 'New Ticket';
-
-  @override
   String ticketNumber(String number) {
     return 'Ticket Number $number#';
   }
@@ -816,4 +806,32 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get verificationTitle => 'Verification Code';
+
+  @override
+  String get ticketTitleLabel => 'Issue title';
+
+  @override
+  String get ticketTitleHint => 'Enter your issue title here';
+
+  @override
+  String get ticketCategoryHint => 'Choose your section / category here';
+
+  @override
+  String get ticketAttachmentsLabel => 'Attachments and proof';
+
+  @override
+  String get ticketAttachmentsUploadCta => 'Tap to upload';
+
+  @override
+  String get ticketAttachmentsFormatsNote =>
+      'Supported image formats: JPEG, PNG, JPG, WEBP\n(Max size 8MB for images, 15MB for PDF files)';
+
+  @override
+  String get ticketDescriptionLabel => 'Issue description';
+
+  @override
+  String get ticketDescriptionHint => 'Write your issue description here';
+
+  @override
+  String get ticketCreateSubmit => 'Create new ticket';
 }

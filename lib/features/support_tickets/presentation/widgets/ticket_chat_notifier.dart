@@ -1,7 +1,5 @@
 import 'dart:async';
-import 'dart:math';
 
-import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nowdelivery_vendor_app/core/presentation/controllers/lifecycle_polling_controller.dart';
 import 'package:nowdelivery_vendor_app/core/presentation/controllers/optimistic_mutation_runner.dart';
@@ -11,44 +9,26 @@ import 'package:nowdelivery_vendor_app/core/value_objects.dart';
 
 import '../../application/support_tickets_providers.dart';
 import '../../domain/usecases/support_tickets_queries.dart';
-import '../../domain/models/pending_attachment.dart';
 import '../../domain/models/support_ticket_attachment.dart';
 import '../../domain/models/support_ticket.dart';
-import '../../domain/models/support_ticket_category.dart';
 import '../../domain/models/support_ticket_thread.dart';
 import 'ticket_chat_state.dart';
 
 const Duration ticketChatPollInterval = Duration(seconds: 20);
 
+/// Drives one existing ticket's conversation. Creating a ticket is a separate
+/// flow (`CreateTicketScreen`), so this only ever replies to a ticket that the
+/// backend already knows about.
 class TicketChatNotifier extends Notifier<TicketChatState> {
-  TicketChatNotifier([this._ticket]) {
+  TicketChatNotifier(this._ticket) {
     _pollingController = LifecyclePollingController(
       pollInterval: ticketChatPollInterval,
-      onPoll: () async {
-        final ticketId = _ticketId;
-        if (ticketId == null || ticketId == 0) {
-          return;
-        }
-        await _refreshFromBackend(ticketId);
-      },
+      onPoll: () => _refreshFromBackend(_ticket.id),
     );
   }
 
-  final SupportTicket? _ticket;
-  int? _ticketId;
+  final SupportTicket _ticket;
   late final LifecyclePollingController _pollingController;
-
-  String? _pendingCreateIdempotencyKey;
-
-  String _createIdempotencyKey() {
-    return _pendingCreateIdempotencyKey ??= _generateIdempotencyKey();
-  }
-
-  static String _generateIdempotencyKey() {
-    final random = Random.secure();
-    final bytes = List<int>.generate(16, (_) => random.nextInt(256));
-    return bytes.map((b) => b.toRadixString(16).padLeft(2, '0')).join();
-  }
 
   @override
   TicketChatState build() {
@@ -57,28 +37,17 @@ class TicketChatNotifier extends Notifier<TicketChatState> {
       _pollingController.detach();
     });
 
-    final ticket = _ticket;
-    if (ticket == null) {
-      return const TicketChatState(messages: []);
-    }
-
-    _ticketId = ticket.id;
-    _refreshFromBackend(ticket.id);
+    _refreshFromBackend(_ticket.id);
     _pollingController.setActive(true, pollNow: false);
 
     return TicketChatState(
-      messages: [ChatMessage(text: ticket.preview, sender: ChatSender.me)],
-      status: ticket.status,
-      category: ticket.category,
-      hasTicket: true,
+      messages: [ChatMessage(text: _ticket.preview, sender: ChatSender.me)],
+      status: _ticket.status,
+      category: _ticket.category,
     );
   }
 
-  Future<TicketChatSendResult> sendFromMe(
-    String text, {
-    List<PendingAttachment> attachments = const [],
-    SupportTicketCategory category = SupportTicketCategory.other,
-  }) async {
+  Future<TicketChatSendResult> sendFromMe(String text) async {
     final trimmed = text.trim();
     if (trimmed.isEmpty) {
       return TicketChatSendResult.failure(null);
@@ -99,31 +68,11 @@ class TicketChatNotifier extends Notifier<TicketChatState> {
       final outcome = await runOptimisticMutation<SupportTicketThread>(
         applyOptimistic: () {},
         action: () async {
-          final ticketId = _ticketId;
-          if (ticketId == null || ticketId == 0) {
-            final title = _truncateForTitle(trimmed);
-            final result = await ref
-                .read(createSupportTicketUseCaseProvider)
-                .call(
-                  CreateSupportTicketCommand(
-                    title: title,
-                    description: trimmed,
-                    category: category,
-                    attachments: attachments,
-                    idempotencyKey: _createIdempotencyKey(),
-                  ),
-                );
-            final ticket = await result.asFuture();
-            _ticketId = ticket.id;
-            _pendingCreateIdempotencyKey = null;
-            return ticket;
-          }
-
           final result = await ref
               .read(replySupportTicketUseCaseProvider)
               .call(
                 ReplySupportTicketCommand(
-                  ticketId: TicketId.parse(ticketId),
+                  ticketId: TicketId.parse(_ticket.id),
                   body: trimmed,
                 ),
               );
@@ -155,20 +104,13 @@ class TicketChatNotifier extends Notifier<TicketChatState> {
 
       return TicketChatSendResult.success();
     } finally {
-      final ticketId = _ticketId;
-      if (ref.mounted && ticketId != null && ticketId != 0) {
+      if (ref.mounted) {
         _pollingController.resume();
       }
     }
   }
 
-  Future<void> refresh() async {
-    final ticketId = _ticketId;
-    if (ticketId == null || ticketId == 0) {
-      return;
-    }
-    await _refreshFromBackend(ticketId, silent: false);
-  }
+  Future<void> refresh() => _refreshFromBackend(_ticket.id, silent: false);
 
   Future<void> _refreshFromBackend(int ticketId, {bool silent = true}) async {
     try {
@@ -198,9 +140,13 @@ class TicketChatNotifier extends Notifier<TicketChatState> {
   }
 }
 
+/// Always overridden per-screen with the ticket being viewed — see
+/// `TicketChatScreen`.
 final ticketChatProvider =
     NotifierProvider.autoDispose<TicketChatNotifier, TicketChatState>(
-      TicketChatNotifier.new,
+      () => throw UnimplementedError(
+        'ticketChatProvider must be overridden with the ticket being viewed.',
+      ),
     );
 
 TicketChatState _mapConversation(SupportTicketThread ticket) {
@@ -208,7 +154,6 @@ TicketChatState _mapConversation(SupportTicketThread ticket) {
     messages: ticket.conversationMessages,
     status: ticket.status,
     category: ticket.category,
-    hasTicket: true,
   );
 }
 
@@ -216,7 +161,6 @@ bool _sameTicketChatState(TicketChatState a, TicketChatState b) {
   if (!identical(a, b) &&
       (a.status != b.status ||
           a.category != b.category ||
-          a.hasTicket != b.hasTicket ||
           a.messages.length != b.messages.length)) {
     return false;
   }
@@ -259,10 +203,4 @@ bool _sameAttachments(
   }
 
   return true;
-}
-
-String _truncateForTitle(String value) {
-  const maxLength = 48;
-  final chars = value.characters;
-  return chars.length <= maxLength ? value : chars.take(maxLength).toString();
 }

@@ -259,10 +259,6 @@
   "@attachmentUnsupportedFormat": {
     "description": "Metadata for attachmentUnsupportedFormat"
   },
-  "supportTicketsAttachButtonTooltip": "إرفاق ملف",
-  "@supportTicketsAttachButtonTooltip": {
-    "description": "Tooltip for the support ticket attachment button"
-  },
   "supportTicketsSendButtonTooltip": "إرسال الرسالة",
   "@supportTicketsSendButtonTooltip": {
     "description": "Tooltip for the support ticket send button"
@@ -275,7 +271,7 @@
   "@supportTicketsOpenAttachmentTooltip": {
     "description": "Tooltip for opening a support ticket attachment"
   },
-  "ticketCategoryLabel": "نوع التذكرة",
+  "ticketCategoryLabel": "نوع القسم / التصنيف",
   "@ticketCategoryLabel": {
     "description": "Metadata for ticketCategoryLabel"
   },
@@ -970,14 +966,6 @@
   "@ticketCreateNew": {
     "description": "Metadata for ticketCreateNew"
   },
-  "ticketRefreshFailedMessage": "تعذر تحديث هذه التذكرة. يرجى المحاولة مرة أخرى.",
-  "@ticketRefreshFailedMessage": {
-    "description": "رسالة تظهر عند فشل تحديث محادثة التذكرة"
-  },
-  "ticketNew": "تذكرة جديده",
-  "@ticketNew": {
-    "description": "Metadata for ticketNew"
-  },
   "ticketNumber": "تذكرة رقم {number}#",
   "verificationChangeEmail": "تغير بريدك الالكتروني",
   "@verificationChangeEmail": {
@@ -999,5 +987,41 @@
   "verificationTitle": "رمز التحقق",
   "@verificationTitle": {
     "description": "Metadata for verificationTitle"
+  },
+  "ticketTitleLabel": "عنوان المشكلة",
+  "@ticketTitleLabel": {
+    "description": "Metadata for ticketTitleLabel"
+  },
+  "ticketTitleHint": "أدخل عنوان المشكلة الخاص بك هنا",
+  "@ticketTitleHint": {
+    "description": "Metadata for ticketTitleHint"
+  },
+  "ticketCategoryHint": "اختر نوع القسم / التصنيف الخاص بك هنا",
+  "@ticketCategoryHint": {
+    "description": "Metadata for ticketCategoryHint"
+  },
+  "ticketAttachmentsLabel": "المرفقات وإثبات المشكلة",
+  "@ticketAttachmentsLabel": {
+    "description": "Metadata for ticketAttachmentsLabel"
+  },
+  "ticketAttachmentsUploadCta": "انقر للتحميل",
+  "@ticketAttachmentsUploadCta": {
+    "description": "Metadata for ticketAttachmentsUploadCta"
+  },
+  "ticketAttachmentsFormatsNote": "صيغ الصور المدعومة: JPEG, PNG, JPG, WEBP\n(الحد الأقصى للحجم 8 ميجابايت للصور، 15 ميجابايت لملفات PDF)",
+  "@ticketAttachmentsFormatsNote": {
+    "description": "Metadata for ticketAttachmentsFormatsNote"
+  },
+  "ticketDescriptionLabel": "شرح المشكلة",
+  "@ticketDescriptionLabel": {
+    "description": "Metadata for ticketDescriptionLabel"
+  },
+  "ticketDescriptionHint": "اكتب شرح المشكلة الخاص بك هنا",
+  "@ticketDescriptionHint": {
+    "description": "Metadata for ticketDescriptionHint"
+  },
+  "ticketCreateSubmit": "إنشاء تذكرة جديدة",
+  "@ticketCreateSubmit": {
+    "description": "Metadata for ticketCreateSubmit"
   }
 }

@@ -74,6 +74,14 @@ class AppColors {
   /// 10% tint of [color_1ED29C], behind the "resolved" status badge.
   static const Color greenAlpha10 = Color(0x1A1ED29C);
 
+  /// System blue the ticket designs use for the "processing" status, with the
+  /// 15% tint that fills its badge.
+  static const Color blue500 = Color(0xFF007AFF);
+  static const Color blueAlpha15 = Color(0x26007AFF);
+
+  /// 10% tint of [neutral1200], behind the "closed" ticket status badge.
+  static const Color neutralAlpha10 = Color(0x1A030303);
+
   /// Near-black with a blue cast — section headings on the submission
   /// details screen.
   static const Color baseBlack = Color(0xFF1D2035);

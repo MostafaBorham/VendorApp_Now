@@ -193,9 +193,6 @@ class AppLocalizationsAr extends AppLocalizations {
       'صيغة هذه الصورة غير مدعومة. يرجى اختيار صورة بصيغة JPEG أو PNG أو WEBP.';
 
   @override
-  String get supportTicketsAttachButtonTooltip => 'إرفاق ملف';
-
-  @override
   String get supportTicketsSendButtonTooltip => 'إرسال الرسالة';
 
   @override
@@ -205,7 +202,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get supportTicketsOpenAttachmentTooltip => 'فتح المرفق';
 
   @override
-  String get ticketCategoryLabel => 'نوع التذكرة';
+  String get ticketCategoryLabel => 'نوع القسم / التصنيف';
 
   @override
   String get ticketCategoryTechnical => 'فني';
@@ -775,13 +772,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get ticketCreateNew => 'فتح تذكرة جديده';
 
   @override
-  String get ticketRefreshFailedMessage =>
-      'تعذر تحديث هذه التذكرة. يرجى المحاولة مرة أخرى.';
-
-  @override
-  String get ticketNew => 'تذكرة جديده';
-
-  @override
   String ticketNumber(String number) {
     return 'تذكرة رقم $number#';
   }
@@ -805,4 +795,32 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get verificationTitle => 'رمز التحقق';
+
+  @override
+  String get ticketTitleLabel => 'عنوان المشكلة';
+
+  @override
+  String get ticketTitleHint => 'أدخل عنوان المشكلة الخاص بك هنا';
+
+  @override
+  String get ticketCategoryHint => 'اختر نوع القسم / التصنيف الخاص بك هنا';
+
+  @override
+  String get ticketAttachmentsLabel => 'المرفقات وإثبات المشكلة';
+
+  @override
+  String get ticketAttachmentsUploadCta => 'انقر للتحميل';
+
+  @override
+  String get ticketAttachmentsFormatsNote =>
+      'صيغ الصور المدعومة: JPEG, PNG, JPG, WEBP\n(الحد الأقصى للحجم 8 ميجابايت للصور، 15 ميجابايت لملفات PDF)';
+
+  @override
+  String get ticketDescriptionLabel => 'شرح المشكلة';
+
+  @override
+  String get ticketDescriptionHint => 'اكتب شرح المشكلة الخاص بك هنا';
+
+  @override
+  String get ticketCreateSubmit => 'إنشاء تذكرة جديدة';
 }

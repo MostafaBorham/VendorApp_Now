@@ -8,7 +8,6 @@ import 'package:nowdelivery_vendor_app/features/support_tickets/domain/models/su
 import 'package:nowdelivery_vendor_app/features/support_tickets/domain/models/support_ticket_category.dart';
 import 'package:nowdelivery_vendor_app/features/support_tickets/domain/models/support_ticket_thread.dart';
 import 'package:nowdelivery_vendor_app/features/support_tickets/domain/models/support_tickets_page.dart';
-import 'package:nowdelivery_vendor_app/features/support_tickets/domain/models/support_tickets_stats.dart';
 import 'package:nowdelivery_vendor_app/features/support_tickets/presentation/pages/support_tickets_screen.dart';
 import 'package:nowdelivery_vendor_app/features/support_tickets/presentation/providers/support_tickets_provider.dart';
 
@@ -222,54 +221,6 @@ void main() {
         find.text("You haven't opened any support tickets yet."),
         findsNothing,
       );
-    },
-  );
-
-  testWidgets(
-    'keeps showing the last unfiltered stats snapshot on every pill once a '
-    'status filter is applied, instead of the filtered response that zeroes '
-    'out every status but the selected one '
-    "(VendorSupportTicketStatsQuery applies the same status filter as the "
-    'list query itself, so a filtered fetch is only ever accurate for the '
-    'one status requested)',
-    (tester) async {
-      final repository = _FakeVendorSupportTicketsRepository(
-        pageForFilters: (search, status) => SupportTicketsPage(
-          tickets: const [],
-          hasMore: false,
-          stats: status == null
-              ? const SupportTicketsStats(
-                  total: 5,
-                  pending: 2,
-                  processing: 1,
-                  underReview: 1,
-                  closed: 1,
-                )
-              : const SupportTicketsStats(
-                  total: 1,
-                  pending: 0,
-                  processing: 0,
-                  underReview: 0,
-                  closed: 1,
-                ),
-        ),
-      );
-
-      await tester.pumpWidget(_buildTestable(repository));
-      await tester.pumpAndSettle();
-
-      expect(find.text('Pending (2)'), findsOneWidget);
-      expect(find.text('Closed (1)'), findsOneWidget);
-
-      await tester.ensureVisible(find.text('Closed (1)'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Closed (1)'));
-      await tester.pumpAndSettle();
-
-      expect(repository.calls.last.status, SupportTicketStatus.closed);
-
-      expect(find.text('Pending (2)'), findsOneWidget);
-      expect(find.text('Pending (0)'), findsNothing);
     },
   );
 

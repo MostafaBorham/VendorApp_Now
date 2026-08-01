@@ -44,7 +44,7 @@ class SupportTicketsScreen extends ConsumerWidget {
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(18, 12, 18, 10),
+            padding: const EdgeInsets.fromLTRB(18, 18, 18, 12),
             child: TicketSearchField(
               controller: searchController.textController,
               onChanged: searchController.onTextChanged,
@@ -59,12 +59,8 @@ class SupportTicketsScreen extends ConsumerWidget {
                     (state) => state.asData?.value.statusFilter,
                   ),
                 );
-                final stats = ref.watch(
-                  supportTicketsProvider.select((state) => state.value?.stats),
-                );
                 return TicketStatusFilterBar(
                   selected: selectedStatus,
-                  stats: stats,
                   onSelected: (status) {
                     ref
                         .read(supportTicketsProvider.notifier)
@@ -74,7 +70,7 @@ class SupportTicketsScreen extends ConsumerWidget {
               },
             ),
           ),
-          const Gap(8),
+          const Gap(12),
           Expanded(
             child: Consumer(
               builder: (context, ref, _) {
@@ -106,11 +102,11 @@ class SupportTicketsScreen extends ConsumerWidget {
           child: PrimaryActionButton(
             label: context.translate.ticketCreateNew,
             isEnabled: true,
-            height: 56,
-            borderRadius: 12,
+            height: 50,
+            borderRadius: 8,
+            fontSize: 14,
             fontWeight: FontWeight.w700,
-            onPressed: () =>
-                flowCoordinator.openTicketChat(context, ref, ticket: null),
+            onPressed: () => flowCoordinator.openCreateTicket(context, ref),
           ),
         ),
       ],

@@ -259,10 +259,6 @@
   "@attachmentUnsupportedFormat": {
     "description": "Metadata for attachmentUnsupportedFormat"
   },
-  "supportTicketsAttachButtonTooltip": "Attach file",
-  "@supportTicketsAttachButtonTooltip": {
-    "description": "Tooltip for the support ticket attachment button"
-  },
   "supportTicketsSendButtonTooltip": "Send message",
   "@supportTicketsSendButtonTooltip": {
     "description": "Tooltip for the support ticket send button"
@@ -275,7 +271,7 @@
   "@supportTicketsOpenAttachmentTooltip": {
     "description": "Tooltip for opening a support ticket attachment"
   },
-  "ticketCategoryLabel": "Ticket Category",
+  "ticketCategoryLabel": "Section / Category",
   "@ticketCategoryLabel": {
     "description": "Metadata for ticketCategoryLabel"
   },
@@ -970,14 +966,6 @@
   "@ticketCreateNew": {
     "description": "Metadata for ticketCreateNew"
   },
-  "ticketRefreshFailedMessage": "Couldn't refresh this ticket. Please try again.",
-  "@ticketRefreshFailedMessage": {
-    "description": "Shown when refreshing a ticket conversation fails"
-  },
-  "ticketNew": "New Ticket",
-  "@ticketNew": {
-    "description": "Metadata for ticketNew"
-  },
   "ticketNumber": "Ticket Number {number}#",
   "verificationChangeEmail": "Change\nYour Email",
   "@verificationChangeEmail": {
@@ -999,5 +987,41 @@
   "verificationTitle": "Verification Code",
   "@verificationTitle": {
     "description": "Metadata for verificationTitle"
+  },
+  "ticketTitleLabel": "Issue title",
+  "@ticketTitleLabel": {
+    "description": "Metadata for ticketTitleLabel"
+  },
+  "ticketTitleHint": "Enter your issue title here",
+  "@ticketTitleHint": {
+    "description": "Metadata for ticketTitleHint"
+  },
+  "ticketCategoryHint": "Choose your section / category here",
+  "@ticketCategoryHint": {
+    "description": "Metadata for ticketCategoryHint"
+  },
+  "ticketAttachmentsLabel": "Attachments and proof",
+  "@ticketAttachmentsLabel": {
+    "description": "Metadata for ticketAttachmentsLabel"
+  },
+  "ticketAttachmentsUploadCta": "Tap to upload",
+  "@ticketAttachmentsUploadCta": {
+    "description": "Metadata for ticketAttachmentsUploadCta"
+  },
+  "ticketAttachmentsFormatsNote": "Supported image formats: JPEG, PNG, JPG, WEBP\n(Max size 8MB for images, 15MB for PDF files)",
+  "@ticketAttachmentsFormatsNote": {
+    "description": "Metadata for ticketAttachmentsFormatsNote"
+  },
+  "ticketDescriptionLabel": "Issue description",
+  "@ticketDescriptionLabel": {
+    "description": "Metadata for ticketDescriptionLabel"
+  },
+  "ticketDescriptionHint": "Write your issue description here",
+  "@ticketDescriptionHint": {
+    "description": "Metadata for ticketDescriptionHint"
+  },
+  "ticketCreateSubmit": "Create new ticket",
+  "@ticketCreateSubmit": {
+    "description": "Metadata for ticketCreateSubmit"
   }
 }

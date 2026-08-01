@@ -4,16 +4,19 @@ import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/common_text.dart';
 import 'package:svg_flutter/svg.dart';
 
-class SuggestionField extends StatelessWidget {
-  const SuggestionField({
+/// The designs' standard form field: a 16px label over a bordered box holding
+/// an 18px glyph on the start edge and the text itself. Shared by the
+/// suggestions form and the new-support-ticket form.
+class LabeledInputField extends StatelessWidget {
+  const LabeledInputField({
     super.key,
     required this.label,
     required this.hint,
-    required this.focusedIcon,
-    required this.unfocusedIcon,
+    required this.unfilledIcon,
     required this.isFilled,
     required this.controller,
     required this.onChanged,
+    this.filledIcon,
     this.keyboardType,
     this.multiline = false,
   });
@@ -21,9 +24,12 @@ class SuggestionField extends StatelessWidget {
   final String label;
   final String hint;
 
-  final String focusedIcon;
+  /// Glyph shown while the field is empty.
+  final String unfilledIcon;
 
-  final String unfocusedIcon;
+  /// Darker "filled" variant, where the design has one. Falls back to
+  /// [unfilledIcon].
+  final String? filledIcon;
 
   final bool isFilled;
   final TextEditingController controller;
@@ -37,7 +43,9 @@ class SuggestionField extends StatelessWidget {
     final Color borderColor = isFilled
         ? AppColors.neutral1000
         : AppColors.neutral400;
-    final String iconAsset = isFilled ? focusedIcon : unfocusedIcon;
+    final String iconAsset = isFilled
+        ? (filledIcon ?? unfilledIcon)
+        : unfilledIcon;
 
     return MergeSemantics(
       child: Column(
