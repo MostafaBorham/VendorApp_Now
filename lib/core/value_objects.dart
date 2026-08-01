@@ -22,6 +22,32 @@ final class EmailAddress extends ValueObject<String> {
   }
 }
 
+final class Password extends ValueObject<String> {
+  Password._(super.value);
+
+  static final RegExp _number = RegExp(r'\d');
+  static final RegExp _upper = RegExp(r'[A-Z]');
+  static final RegExp _lower = RegExp(r'[a-z]');
+
+  /// The single source of truth for the new-password policy. The create-password
+  /// form renders these three checks live per-keystroke, and [parse] enforces the
+  /// same rule at submit time so field-level and submit-time checks never disagree.
+  static bool hasMinLength(String raw) => raw.length >= 8;
+  static bool hasNumber(String raw) => _number.hasMatch(raw);
+  static bool hasUpperAndLower(String raw) =>
+      _upper.hasMatch(raw) && _lower.hasMatch(raw);
+
+  static bool isValid(String raw) =>
+      hasMinLength(raw) && hasNumber(raw) && hasUpperAndLower(raw);
+
+  static Password parse(String raw) {
+    if (!isValid(raw)) {
+      throw VendorAuthException.validation();
+    }
+    return Password._(raw);
+  }
+}
+
 final class SaudiPhoneNumber extends ValueObject<String> {
   SaudiPhoneNumber._(super.value);
 

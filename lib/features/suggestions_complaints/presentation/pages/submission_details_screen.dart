@@ -8,7 +8,7 @@ import 'package:nowdelivery_vendor_app/core/widgets/common_text.dart';
 import 'package:svg_flutter/svg.dart';
 
 import '../../domain/models/vendor_complaint.dart';
-import '../../domain/constants/complaint_submission_type.dart';
+import '../utils/submission_labels.dart';
 import '../utils/submission_date_format.dart';
 import '../widgets/submission_status_badge.dart';
 

@@ -4,6 +4,7 @@ import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/common_text.dart';
 
 import '../../domain/constants/complaint_status.dart';
+import '../utils/submission_labels.dart';
 
 /// The colour pair each status is drawn with: [accent] tints the badge's dot,
 /// label, counter icon and the stripe down a card's edge; [surface] fills the

@@ -6,6 +6,7 @@ import 'package:nowdelivery_vendor_app/core/widgets/common_text.dart';
 import 'package:svg_flutter/svg.dart';
 
 import '../../domain/constants/complaint_status.dart';
+import '../utils/submission_labels.dart';
 import '../../domain/models/vendor_complaint.dart';
 import 'submission_status_badge.dart';
 

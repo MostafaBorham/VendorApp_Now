@@ -6,6 +6,7 @@ import 'package:nowdelivery_vendor_app/core/widgets/common_text.dart';
 import 'package:svg_flutter/svg.dart';
 
 import '../../domain/constants/complaint_submission_type.dart';
+import '../utils/submission_labels.dart';
 
 /// The two submission-type options, side by side. Suggestion comes first so it
 /// sits on the reading-direction start edge, like the design.

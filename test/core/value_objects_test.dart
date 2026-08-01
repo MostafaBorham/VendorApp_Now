@@ -27,4 +27,33 @@ void main() {
       }
     });
   });
+
+  group('Password.parse', () {
+    test('accepts a password meeting every rule', () {
+      expect(Password.parse('NewVendorPass123').value, 'NewVendorPass123');
+    });
+
+    test('rejects passwords that miss any single rule', () {
+      for (final raw in [
+        'Ab1', // too short
+        'lowercase123', // no uppercase
+        'UPPERCASE123', // no lowercase
+        'NoDigitsHere', // no number
+      ]) {
+        expect(
+          () => Password.parse(raw),
+          throwsA(isA<VendorAuthException>()),
+          reason: raw,
+        );
+      }
+    });
+
+    test('predicates match parse (field checks agree with submit check)', () {
+      const valid = 'NewVendorPass123';
+      expect(Password.hasMinLength(valid), isTrue);
+      expect(Password.hasNumber(valid), isTrue);
+      expect(Password.hasUpperAndLower(valid), isTrue);
+      expect(Password.isValid(valid), isTrue);
+    });
+  });
 }

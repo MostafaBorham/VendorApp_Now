@@ -67,13 +67,13 @@ class ChangeVendorPasswordUseCase {
   final VendorAuthRepositoryContract _repository;
 
   Future<AppResult<void>> call({
-    required String password,
+    required Password password,
     EmailAddress? email,
     String? resetToken,
   }) {
     return guardAppResult(
       () => _repository.changePassword(
-        password: password,
+        password: password.value,
         email: email?.value,
         resetToken: resetToken,
       ),

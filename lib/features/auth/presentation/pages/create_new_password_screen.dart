@@ -45,11 +45,9 @@ class _CreateNewPasswordScreenState
   String get _password => _passwordController.text.trim();
   String get _confirmPassword => _confirmPasswordController.text.trim();
 
-  bool get _hasMinLength => _password.length >= 8;
-  bool get _hasNumber => RegExp(r'\d').hasMatch(_password);
-  bool get _hasUpperAndLower =>
-      RegExp(r'[A-Z]').hasMatch(_password) &&
-      RegExp(r'[a-z]').hasMatch(_password);
+  bool get _hasMinLength => Password.hasMinLength(_password);
+  bool get _hasNumber => Password.hasNumber(_password);
+  bool get _hasUpperAndLower => Password.hasUpperAndLower(_password);
   bool get _passwordsMatch =>
       _confirmPassword.isNotEmpty && _password == _confirmPassword;
   bool get _isFormValid =>
@@ -97,7 +95,7 @@ class _CreateNewPasswordScreenState
       action: () => ref
           .read(changeVendorPasswordUseCaseProvider)
           .call(
-            password: _password,
+            password: Password.parse(_password),
             email: _isPasswordResetFlow && _email != null
                 ? EmailAddress.parse(_email!)
                 : null,

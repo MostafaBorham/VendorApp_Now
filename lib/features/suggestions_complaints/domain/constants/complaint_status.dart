@@ -1,6 +1,3 @@
-import 'package:flutter/widgets.dart';
-import 'package:nowdelivery_vendor_app/core/extentions.dart';
-
 enum ComplaintStatus { newSubmission, inReview, resolved }
 
 extension ComplaintStatusApiValue on ComplaintStatus {
@@ -12,10 +9,4 @@ extension ComplaintStatusApiValue on ComplaintStatus {
       _ => ComplaintStatus.newSubmission,
     };
   }
-
-  String label(BuildContext context) => switch (this) {
-    ComplaintStatus.newSubmission => context.translate.submissionStatusNew,
-    ComplaintStatus.inReview => context.translate.submissionStatusInReview,
-    ComplaintStatus.resolved => context.translate.submissionStatusResolved,
-  };
 }
