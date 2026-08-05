@@ -39,7 +39,14 @@ class AppLocalizationViewModel extends AsyncNotifier<AppLocalizationState> {
       currentLocal = null;
     }
 
-    return AppLocalizationState(lang: _languageFromCode(currentLocal));
+    // No in-app choice yet -> follow the phone's language (falls back to the
+    // default for any unsupported device locale, via _languageFromCode).
+    return AppLocalizationState(
+      lang: _languageFromCode(
+        currentLocal ??
+            WidgetsBinding.instance.platformDispatcher.locale.languageCode,
+      ),
+    );
   }
 
   Future<bool> changeLanguage(AppLanguages targetLang) async {
