@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:gap/gap.dart';
 import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/common_text.dart';
@@ -19,6 +20,7 @@ class LabeledInputField extends StatelessWidget {
     this.filledIcon,
     this.keyboardType,
     this.multiline = false,
+    this.inputFormatters,
   });
 
   final String label;
@@ -37,6 +39,9 @@ class LabeledInputField extends StatelessWidget {
   final TextInputType? keyboardType;
 
   final bool multiline;
+
+  /// Restricts what can be typed, e.g. `nameInputFormatters`.
+  final List<TextInputFormatter>? inputFormatters;
 
   @override
   Widget build(BuildContext context) {
@@ -80,6 +85,7 @@ class LabeledInputField extends StatelessWidget {
                     controller: controller,
                     onChanged: onChanged,
                     keyboardType: keyboardType,
+                    inputFormatters: inputFormatters,
                     // Six lines fills the design's fixed 150px box; longer
                     // messages scroll inside it instead of growing the form.
                     minLines: multiline ? 6 : 1,

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:gap/gap.dart';
 import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/common_text.dart';
@@ -18,6 +19,7 @@ class ProfileField extends StatelessWidget {
     this.value,
     this.controller,
     this.keyboardType,
+    this.inputFormatters,
     this.enabled = true,
   }) : assert(
          controller != null || value != null,
@@ -29,6 +31,10 @@ class ProfileField extends StatelessWidget {
   final String? value;
   final TextEditingController? controller;
   final TextInputType? keyboardType;
+
+  /// Restricts what can be typed, e.g. `nameInputFormatters`.
+  final List<TextInputFormatter>? inputFormatters;
+
   final bool enabled;
 
   @override
@@ -51,6 +57,7 @@ class ProfileField extends StatelessWidget {
     return TextFormField(
       controller: controller,
       keyboardType: keyboardType,
+      inputFormatters: inputFormatters,
       onTapOutside: (_) => FocusScope.of(context).unfocus(),
       style: const TextStyle(
         fontSize: 14,

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 import 'package:nowdelivery_vendor_app/core/assets/app_icons.dart';
 import 'package:nowdelivery_vendor_app/core/extentions.dart';
+import 'package:nowdelivery_vendor_app/core/validation/name_validator.dart';
 
 import 'profile_field.dart';
 import 'profile_phone_field.dart';
@@ -35,6 +36,7 @@ class ProfileEditForm extends StatelessWidget {
         ProfileField(
           label: t.profileUsernameLabel,
           controller: usernameController,
+          inputFormatters: nameInputFormatters,
           iconAsset: AppSvgIcons.profileUsernameFieldIcon,
         ),
         const Gap(16),

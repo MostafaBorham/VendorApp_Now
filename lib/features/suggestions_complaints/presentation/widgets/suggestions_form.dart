@@ -4,6 +4,8 @@ import 'package:gap/gap.dart';
 import 'package:nowdelivery_vendor_app/core/assets/app_icons.dart';
 import 'package:nowdelivery_vendor_app/core/extentions.dart';
 import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
+import 'package:nowdelivery_vendor_app/core/validation/name_validator.dart';
+import 'package:nowdelivery_vendor_app/core/validation/phone_validator.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/common_text.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/labeled_input_field.dart';
 
@@ -53,6 +55,7 @@ class SuggestionsForm extends ConsumerWidget {
             isFilled: nameFilled,
             controller: controller.nameController,
             keyboardType: TextInputType.name,
+            inputFormatters: nameInputFormatters,
             onChanged: notifier.setName,
           ),
           const Gap(12),
@@ -64,6 +67,7 @@ class SuggestionsForm extends ConsumerWidget {
             isFilled: mobileFilled,
             controller: controller.mobileController,
             keyboardType: TextInputType.phone,
+            inputFormatters: phoneInputFormatters,
             onChanged: notifier.setMobile,
           ),
           const Gap(12),

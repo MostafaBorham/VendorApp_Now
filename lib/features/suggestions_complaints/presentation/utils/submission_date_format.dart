@@ -5,5 +5,5 @@ import 'package:intl/intl.dart';
 /// shared by the submissions list card and the submission details screen.
 String formatSubmissionDate(BuildContext context, DateTime date) {
   final locale = Localizations.localeOf(context).toString();
-  return DateFormat('yyyy / M / d', locale).format(date);
+  return DateFormat('d / M / yyyy', locale).format(date);
 }

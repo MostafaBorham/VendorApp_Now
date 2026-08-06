@@ -1,14 +1,15 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:gap/gap.dart';
 import 'package:nowdelivery_vendor_app/core/assets/app_icons.dart';
 import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
+import 'package:nowdelivery_vendor_app/core/validation/phone_validator.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/common_text.dart';
 import 'package:svg_flutter/svg.dart';
 
 /// The editable phone-number field on the edit-profile form: a number
-/// [TextFormField] beside a fixed "+966" indicator. Laid out left-to-right
-/// since the number and dial code are inherently LTR.
+/// [TextFormField] beside a fixed "+966" indicator. Follows the ambient
+/// [Directionality]: dial code then number, so it reads left-to-right in
+/// English and right-to-left in Arabic.
 ///
 /// This used to be a full `CountryCodePicker` (flag + dropdown), but the
 /// backend's `PUT /vendor/profile` takes `phone` as a bare string with no
@@ -39,11 +40,10 @@ class ProfilePhoneField extends StatelessWidget {
         CommonText(label, fontSize: 16, weight: FontWeight.w500),
         const Gap(8),
         Row(
-          textDirection: TextDirection.ltr,
           children: [
-            Expanded(child: _numberField(context, border)),
-            const Gap(8),
             _dialCodeIndicator(),
+            const Gap(8),
+            Expanded(child: _numberField(context, border)),
           ],
         ),
       ],
@@ -54,9 +54,7 @@ class ProfilePhoneField extends StatelessWidget {
     return TextFormField(
       controller: controller,
       keyboardType: TextInputType.phone,
-      textDirection: TextDirection.ltr,
-      textAlign: TextAlign.left,
-      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+      inputFormatters: phoneInputFormatters,
       onTapOutside: (_) => FocusScope.of(context).unfocus(),
       style: const TextStyle(
         fontSize: 14,

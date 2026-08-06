@@ -59,6 +59,7 @@ class SubmitProposalButton extends ConsumerWidget {
           context,
           context.translate.suggestionsSubmitSuccess,
         );
+        Navigator.pop(context);
       },
     );
   }
