@@ -9,6 +9,42 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
+  String get attachmentLimitReached => 'يمكنك إرفاق حتى 5 صور لكل تذكرة.';
+
+  @override
+  String get attachmentOpenFailed =>
+      'تعذر فتح هذا المرفق. يرجى المحاولة مرة أخرى.';
+
+  @override
+  String get attachmentPickFailed =>
+      'تعذر إرفاق هذه الصورة. يرجى المحاولة مرة أخرى.';
+
+  @override
+  String get attachmentSourceCamera => 'التقاط صورة';
+
+  @override
+  String get attachmentSourceDocument => 'اختيار مستند (PDF)';
+
+  @override
+  String get attachmentSourceGallery => 'اختيار من المعرض';
+
+  @override
+  String get attachmentTooLarge =>
+      'هذه الصورة كبيرة جدًا. يرجى اختيار صورة أصغر من 8 ميجابايت.';
+
+  @override
+  String get attachmentUnsupportedFormat =>
+      'صيغة هذه الصورة غير مدعومة. يرجى اختيار صورة بصيغة JPEG أو PNG أو WEBP.';
+
+  @override
+  String get authPasswordPolicyError =>
+      'يجب أن تتكون كلمة المرور من 8 أحرف على الأقل وأن تحتوي على حروف وأرقام.';
+
+  @override
+  String get authTooManyAttemptsError =>
+      'تم تجاوز عدد المحاولات المسموح. يرجى الانتظار قليلًا ثم المحاولة مرة أخرى.';
+
+  @override
   String get commonCancel => 'إلغاء';
 
   @override
@@ -27,6 +63,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get commonEnterPasswordHint => 'أدخل كلمة المرور ألخاصه بك  هنا';
 
   @override
+  String get commonHidePassword => 'إخفاء كلمة المرور';
+
+  @override
   String get commonInvalidEmail => 'من فضلك ضع بريد صالح';
 
   @override
@@ -34,12 +73,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get commonOrderDetails => 'تفاصيل الطلب';
-
-  @override
-  String get commonShowPassword => 'إظهار كلمة المرور';
-
-  @override
-  String get commonHidePassword => 'إخفاء كلمة المرور';
 
   @override
   String get commonPasswordLabel => 'كلمة المرور';
@@ -51,6 +84,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get commonPasswordRequired => 'كلمه السر مطلوبة';
 
   @override
+  String get commonShowPassword => 'إظهار كلمة المرور';
+
+  @override
   String get createPasswordSubtitle =>
       'يرجي إضافة كلمة مرور قوية للحفاظ علي بياناتك';
 
@@ -58,15 +94,44 @@ class AppLocalizationsAr extends AppLocalizations {
   String get createPasswordTitle => 'انشاء كلمة مرور جديدة';
 
   @override
-  String get forgotPasswordRequestOtp => 'طلب OTP';
+  String get faqContactSupportCta => 'تواصل مع الدعم';
+
+  @override
+  String get faqEmptyMessage =>
+      'لم يتم نشر أي أسئلة شائعة بعد. يرجى المحاولة لاحقًا.';
+
+  @override
+  String get faqEmptyTitle => 'لا توجد أسئلة بعد';
+
+  @override
+  String get faqLoadErrorMessage =>
+      'تعذر تحميل الأسئلة الشائعة. يرجى التحقق من اتصالك والمحاولة مرة أخرى.';
+
+  @override
+  String get faqLoadErrorTitle => 'تعذر تحميل الأسئلة الشائعة';
+
+  @override
+  String get faqNoResultsMessage => 'لا توجد أسئلة مطابقة لبحثك.';
+
+  @override
+  String get faqSearchHint => 'ابحث عن سؤالك..';
+
+  @override
+  String get faqServerErrorMessage =>
+      'حدث خطأ من جانبنا. يرجى المحاولة مرة أخرى بعد قليل.';
+
+  @override
+  String get faqSubtitle => 'تعرف على كل ما يخص ناو دليفري';
+
+  @override
+  String get faqTitle => 'الأسئلة الشائعة';
 
   @override
   String get forgotPasswordRequestError =>
       'تعذر إرسال رمز إعادة التعيين باستخدام البريد الإلكتروني المدخل.';
 
   @override
-  String get authPasswordPolicyError =>
-      'يجب أن تتكون كلمة المرور من 8 أحرف على الأقل وأن تحتوي على حروف وأرقام.';
+  String get forgotPasswordRequestOtp => 'طلب OTP';
 
   @override
   String get forgotPasswordSubtitle =>
@@ -92,132 +157,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get helpSupportTicketsTitle => 'تذكرة الدعم الفني';
 
   @override
-  String get faqTitle => 'الأسئلة الشائعة';
-
-  @override
-  String get faqSubtitle => 'تعرف على كل ما يخص ناو دليفري';
-
-  @override
-  String get faqSearchHint => 'ابحث عن سؤالك..';
-
-  @override
-  String get faqLoadErrorTitle => 'تعذر تحميل الأسئلة الشائعة';
-
-  @override
-  String get faqLoadErrorMessage =>
-      'تعذر تحميل الأسئلة الشائعة. يرجى التحقق من اتصالك والمحاولة مرة أخرى.';
-
-  @override
-  String get faqServerErrorMessage =>
-      'حدث خطأ من جانبنا. يرجى المحاولة مرة أخرى بعد قليل.';
-
-  @override
-  String get faqEmptyTitle => 'لا توجد أسئلة بعد';
-
-  @override
-  String get faqEmptyMessage =>
-      'لم يتم نشر أي أسئلة شائعة بعد. يرجى المحاولة لاحقًا.';
-
-  @override
-  String get faqNoResultsMessage => 'لا توجد أسئلة مطابقة لبحثك.';
-
-  @override
-  String get faqContactSupportCta => 'تواصل مع الدعم';
-
-  @override
-  String get supportTicketsLoadFailed =>
-      'تعذر تحميل تذاكر الدعم. يرجى المحاولة مرة أخرى.';
-
-  @override
-  String get supportTicketsSendFailed =>
-      'تعذر إرسال رسالتك. يرجى المحاولة مرة أخرى.';
-
-  @override
-  String get supportTicketsEmpty => 'لم تقم بفتح أي تذاكر دعم حتى الآن.';
-
-  @override
-  String get supportTicketsNoResults =>
-      'لا توجد تذاكر مطابقة لبحثك أو الفلتر المحدد.';
-
-  @override
-  String get supportTicketsSearchHint => 'ابحث برقم التذكرة أو العنوان';
-
-  @override
-  String get ticketStatusFilterAll => 'الكل';
-
-  @override
   String get helpWriteMessageHint => 'اكتب رسالتك هنا..';
 
   @override
-  String get ticketStatusPending => 'قيد الانتظار';
-
-  @override
-  String get ticketStatusProcessing => 'قيد المعالجة';
-
-  @override
-  String get ticketStatusUnderReview => 'قيد المراجعة';
-
-  @override
-  String get ticketStatusClosed => 'مغلقة';
-
-  @override
-  String get ticketClosedNotice =>
-      'هذه التذكرة مغلقة ولا يمكن إرسال المزيد من الردود عليها.';
-
-  @override
-  String get attachmentTooLarge =>
-      'هذه الصورة كبيرة جدًا. يرجى اختيار صورة أصغر من 8 ميجابايت.';
-
-  @override
-  String get attachmentLimitReached => 'يمكنك إرفاق حتى 5 صور لكل تذكرة.';
-
-  @override
-  String get attachmentPickFailed =>
-      'تعذر إرفاق هذه الصورة. يرجى المحاولة مرة أخرى.';
-
-  @override
-  String get attachmentOpenFailed =>
-      'تعذر فتح هذا المرفق. يرجى المحاولة مرة أخرى.';
-
-  @override
-  String get attachmentSourceGallery => 'اختيار من المعرض';
-
-  @override
-  String get attachmentSourceCamera => 'التقاط صورة';
-
-  @override
-  String get attachmentSourceDocument => 'اختيار مستند (PDF)';
-
-  @override
-  String get attachmentUnsupportedFormat =>
-      'صيغة هذه الصورة غير مدعومة. يرجى اختيار صورة بصيغة JPEG أو PNG أو WEBP.';
-
-  @override
-  String get supportTicketsSendButtonTooltip => 'إرسال الرسالة';
-
-  @override
-  String get supportTicketsRemoveAttachmentTooltip => 'إزالة المرفق';
-
-  @override
-  String get supportTicketsOpenAttachmentTooltip => 'فتح المرفق';
-
-  @override
-  String get ticketCategoryLabel => 'نوع القسم / التصنيف';
-
-  @override
-  String get ticketCategoryTechnical => 'فني';
-
-  @override
-  String get ticketCategoryFinancial => 'مالي';
-
-  @override
-  String get ticketCategoryOrdersAndBanners => 'الطلبات والبانرات';
-
-  @override
-  String get ticketCategoryBranchesInventory => 'الفروع والمخزون';
-
-  @override
-  String get ticketCategoryOther => 'أخرى';
+  String get invalidVerificationCode => 'رمز التحقق غير صحيح أو انتهت صلاحيته.';
 
   @override
   String get languageTitle => 'اللغة';
@@ -259,15 +202,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get loginNetworkError => 'تعذر الاتصال بالخادم. حاول مرة أخرى.';
 
   @override
-  String get authTooManyAttemptsError =>
-      'تم تجاوز عدد المحاولات المسموح. يرجى الانتظار قليلًا ثم المحاولة مرة أخرى.';
+  String get loginSubtitle =>
+      'يرجى تسجيل الدخول لتفعيل حالة الاتصال، وبدء استقبال الطلبات';
 
   @override
   String get loginSuspendedError => 'تم إيقاف حساب المورد هذا.';
-
-  @override
-  String get loginSubtitle =>
-      'يرجى تسجيل الدخول لتفعيل حالة الاتصال، وبدء استقبال الطلبات';
 
   @override
   String get loginTitle => 'تسجيل الدخول';
@@ -281,7 +220,8 @@ class AppLocalizationsAr extends AppLocalizations {
       'يسمح هذا التطبيق بتسجيل دخول الموردين فقط.';
 
   @override
-  String get invalidVerificationCode => 'رمز التحقق غير صحيح أو انتهت صلاحيته.';
+  String get moreHelpCenterSubtitle =>
+      'تذاكر الدعم، سياسة الخصوصية - الشروط والأحكام';
 
   @override
   String get moreLanguageSubtitle => 'التحكم في لغه التطبيق';
@@ -290,23 +230,19 @@ class AppLocalizationsAr extends AppLocalizations {
   String get moreLogout => 'تسجيل الخروج ';
 
   @override
-  String get moreLogoutSubtitle =>
-      'سوف يتطلب منك تسجيل معلومات الدخول مرة أخري';
+  String get moreLogoutConfirmMessage =>
+      'سوف يتطلب منك إدخال معلومات تسجيل الدخول مرة أخرى.';
 
   @override
   String get moreLogoutConfirmTitle => 'تسجيل الخروج؟';
-
-  @override
-  String get moreLogoutConfirmMessage =>
-      'سوف يتطلب منك إدخال معلومات تسجيل الدخول مرة أخرى.';
 
   @override
   String get moreLogoutFailedMessage =>
       'تعذر الاتصال بالخادم لتسجيل الخروج، لكن تم تسجيل خروجك من هذا الجهاز.';
 
   @override
-  String get moreHelpCenterSubtitle =>
-      'تذاكر الدعم، سياسة الخصوصية - الشروط والأحكام';
+  String get moreLogoutSubtitle =>
+      'سوف يتطلب منك تسجيل معلومات الدخول مرة أخري';
 
   @override
   String get moreProfileSubtitle => 'تعديل البيانات - الدخول وكلمة السر';
@@ -315,89 +251,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String get moreProfileTitle => 'الملف الشخصي';
 
   @override
-  String get profileEditTitle => 'تعديل الملف الشخصي';
-
-  @override
-  String get profileSaveButton => 'حفظ التعديلات';
-
-  @override
-  String get profileUsernameLabel => 'اسم المستخدم';
-
-  @override
-  String get profilePhoneLabel => 'رقم الجوال';
-
-  @override
-  String get profileEmailLabel => 'البريد الإلكتروني';
-
-  @override
-  String get profileCountryLabel => 'الدولة';
-
-  @override
-  String get profileCityLabel => 'المدينة';
-
-  @override
-  String get profileCountrySaudiArabia => 'المملكة العربية السعودية';
-
-  @override
-  String get profileCityFallback => 'غير محدد';
-
-  @override
-  String get profileLoadErrorTitle => 'تعذر تحميل الملف الشخصي';
-
-  @override
-  String get profileLoadErrorMessage =>
-      'تعذر تحميل بياناتك. يرجى التحقق من اتصالك والمحاولة مرة أخرى.';
-
-  @override
-  String get profileServerErrorMessage =>
-      'حدث خطأ من جانبنا. يرجى المحاولة مرة أخرى بعد قليل.';
-
-  @override
-  String get profileSaveSuccess => 'تم حفظ التعديلات بنجاح.';
-
-  @override
-  String get profileSaveFailed => 'تعذر حفظ التعديلات. يرجى المحاولة مرة أخرى.';
-
-  @override
-  String get profileSaveFailedNetwork =>
-      'لا يوجد اتصال بالإنترنت. يرجى التحقق من الشبكة والمحاولة مرة أخرى.';
-
-  @override
-  String get profilePhotoUpdateFailed =>
-      'تعذر تحديث الصورة الشخصية. يرجى المحاولة مرة أخرى.';
-
-  @override
-  String get profilePhotoUpdateFailedNetwork =>
-      'لا يوجد اتصال بالإنترنت. يرجى التحقق من الشبكة والمحاولة مرة أخرى.';
-
-  @override
-  String get profilePhotoSourceGallery => 'اختر من المعرض';
-
-  @override
-  String get profilePhotoSourceCamera => 'التقط صورة';
-
-  @override
-  String get profileChangePhoto => 'تغيير الصورة';
-
-  @override
-  String get profileDiscardChangesTitle => 'تجاهل التغييرات؟';
-
-  @override
-  String get profileDiscardChangesMessage =>
-      'لديك تغييرات غير محفوظة سيتم فقدانها.';
-
-  @override
-  String get profileDiscardButton => 'تجاهل';
-
-  @override
   String get moreSuggestionsSubtitle =>
       ' شاركنا أفكارك وساعد في تطوير مجتمع ناو دليفري';
 
   @override
-  String get navOrders => 'الطلبات';
+  String get navProducts => 'المنتجات';
 
   @override
-  String get navProducts => 'المنتجات';
+  String get navRequests => 'الطلبات';
 
   @override
   String get notificationsTitle => 'الاشعارات';
@@ -476,16 +337,19 @@ class AppLocalizationsAr extends AppLocalizations {
   String get orderSummaryVat => 'إجمالي ضريبة القيمة المضافة.';
 
   @override
-  String get orderTotalLabel => 'إجمالي الطلب :';
+  String get orderTimelineStatusAccepted => 'تم القبول';
 
   @override
-  String get orderTracking => 'متابعة الطلب';
+  String get orderTimelineStatusCancelled => 'ملغي';
+
+  @override
+  String get orderTimelineStatusDelivered => 'تم التوصيل';
+
+  @override
+  String get orderTimelineStatusOnTheWay => 'في الطريق للتوصيل';
 
   @override
   String get orderTimelineStatusPending => 'تم إنشاء الطلب';
-
-  @override
-  String get orderTimelineStatusAccepted => 'تم القبول';
 
   @override
   String get orderTimelineStatusPreparing => 'قيد التحضير';
@@ -494,16 +358,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get orderTimelineStatusReady => 'جاهز للاستلام';
 
   @override
-  String get orderTimelineStatusOnTheWay => 'في الطريق للتوصيل';
-
-  @override
-  String get orderTimelineStatusDelivered => 'تم التوصيل';
-
-  @override
   String get orderTimelineStatusRejected => 'مرفوض';
 
   @override
-  String get orderTimelineStatusCancelled => 'ملغي';
+  String get orderTotalLabel => 'إجمالي الطلب :';
+
+  @override
+  String get orderTracking => 'متابعة الطلب';
 
   @override
   String get orderWaitingCourier => 'بانتظار وصول المندوب...';
@@ -593,9 +454,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get productsLoadErrorTitle => 'تعذر تحميل المنتجات';
 
   @override
-  String get productsUnnamedProduct => 'منتج بدون اسم';
-
-  @override
   String get productsManagementTitle => 'أدارة المنتجات';
 
   @override
@@ -604,6 +462,84 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get productsSearchHint => 'البحث عن منتج..';
+
+  @override
+  String get productsUnnamedProduct => 'منتج بدون اسم';
+
+  @override
+  String get profileChangePhoto => 'تغيير الصورة';
+
+  @override
+  String get profileCityFallback => 'غير محدد';
+
+  @override
+  String get profileCityLabel => 'المدينة';
+
+  @override
+  String get profileCountryLabel => 'الدولة';
+
+  @override
+  String get profileCountrySaudiArabia => 'المملكة العربية السعودية';
+
+  @override
+  String get profileDiscardButton => 'تجاهل';
+
+  @override
+  String get profileDiscardChangesMessage =>
+      'لديك تغييرات غير محفوظة سيتم فقدانها.';
+
+  @override
+  String get profileDiscardChangesTitle => 'تجاهل التغييرات؟';
+
+  @override
+  String get profileEditTitle => 'تعديل الملف الشخصي';
+
+  @override
+  String get profileEmailLabel => 'البريد الإلكتروني';
+
+  @override
+  String get profileLoadErrorMessage =>
+      'تعذر تحميل بياناتك. يرجى التحقق من اتصالك والمحاولة مرة أخرى.';
+
+  @override
+  String get profileLoadErrorTitle => 'تعذر تحميل الملف الشخصي';
+
+  @override
+  String get profilePhoneLabel => 'رقم الجوال';
+
+  @override
+  String get profilePhotoSourceCamera => 'التقط صورة';
+
+  @override
+  String get profilePhotoSourceGallery => 'اختر من المعرض';
+
+  @override
+  String get profilePhotoUpdateFailed =>
+      'تعذر تحديث الصورة الشخصية. يرجى المحاولة مرة أخرى.';
+
+  @override
+  String get profilePhotoUpdateFailedNetwork =>
+      'لا يوجد اتصال بالإنترنت. يرجى التحقق من الشبكة والمحاولة مرة أخرى.';
+
+  @override
+  String get profileSaveButton => 'حفظ التعديلات';
+
+  @override
+  String get profileSaveFailed => 'تعذر حفظ التعديلات. يرجى المحاولة مرة أخرى.';
+
+  @override
+  String get profileSaveFailedNetwork =>
+      'لا يوجد اتصال بالإنترنت. يرجى التحقق من الشبكة والمحاولة مرة أخرى.';
+
+  @override
+  String get profileSaveSuccess => 'تم حفظ التعديلات بنجاح.';
+
+  @override
+  String get profileServerErrorMessage =>
+      'حدث خطأ من جانبنا. يرجى المحاولة مرة أخرى بعد قليل.';
+
+  @override
+  String get profileUsernameLabel => 'اسم المستخدم';
 
   @override
   String get requestDeniedConfirm => 'رفض';
@@ -668,6 +604,69 @@ class AppLocalizationsAr extends AppLocalizations {
   String get storeStatusTitle => 'حالة المتجر';
 
   @override
+  String get submissionDateLabel => 'تاريخ الإرسال';
+
+  @override
+  String get submissionDetailsSectionTitle => 'تفاصيل الطلب';
+
+  @override
+  String get submissionDetailsTitle => 'تفاصيل الطلب';
+
+  @override
+  String get submissionMessageLabel => 'رسالتك';
+
+  @override
+  String get submissionNoReplyYet => 'لا يوجد رد بعد — سنرد هنا فور توفره.';
+
+  @override
+  String get submissionReferenceLabel => 'الرقم المرجعي';
+
+  @override
+  String get submissionReplyLabel => 'رد الدعم';
+
+  @override
+  String get submissionStatusInReview => 'قيد المراجعة';
+
+  @override
+  String get submissionStatusLabel => 'حالة الطلب';
+
+  @override
+  String get submissionStatusNew => 'جديد';
+
+  @override
+  String get submissionStatusResolved => 'تم الحل';
+
+  @override
+  String get submissionTypeLabel => 'النوع';
+
+  @override
+  String get submissionsEmpty => 'لم تقم بإرسال أي شيء بعد.';
+
+  @override
+  String get submissionsLoadErrorMessage =>
+      'تعذر تحميل طلباتك. يرجى التحقق من اتصالك والمحاولة مرة أخرى.';
+
+  @override
+  String get submissionsLoadErrorTitle => 'تعذر تحميل الطلبات';
+
+  @override
+  String get submissionsLoadMoreFailedMessage =>
+      'تعذر تحميل المزيد من الطلبات. يرجى المحاولة مرة أخرى.';
+
+  @override
+  String get submissionsSubmitNewCta => 'تقديم اقتراح او شكوي';
+
+  @override
+  String get suggestionTypeComplaint => 'شكوى';
+
+  @override
+  String get suggestionTypeSuggestion => 'اقتراح';
+
+  @override
+  String get suggestionsInvalidSaudiMobile =>
+      'يرجى إدخال رقم جوال سعودي صحيح يبدأ بـ 05 ويتكون من 10 أرقام.';
+
+  @override
   String get suggestionsMessageHint => 'اكتب مقترحك أو مرئياتك الخاص بك هنا';
 
   @override
@@ -697,70 +696,34 @@ class AppLocalizationsAr extends AppLocalizations {
   String get suggestionsSubmitSuccess => 'تم إرسال رسالتك بنجاح.';
 
   @override
-  String get suggestionsInvalidSaudiMobile =>
-      'يرجى إدخال رقم جوال سعودي صحيح يبدأ بـ 05 ويتكون من 10 أرقام.';
-
-  @override
   String get suggestionsTitle => 'المقترحات والشكاوى';
 
   @override
-  String get suggestionTypeSuggestion => 'اقتراح';
+  String get supportTicketsEmpty => 'لم تقم بفتح أي تذاكر دعم حتى الآن.';
 
   @override
-  String get suggestionTypeComplaint => 'شكوى';
+  String get supportTicketsLoadFailed =>
+      'تعذر تحميل تذاكر الدعم. يرجى المحاولة مرة أخرى.';
 
   @override
-  String get submissionStatusNew => 'جديد';
+  String get supportTicketsNoResults =>
+      'لا توجد تذاكر مطابقة لبحثك أو الفلتر المحدد.';
 
   @override
-  String get submissionStatusInReview => 'قيد المراجعة';
+  String get supportTicketsOpenAttachmentTooltip => 'فتح المرفق';
 
   @override
-  String get submissionStatusResolved => 'تم الحل';
+  String get supportTicketsRemoveAttachmentTooltip => 'إزالة المرفق';
 
   @override
-  String get submissionReplyLabel => 'رد الدعم';
+  String get supportTicketsSearchHint => 'ابحث برقم التذكرة أو العنوان';
 
   @override
-  String get submissionNoReplyYet => 'لا يوجد رد بعد — سنرد هنا فور توفره.';
+  String get supportTicketsSendButtonTooltip => 'إرسال الرسالة';
 
   @override
-  String get submissionsEmpty => 'لم تقم بإرسال أي شيء بعد.';
-
-  @override
-  String get submissionsLoadErrorTitle => 'تعذر تحميل الطلبات';
-
-  @override
-  String get submissionsLoadErrorMessage =>
-      'تعذر تحميل طلباتك. يرجى التحقق من اتصالك والمحاولة مرة أخرى.';
-
-  @override
-  String get submissionsLoadMoreFailedMessage =>
-      'تعذر تحميل المزيد من الطلبات. يرجى المحاولة مرة أخرى.';
-
-  @override
-  String get submissionDetailsTitle => 'تفاصيل الطلب';
-
-  @override
-  String get submissionReferenceLabel => 'الرقم المرجعي';
-
-  @override
-  String get submissionMessageLabel => 'رسالتك';
-
-  @override
-  String get submissionDateLabel => 'تاريخ الإرسال';
-
-  @override
-  String get submissionDetailsSectionTitle => 'تفاصيل الطلب';
-
-  @override
-  String get submissionStatusLabel => 'حالة الطلب';
-
-  @override
-  String get submissionTypeLabel => 'النوع';
-
-  @override
-  String get submissionsSubmitNewCta => 'تقديم اقتراح او شكوي';
+  String get supportTicketsSendFailed =>
+      'تعذر إرسال رسالتك. يرجى المحاولة مرة أخرى.';
 
   @override
   String get termsConditionsDesc => 'قواعد وضوابط استخدام تطبيق NOW';
@@ -769,12 +732,77 @@ class AppLocalizationsAr extends AppLocalizations {
   String get termsConditionsTitle => 'الشروط والأحكام';
 
   @override
+  String get ticketAttachmentsFormatsNote =>
+      'صيغ الصور المدعومة: JPEG, PNG, JPG, WEBP\n(الحد الأقصى للحجم 8 ميجابايت للصور، 15 ميجابايت لملفات PDF)';
+
+  @override
+  String get ticketAttachmentsLabel => 'المرفقات وإثبات المشكلة';
+
+  @override
+  String get ticketAttachmentsUploadCta => 'انقر للتحميل';
+
+  @override
+  String get ticketCategoryBranchesInventory => 'الفروع والمخزون';
+
+  @override
+  String get ticketCategoryFinancial => 'مالي';
+
+  @override
+  String get ticketCategoryHint => 'اختر نوع القسم / التصنيف الخاص بك هنا';
+
+  @override
+  String get ticketCategoryLabel => 'نوع القسم / التصنيف';
+
+  @override
+  String get ticketCategoryOrdersAndBanners => 'الطلبات والبانرات';
+
+  @override
+  String get ticketCategoryOther => 'أخرى';
+
+  @override
+  String get ticketCategoryTechnical => 'فني';
+
+  @override
+  String get ticketClosedNotice =>
+      'هذه التذكرة مغلقة ولا يمكن إرسال المزيد من الردود عليها.';
+
+  @override
   String get ticketCreateNew => 'فتح تذكرة جديده';
+
+  @override
+  String get ticketCreateSubmit => 'إنشاء تذكرة جديدة';
+
+  @override
+  String get ticketDescriptionHint => 'اكتب شرح المشكلة الخاص بك هنا';
+
+  @override
+  String get ticketDescriptionLabel => 'شرح المشكلة';
 
   @override
   String ticketNumber(String number) {
     return 'تذكرة رقم $number#';
   }
+
+  @override
+  String get ticketStatusClosed => 'مغلقة';
+
+  @override
+  String get ticketStatusFilterAll => 'الكل';
+
+  @override
+  String get ticketStatusPending => 'قيد الانتظار';
+
+  @override
+  String get ticketStatusProcessing => 'قيد المعالجة';
+
+  @override
+  String get ticketStatusUnderReview => 'قيد المراجعة';
+
+  @override
+  String get ticketTitleHint => 'أدخل عنوان المشكلة الخاص بك هنا';
+
+  @override
+  String get ticketTitleLabel => 'عنوان المشكلة';
 
   @override
   String get verificationChangeEmail => 'تغير بريدك الالكتروني';
@@ -795,32 +823,4 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get verificationTitle => 'رمز التحقق';
-
-  @override
-  String get ticketTitleLabel => 'عنوان المشكلة';
-
-  @override
-  String get ticketTitleHint => 'أدخل عنوان المشكلة الخاص بك هنا';
-
-  @override
-  String get ticketCategoryHint => 'اختر نوع القسم / التصنيف الخاص بك هنا';
-
-  @override
-  String get ticketAttachmentsLabel => 'المرفقات وإثبات المشكلة';
-
-  @override
-  String get ticketAttachmentsUploadCta => 'انقر للتحميل';
-
-  @override
-  String get ticketAttachmentsFormatsNote =>
-      'صيغ الصور المدعومة: JPEG, PNG, JPG, WEBP\n(الحد الأقصى للحجم 8 ميجابايت للصور، 15 ميجابايت لملفات PDF)';
-
-  @override
-  String get ticketDescriptionLabel => 'شرح المشكلة';
-
-  @override
-  String get ticketDescriptionHint => 'اكتب شرح المشكلة الخاص بك هنا';
-
-  @override
-  String get ticketCreateSubmit => 'إنشاء تذكرة جديدة';
 }

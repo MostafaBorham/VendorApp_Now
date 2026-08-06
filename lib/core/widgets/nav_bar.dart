@@ -34,7 +34,7 @@ class HomeBottomNavigationBar extends ConsumerWidget {
         BottomNavigationBarItem(
           icon: SvgPicture.asset("assets/icons/orders_unselected.svg"),
           activeIcon: SvgPicture.asset("assets/icons/orders_selected.svg"),
-          label: context.translate.navOrders,
+          label: context.translate.navRequests,
         ),
         BottomNavigationBarItem(
           icon: SvgPicture.asset("assets/icons/products_unselected.svg"),

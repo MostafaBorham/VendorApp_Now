@@ -115,20 +115,19 @@ class _OrdersTabsState extends State<OrdersTabs>
   }
 
   Widget _buildContent() {
-    if (widget.isStoreStatusLoading) {
-      return const Center(child: CircularProgressIndicator());
-    }
-    if (!widget.isStoreActive) {
-      return const StoreClosedView();
-    }
     return TabBarView(
       controller: _controller,
       physics: const NeverScrollableScrollPhysics(),
       children: [
-        NewOrdersTab(
-          isActive: widget.isVisible && widget.selectedIndex == 0,
-          onCountChanged: widget.onNewCountChanged,
+        _gatedByStoreStatus(
+          NewOrdersTab(
+            isActive: widget.isVisible && widget.selectedIndex == 0,
+            onCountChanged: widget.onNewCountChanged,
+          ),
         ),
+        // In Preparation is intentionally NOT gated by store status: orders
+        // already being prepared still need managing after the store closes,
+        // so this tab's content stays visible whatever the store status is.
         InPreparationTab(
           onCountChanged: widget.onInPreparationCountChanged,
           isActive: widget.isVisible && widget.selectedIndex == 1,
@@ -136,6 +135,19 @@ class _OrdersTabsState extends State<OrdersTabs>
         const OrdersLogTab(),
       ],
     );
+  }
+
+  /// Shows [child] only when the store is open — a spinner while the status is
+  /// still resolving, the closed-view while it's closed. Used for every tab
+  /// except In Preparation.
+  Widget _gatedByStoreStatus(Widget child) {
+    if (widget.isStoreStatusLoading) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    if (!widget.isStoreActive) {
+      return const StoreClosedView();
+    }
+    return child;
   }
 
   bool ifTapSelected(int index) {

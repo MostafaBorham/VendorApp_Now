@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:gap/gap.dart';
 import 'package:nowdelivery_vendor_app/core/extentions.dart';
 import 'package:nowdelivery_vendor_app/core/value_objects.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/app_auth_scaffold.dart';
@@ -200,21 +201,27 @@ class _VerificationScreenState extends ConsumerState<VerificationScreen> {
                             );
                           },
                         ),
-                        const SizedBox(height: 10),
-                        Row(
-                          mainAxisAlignment: .spaceBetween,
-                          children: [
-                            ValueListenableBuilder<int>(
-                              valueListenable: _resendRemainingNotifier,
-                              builder: (context, resendRemaining, _) {
-                                return VerificationResendSection(
-                                  onResendPressed: _onResendPressed,
-                                  remainingSeconds: resendRemaining,
-                                );
-                              },
-                            ),
-                            VerificationPasteCodeChip(onPressed: _pasteCode),
-                          ],
+                        Gap(10),
+
+                        Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: Column(
+                            mainAxisSize: .min,
+                            crossAxisAlignment: .start,
+                            children: [
+                              ValueListenableBuilder<int>(
+                                valueListenable: _resendRemainingNotifier,
+                                builder: (context, resendRemaining, _) {
+                                  return VerificationResendSection(
+                                    onResendPressed: _onResendPressed,
+                                    remainingSeconds: resendRemaining,
+                                  );
+                                },
+                              ),
+                              Gap(10),
+                              VerificationPasteCodeChip(onPressed: _pasteCode),
+                            ],
+                          ),
                         ),
                       ],
                     ),

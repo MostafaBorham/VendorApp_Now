@@ -98,6 +98,66 @@ abstract class AppLocalizations {
     Locale('en'),
   ];
 
+  /// Metadata for attachmentLimitReached
+  ///
+  /// In ar, this message translates to:
+  /// **'يمكنك إرفاق حتى 5 صور لكل تذكرة.'**
+  String get attachmentLimitReached;
+
+  /// Metadata for attachmentOpenFailed
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر فتح هذا المرفق. يرجى المحاولة مرة أخرى.'**
+  String get attachmentOpenFailed;
+
+  /// Metadata for attachmentPickFailed
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر إرفاق هذه الصورة. يرجى المحاولة مرة أخرى.'**
+  String get attachmentPickFailed;
+
+  /// Metadata for attachmentSourceCamera
+  ///
+  /// In ar, this message translates to:
+  /// **'التقاط صورة'**
+  String get attachmentSourceCamera;
+
+  /// Metadata for attachmentSourceDocument
+  ///
+  /// In ar, this message translates to:
+  /// **'اختيار مستند (PDF)'**
+  String get attachmentSourceDocument;
+
+  /// Metadata for attachmentSourceGallery
+  ///
+  /// In ar, this message translates to:
+  /// **'اختيار من المعرض'**
+  String get attachmentSourceGallery;
+
+  /// Metadata for attachmentTooLarge
+  ///
+  /// In ar, this message translates to:
+  /// **'هذه الصورة كبيرة جدًا. يرجى اختيار صورة أصغر من 8 ميجابايت.'**
+  String get attachmentTooLarge;
+
+  /// Metadata for attachmentUnsupportedFormat
+  ///
+  /// In ar, this message translates to:
+  /// **'صيغة هذه الصورة غير مدعومة. يرجى اختيار صورة بصيغة JPEG أو PNG أو WEBP.'**
+  String get attachmentUnsupportedFormat;
+
+  /// Metadata for authPasswordPolicyError
+  ///
+  /// In ar, this message translates to:
+  /// **'يجب أن تتكون كلمة المرور من 8 أحرف على الأقل وأن تحتوي على حروف وأرقام.'**
+  String get authPasswordPolicyError;
+
+  /// Metadata for authTooManyAttemptsError
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تجاوز عدد المحاولات المسموح. يرجى الانتظار قليلًا ثم المحاولة مرة أخرى.'**
+  String get authTooManyAttemptsError;
+
   /// Metadata for commonCancel
   ///
   /// In ar, this message translates to:
@@ -134,6 +194,12 @@ abstract class AppLocalizations {
   /// **'أدخل كلمة المرور ألخاصه بك  هنا'**
   String get commonEnterPasswordHint;
 
+  /// زر إخفاء كلمة المرور
+  ///
+  /// In ar, this message translates to:
+  /// **'إخفاء كلمة المرور'**
+  String get commonHidePassword;
+
   /// Metadata for commonInvalidEmail
   ///
   /// In ar, this message translates to:
@@ -151,18 +217,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تفاصيل الطلب'**
   String get commonOrderDetails;
-
-  /// زر إظهار كلمة المرور
-  ///
-  /// In ar, this message translates to:
-  /// **'إظهار كلمة المرور'**
-  String get commonShowPassword;
-
-  /// زر إخفاء كلمة المرور
-  ///
-  /// In ar, this message translates to:
-  /// **'إخفاء كلمة المرور'**
-  String get commonHidePassword;
 
   /// Metadata for commonPasswordLabel
   ///
@@ -182,6 +236,12 @@ abstract class AppLocalizations {
   /// **'كلمه السر مطلوبة'**
   String get commonPasswordRequired;
 
+  /// زر إظهار كلمة المرور
+  ///
+  /// In ar, this message translates to:
+  /// **'إظهار كلمة المرور'**
+  String get commonShowPassword;
+
   /// Metadata for createPasswordSubtitle
   ///
   /// In ar, this message translates to:
@@ -194,11 +254,65 @@ abstract class AppLocalizations {
   /// **'انشاء كلمة مرور جديدة'**
   String get createPasswordTitle;
 
-  /// Metadata for forgotPasswordRequestOtp
+  /// Metadata for faqContactSupportCta
   ///
   /// In ar, this message translates to:
-  /// **'طلب OTP'**
-  String get forgotPasswordRequestOtp;
+  /// **'تواصل مع الدعم'**
+  String get faqContactSupportCta;
+
+  /// Metadata for faqEmptyMessage
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يتم نشر أي أسئلة شائعة بعد. يرجى المحاولة لاحقًا.'**
+  String get faqEmptyMessage;
+
+  /// Metadata for faqEmptyTitle
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد أسئلة بعد'**
+  String get faqEmptyTitle;
+
+  /// Metadata for faqLoadErrorMessage
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر تحميل الأسئلة الشائعة. يرجى التحقق من اتصالك والمحاولة مرة أخرى.'**
+  String get faqLoadErrorMessage;
+
+  /// Metadata for faqLoadErrorTitle
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر تحميل الأسئلة الشائعة'**
+  String get faqLoadErrorTitle;
+
+  /// Metadata for faqNoResultsMessage
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد أسئلة مطابقة لبحثك.'**
+  String get faqNoResultsMessage;
+
+  /// Metadata for faqSearchHint
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث عن سؤالك..'**
+  String get faqSearchHint;
+
+  /// Metadata for faqServerErrorMessage
+  ///
+  /// In ar, this message translates to:
+  /// **'حدث خطأ من جانبنا. يرجى المحاولة مرة أخرى بعد قليل.'**
+  String get faqServerErrorMessage;
+
+  /// Metadata for faqSubtitle
+  ///
+  /// In ar, this message translates to:
+  /// **'تعرف على كل ما يخص ناو دليفري'**
+  String get faqSubtitle;
+
+  /// Metadata for faqTitle
+  ///
+  /// In ar, this message translates to:
+  /// **'الأسئلة الشائعة'**
+  String get faqTitle;
 
   /// Metadata for forgotPasswordRequestError
   ///
@@ -206,11 +320,11 @@ abstract class AppLocalizations {
   /// **'تعذر إرسال رمز إعادة التعيين باستخدام البريد الإلكتروني المدخل.'**
   String get forgotPasswordRequestError;
 
-  /// Metadata for authPasswordPolicyError
+  /// Metadata for forgotPasswordRequestOtp
   ///
   /// In ar, this message translates to:
-  /// **'يجب أن تتكون كلمة المرور من 8 أحرف على الأقل وأن تحتوي على حروف وأرقام.'**
-  String get authPasswordPolicyError;
+  /// **'طلب OTP'**
+  String get forgotPasswordRequestOtp;
 
   /// Metadata for forgotPasswordSubtitle
   ///
@@ -254,239 +368,17 @@ abstract class AppLocalizations {
   /// **'تذكرة الدعم الفني'**
   String get helpSupportTicketsTitle;
 
-  /// Metadata for faqTitle
-  ///
-  /// In ar, this message translates to:
-  /// **'الأسئلة الشائعة'**
-  String get faqTitle;
-
-  /// Metadata for faqSubtitle
-  ///
-  /// In ar, this message translates to:
-  /// **'تعرف على كل ما يخص ناو دليفري'**
-  String get faqSubtitle;
-
-  /// Metadata for faqSearchHint
-  ///
-  /// In ar, this message translates to:
-  /// **'ابحث عن سؤالك..'**
-  String get faqSearchHint;
-
-  /// Metadata for faqLoadErrorTitle
-  ///
-  /// In ar, this message translates to:
-  /// **'تعذر تحميل الأسئلة الشائعة'**
-  String get faqLoadErrorTitle;
-
-  /// Metadata for faqLoadErrorMessage
-  ///
-  /// In ar, this message translates to:
-  /// **'تعذر تحميل الأسئلة الشائعة. يرجى التحقق من اتصالك والمحاولة مرة أخرى.'**
-  String get faqLoadErrorMessage;
-
-  /// Metadata for faqServerErrorMessage
-  ///
-  /// In ar, this message translates to:
-  /// **'حدث خطأ من جانبنا. يرجى المحاولة مرة أخرى بعد قليل.'**
-  String get faqServerErrorMessage;
-
-  /// Metadata for faqEmptyTitle
-  ///
-  /// In ar, this message translates to:
-  /// **'لا توجد أسئلة بعد'**
-  String get faqEmptyTitle;
-
-  /// Metadata for faqEmptyMessage
-  ///
-  /// In ar, this message translates to:
-  /// **'لم يتم نشر أي أسئلة شائعة بعد. يرجى المحاولة لاحقًا.'**
-  String get faqEmptyMessage;
-
-  /// Metadata for faqNoResultsMessage
-  ///
-  /// In ar, this message translates to:
-  /// **'لا توجد أسئلة مطابقة لبحثك.'**
-  String get faqNoResultsMessage;
-
-  /// Metadata for faqContactSupportCta
-  ///
-  /// In ar, this message translates to:
-  /// **'تواصل مع الدعم'**
-  String get faqContactSupportCta;
-
-  /// Metadata for supportTicketsLoadFailed
-  ///
-  /// In ar, this message translates to:
-  /// **'تعذر تحميل تذاكر الدعم. يرجى المحاولة مرة أخرى.'**
-  String get supportTicketsLoadFailed;
-
-  /// Metadata for supportTicketsSendFailed
-  ///
-  /// In ar, this message translates to:
-  /// **'تعذر إرسال رسالتك. يرجى المحاولة مرة أخرى.'**
-  String get supportTicketsSendFailed;
-
-  /// Metadata for supportTicketsEmpty
-  ///
-  /// In ar, this message translates to:
-  /// **'لم تقم بفتح أي تذاكر دعم حتى الآن.'**
-  String get supportTicketsEmpty;
-
-  /// Metadata for supportTicketsNoResults
-  ///
-  /// In ar, this message translates to:
-  /// **'لا توجد تذاكر مطابقة لبحثك أو الفلتر المحدد.'**
-  String get supportTicketsNoResults;
-
-  /// Metadata for supportTicketsSearchHint
-  ///
-  /// In ar, this message translates to:
-  /// **'ابحث برقم التذكرة أو العنوان'**
-  String get supportTicketsSearchHint;
-
-  /// Metadata for ticketStatusFilterAll
-  ///
-  /// In ar, this message translates to:
-  /// **'الكل'**
-  String get ticketStatusFilterAll;
-
   /// Metadata for helpWriteMessageHint
   ///
   /// In ar, this message translates to:
   /// **'اكتب رسالتك هنا..'**
   String get helpWriteMessageHint;
 
-  /// Metadata for ticketStatusPending
+  /// Metadata for invalidVerificationCode
   ///
   /// In ar, this message translates to:
-  /// **'قيد الانتظار'**
-  String get ticketStatusPending;
-
-  /// Metadata for ticketStatusProcessing
-  ///
-  /// In ar, this message translates to:
-  /// **'قيد المعالجة'**
-  String get ticketStatusProcessing;
-
-  /// Metadata for ticketStatusUnderReview
-  ///
-  /// In ar, this message translates to:
-  /// **'قيد المراجعة'**
-  String get ticketStatusUnderReview;
-
-  /// Metadata for ticketStatusClosed
-  ///
-  /// In ar, this message translates to:
-  /// **'مغلقة'**
-  String get ticketStatusClosed;
-
-  /// Metadata for ticketClosedNotice
-  ///
-  /// In ar, this message translates to:
-  /// **'هذه التذكرة مغلقة ولا يمكن إرسال المزيد من الردود عليها.'**
-  String get ticketClosedNotice;
-
-  /// Metadata for attachmentTooLarge
-  ///
-  /// In ar, this message translates to:
-  /// **'هذه الصورة كبيرة جدًا. يرجى اختيار صورة أصغر من 8 ميجابايت.'**
-  String get attachmentTooLarge;
-
-  /// Metadata for attachmentLimitReached
-  ///
-  /// In ar, this message translates to:
-  /// **'يمكنك إرفاق حتى 5 صور لكل تذكرة.'**
-  String get attachmentLimitReached;
-
-  /// Metadata for attachmentPickFailed
-  ///
-  /// In ar, this message translates to:
-  /// **'تعذر إرفاق هذه الصورة. يرجى المحاولة مرة أخرى.'**
-  String get attachmentPickFailed;
-
-  /// Metadata for attachmentOpenFailed
-  ///
-  /// In ar, this message translates to:
-  /// **'تعذر فتح هذا المرفق. يرجى المحاولة مرة أخرى.'**
-  String get attachmentOpenFailed;
-
-  /// Metadata for attachmentSourceGallery
-  ///
-  /// In ar, this message translates to:
-  /// **'اختيار من المعرض'**
-  String get attachmentSourceGallery;
-
-  /// Metadata for attachmentSourceCamera
-  ///
-  /// In ar, this message translates to:
-  /// **'التقاط صورة'**
-  String get attachmentSourceCamera;
-
-  /// Metadata for attachmentSourceDocument
-  ///
-  /// In ar, this message translates to:
-  /// **'اختيار مستند (PDF)'**
-  String get attachmentSourceDocument;
-
-  /// Metadata for attachmentUnsupportedFormat
-  ///
-  /// In ar, this message translates to:
-  /// **'صيغة هذه الصورة غير مدعومة. يرجى اختيار صورة بصيغة JPEG أو PNG أو WEBP.'**
-  String get attachmentUnsupportedFormat;
-
-  /// Tooltip for the support ticket send button
-  ///
-  /// In ar, this message translates to:
-  /// **'إرسال الرسالة'**
-  String get supportTicketsSendButtonTooltip;
-
-  /// Tooltip for removing a pending support ticket attachment
-  ///
-  /// In ar, this message translates to:
-  /// **'إزالة المرفق'**
-  String get supportTicketsRemoveAttachmentTooltip;
-
-  /// Tooltip for opening a support ticket attachment
-  ///
-  /// In ar, this message translates to:
-  /// **'فتح المرفق'**
-  String get supportTicketsOpenAttachmentTooltip;
-
-  /// Metadata for ticketCategoryLabel
-  ///
-  /// In ar, this message translates to:
-  /// **'نوع القسم / التصنيف'**
-  String get ticketCategoryLabel;
-
-  /// Metadata for ticketCategoryTechnical
-  ///
-  /// In ar, this message translates to:
-  /// **'فني'**
-  String get ticketCategoryTechnical;
-
-  /// Metadata for ticketCategoryFinancial
-  ///
-  /// In ar, this message translates to:
-  /// **'مالي'**
-  String get ticketCategoryFinancial;
-
-  /// Metadata for ticketCategoryOrdersAndBanners
-  ///
-  /// In ar, this message translates to:
-  /// **'الطلبات والبانرات'**
-  String get ticketCategoryOrdersAndBanners;
-
-  /// Metadata for ticketCategoryBranchesInventory
-  ///
-  /// In ar, this message translates to:
-  /// **'الفروع والمخزون'**
-  String get ticketCategoryBranchesInventory;
-
-  /// Metadata for ticketCategoryOther
-  ///
-  /// In ar, this message translates to:
-  /// **'أخرى'**
-  String get ticketCategoryOther;
+  /// **'رمز التحقق غير صحيح أو انتهت صلاحيته.'**
+  String get invalidVerificationCode;
 
   /// Metadata for languageTitle
   ///
@@ -554,23 +446,17 @@ abstract class AppLocalizations {
   /// **'تعذر الاتصال بالخادم. حاول مرة أخرى.'**
   String get loginNetworkError;
 
-  /// Metadata for authTooManyAttemptsError
+  /// Metadata for loginSubtitle
   ///
   /// In ar, this message translates to:
-  /// **'تم تجاوز عدد المحاولات المسموح. يرجى الانتظار قليلًا ثم المحاولة مرة أخرى.'**
-  String get authTooManyAttemptsError;
+  /// **'يرجى تسجيل الدخول لتفعيل حالة الاتصال، وبدء استقبال الطلبات'**
+  String get loginSubtitle;
 
   /// Metadata for loginSuspendedError
   ///
   /// In ar, this message translates to:
   /// **'تم إيقاف حساب المورد هذا.'**
   String get loginSuspendedError;
-
-  /// Metadata for loginSubtitle
-  ///
-  /// In ar, this message translates to:
-  /// **'يرجى تسجيل الدخول لتفعيل حالة الاتصال، وبدء استقبال الطلبات'**
-  String get loginSubtitle;
 
   /// Metadata for loginTitle
   ///
@@ -590,11 +476,11 @@ abstract class AppLocalizations {
   /// **'يسمح هذا التطبيق بتسجيل دخول الموردين فقط.'**
   String get loginVendorOnlyError;
 
-  /// Metadata for invalidVerificationCode
+  /// Metadata for moreHelpCenterSubtitle
   ///
   /// In ar, this message translates to:
-  /// **'رمز التحقق غير صحيح أو انتهت صلاحيته.'**
-  String get invalidVerificationCode;
+  /// **'تذاكر الدعم، سياسة الخصوصية - الشروط والأحكام'**
+  String get moreHelpCenterSubtitle;
 
   /// Metadata for moreLanguageSubtitle
   ///
@@ -608,11 +494,11 @@ abstract class AppLocalizations {
   /// **'تسجيل الخروج '**
   String get moreLogout;
 
-  /// Metadata for moreLogoutSubtitle
+  /// Metadata for moreLogoutConfirmMessage
   ///
   /// In ar, this message translates to:
-  /// **'سوف يتطلب منك تسجيل معلومات الدخول مرة أخري'**
-  String get moreLogoutSubtitle;
+  /// **'سوف يتطلب منك إدخال معلومات تسجيل الدخول مرة أخرى.'**
+  String get moreLogoutConfirmMessage;
 
   /// Metadata for moreLogoutConfirmTitle
   ///
@@ -620,23 +506,17 @@ abstract class AppLocalizations {
   /// **'تسجيل الخروج؟'**
   String get moreLogoutConfirmTitle;
 
-  /// Metadata for moreLogoutConfirmMessage
-  ///
-  /// In ar, this message translates to:
-  /// **'سوف يتطلب منك إدخال معلومات تسجيل الدخول مرة أخرى.'**
-  String get moreLogoutConfirmMessage;
-
   /// Metadata for moreLogoutFailedMessage
   ///
   /// In ar, this message translates to:
   /// **'تعذر الاتصال بالخادم لتسجيل الخروج، لكن تم تسجيل خروجك من هذا الجهاز.'**
   String get moreLogoutFailedMessage;
 
-  /// Metadata for moreHelpCenterSubtitle
+  /// Metadata for moreLogoutSubtitle
   ///
   /// In ar, this message translates to:
-  /// **'تذاكر الدعم، سياسة الخصوصية - الشروط والأحكام'**
-  String get moreHelpCenterSubtitle;
+  /// **'سوف يتطلب منك تسجيل معلومات الدخول مرة أخري'**
+  String get moreLogoutSubtitle;
 
   /// Metadata for moreProfileSubtitle
   ///
@@ -650,161 +530,23 @@ abstract class AppLocalizations {
   /// **'الملف الشخصي'**
   String get moreProfileTitle;
 
-  /// Metadata for profileEditTitle
-  ///
-  /// In ar, this message translates to:
-  /// **'تعديل الملف الشخصي'**
-  String get profileEditTitle;
-
-  /// Metadata for profileSaveButton
-  ///
-  /// In ar, this message translates to:
-  /// **'حفظ التعديلات'**
-  String get profileSaveButton;
-
-  /// Metadata for profileUsernameLabel
-  ///
-  /// In ar, this message translates to:
-  /// **'اسم المستخدم'**
-  String get profileUsernameLabel;
-
-  /// Metadata for profilePhoneLabel
-  ///
-  /// In ar, this message translates to:
-  /// **'رقم الجوال'**
-  String get profilePhoneLabel;
-
-  /// Metadata for profileEmailLabel
-  ///
-  /// In ar, this message translates to:
-  /// **'البريد الإلكتروني'**
-  String get profileEmailLabel;
-
-  /// Metadata for profileCountryLabel
-  ///
-  /// In ar, this message translates to:
-  /// **'الدولة'**
-  String get profileCountryLabel;
-
-  /// Metadata for profileCityLabel
-  ///
-  /// In ar, this message translates to:
-  /// **'المدينة'**
-  String get profileCityLabel;
-
-  /// Metadata for profileCountrySaudiArabia
-  ///
-  /// In ar, this message translates to:
-  /// **'المملكة العربية السعودية'**
-  String get profileCountrySaudiArabia;
-
-  /// Metadata for profileCityFallback
-  ///
-  /// In ar, this message translates to:
-  /// **'غير محدد'**
-  String get profileCityFallback;
-
-  /// Metadata for profileLoadErrorTitle
-  ///
-  /// In ar, this message translates to:
-  /// **'تعذر تحميل الملف الشخصي'**
-  String get profileLoadErrorTitle;
-
-  /// Metadata for profileLoadErrorMessage
-  ///
-  /// In ar, this message translates to:
-  /// **'تعذر تحميل بياناتك. يرجى التحقق من اتصالك والمحاولة مرة أخرى.'**
-  String get profileLoadErrorMessage;
-
-  /// Metadata for profileServerErrorMessage
-  ///
-  /// In ar, this message translates to:
-  /// **'حدث خطأ من جانبنا. يرجى المحاولة مرة أخرى بعد قليل.'**
-  String get profileServerErrorMessage;
-
-  /// Metadata for profileSaveSuccess
-  ///
-  /// In ar, this message translates to:
-  /// **'تم حفظ التعديلات بنجاح.'**
-  String get profileSaveSuccess;
-
-  /// Metadata for profileSaveFailed
-  ///
-  /// In ar, this message translates to:
-  /// **'تعذر حفظ التعديلات. يرجى المحاولة مرة أخرى.'**
-  String get profileSaveFailed;
-
-  /// Metadata for profileSaveFailedNetwork
-  ///
-  /// In ar, this message translates to:
-  /// **'لا يوجد اتصال بالإنترنت. يرجى التحقق من الشبكة والمحاولة مرة أخرى.'**
-  String get profileSaveFailedNetwork;
-
-  /// Metadata for profilePhotoUpdateFailed
-  ///
-  /// In ar, this message translates to:
-  /// **'تعذر تحديث الصورة الشخصية. يرجى المحاولة مرة أخرى.'**
-  String get profilePhotoUpdateFailed;
-
-  /// Metadata for profilePhotoUpdateFailedNetwork
-  ///
-  /// In ar, this message translates to:
-  /// **'لا يوجد اتصال بالإنترنت. يرجى التحقق من الشبكة والمحاولة مرة أخرى.'**
-  String get profilePhotoUpdateFailedNetwork;
-
-  /// Metadata for profilePhotoSourceGallery
-  ///
-  /// In ar, this message translates to:
-  /// **'اختر من المعرض'**
-  String get profilePhotoSourceGallery;
-
-  /// Metadata for profilePhotoSourceCamera
-  ///
-  /// In ar, this message translates to:
-  /// **'التقط صورة'**
-  String get profilePhotoSourceCamera;
-
-  /// وصف وصول لإجراء تغيير الصورة الشخصية
-  ///
-  /// In ar, this message translates to:
-  /// **'تغيير الصورة'**
-  String get profileChangePhoto;
-
-  /// Metadata for profileDiscardChangesTitle
-  ///
-  /// In ar, this message translates to:
-  /// **'تجاهل التغييرات؟'**
-  String get profileDiscardChangesTitle;
-
-  /// Metadata for profileDiscardChangesMessage
-  ///
-  /// In ar, this message translates to:
-  /// **'لديك تغييرات غير محفوظة سيتم فقدانها.'**
-  String get profileDiscardChangesMessage;
-
-  /// Metadata for profileDiscardButton
-  ///
-  /// In ar, this message translates to:
-  /// **'تجاهل'**
-  String get profileDiscardButton;
-
   /// Metadata for moreSuggestionsSubtitle
   ///
   /// In ar, this message translates to:
   /// **' شاركنا أفكارك وساعد في تطوير مجتمع ناو دليفري'**
   String get moreSuggestionsSubtitle;
 
-  /// Metadata for navOrders
-  ///
-  /// In ar, this message translates to:
-  /// **'الطلبات'**
-  String get navOrders;
-
   /// Metadata for navProducts
   ///
   /// In ar, this message translates to:
   /// **'المنتجات'**
   String get navProducts;
+
+  /// Metadata for navRequests
+  ///
+  /// In ar, this message translates to:
+  /// **'الطلبات'**
+  String get navRequests;
 
   /// Metadata for notificationsTitle
   ///
@@ -950,29 +692,35 @@ abstract class AppLocalizations {
   /// **'إجمالي ضريبة القيمة المضافة.'**
   String get orderSummaryVat;
 
-  /// Metadata for orderTotalLabel
+  /// Metadata for orderTimelineStatusAccepted
   ///
   /// In ar, this message translates to:
-  /// **'إجمالي الطلب :'**
-  String get orderTotalLabel;
+  /// **'تم القبول'**
+  String get orderTimelineStatusAccepted;
 
-  /// Metadata for orderTracking
+  /// Metadata for orderTimelineStatusCancelled
   ///
   /// In ar, this message translates to:
-  /// **'متابعة الطلب'**
-  String get orderTracking;
+  /// **'ملغي'**
+  String get orderTimelineStatusCancelled;
+
+  /// Metadata for orderTimelineStatusDelivered
+  ///
+  /// In ar, this message translates to:
+  /// **'تم التوصيل'**
+  String get orderTimelineStatusDelivered;
+
+  /// Metadata for orderTimelineStatusOnTheWay
+  ///
+  /// In ar, this message translates to:
+  /// **'في الطريق للتوصيل'**
+  String get orderTimelineStatusOnTheWay;
 
   /// Metadata for orderTimelineStatusPending
   ///
   /// In ar, this message translates to:
   /// **'تم إنشاء الطلب'**
   String get orderTimelineStatusPending;
-
-  /// Metadata for orderTimelineStatusAccepted
-  ///
-  /// In ar, this message translates to:
-  /// **'تم القبول'**
-  String get orderTimelineStatusAccepted;
 
   /// Metadata for orderTimelineStatusPreparing
   ///
@@ -986,29 +734,23 @@ abstract class AppLocalizations {
   /// **'جاهز للاستلام'**
   String get orderTimelineStatusReady;
 
-  /// Metadata for orderTimelineStatusOnTheWay
-  ///
-  /// In ar, this message translates to:
-  /// **'في الطريق للتوصيل'**
-  String get orderTimelineStatusOnTheWay;
-
-  /// Metadata for orderTimelineStatusDelivered
-  ///
-  /// In ar, this message translates to:
-  /// **'تم التوصيل'**
-  String get orderTimelineStatusDelivered;
-
   /// Metadata for orderTimelineStatusRejected
   ///
   /// In ar, this message translates to:
   /// **'مرفوض'**
   String get orderTimelineStatusRejected;
 
-  /// Metadata for orderTimelineStatusCancelled
+  /// Metadata for orderTotalLabel
   ///
   /// In ar, this message translates to:
-  /// **'ملغي'**
-  String get orderTimelineStatusCancelled;
+  /// **'إجمالي الطلب :'**
+  String get orderTotalLabel;
+
+  /// Metadata for orderTracking
+  ///
+  /// In ar, this message translates to:
+  /// **'متابعة الطلب'**
+  String get orderTracking;
 
   /// Metadata for orderWaitingCourier
   ///
@@ -1172,12 +914,6 @@ abstract class AppLocalizations {
   /// **'تعذر تحميل المنتجات'**
   String get productsLoadErrorTitle;
 
-  /// اسم افتراضي للمنتج عند غياب الاسم المترجم
-  ///
-  /// In ar, this message translates to:
-  /// **'منتج بدون اسم'**
-  String get productsUnnamedProduct;
-
   /// Metadata for productsManagementTitle
   ///
   /// In ar, this message translates to:
@@ -1195,6 +931,150 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'البحث عن منتج..'**
   String get productsSearchHint;
+
+  /// اسم افتراضي للمنتج عند غياب الاسم المترجم
+  ///
+  /// In ar, this message translates to:
+  /// **'منتج بدون اسم'**
+  String get productsUnnamedProduct;
+
+  /// وصف وصول لإجراء تغيير الصورة الشخصية
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيير الصورة'**
+  String get profileChangePhoto;
+
+  /// Metadata for profileCityFallback
+  ///
+  /// In ar, this message translates to:
+  /// **'غير محدد'**
+  String get profileCityFallback;
+
+  /// Metadata for profileCityLabel
+  ///
+  /// In ar, this message translates to:
+  /// **'المدينة'**
+  String get profileCityLabel;
+
+  /// Metadata for profileCountryLabel
+  ///
+  /// In ar, this message translates to:
+  /// **'الدولة'**
+  String get profileCountryLabel;
+
+  /// Metadata for profileCountrySaudiArabia
+  ///
+  /// In ar, this message translates to:
+  /// **'المملكة العربية السعودية'**
+  String get profileCountrySaudiArabia;
+
+  /// Metadata for profileDiscardButton
+  ///
+  /// In ar, this message translates to:
+  /// **'تجاهل'**
+  String get profileDiscardButton;
+
+  /// Metadata for profileDiscardChangesMessage
+  ///
+  /// In ar, this message translates to:
+  /// **'لديك تغييرات غير محفوظة سيتم فقدانها.'**
+  String get profileDiscardChangesMessage;
+
+  /// Metadata for profileDiscardChangesTitle
+  ///
+  /// In ar, this message translates to:
+  /// **'تجاهل التغييرات؟'**
+  String get profileDiscardChangesTitle;
+
+  /// Metadata for profileEditTitle
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل الملف الشخصي'**
+  String get profileEditTitle;
+
+  /// Metadata for profileEmailLabel
+  ///
+  /// In ar, this message translates to:
+  /// **'البريد الإلكتروني'**
+  String get profileEmailLabel;
+
+  /// Metadata for profileLoadErrorMessage
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر تحميل بياناتك. يرجى التحقق من اتصالك والمحاولة مرة أخرى.'**
+  String get profileLoadErrorMessage;
+
+  /// Metadata for profileLoadErrorTitle
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر تحميل الملف الشخصي'**
+  String get profileLoadErrorTitle;
+
+  /// Metadata for profilePhoneLabel
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم الجوال'**
+  String get profilePhoneLabel;
+
+  /// Metadata for profilePhotoSourceCamera
+  ///
+  /// In ar, this message translates to:
+  /// **'التقط صورة'**
+  String get profilePhotoSourceCamera;
+
+  /// Metadata for profilePhotoSourceGallery
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر من المعرض'**
+  String get profilePhotoSourceGallery;
+
+  /// Metadata for profilePhotoUpdateFailed
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر تحديث الصورة الشخصية. يرجى المحاولة مرة أخرى.'**
+  String get profilePhotoUpdateFailed;
+
+  /// Metadata for profilePhotoUpdateFailedNetwork
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد اتصال بالإنترنت. يرجى التحقق من الشبكة والمحاولة مرة أخرى.'**
+  String get profilePhotoUpdateFailedNetwork;
+
+  /// Metadata for profileSaveButton
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ التعديلات'**
+  String get profileSaveButton;
+
+  /// Metadata for profileSaveFailed
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر حفظ التعديلات. يرجى المحاولة مرة أخرى.'**
+  String get profileSaveFailed;
+
+  /// Metadata for profileSaveFailedNetwork
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد اتصال بالإنترنت. يرجى التحقق من الشبكة والمحاولة مرة أخرى.'**
+  String get profileSaveFailedNetwork;
+
+  /// Metadata for profileSaveSuccess
+  ///
+  /// In ar, this message translates to:
+  /// **'تم حفظ التعديلات بنجاح.'**
+  String get profileSaveSuccess;
+
+  /// Metadata for profileServerErrorMessage
+  ///
+  /// In ar, this message translates to:
+  /// **'حدث خطأ من جانبنا. يرجى المحاولة مرة أخرى بعد قليل.'**
+  String get profileServerErrorMessage;
+
+  /// Metadata for profileUsernameLabel
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم المستخدم'**
+  String get profileUsernameLabel;
 
   /// Metadata for requestDeniedConfirm
   ///
@@ -1310,6 +1190,126 @@ abstract class AppLocalizations {
   /// **'حالة المتجر'**
   String get storeStatusTitle;
 
+  /// Metadata for submissionDateLabel
+  ///
+  /// In ar, this message translates to:
+  /// **'تاريخ الإرسال'**
+  String get submissionDateLabel;
+
+  /// Heading above the details card on the submission details screen
+  ///
+  /// In ar, this message translates to:
+  /// **'تفاصيل الطلب'**
+  String get submissionDetailsSectionTitle;
+
+  /// Metadata for submissionDetailsTitle
+  ///
+  /// In ar, this message translates to:
+  /// **'تفاصيل الطلب'**
+  String get submissionDetailsTitle;
+
+  /// Metadata for submissionMessageLabel
+  ///
+  /// In ar, this message translates to:
+  /// **'رسالتك'**
+  String get submissionMessageLabel;
+
+  /// Metadata for submissionNoReplyYet
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد رد بعد — سنرد هنا فور توفره.'**
+  String get submissionNoReplyYet;
+
+  /// Metadata for submissionReferenceLabel
+  ///
+  /// In ar, this message translates to:
+  /// **'الرقم المرجعي'**
+  String get submissionReferenceLabel;
+
+  /// Metadata for submissionReplyLabel
+  ///
+  /// In ar, this message translates to:
+  /// **'رد الدعم'**
+  String get submissionReplyLabel;
+
+  /// Metadata for submissionStatusInReview
+  ///
+  /// In ar, this message translates to:
+  /// **'قيد المراجعة'**
+  String get submissionStatusInReview;
+
+  /// Metadata for submissionStatusLabel
+  ///
+  /// In ar, this message translates to:
+  /// **'حالة الطلب'**
+  String get submissionStatusLabel;
+
+  /// Metadata for submissionStatusNew
+  ///
+  /// In ar, this message translates to:
+  /// **'جديد'**
+  String get submissionStatusNew;
+
+  /// Metadata for submissionStatusResolved
+  ///
+  /// In ar, this message translates to:
+  /// **'تم الحل'**
+  String get submissionStatusResolved;
+
+  /// Metadata for submissionTypeLabel
+  ///
+  /// In ar, this message translates to:
+  /// **'النوع'**
+  String get submissionTypeLabel;
+
+  /// Metadata for submissionsEmpty
+  ///
+  /// In ar, this message translates to:
+  /// **'لم تقم بإرسال أي شيء بعد.'**
+  String get submissionsEmpty;
+
+  /// Metadata for submissionsLoadErrorMessage
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر تحميل طلباتك. يرجى التحقق من اتصالك والمحاولة مرة أخرى.'**
+  String get submissionsLoadErrorMessage;
+
+  /// Metadata for submissionsLoadErrorTitle
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر تحميل الطلبات'**
+  String get submissionsLoadErrorTitle;
+
+  /// رسالة تظهر عند فشل تحميل المزيد في صفحة الطلبات
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر تحميل المزيد من الطلبات. يرجى المحاولة مرة أخرى.'**
+  String get submissionsLoadMoreFailedMessage;
+
+  /// Footer button on the submissions list that opens the submission form
+  ///
+  /// In ar, this message translates to:
+  /// **'تقديم اقتراح او شكوي'**
+  String get submissionsSubmitNewCta;
+
+  /// Metadata for suggestionTypeComplaint
+  ///
+  /// In ar, this message translates to:
+  /// **'شكوى'**
+  String get suggestionTypeComplaint;
+
+  /// Metadata for suggestionTypeSuggestion
+  ///
+  /// In ar, this message translates to:
+  /// **'اقتراح'**
+  String get suggestionTypeSuggestion;
+
+  /// Metadata for suggestionsInvalidSaudiMobile
+  ///
+  /// In ar, this message translates to:
+  /// **'يرجى إدخال رقم جوال سعودي صحيح يبدأ بـ 05 ويتكون من 10 أرقام.'**
+  String get suggestionsInvalidSaudiMobile;
+
   /// Metadata for suggestionsMessageHint
   ///
   /// In ar, this message translates to:
@@ -1364,131 +1364,59 @@ abstract class AppLocalizations {
   /// **'تم إرسال رسالتك بنجاح.'**
   String get suggestionsSubmitSuccess;
 
-  /// Metadata for suggestionsInvalidSaudiMobile
-  ///
-  /// In ar, this message translates to:
-  /// **'يرجى إدخال رقم جوال سعودي صحيح يبدأ بـ 05 ويتكون من 10 أرقام.'**
-  String get suggestionsInvalidSaudiMobile;
-
   /// Metadata for suggestionsTitle
   ///
   /// In ar, this message translates to:
   /// **'المقترحات والشكاوى'**
   String get suggestionsTitle;
 
-  /// Metadata for suggestionTypeSuggestion
+  /// Metadata for supportTicketsEmpty
   ///
   /// In ar, this message translates to:
-  /// **'اقتراح'**
-  String get suggestionTypeSuggestion;
+  /// **'لم تقم بفتح أي تذاكر دعم حتى الآن.'**
+  String get supportTicketsEmpty;
 
-  /// Metadata for suggestionTypeComplaint
+  /// Metadata for supportTicketsLoadFailed
   ///
   /// In ar, this message translates to:
-  /// **'شكوى'**
-  String get suggestionTypeComplaint;
+  /// **'تعذر تحميل تذاكر الدعم. يرجى المحاولة مرة أخرى.'**
+  String get supportTicketsLoadFailed;
 
-  /// Metadata for submissionStatusNew
+  /// Metadata for supportTicketsNoResults
   ///
   /// In ar, this message translates to:
-  /// **'جديد'**
-  String get submissionStatusNew;
+  /// **'لا توجد تذاكر مطابقة لبحثك أو الفلتر المحدد.'**
+  String get supportTicketsNoResults;
 
-  /// Metadata for submissionStatusInReview
+  /// Tooltip for opening a support ticket attachment
   ///
   /// In ar, this message translates to:
-  /// **'قيد المراجعة'**
-  String get submissionStatusInReview;
+  /// **'فتح المرفق'**
+  String get supportTicketsOpenAttachmentTooltip;
 
-  /// Metadata for submissionStatusResolved
+  /// Tooltip for removing a pending support ticket attachment
   ///
   /// In ar, this message translates to:
-  /// **'تم الحل'**
-  String get submissionStatusResolved;
+  /// **'إزالة المرفق'**
+  String get supportTicketsRemoveAttachmentTooltip;
 
-  /// Metadata for submissionReplyLabel
+  /// Metadata for supportTicketsSearchHint
   ///
   /// In ar, this message translates to:
-  /// **'رد الدعم'**
-  String get submissionReplyLabel;
+  /// **'ابحث برقم التذكرة أو العنوان'**
+  String get supportTicketsSearchHint;
 
-  /// Metadata for submissionNoReplyYet
+  /// Tooltip for the support ticket send button
   ///
   /// In ar, this message translates to:
-  /// **'لا يوجد رد بعد — سنرد هنا فور توفره.'**
-  String get submissionNoReplyYet;
+  /// **'إرسال الرسالة'**
+  String get supportTicketsSendButtonTooltip;
 
-  /// Metadata for submissionsEmpty
+  /// Metadata for supportTicketsSendFailed
   ///
   /// In ar, this message translates to:
-  /// **'لم تقم بإرسال أي شيء بعد.'**
-  String get submissionsEmpty;
-
-  /// Metadata for submissionsLoadErrorTitle
-  ///
-  /// In ar, this message translates to:
-  /// **'تعذر تحميل الطلبات'**
-  String get submissionsLoadErrorTitle;
-
-  /// Metadata for submissionsLoadErrorMessage
-  ///
-  /// In ar, this message translates to:
-  /// **'تعذر تحميل طلباتك. يرجى التحقق من اتصالك والمحاولة مرة أخرى.'**
-  String get submissionsLoadErrorMessage;
-
-  /// رسالة تظهر عند فشل تحميل المزيد في صفحة الطلبات
-  ///
-  /// In ar, this message translates to:
-  /// **'تعذر تحميل المزيد من الطلبات. يرجى المحاولة مرة أخرى.'**
-  String get submissionsLoadMoreFailedMessage;
-
-  /// Metadata for submissionDetailsTitle
-  ///
-  /// In ar, this message translates to:
-  /// **'تفاصيل الطلب'**
-  String get submissionDetailsTitle;
-
-  /// Metadata for submissionReferenceLabel
-  ///
-  /// In ar, this message translates to:
-  /// **'الرقم المرجعي'**
-  String get submissionReferenceLabel;
-
-  /// Metadata for submissionMessageLabel
-  ///
-  /// In ar, this message translates to:
-  /// **'رسالتك'**
-  String get submissionMessageLabel;
-
-  /// Metadata for submissionDateLabel
-  ///
-  /// In ar, this message translates to:
-  /// **'تاريخ الإرسال'**
-  String get submissionDateLabel;
-
-  /// Heading above the details card on the submission details screen
-  ///
-  /// In ar, this message translates to:
-  /// **'تفاصيل الطلب'**
-  String get submissionDetailsSectionTitle;
-
-  /// Metadata for submissionStatusLabel
-  ///
-  /// In ar, this message translates to:
-  /// **'حالة الطلب'**
-  String get submissionStatusLabel;
-
-  /// Metadata for submissionTypeLabel
-  ///
-  /// In ar, this message translates to:
-  /// **'النوع'**
-  String get submissionTypeLabel;
-
-  /// Footer button on the submissions list that opens the submission form
-  ///
-  /// In ar, this message translates to:
-  /// **'تقديم اقتراح او شكوي'**
-  String get submissionsSubmitNewCta;
+  /// **'تعذر إرسال رسالتك. يرجى المحاولة مرة أخرى.'**
+  String get supportTicketsSendFailed;
 
   /// Metadata for termsConditionsDesc
   ///
@@ -1502,17 +1430,143 @@ abstract class AppLocalizations {
   /// **'الشروط والأحكام'**
   String get termsConditionsTitle;
 
+  /// Metadata for ticketAttachmentsFormatsNote
+  ///
+  /// In ar, this message translates to:
+  /// **'صيغ الصور المدعومة: JPEG, PNG, JPG, WEBP\n(الحد الأقصى للحجم 8 ميجابايت للصور، 15 ميجابايت لملفات PDF)'**
+  String get ticketAttachmentsFormatsNote;
+
+  /// Metadata for ticketAttachmentsLabel
+  ///
+  /// In ar, this message translates to:
+  /// **'المرفقات وإثبات المشكلة'**
+  String get ticketAttachmentsLabel;
+
+  /// Metadata for ticketAttachmentsUploadCta
+  ///
+  /// In ar, this message translates to:
+  /// **'انقر للتحميل'**
+  String get ticketAttachmentsUploadCta;
+
+  /// Metadata for ticketCategoryBranchesInventory
+  ///
+  /// In ar, this message translates to:
+  /// **'الفروع والمخزون'**
+  String get ticketCategoryBranchesInventory;
+
+  /// Metadata for ticketCategoryFinancial
+  ///
+  /// In ar, this message translates to:
+  /// **'مالي'**
+  String get ticketCategoryFinancial;
+
+  /// Metadata for ticketCategoryHint
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر نوع القسم / التصنيف الخاص بك هنا'**
+  String get ticketCategoryHint;
+
+  /// Metadata for ticketCategoryLabel
+  ///
+  /// In ar, this message translates to:
+  /// **'نوع القسم / التصنيف'**
+  String get ticketCategoryLabel;
+
+  /// Metadata for ticketCategoryOrdersAndBanners
+  ///
+  /// In ar, this message translates to:
+  /// **'الطلبات والبانرات'**
+  String get ticketCategoryOrdersAndBanners;
+
+  /// Metadata for ticketCategoryOther
+  ///
+  /// In ar, this message translates to:
+  /// **'أخرى'**
+  String get ticketCategoryOther;
+
+  /// Metadata for ticketCategoryTechnical
+  ///
+  /// In ar, this message translates to:
+  /// **'فني'**
+  String get ticketCategoryTechnical;
+
+  /// Metadata for ticketClosedNotice
+  ///
+  /// In ar, this message translates to:
+  /// **'هذه التذكرة مغلقة ولا يمكن إرسال المزيد من الردود عليها.'**
+  String get ticketClosedNotice;
+
   /// Metadata for ticketCreateNew
   ///
   /// In ar, this message translates to:
   /// **'فتح تذكرة جديده'**
   String get ticketCreateNew;
 
+  /// Metadata for ticketCreateSubmit
+  ///
+  /// In ar, this message translates to:
+  /// **'إنشاء تذكرة جديدة'**
+  String get ticketCreateSubmit;
+
+  /// Metadata for ticketDescriptionHint
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب شرح المشكلة الخاص بك هنا'**
+  String get ticketDescriptionHint;
+
+  /// Metadata for ticketDescriptionLabel
+  ///
+  /// In ar, this message translates to:
+  /// **'شرح المشكلة'**
+  String get ticketDescriptionLabel;
+
   /// No description provided for @ticketNumber.
   ///
   /// In ar, this message translates to:
   /// **'تذكرة رقم {number}#'**
   String ticketNumber(String number);
+
+  /// Metadata for ticketStatusClosed
+  ///
+  /// In ar, this message translates to:
+  /// **'مغلقة'**
+  String get ticketStatusClosed;
+
+  /// Metadata for ticketStatusFilterAll
+  ///
+  /// In ar, this message translates to:
+  /// **'الكل'**
+  String get ticketStatusFilterAll;
+
+  /// Metadata for ticketStatusPending
+  ///
+  /// In ar, this message translates to:
+  /// **'قيد الانتظار'**
+  String get ticketStatusPending;
+
+  /// Metadata for ticketStatusProcessing
+  ///
+  /// In ar, this message translates to:
+  /// **'قيد المعالجة'**
+  String get ticketStatusProcessing;
+
+  /// Metadata for ticketStatusUnderReview
+  ///
+  /// In ar, this message translates to:
+  /// **'قيد المراجعة'**
+  String get ticketStatusUnderReview;
+
+  /// Metadata for ticketTitleHint
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل عنوان المشكلة الخاص بك هنا'**
+  String get ticketTitleHint;
+
+  /// Metadata for ticketTitleLabel
+  ///
+  /// In ar, this message translates to:
+  /// **'عنوان المشكلة'**
+  String get ticketTitleLabel;
 
   /// Metadata for verificationChangeEmail
   ///
@@ -1549,60 +1603,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'رمز التحقق'**
   String get verificationTitle;
-
-  /// Metadata for ticketTitleLabel
-  ///
-  /// In ar, this message translates to:
-  /// **'عنوان المشكلة'**
-  String get ticketTitleLabel;
-
-  /// Metadata for ticketTitleHint
-  ///
-  /// In ar, this message translates to:
-  /// **'أدخل عنوان المشكلة الخاص بك هنا'**
-  String get ticketTitleHint;
-
-  /// Metadata for ticketCategoryHint
-  ///
-  /// In ar, this message translates to:
-  /// **'اختر نوع القسم / التصنيف الخاص بك هنا'**
-  String get ticketCategoryHint;
-
-  /// Metadata for ticketAttachmentsLabel
-  ///
-  /// In ar, this message translates to:
-  /// **'المرفقات وإثبات المشكلة'**
-  String get ticketAttachmentsLabel;
-
-  /// Metadata for ticketAttachmentsUploadCta
-  ///
-  /// In ar, this message translates to:
-  /// **'انقر للتحميل'**
-  String get ticketAttachmentsUploadCta;
-
-  /// Metadata for ticketAttachmentsFormatsNote
-  ///
-  /// In ar, this message translates to:
-  /// **'صيغ الصور المدعومة: JPEG, PNG, JPG, WEBP\n(الحد الأقصى للحجم 8 ميجابايت للصور، 15 ميجابايت لملفات PDF)'**
-  String get ticketAttachmentsFormatsNote;
-
-  /// Metadata for ticketDescriptionLabel
-  ///
-  /// In ar, this message translates to:
-  /// **'شرح المشكلة'**
-  String get ticketDescriptionLabel;
-
-  /// Metadata for ticketDescriptionHint
-  ///
-  /// In ar, this message translates to:
-  /// **'اكتب شرح المشكلة الخاص بك هنا'**
-  String get ticketDescriptionHint;
-
-  /// Metadata for ticketCreateSubmit
-  ///
-  /// In ar, this message translates to:
-  /// **'إنشاء تذكرة جديدة'**
-  String get ticketCreateSubmit;
 }
 
 class _AppLocalizationsDelegate

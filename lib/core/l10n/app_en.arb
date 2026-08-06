@@ -1,11 +1,154 @@
 {
   "@@locale": "en",
-  "@orderQuantityLabel": {
-    "placeholders": {
-      "count": {
-        "type": "String"
-      }
-    }
+  "@attachmentLimitReached": {
+    "description": "Metadata for attachmentLimitReached"
+  },
+  "@attachmentOpenFailed": {
+    "description": "Metadata for attachmentOpenFailed"
+  },
+  "@attachmentPickFailed": {
+    "description": "Metadata for attachmentPickFailed"
+  },
+  "@attachmentSourceCamera": {
+    "description": "Metadata for attachmentSourceCamera"
+  },
+  "@attachmentSourceDocument": {
+    "description": "Metadata for attachmentSourceDocument"
+  },
+  "@attachmentSourceGallery": {
+    "description": "Metadata for attachmentSourceGallery"
+  },
+  "@attachmentTooLarge": {
+    "description": "Metadata for attachmentTooLarge"
+  },
+  "@attachmentUnsupportedFormat": {
+    "description": "Metadata for attachmentUnsupportedFormat"
+  },
+  "@authPasswordPolicyError": {
+    "description": "Metadata for authPasswordPolicyError"
+  },
+  "@authTooManyAttemptsError": {
+    "description": "Metadata for authTooManyAttemptsError"
+  },
+  "@commonCancel": {
+    "description": "Metadata for commonCancel"
+  },
+  "@commonConfirm": {
+    "description": "Metadata for commonConfirm"
+  },
+  "@commonEmailAddressLabel": {
+    "description": "Metadata for commonEmailAddressLabel"
+  },
+  "@commonEmailRequired": {
+    "description": "Metadata for commonEmailRequired"
+  },
+  "@commonEnterEmailHint": {
+    "description": "Metadata for commonEnterEmailHint"
+  },
+  "@commonEnterPasswordHint": {
+    "description": "Metadata for commonEnterPasswordHint"
+  },
+  "@commonHidePassword": {
+    "description": "Label for concealing password text"
+  },
+  "@commonInvalidEmail": {
+    "description": "Metadata for commonInvalidEmail"
+  },
+  "@commonMore": {
+    "description": "Metadata for commonMore"
+  },
+  "@commonOrderDetails": {
+    "description": "Metadata for commonOrderDetails"
+  },
+  "@commonPasswordLabel": {
+    "description": "Metadata for commonPasswordLabel"
+  },
+  "@commonPasswordMinLength": {
+    "description": "Metadata for commonPasswordMinLength"
+  },
+  "@commonPasswordRequired": {
+    "description": "Metadata for commonPasswordRequired"
+  },
+  "@commonShowPassword": {
+    "description": "Label for revealing password text"
+  },
+  "@createPasswordSubtitle": {
+    "description": "Metadata for createPasswordSubtitle"
+  },
+  "@createPasswordTitle": {
+    "description": "Metadata for createPasswordTitle"
+  },
+  "@faqContactSupportCta": {
+    "description": "Metadata for faqContactSupportCta"
+  },
+  "@faqEmptyMessage": {
+    "description": "Metadata for faqEmptyMessage"
+  },
+  "@faqEmptyTitle": {
+    "description": "Metadata for faqEmptyTitle"
+  },
+  "@faqLoadErrorMessage": {
+    "description": "Metadata for faqLoadErrorMessage"
+  },
+  "@faqLoadErrorTitle": {
+    "description": "Metadata for faqLoadErrorTitle"
+  },
+  "@faqNoResultsMessage": {
+    "description": "Metadata for faqNoResultsMessage"
+  },
+  "@faqSearchHint": {
+    "description": "Metadata for faqSearchHint"
+  },
+  "@faqServerErrorMessage": {
+    "description": "Metadata for faqServerErrorMessage"
+  },
+  "@faqSubtitle": {
+    "description": "Metadata for faqSubtitle"
+  },
+  "@faqTitle": {
+    "description": "Metadata for faqTitle"
+  },
+  "@forgotPasswordRequestError": {
+    "description": "Metadata for forgotPasswordRequestError"
+  },
+  "@forgotPasswordRequestOtp": {
+    "description": "Metadata for forgotPasswordRequestOtp"
+  },
+  "@forgotPasswordSubtitle": {
+    "description": "Metadata for forgotPasswordSubtitle"
+  },
+  "@forgotPasswordTitle": {
+    "description": "Metadata for forgotPasswordTitle"
+  },
+  "@helpCenterTitle": {
+    "description": "Metadata for helpCenterTitle"
+  },
+  "@helpHeroSubtitle": {
+    "description": "Metadata for helpHeroSubtitle"
+  },
+  "@helpHeroTitle": {
+    "description": "Metadata for helpHeroTitle"
+  },
+  "@helpSupportTicketsDesc": {
+    "description": "Metadata for helpSupportTicketsDesc"
+  },
+  "@helpSupportTicketsTitle": {
+    "description": "Metadata for helpSupportTicketsTitle"
+  },
+  "@helpWriteMessageHint": {
+    "description": "Metadata for helpWriteMessageHint"
+  },
+  "@invalidVerificationCode": {
+    "description": "Metadata for invalidVerificationCode"
+  },
+  "@languageTitle": {
+    "description": "Metadata for languageTitle"
+  },
+  "@legalContentEmptyMessage": {
+    "description": "Metadata for legalContentEmptyMessage"
+  },
+  "@legalContentEmptyTitle": {
+    "description": "Metadata for legalContentEmptyTitle"
   },
   "@legalContentLastUpdated": {
     "placeholders": {
@@ -14,12 +157,571 @@
       }
     }
   },
+  "@legalContentLoadErrorMessage": {
+    "description": "Metadata for legalContentLoadErrorMessage"
+  },
+  "@legalContentLoadErrorTitle": {
+    "description": "Metadata for legalContentLoadErrorTitle"
+  },
+  "@legalContentServerErrorMessage": {
+    "description": "Metadata for legalContentServerErrorMessage"
+  },
+  "@loginButton": {
+    "description": "Metadata for loginButton"
+  },
+  "@loginForgotPassword": {
+    "description": "Metadata for loginForgotPassword"
+  },
+  "@loginInvalidCredentials": {
+    "description": "Metadata for loginInvalidCredentials"
+  },
+  "@loginNetworkError": {
+    "description": "Metadata for loginNetworkError"
+  },
+  "@loginSubtitle": {
+    "description": "Metadata for loginSubtitle"
+  },
+  "@loginSuspendedError": {
+    "description": "Metadata for loginSuspendedError"
+  },
+  "@loginTitle": {
+    "description": "Metadata for loginTitle"
+  },
+  "@loginUnexpectedError": {
+    "description": "Metadata for loginUnexpectedError"
+  },
+  "@loginVendorOnlyError": {
+    "description": "Metadata for loginVendorOnlyError"
+  },
+  "@moreHelpCenterSubtitle": {
+    "description": "Metadata for moreHelpCenterSubtitle"
+  },
+  "@moreLanguageSubtitle": {
+    "description": "Metadata for moreLanguageSubtitle"
+  },
+  "@moreLogout": {
+    "description": "Metadata for moreLogout"
+  },
+  "@moreLogoutConfirmMessage": {
+    "description": "Metadata for moreLogoutConfirmMessage"
+  },
+  "@moreLogoutConfirmTitle": {
+    "description": "Metadata for moreLogoutConfirmTitle"
+  },
+  "@moreLogoutFailedMessage": {
+    "description": "Metadata for moreLogoutFailedMessage"
+  },
+  "@moreLogoutSubtitle": {
+    "description": "Metadata for moreLogoutSubtitle"
+  },
+  "@moreProfileSubtitle": {
+    "description": "Metadata for moreProfileSubtitle"
+  },
+  "@moreProfileTitle": {
+    "description": "Metadata for moreProfileTitle"
+  },
+  "@moreSuggestionsSubtitle": {
+    "description": "Metadata for moreSuggestionsSubtitle"
+  },
+  "@navProducts": {
+    "description": "Metadata for navProducts"
+  },
+  "@navRequests": {
+    "description": "Metadata for navRequests"
+  },
+  "@notificationsTitle": {
+    "description": "Metadata for notificationsTitle"
+  },
+  "@notificationsToday": {
+    "description": "Metadata for notificationsToday"
+  },
+  "@notificationsYesterday": {
+    "description": "Metadata for notificationsYesterday"
+  },
+  "@orderActionErrorMessage": {
+    "description": "Metadata for orderActionErrorMessage"
+  },
+  "@orderActionErrorMessageNetwork": {
+    "description": "Metadata for orderActionErrorMessageNetwork"
+  },
+  "@orderApprove": {
+    "description": "Metadata for orderApprove"
+  },
+  "@orderCountdownLabel": {
+    "description": "Metadata for orderCountdownLabel"
+  },
+  "@orderCustomerComment": {
+    "description": "Metadata for orderCustomerComment"
+  },
+  "@orderIsReady": {
+    "description": "Metadata for orderIsReady"
+  },
+  "@orderLocationLabel": {
+    "description": "Metadata for orderLocationLabel"
+  },
+  "@orderNumberLabel": {
+    "description": "Metadata for orderNumberLabel"
+  },
+  "@orderQuantityLabel": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@orderReadyForDelivery": {
+    "description": "Metadata for orderReadyForDelivery"
+  },
+  "@orderReject": {
+    "description": "Metadata for orderReject"
+  },
+  "@orderStatusCancelled": {
+    "description": "Metadata for orderStatusCancelled"
+  },
+  "@orderStatusCompleted": {
+    "description": "Metadata for orderStatusCompleted"
+  },
+  "@orderStatusDelivery": {
+    "description": "Metadata for orderStatusDelivery"
+  },
+  "@orderStatusRejected": {
+    "description": "Metadata for orderStatusRejected"
+  },
+  "@orderStatusReturned": {
+    "description": "Metadata for orderStatusReturned"
+  },
+  "@orderSummaryDelivery": {
+    "description": "Metadata for orderSummaryDelivery"
+  },
+  "@orderSummarySubtotal": {
+    "description": "Metadata for orderSummarySubtotal"
+  },
+  "@orderSummaryTitle": {
+    "description": "Metadata for orderSummaryTitle"
+  },
+  "@orderSummaryTotal": {
+    "description": "Metadata for orderSummaryTotal"
+  },
+  "@orderSummaryVat": {
+    "description": "Metadata for orderSummaryVat"
+  },
+  "@orderTimelineStatusAccepted": {
+    "description": "Metadata for orderTimelineStatusAccepted"
+  },
+  "@orderTimelineStatusCancelled": {
+    "description": "Metadata for orderTimelineStatusCancelled"
+  },
+  "@orderTimelineStatusDelivered": {
+    "description": "Metadata for orderTimelineStatusDelivered"
+  },
+  "@orderTimelineStatusOnTheWay": {
+    "description": "Metadata for orderTimelineStatusOnTheWay"
+  },
+  "@orderTimelineStatusPending": {
+    "description": "Metadata for orderTimelineStatusPending"
+  },
+  "@orderTimelineStatusPreparing": {
+    "description": "Metadata for orderTimelineStatusPreparing"
+  },
+  "@orderTimelineStatusReady": {
+    "description": "Metadata for orderTimelineStatusReady"
+  },
+  "@orderTimelineStatusRejected": {
+    "description": "Metadata for orderTimelineStatusRejected"
+  },
+  "@orderTotalLabel": {
+    "description": "Metadata for orderTotalLabel"
+  },
+  "@orderTracking": {
+    "description": "Metadata for orderTracking"
+  },
+  "@orderWaitingCourier": {
+    "description": "Metadata for orderWaitingCourier"
+  },
+  "@ordersEmptyInPreparation": {
+    "description": "Metadata for ordersEmptyInPreparation"
+  },
+  "@ordersEmptyLog": {
+    "description": "Metadata for ordersEmptyLog"
+  },
+  "@ordersEmptyNew": {
+    "description": "Metadata for ordersEmptyNew"
+  },
+  "@ordersLoadErrorMessage": {
+    "description": "Metadata for ordersLoadErrorMessage"
+  },
+  "@ordersLoadErrorTitle": {
+    "description": "Metadata for ordersLoadErrorTitle"
+  },
+  "@ordersTabInPreparation": {
+    "description": "Metadata for ordersTabInPreparation"
+  },
+  "@ordersTabLog": {
+    "description": "Metadata for ordersTabLog"
+  },
+  "@ordersTabNew": {
+    "description": "Metadata for ordersTabNew"
+  },
+  "@passwordHintConfirm": {
+    "description": "Metadata for passwordHintConfirm"
+  },
+  "@passwordLabelConfirm": {
+    "description": "Metadata for passwordLabelConfirm"
+  },
+  "@passwordMismatch": {
+    "description": "Metadata for passwordMismatch"
+  },
+  "@passwordRuleCase": {
+    "description": "Metadata for passwordRuleCase"
+  },
+  "@passwordRuleMatch": {
+    "description": "Metadata for passwordRuleMatch"
+  },
+  "@passwordRuleMinChars": {
+    "description": "Metadata for passwordRuleMinChars"
+  },
+  "@passwordRuleNumber": {
+    "description": "Metadata for passwordRuleNumber"
+  },
+  "@privacyPolicyDesc": {
+    "description": "Metadata for privacyPolicyDesc"
+  },
+  "@privacyPolicyTitle": {
+    "description": "Metadata for privacyPolicyTitle"
+  },
+  "@productAvailabilityConflictError": {
+    "description": "Metadata for productAvailabilityConflictError"
+  },
+  "@productAvailabilityUpdateError": {
+    "description": "Metadata for productAvailabilityUpdateError"
+  },
+  "@productAvailable": {
+    "description": "Metadata for productAvailable"
+  },
+  "@productNotAvailable": {
+    "description": "Metadata for productNotAvailable"
+  },
+  "@productOutOfStockCannotEnable": {
+    "description": "Metadata for productOutOfStockCannotEnable"
+  },
+  "@productsEmptyMessage": {
+    "description": "Metadata for productsEmptyMessage"
+  },
+  "@productsEmptyTitle": {
+    "description": "Metadata for productsEmptyTitle"
+  },
+  "@productsLoadErrorMessage": {
+    "description": "Metadata for productsLoadErrorMessage"
+  },
+  "@productsLoadErrorTitle": {
+    "description": "Metadata for productsLoadErrorTitle"
+  },
+  "@productsManagementTitle": {
+    "description": "Metadata for productsManagementTitle"
+  },
+  "@productsPartialLoadMessage": {
+    "description": "Shown when only part of the product catalog loads successfully"
+  },
+  "@productsSearchHint": {
+    "description": "Metadata for productsSearchHint"
+  },
+  "@productsUnnamedProduct": {
+    "description": "Fallback product name when no localized name is available"
+  },
+  "@profileChangePhoto": {
+    "description": "Accessibility label for the change photo action"
+  },
+  "@profileCityFallback": {
+    "description": "Metadata for profileCityFallback"
+  },
+  "@profileCityLabel": {
+    "description": "Metadata for profileCityLabel"
+  },
+  "@profileCountryLabel": {
+    "description": "Metadata for profileCountryLabel"
+  },
+  "@profileCountrySaudiArabia": {
+    "description": "Metadata for profileCountrySaudiArabia"
+  },
+  "@profileDiscardButton": {
+    "description": "Metadata for profileDiscardButton"
+  },
+  "@profileDiscardChangesMessage": {
+    "description": "Metadata for profileDiscardChangesMessage"
+  },
+  "@profileDiscardChangesTitle": {
+    "description": "Metadata for profileDiscardChangesTitle"
+  },
+  "@profileEditTitle": {
+    "description": "Metadata for profileEditTitle"
+  },
+  "@profileEmailLabel": {
+    "description": "Metadata for profileEmailLabel"
+  },
+  "@profileLoadErrorMessage": {
+    "description": "Metadata for profileLoadErrorMessage"
+  },
+  "@profileLoadErrorTitle": {
+    "description": "Metadata for profileLoadErrorTitle"
+  },
+  "@profilePhoneLabel": {
+    "description": "Metadata for profilePhoneLabel"
+  },
+  "@profilePhotoSourceCamera": {
+    "description": "Metadata for profilePhotoSourceCamera"
+  },
+  "@profilePhotoSourceGallery": {
+    "description": "Metadata for profilePhotoSourceGallery"
+  },
+  "@profilePhotoUpdateFailed": {
+    "description": "Metadata for profilePhotoUpdateFailed"
+  },
+  "@profilePhotoUpdateFailedNetwork": {
+    "description": "Metadata for profilePhotoUpdateFailedNetwork"
+  },
+  "@profileSaveButton": {
+    "description": "Metadata for profileSaveButton"
+  },
+  "@profileSaveFailed": {
+    "description": "Metadata for profileSaveFailed"
+  },
+  "@profileSaveFailedNetwork": {
+    "description": "Metadata for profileSaveFailedNetwork"
+  },
+  "@profileSaveSuccess": {
+    "description": "Metadata for profileSaveSuccess"
+  },
+  "@profileServerErrorMessage": {
+    "description": "Metadata for profileServerErrorMessage"
+  },
+  "@profileUsernameLabel": {
+    "description": "Metadata for profileUsernameLabel"
+  },
+  "@requestDeniedConfirm": {
+    "description": "Metadata for requestDeniedConfirm"
+  },
+  "@requestDeniedReasonHint": {
+    "description": "Metadata for requestDeniedReasonHint"
+  },
+  "@requestDeniedReasonTitle": {
+    "description": "Metadata for requestDeniedReasonTitle"
+  },
+  "@requestDeniedReversal": {
+    "description": "Metadata for requestDeniedReversal"
+  },
+  "@requestDeniedTitle": {
+    "description": "Metadata for requestDeniedTitle"
+  },
+  "@requestDeniedWarningBody": {
+    "description": "Metadata for requestDeniedWarningBody"
+  },
+  "@requestDeniedWarningPrefix": {
+    "description": "Metadata for requestDeniedWarningPrefix"
+  },
+  "@retryButtonLabel": {
+    "description": "Metadata for retryButtonLabel"
+  },
+  "@searchResultsFound": {
+    "description": "Metadata for searchResultsFound"
+  },
+  "@searchResultsOf": {
+    "description": "Metadata for searchResultsOf"
+  },
+  "@settingsLanguageArabic": {
+    "description": "Metadata for settingsLanguageArabic"
+  },
+  "@settingsLanguageEnglish": {
+    "description": "Metadata for settingsLanguageEnglish"
+  },
+  "@splashVendorLabel": {
+    "description": "Metadata for splashVendorLabel"
+  },
+  "@storeClosedBody": {
+    "description": "Metadata for storeClosedBody"
+  },
+  "@storeClosedTitle": {
+    "description": "Metadata for storeClosedTitle"
+  },
   "@storeCodeLabel": {
     "placeholders": {
       "code": {
         "type": "String"
       }
     }
+  },
+  "@storeStatusActive": {
+    "description": "Metadata for storeStatusActive"
+  },
+  "@storeStatusClosed": {
+    "description": "Metadata for storeStatusClosed"
+  },
+  "@storeStatusTitle": {
+    "description": "Metadata for storeStatusTitle"
+  },
+  "@submissionDateLabel": {
+    "description": "Metadata for submissionDateLabel"
+  },
+  "@submissionDetailsSectionTitle": {
+    "description": "Heading above the details card on the submission details screen"
+  },
+  "@submissionDetailsTitle": {
+    "description": "Metadata for submissionDetailsTitle"
+  },
+  "@submissionMessageLabel": {
+    "description": "Metadata for submissionMessageLabel"
+  },
+  "@submissionNoReplyYet": {
+    "description": "Metadata for submissionNoReplyYet"
+  },
+  "@submissionReferenceLabel": {
+    "description": "Metadata for submissionReferenceLabel"
+  },
+  "@submissionReplyLabel": {
+    "description": "Metadata for submissionReplyLabel"
+  },
+  "@submissionStatusInReview": {
+    "description": "Metadata for submissionStatusInReview"
+  },
+  "@submissionStatusLabel": {
+    "description": "Metadata for submissionStatusLabel"
+  },
+  "@submissionStatusNew": {
+    "description": "Metadata for submissionStatusNew"
+  },
+  "@submissionStatusResolved": {
+    "description": "Metadata for submissionStatusResolved"
+  },
+  "@submissionTypeLabel": {
+    "description": "Metadata for submissionTypeLabel"
+  },
+  "@submissionsEmpty": {
+    "description": "Metadata for submissionsEmpty"
+  },
+  "@submissionsLoadErrorMessage": {
+    "description": "Metadata for submissionsLoadErrorMessage"
+  },
+  "@submissionsLoadErrorTitle": {
+    "description": "Metadata for submissionsLoadErrorTitle"
+  },
+  "@submissionsLoadMoreFailedMessage": {
+    "description": "Shown when pagination fails on the submissions screen"
+  },
+  "@submissionsSubmitNewCta": {
+    "description": "Footer button on the submissions list that opens the submission form"
+  },
+  "@suggestionTypeComplaint": {
+    "description": "Metadata for suggestionTypeComplaint"
+  },
+  "@suggestionTypeSuggestion": {
+    "description": "Metadata for suggestionTypeSuggestion"
+  },
+  "@suggestionsInvalidSaudiMobile": {
+    "description": "Metadata for suggestionsInvalidSaudiMobile"
+  },
+  "@suggestionsMessageHint": {
+    "description": "Metadata for suggestionsMessageHint"
+  },
+  "@suggestionsMobileHint": {
+    "description": "Metadata for suggestionsMobileHint"
+  },
+  "@suggestionsMobileLabel": {
+    "description": "Metadata for suggestionsMobileLabel"
+  },
+  "@suggestionsNameHint": {
+    "description": "Metadata for suggestionsNameHint"
+  },
+  "@suggestionsNameLabel": {
+    "description": "Metadata for suggestionsNameLabel"
+  },
+  "@suggestionsSubmit": {
+    "description": "Metadata for suggestionsSubmit"
+  },
+  "@suggestionsSubmitFailed": {
+    "description": "Metadata for suggestionsSubmitFailed"
+  },
+  "@suggestionsSubmitFailedNetwork": {
+    "description": "Metadata for suggestionsSubmitFailedNetwork"
+  },
+  "@suggestionsSubmitSuccess": {
+    "description": "Metadata for suggestionsSubmitSuccess"
+  },
+  "@suggestionsTitle": {
+    "description": "Metadata for suggestionsTitle"
+  },
+  "@supportTicketsEmpty": {
+    "description": "Metadata for supportTicketsEmpty"
+  },
+  "@supportTicketsLoadFailed": {
+    "description": "Metadata for supportTicketsLoadFailed"
+  },
+  "@supportTicketsNoResults": {
+    "description": "Metadata for supportTicketsNoResults"
+  },
+  "@supportTicketsOpenAttachmentTooltip": {
+    "description": "Tooltip for opening a support ticket attachment"
+  },
+  "@supportTicketsRemoveAttachmentTooltip": {
+    "description": "Tooltip for removing a pending support ticket attachment"
+  },
+  "@supportTicketsSearchHint": {
+    "description": "Metadata for supportTicketsSearchHint"
+  },
+  "@supportTicketsSendButtonTooltip": {
+    "description": "Tooltip for the support ticket send button"
+  },
+  "@supportTicketsSendFailed": {
+    "description": "Metadata for supportTicketsSendFailed"
+  },
+  "@termsConditionsDesc": {
+    "description": "Metadata for termsConditionsDesc"
+  },
+  "@termsConditionsTitle": {
+    "description": "Metadata for termsConditionsTitle"
+  },
+  "@ticketAttachmentsFormatsNote": {
+    "description": "Metadata for ticketAttachmentsFormatsNote"
+  },
+  "@ticketAttachmentsLabel": {
+    "description": "Metadata for ticketAttachmentsLabel"
+  },
+  "@ticketAttachmentsUploadCta": {
+    "description": "Metadata for ticketAttachmentsUploadCta"
+  },
+  "@ticketCategoryBranchesInventory": {
+    "description": "Metadata for ticketCategoryBranchesInventory"
+  },
+  "@ticketCategoryFinancial": {
+    "description": "Metadata for ticketCategoryFinancial"
+  },
+  "@ticketCategoryHint": {
+    "description": "Metadata for ticketCategoryHint"
+  },
+  "@ticketCategoryLabel": {
+    "description": "Metadata for ticketCategoryLabel"
+  },
+  "@ticketCategoryOrdersAndBanners": {
+    "description": "Metadata for ticketCategoryOrdersAndBanners"
+  },
+  "@ticketCategoryOther": {
+    "description": "Metadata for ticketCategoryOther"
+  },
+  "@ticketCategoryTechnical": {
+    "description": "Metadata for ticketCategoryTechnical"
+  },
+  "@ticketClosedNotice": {
+    "description": "Metadata for ticketClosedNotice"
+  },
+  "@ticketCreateNew": {
+    "description": "Metadata for ticketCreateNew"
+  },
+  "@ticketCreateSubmit": {
+    "description": "Metadata for ticketCreateSubmit"
+  },
+  "@ticketDescriptionHint": {
+    "description": "Metadata for ticketDescriptionHint"
+  },
+  "@ticketDescriptionLabel": {
+    "description": "Metadata for ticketDescriptionLabel"
   },
   "@ticketNumber": {
     "placeholders": {
@@ -28,6 +730,30 @@
       }
     }
   },
+  "@ticketStatusClosed": {
+    "description": "Metadata for ticketStatusClosed"
+  },
+  "@ticketStatusFilterAll": {
+    "description": "Metadata for ticketStatusFilterAll"
+  },
+  "@ticketStatusPending": {
+    "description": "Metadata for ticketStatusPending"
+  },
+  "@ticketStatusProcessing": {
+    "description": "Metadata for ticketStatusProcessing"
+  },
+  "@ticketStatusUnderReview": {
+    "description": "Metadata for ticketStatusUnderReview"
+  },
+  "@ticketTitleHint": {
+    "description": "Metadata for ticketTitleHint"
+  },
+  "@ticketTitleLabel": {
+    "description": "Metadata for ticketTitleLabel"
+  },
+  "@verificationChangeEmail": {
+    "description": "Metadata for verificationChangeEmail"
+  },
   "@verificationCodeSentTo": {
     "placeholders": {
       "email": {
@@ -35,993 +761,267 @@
       }
     }
   },
-  "commonCancel": "Cancel",
-  "@commonCancel": {
-    "description": "Metadata for commonCancel"
-  },
-  "commonConfirm": "Confirm",
-  "@commonConfirm": {
-    "description": "Metadata for commonConfirm"
-  },
-  "commonEmailAddressLabel": "Email Address",
-  "@commonEmailAddressLabel": {
-    "description": "Metadata for commonEmailAddressLabel"
-  },
-  "commonEmailRequired": "Email is required",
-  "@commonEmailRequired": {
-    "description": "Metadata for commonEmailRequired"
-  },
-  "commonEnterEmailHint": "Enter Your Email Address Here",
-  "@commonEnterEmailHint": {
-    "description": "Metadata for commonEnterEmailHint"
-  },
-  "commonEnterPasswordHint": "Enter Your Password Here",
-  "@commonEnterPasswordHint": {
-    "description": "Metadata for commonEnterPasswordHint"
-  },
-  "commonInvalidEmail": "Please enter a valid email",
-  "@commonInvalidEmail": {
-    "description": "Metadata for commonInvalidEmail"
-  },
-  "commonMore": "More",
-  "@commonMore": {
-    "description": "Metadata for commonMore"
-  },
-  "commonOrderDetails": "Order Details",
-  "@commonOrderDetails": {
-    "description": "Metadata for commonOrderDetails"
-  },
-  "commonShowPassword": "Show password",
-  "@commonShowPassword": {
-    "description": "Label for revealing password text"
-  },
-  "commonHidePassword": "Hide password",
-  "@commonHidePassword": {
-    "description": "Label for concealing password text"
-  },
-  "commonPasswordLabel": "Password",
-  "@commonPasswordLabel": {
-    "description": "Metadata for commonPasswordLabel"
-  },
-  "commonPasswordMinLength": "Password must be at least 6 length",
-  "@commonPasswordMinLength": {
-    "description": "Metadata for commonPasswordMinLength"
-  },
-  "commonPasswordRequired": "Password is required",
-  "@commonPasswordRequired": {
-    "description": "Metadata for commonPasswordRequired"
-  },
-  "createPasswordSubtitle": "Please Add A Strong Password To Protect Your\nData",
-  "@createPasswordSubtitle": {
-    "description": "Metadata for createPasswordSubtitle"
-  },
-  "createPasswordTitle": "Create A New Password",
-  "@createPasswordTitle": {
-    "description": "Metadata for createPasswordTitle"
-  },
-  "forgotPasswordRequestOtp": "Request OTP",
-  "@forgotPasswordRequestOtp": {
-    "description": "Metadata for forgotPasswordRequestOtp"
-  },
-  "forgotPasswordRequestError": "Unable to send the reset code with the provided email.",
-  "@forgotPasswordRequestError": {
-    "description": "Metadata for forgotPasswordRequestError"
-  },
-  "authPasswordPolicyError": "Password must be at least 8 characters and include both letters and numbers.",
-  "@authPasswordPolicyError": {
-    "description": "Metadata for authPasswordPolicyError"
-  },
-  "forgotPasswordSubtitle": "The activation verification will be sent to your email",
-  "@forgotPasswordSubtitle": {
-    "description": "Metadata for forgotPasswordSubtitle"
-  },
-  "forgotPasswordTitle": "Forgot password",
-  "@forgotPasswordTitle": {
-    "description": "Metadata for forgotPasswordTitle"
-  },
-  "helpCenterTitle": "Help Center",
-  "@helpCenterTitle": {
-    "description": "Metadata for helpCenterTitle"
-  },
-  "helpHeroSubtitle": "Didn't Find The Answer You Were Looking For? Contact Our Support Center!",
-  "@helpHeroSubtitle": {
-    "description": "Metadata for helpHeroSubtitle"
-  },
-  "helpHeroTitle": "How Can We Help?",
-  "@helpHeroTitle": {
-    "description": "Metadata for helpHeroTitle"
-  },
-  "helpSupportTicketsDesc": "Follow up on your complaints and inquiries with the support team",
-  "@helpSupportTicketsDesc": {
-    "description": "Metadata for helpSupportTicketsDesc"
-  },
-  "helpSupportTicketsTitle": "Support Tickets",
-  "@helpSupportTicketsTitle": {
-    "description": "Metadata for helpSupportTicketsTitle"
-  },
-  "faqTitle": "FAQ",
-  "@faqTitle": {
-    "description": "Metadata for faqTitle"
-  },
-  "faqSubtitle": "Learn everything about NOW Delivery",
-  "@faqSubtitle": {
-    "description": "Metadata for faqSubtitle"
-  },
-  "faqSearchHint": "Search for your question..",
-  "@faqSearchHint": {
-    "description": "Metadata for faqSearchHint"
-  },
-  "faqLoadErrorTitle": "Couldn't Load FAQs",
-  "@faqLoadErrorTitle": {
-    "description": "Metadata for faqLoadErrorTitle"
-  },
-  "faqLoadErrorMessage": "Unable to load FAQs. Please check your connection and try again.",
-  "@faqLoadErrorMessage": {
-    "description": "Metadata for faqLoadErrorMessage"
-  },
-  "faqServerErrorMessage": "Something went wrong on our end. Please try again shortly.",
-  "@faqServerErrorMessage": {
-    "description": "Metadata for faqServerErrorMessage"
-  },
-  "faqEmptyTitle": "No FAQs Yet",
-  "@faqEmptyTitle": {
-    "description": "Metadata for faqEmptyTitle"
-  },
-  "faqEmptyMessage": "We haven't published any FAQs yet. Please check back later.",
-  "@faqEmptyMessage": {
-    "description": "Metadata for faqEmptyMessage"
-  },
-  "faqNoResultsMessage": "No questions match your search.",
-  "@faqNoResultsMessage": {
-    "description": "Metadata for faqNoResultsMessage"
-  },
-  "faqContactSupportCta": "Contact Support",
-  "@faqContactSupportCta": {
-    "description": "Metadata for faqContactSupportCta"
-  },
-  "supportTicketsLoadFailed": "Unable to load support tickets. Please try again.",
-  "@supportTicketsLoadFailed": {
-    "description": "Metadata for supportTicketsLoadFailed"
-  },
-  "supportTicketsSendFailed": "Unable to send your message. Please try again.",
-  "@supportTicketsSendFailed": {
-    "description": "Metadata for supportTicketsSendFailed"
-  },
-  "supportTicketsEmpty": "You haven't opened any support tickets yet.",
-  "@supportTicketsEmpty": {
-    "description": "Metadata for supportTicketsEmpty"
-  },
-  "supportTicketsNoResults": "No tickets match your search or filter.",
-  "@supportTicketsNoResults": {
-    "description": "Metadata for supportTicketsNoResults"
-  },
-  "supportTicketsSearchHint": "Search by ticket number or title",
-  "@supportTicketsSearchHint": {
-    "description": "Metadata for supportTicketsSearchHint"
-  },
-  "ticketStatusFilterAll": "All",
-  "@ticketStatusFilterAll": {
-    "description": "Metadata for ticketStatusFilterAll"
-  },
-  "helpWriteMessageHint": "Write Your Message Here..",
-  "@helpWriteMessageHint": {
-    "description": "Metadata for helpWriteMessageHint"
-  },
-  "ticketStatusPending": "Pending",
-  "@ticketStatusPending": {
-    "description": "Metadata for ticketStatusPending"
-  },
-  "ticketStatusProcessing": "In Progress",
-  "@ticketStatusProcessing": {
-    "description": "Metadata for ticketStatusProcessing"
-  },
-  "ticketStatusUnderReview": "Under Review",
-  "@ticketStatusUnderReview": {
-    "description": "Metadata for ticketStatusUnderReview"
-  },
-  "ticketStatusClosed": "Closed",
-  "@ticketStatusClosed": {
-    "description": "Metadata for ticketStatusClosed"
-  },
-  "ticketClosedNotice": "This ticket is closed and can no longer receive replies.",
-  "@ticketClosedNotice": {
-    "description": "Metadata for ticketClosedNotice"
-  },
-  "attachmentTooLarge": "This image is too large. Please choose one under 8 MB.",
-  "@attachmentTooLarge": {
-    "description": "Metadata for attachmentTooLarge"
-  },
-  "attachmentLimitReached": "You can attach up to 5 images per ticket.",
-  "@attachmentLimitReached": {
-    "description": "Metadata for attachmentLimitReached"
-  },
-  "attachmentPickFailed": "Unable to attach that image. Please try again.",
-  "@attachmentPickFailed": {
-    "description": "Metadata for attachmentPickFailed"
-  },
-  "attachmentOpenFailed": "Unable to open this attachment. Please try again.",
-  "@attachmentOpenFailed": {
-    "description": "Metadata for attachmentOpenFailed"
-  },
-  "attachmentSourceGallery": "Choose from Gallery",
-  "@attachmentSourceGallery": {
-    "description": "Metadata for attachmentSourceGallery"
-  },
-  "attachmentSourceCamera": "Take a Photo",
-  "@attachmentSourceCamera": {
-    "description": "Metadata for attachmentSourceCamera"
-  },
-  "attachmentSourceDocument": "Choose a Document (PDF)",
-  "@attachmentSourceDocument": {
-    "description": "Metadata for attachmentSourceDocument"
-  },
-  "attachmentUnsupportedFormat": "This image format isn't supported. Please choose a JPEG, PNG, or WEBP image.",
-  "@attachmentUnsupportedFormat": {
-    "description": "Metadata for attachmentUnsupportedFormat"
-  },
-  "supportTicketsSendButtonTooltip": "Send message",
-  "@supportTicketsSendButtonTooltip": {
-    "description": "Tooltip for the support ticket send button"
-  },
-  "supportTicketsRemoveAttachmentTooltip": "Remove attachment",
-  "@supportTicketsRemoveAttachmentTooltip": {
-    "description": "Tooltip for removing a pending support ticket attachment"
-  },
-  "supportTicketsOpenAttachmentTooltip": "Open attachment",
-  "@supportTicketsOpenAttachmentTooltip": {
-    "description": "Tooltip for opening a support ticket attachment"
-  },
-  "ticketCategoryLabel": "Section / Category",
-  "@ticketCategoryLabel": {
-    "description": "Metadata for ticketCategoryLabel"
-  },
-  "ticketCategoryTechnical": "Technical",
-  "@ticketCategoryTechnical": {
-    "description": "Metadata for ticketCategoryTechnical"
-  },
-  "ticketCategoryFinancial": "Financial",
-  "@ticketCategoryFinancial": {
-    "description": "Metadata for ticketCategoryFinancial"
-  },
-  "ticketCategoryOrdersAndBanners": "Orders & Banners",
-  "@ticketCategoryOrdersAndBanners": {
-    "description": "Metadata for ticketCategoryOrdersAndBanners"
-  },
-  "ticketCategoryBranchesInventory": "Branches & Inventory",
-  "@ticketCategoryBranchesInventory": {
-    "description": "Metadata for ticketCategoryBranchesInventory"
-  },
-  "ticketCategoryOther": "Other",
-  "@ticketCategoryOther": {
-    "description": "Metadata for ticketCategoryOther"
-  },
-  "languageTitle": "Language",
-  "@languageTitle": {
-    "description": "Metadata for languageTitle"
-  },
-  "legalContentEmptyMessage": "This document hasn't been published yet. Please check back later.",
-  "@legalContentEmptyMessage": {
-    "description": "Metadata for legalContentEmptyMessage"
-  },
-  "legalContentEmptyTitle": "Nothing Here Yet",
-  "@legalContentEmptyTitle": {
-    "description": "Metadata for legalContentEmptyTitle"
-  },
-  "legalContentLastUpdated": "Last updated: {date}",
-  "legalContentLoadErrorMessage": "Unable to load this document. Please check your connection and try again.",
-  "@legalContentLoadErrorMessage": {
-    "description": "Metadata for legalContentLoadErrorMessage"
-  },
-  "legalContentLoadErrorTitle": "Couldn't Load Document",
-  "@legalContentLoadErrorTitle": {
-    "description": "Metadata for legalContentLoadErrorTitle"
-  },
-  "legalContentServerErrorMessage": "Something went wrong on our end. Please try again shortly.",
-  "@legalContentServerErrorMessage": {
-    "description": "Metadata for legalContentServerErrorMessage"
-  },
-  "loginButton": "Log in",
-  "@loginButton": {
-    "description": "Metadata for loginButton"
-  },
-  "loginForgotPassword": "Forgot Password?",
-  "@loginForgotPassword": {
-    "description": "Metadata for loginForgotPassword"
-  },
-  "loginInvalidCredentials": "Invalid login details or this account is not a vendor account.",
-  "@loginInvalidCredentials": {
-    "description": "Metadata for loginInvalidCredentials"
-  },
-  "loginNetworkError": "Unable to reach the server. Please try again.",
-  "@loginNetworkError": {
-    "description": "Metadata for loginNetworkError"
-  },
-  "authTooManyAttemptsError": "Too many attempts. Please wait a moment and try again.",
-  "@authTooManyAttemptsError": {
-    "description": "Metadata for authTooManyAttemptsError"
-  },
-  "loginSuspendedError": "This vendor account has been suspended.",
-  "@loginSuspendedError": {
-    "description": "Metadata for loginSuspendedError"
-  },
-  "loginSubtitle": "Please Log In To Activate Your Connection Status And Start Receiving Orders.",
-  "@loginSubtitle": {
-    "description": "Metadata for loginSubtitle"
-  },
-  "loginTitle": "Log In",
-  "@loginTitle": {
-    "description": "Metadata for loginTitle"
-  },
-  "loginUnexpectedError": "Something went wrong while signing in. Please try again.",
-  "@loginUnexpectedError": {
-    "description": "Metadata for loginUnexpectedError"
-  },
-  "loginVendorOnlyError": "Only vendor accounts are allowed to sign in to this app.",
-  "@loginVendorOnlyError": {
-    "description": "Metadata for loginVendorOnlyError"
-  },
-  "invalidVerificationCode": "The verification code is invalid or has expired.",
-  "@invalidVerificationCode": {
-    "description": "Metadata for invalidVerificationCode"
-  },
-  "moreLanguageSubtitle": "Control The App Language",
-  "@moreLanguageSubtitle": {
-    "description": "Metadata for moreLanguageSubtitle"
-  },
-  "moreLogout": "Log Out",
-  "@moreLogout": {
-    "description": "Metadata for moreLogout"
-  },
-  "moreLogoutSubtitle": "You Will Be Required To Enter Your Login Information Ag...",
-  "@moreLogoutSubtitle": {
-    "description": "Metadata for moreLogoutSubtitle"
-  },
-  "moreLogoutConfirmTitle": "Log out?",
-  "@moreLogoutConfirmTitle": {
-    "description": "Metadata for moreLogoutConfirmTitle"
-  },
-  "moreLogoutConfirmMessage": "You will be required to enter your login information again.",
-  "@moreLogoutConfirmMessage": {
-    "description": "Metadata for moreLogoutConfirmMessage"
-  },
-  "moreLogoutFailedMessage": "Logout couldn't reach the server, but you've been signed out on this device.",
-  "@moreLogoutFailedMessage": {
-    "description": "Metadata for moreLogoutFailedMessage"
-  },
-  "moreHelpCenterSubtitle": "Support Tickets, Privacy Policy - Terms And Conditions",
-  "@moreHelpCenterSubtitle": {
-    "description": "Metadata for moreHelpCenterSubtitle"
-  },
-  "moreProfileSubtitle": "Edit Data - Login And Password",
-  "@moreProfileSubtitle": {
-    "description": "Metadata for moreProfileSubtitle"
-  },
-  "moreProfileTitle": "Profile",
-  "@moreProfileTitle": {
-    "description": "Metadata for moreProfileTitle"
-  },
-  "profileEditTitle": "Edit Profile",
-  "@profileEditTitle": {
-    "description": "Metadata for profileEditTitle"
-  },
-  "profileSaveButton": "Save Changes",
-  "@profileSaveButton": {
-    "description": "Metadata for profileSaveButton"
-  },
-  "profileUsernameLabel": "Username",
-  "@profileUsernameLabel": {
-    "description": "Metadata for profileUsernameLabel"
-  },
-  "profilePhoneLabel": "Phone Number",
-  "@profilePhoneLabel": {
-    "description": "Metadata for profilePhoneLabel"
-  },
-  "profileEmailLabel": "Email",
-  "@profileEmailLabel": {
-    "description": "Metadata for profileEmailLabel"
-  },
-  "profileCountryLabel": "Country",
-  "@profileCountryLabel": {
-    "description": "Metadata for profileCountryLabel"
-  },
-  "profileCityLabel": "City",
-  "@profileCityLabel": {
-    "description": "Metadata for profileCityLabel"
-  },
-  "profileCountrySaudiArabia": "Saudi Arabia",
-  "@profileCountrySaudiArabia": {
-    "description": "Metadata for profileCountrySaudiArabia"
-  },
-  "profileCityFallback": "Not set",
-  "@profileCityFallback": {
-    "description": "Metadata for profileCityFallback"
-  },
-  "profileLoadErrorTitle": "Couldn't Load Profile",
-  "@profileLoadErrorTitle": {
-    "description": "Metadata for profileLoadErrorTitle"
-  },
-  "profileLoadErrorMessage": "Unable to load your profile. Please check your connection and try again.",
-  "@profileLoadErrorMessage": {
-    "description": "Metadata for profileLoadErrorMessage"
-  },
-  "profileServerErrorMessage": "Something went wrong on our end. Please try again shortly.",
-  "@profileServerErrorMessage": {
-    "description": "Metadata for profileServerErrorMessage"
-  },
-  "profileSaveSuccess": "Your changes have been saved successfully.",
-  "@profileSaveSuccess": {
-    "description": "Metadata for profileSaveSuccess"
-  },
-  "profileSaveFailed": "Unable to save your changes. Please try again.",
-  "@profileSaveFailed": {
-    "description": "Metadata for profileSaveFailed"
-  },
-  "profileSaveFailedNetwork": "No internet connection. Please check your network and try again.",
-  "@profileSaveFailedNetwork": {
-    "description": "Metadata for profileSaveFailedNetwork"
-  },
-  "profilePhotoUpdateFailed": "Unable to update your photo. Please try again.",
-  "@profilePhotoUpdateFailed": {
-    "description": "Metadata for profilePhotoUpdateFailed"
-  },
-  "profilePhotoUpdateFailedNetwork": "No internet connection. Please check your network and try again.",
-  "@profilePhotoUpdateFailedNetwork": {
-    "description": "Metadata for profilePhotoUpdateFailedNetwork"
-  },
-  "profilePhotoSourceGallery": "Choose from Gallery",
-  "@profilePhotoSourceGallery": {
-    "description": "Metadata for profilePhotoSourceGallery"
-  },
-  "profilePhotoSourceCamera": "Take a Photo",
-  "@profilePhotoSourceCamera": {
-    "description": "Metadata for profilePhotoSourceCamera"
-  },
-  "profileChangePhoto": "Change photo",
-  "@profileChangePhoto": {
-    "description": "Accessibility label for the change photo action"
-  },
-  "profileDiscardChangesTitle": "Discard changes?",
-  "@profileDiscardChangesTitle": {
-    "description": "Metadata for profileDiscardChangesTitle"
-  },
-  "profileDiscardChangesMessage": "You have unsaved changes that will be lost.",
-  "@profileDiscardChangesMessage": {
-    "description": "Metadata for profileDiscardChangesMessage"
-  },
-  "profileDiscardButton": "Discard",
-  "@profileDiscardButton": {
-    "description": "Metadata for profileDiscardButton"
-  },
-  "moreSuggestionsSubtitle": "Share Your Ideas & Help Develop The Now Delivery Com...",
-  "@moreSuggestionsSubtitle": {
-    "description": "Metadata for moreSuggestionsSubtitle"
-  },
-  "navOrders": "Orders",
-  "@navOrders": {
-    "description": "Metadata for navOrders"
-  },
-  "navProducts": "Products",
-  "@navProducts": {
-    "description": "Metadata for navProducts"
-  },
-  "notificationsTitle": "Notifications",
-  "@notificationsTitle": {
-    "description": "Metadata for notificationsTitle"
-  },
-  "notificationsToday": "Today",
-  "@notificationsToday": {
-    "description": "Metadata for notificationsToday"
-  },
-  "notificationsYesterday": "Yesterday",
-  "@notificationsYesterday": {
-    "description": "Metadata for notificationsYesterday"
-  },
-  "orderActionErrorMessage": "Something went wrong. Please try again.",
-  "@orderActionErrorMessage": {
-    "description": "Metadata for orderActionErrorMessage"
-  },
-  "orderActionErrorMessageNetwork": "No internet connection. Please check your network and try again.",
-  "@orderActionErrorMessageNetwork": {
-    "description": "Metadata for orderActionErrorMessageNetwork"
-  },
-  "orderApprove": "Approve",
-  "@orderApprove": {
-    "description": "Metadata for orderApprove"
-  },
-  "orderCountdownLabel": "Time Remaining To Confirm The Order",
-  "@orderCountdownLabel": {
-    "description": "Metadata for orderCountdownLabel"
-  },
-  "orderCustomerComment": "Customer Comment",
-  "@orderCustomerComment": {
-    "description": "Metadata for orderCustomerComment"
-  },
-  "orderIsReady": "The order is ready, the courier is on the way to pick it up",
-  "@orderIsReady": {
-    "description": "Metadata for orderIsReady"
-  },
-  "orderLocationLabel": "Location: ",
-  "@orderLocationLabel": {
-    "description": "Metadata for orderLocationLabel"
-  },
-  "orderNumberLabel": "Order Number : ",
-  "@orderNumberLabel": {
-    "description": "Metadata for orderNumberLabel"
-  },
-  "orderQuantityLabel": "Quantity: {count}",
-  "orderReadyForDelivery": "Ready For Delivery",
-  "@orderReadyForDelivery": {
-    "description": "Metadata for orderReadyForDelivery"
-  },
-  "orderReject": "Reject",
-  "@orderReject": {
-    "description": "Metadata for orderReject"
-  },
-  "orderStatusCancelled": "Cancelled",
-  "@orderStatusCancelled": {
-    "description": "Metadata for orderStatusCancelled"
-  },
-  "orderStatusCompleted": "Completed",
-  "@orderStatusCompleted": {
-    "description": "Metadata for orderStatusCompleted"
-  },
-  "orderStatusDelivery": "Delivery",
-  "@orderStatusDelivery": {
-    "description": "Metadata for orderStatusDelivery"
-  },
-  "orderStatusRejected": "Rejected",
-  "@orderStatusRejected": {
-    "description": "Metadata for orderStatusRejected"
-  },
-  "orderStatusReturned": "Returned",
-  "@orderStatusReturned": {
-    "description": "Metadata for orderStatusReturned"
-  },
-  "orderSummaryDelivery": "Delivery",
-  "@orderSummaryDelivery": {
-    "description": "Metadata for orderSummaryDelivery"
-  },
-  "orderSummarySubtotal": "Subtotal",
-  "@orderSummarySubtotal": {
-    "description": "Metadata for orderSummarySubtotal"
-  },
-  "orderSummaryTitle": "Order Summary",
-  "@orderSummaryTitle": {
-    "description": "Metadata for orderSummaryTitle"
-  },
-  "orderSummaryTotal": "Total Order",
-  "@orderSummaryTotal": {
-    "description": "Metadata for orderSummaryTotal"
-  },
-  "orderSummaryVat": "Total VAT.",
-  "@orderSummaryVat": {
-    "description": "Metadata for orderSummaryVat"
-  },
-  "orderTotalLabel": "Total Order:",
-  "@orderTotalLabel": {
-    "description": "Metadata for orderTotalLabel"
-  },
-  "orderTracking": "Order Tracking",
-  "@orderTracking": {
-    "description": "Metadata for orderTracking"
-  },
-  "orderTimelineStatusPending": "Order placed",
-  "@orderTimelineStatusPending": {
-    "description": "Metadata for orderTimelineStatusPending"
-  },
-  "orderTimelineStatusAccepted": "Accepted",
-  "@orderTimelineStatusAccepted": {
-    "description": "Metadata for orderTimelineStatusAccepted"
-  },
-  "orderTimelineStatusPreparing": "Preparing",
-  "@orderTimelineStatusPreparing": {
-    "description": "Metadata for orderTimelineStatusPreparing"
-  },
-  "orderTimelineStatusReady": "Ready for pickup",
-  "@orderTimelineStatusReady": {
-    "description": "Metadata for orderTimelineStatusReady"
-  },
-  "orderTimelineStatusOnTheWay": "Out for delivery",
-  "@orderTimelineStatusOnTheWay": {
-    "description": "Metadata for orderTimelineStatusOnTheWay"
-  },
-  "orderTimelineStatusDelivered": "Delivered",
-  "@orderTimelineStatusDelivered": {
-    "description": "Metadata for orderTimelineStatusDelivered"
-  },
-  "orderTimelineStatusRejected": "Rejected",
-  "@orderTimelineStatusRejected": {
-    "description": "Metadata for orderTimelineStatusRejected"
-  },
-  "orderTimelineStatusCancelled": "Cancelled",
-  "@orderTimelineStatusCancelled": {
-    "description": "Metadata for orderTimelineStatusCancelled"
-  },
-  "orderWaitingCourier": "Waiting for the courier to arrive...",
-  "@orderWaitingCourier": {
-    "description": "Metadata for orderWaitingCourier"
-  },
-  "ordersEmptyInPreparation": "No orders in preparation.",
-  "@ordersEmptyInPreparation": {
-    "description": "Metadata for ordersEmptyInPreparation"
-  },
-  "ordersEmptyLog": "No orders logged yet.",
-  "@ordersEmptyLog": {
-    "description": "Metadata for ordersEmptyLog"
-  },
-  "ordersEmptyNew": "No new orders right now.",
-  "@ordersEmptyNew": {
-    "description": "Metadata for ordersEmptyNew"
-  },
-  "ordersLoadErrorMessage": "Unable to load your orders. Please check your connection and try again.",
-  "@ordersLoadErrorMessage": {
-    "description": "Metadata for ordersLoadErrorMessage"
-  },
-  "ordersLoadErrorTitle": "Couldn't Load Orders",
-  "@ordersLoadErrorTitle": {
-    "description": "Metadata for ordersLoadErrorTitle"
-  },
-  "ordersTabInPreparation": "In Preparation",
-  "@ordersTabInPreparation": {
-    "description": "Metadata for ordersTabInPreparation"
-  },
-  "ordersTabLog": "Orders Log",
-  "@ordersTabLog": {
-    "description": "Metadata for ordersTabLog"
-  },
-  "ordersTabNew": "New Orders",
-  "@ordersTabNew": {
-    "description": "Metadata for ordersTabNew"
-  },
-  "passwordHintConfirm": "Enter Your Confirm Password Here",
-  "@passwordHintConfirm": {
-    "description": "Metadata for passwordHintConfirm"
-  },
-  "passwordLabelConfirm": "Confirm Password",
-  "@passwordLabelConfirm": {
-    "description": "Metadata for passwordLabelConfirm"
-  },
-  "passwordMismatch": "confirm Password is not match password",
-  "@passwordMismatch": {
-    "description": "Metadata for passwordMismatch"
-  },
-  "passwordRuleCase": "Must Contain Upper And Lower Case Letters",
-  "@passwordRuleCase": {
-    "description": "Metadata for passwordRuleCase"
-  },
-  "passwordRuleMatch": "The Passwords Must Match",
-  "@passwordRuleMatch": {
-    "description": "Metadata for passwordRuleMatch"
-  },
-  "passwordRuleMinChars": "At Least 8 Characters",
-  "@passwordRuleMinChars": {
-    "description": "Metadata for passwordRuleMinChars"
-  },
-  "passwordRuleNumber": "Must Contain At Least One Number",
-  "@passwordRuleNumber": {
-    "description": "Metadata for passwordRuleNumber"
-  },
-  "privacyPolicyDesc": "How we protect and process your personal data",
-  "@privacyPolicyDesc": {
-    "description": "Metadata for privacyPolicyDesc"
-  },
-  "privacyPolicyTitle": "Privacy Policy",
-  "@privacyPolicyTitle": {
-    "description": "Metadata for privacyPolicyTitle"
-  },
-  "productAvailabilityConflictError": "This product was updated elsewhere. Refreshing the list…",
-  "@productAvailabilityConflictError": {
-    "description": "Metadata for productAvailabilityConflictError"
-  },
-  "productAvailabilityUpdateError": "Couldn't update availability. Please try again.",
-  "@productAvailabilityUpdateError": {
-    "description": "Metadata for productAvailabilityUpdateError"
-  },
-  "productAvailable": "Available",
-  "@productAvailable": {
-    "description": "Metadata for productAvailable"
-  },
-  "productNotAvailable": "Not Available",
-  "@productNotAvailable": {
-    "description": "Metadata for productNotAvailable"
-  },
-  "productOutOfStockCannotEnable": "This product is out of stock and can't be marked available. Please restock it first.",
-  "@productOutOfStockCannotEnable": {
-    "description": "Metadata for productOutOfStockCannotEnable"
-  },
-  "productsEmptyMessage": "Sorry, the word you entered was not found. Please check again or search using a different keyword.",
-  "@productsEmptyMessage": {
-    "description": "Metadata for productsEmptyMessage"
-  },
-  "productsEmptyTitle": "No Product Found",
-  "@productsEmptyTitle": {
-    "description": "Metadata for productsEmptyTitle"
-  },
-  "productsLoadErrorMessage": "Unable to load your products. Please check your connection and try again.",
-  "@productsLoadErrorMessage": {
-    "description": "Metadata for productsLoadErrorMessage"
-  },
-  "productsLoadErrorTitle": "Couldn't Load Products",
-  "@productsLoadErrorTitle": {
-    "description": "Metadata for productsLoadErrorTitle"
-  },
-  "productsUnnamedProduct": "Unnamed product",
-  "@productsUnnamedProduct": {
-    "description": "Fallback product name when no localized name is available"
-  },
-  "productsManagementTitle": "Products Management",
-  "@productsManagementTitle": {
-    "description": "Metadata for productsManagementTitle"
-  },
-  "productsPartialLoadMessage": "Some products could not be loaded. Showing the available results.",
-  "@productsPartialLoadMessage": {
-    "description": "Shown when only part of the product catalog loads successfully"
-  },
-  "productsSearchHint": "Searching For A Product..",
-  "@productsSearchHint": {
-    "description": "Metadata for productsSearchHint"
-  },
-  "requestDeniedConfirm": "Denial",
-  "@requestDeniedConfirm": {
-    "description": "Metadata for requestDeniedConfirm"
-  },
-  "requestDeniedReasonHint": "Please Enter Your Reason For Denial Here In Detail..",
-  "@requestDeniedReasonHint": {
-    "description": "Metadata for requestDeniedReasonHint"
-  },
-  "requestDeniedReasonTitle": "Reason for denial",
-  "@requestDeniedReasonTitle": {
-    "description": "Metadata for requestDeniedReasonTitle"
-  },
-  "requestDeniedReversal": "Reversal",
-  "@requestDeniedReversal": {
-    "description": "Metadata for requestDeniedReversal"
-  },
-  "requestDeniedTitle": "Request Denied",
-  "@requestDeniedTitle": {
-    "description": "Metadata for requestDeniedTitle"
-  },
-  "requestDeniedWarningBody": "Denying Requests Without A Significant Reason Violates The Terms Of Use, And Repeatedly Denying Purchase Requests May Lead To Account Suspension As Well As A Decrease In Store Rating.",
-  "@requestDeniedWarningBody": {
-    "description": "Metadata for requestDeniedWarningBody"
-  },
-  "requestDeniedWarningPrefix": "Warning: ",
-  "@requestDeniedWarningPrefix": {
-    "description": "Metadata for requestDeniedWarningPrefix"
-  },
-  "retryButtonLabel": "Retry",
-  "@retryButtonLabel": {
-    "description": "Metadata for retryButtonLabel"
-  },
-  "searchResultsFound": "Found",
-  "@searchResultsFound": {
-    "description": "Metadata for searchResultsFound"
-  },
-  "searchResultsOf": "Results Of ",
-  "@searchResultsOf": {
-    "description": "Metadata for searchResultsOf"
-  },
-  "settingsLanguageArabic": "العربية",
-  "@settingsLanguageArabic": {
-    "description": "Metadata for settingsLanguageArabic"
-  },
-  "settingsLanguageEnglish": "English",
-  "@settingsLanguageEnglish": {
-    "description": "Metadata for settingsLanguageEnglish"
-  },
-  "splashVendorLabel": "Vendor",
-  "@splashVendorLabel": {
-    "description": "Metadata for splashVendorLabel"
-  },
-  "storeClosedBody": "You Will Not Be Able To Receive Any New Customer Orders While The Store Status Is \"Closed.\" Please Activate The \"Store Status\" Button At The Top To Start Receiving Orders Immediately.",
-  "@storeClosedBody": {
-    "description": "Metadata for storeClosedBody"
-  },
-  "storeClosedTitle": "Your Store Is Currently Closed.",
-  "@storeClosedTitle": {
-    "description": "Metadata for storeClosedTitle"
-  },
-  "storeCodeLabel": "Store Code: {code}",
-  "storeStatusActive": "Active",
-  "@storeStatusActive": {
-    "description": "Metadata for storeStatusActive"
-  },
-  "storeStatusClosed": "Closed",
-  "@storeStatusClosed": {
-    "description": "Metadata for storeStatusClosed"
-  },
-  "storeStatusTitle": "Store Status",
-  "@storeStatusTitle": {
-    "description": "Metadata for storeStatusTitle"
-  },
-  "suggestionsMessageHint": "Write Your Suggestion Or Your Comments Here",
-  "@suggestionsMessageHint": {
-    "description": "Metadata for suggestionsMessageHint"
-  },
-  "suggestionsMobileHint": "Enter Your Mobile Number Here",
-  "@suggestionsMobileHint": {
-    "description": "Metadata for suggestionsMobileHint"
-  },
-  "suggestionsMobileLabel": "Mobile Number",
-  "@suggestionsMobileLabel": {
-    "description": "Metadata for suggestionsMobileLabel"
-  },
-  "suggestionsNameHint": "Enter Your Full Name Here",
-  "@suggestionsNameHint": {
-    "description": "Metadata for suggestionsNameHint"
-  },
-  "suggestionsNameLabel": "Name",
-  "@suggestionsNameLabel": {
-    "description": "Metadata for suggestionsNameLabel"
-  },
-  "suggestionsSubmit": "Submitting The Proposal",
-  "@suggestionsSubmit": {
-    "description": "Metadata for suggestionsSubmit"
-  },
-  "suggestionsSubmitFailed": "Unable to submit your message. Please try again.",
-  "@suggestionsSubmitFailed": {
-    "description": "Metadata for suggestionsSubmitFailed"
-  },
-  "suggestionsSubmitFailedNetwork": "No internet connection. Please check your network and try again.",
-  "@suggestionsSubmitFailedNetwork": {
-    "description": "Metadata for suggestionsSubmitFailedNetwork"
-  },
-  "suggestionsSubmitSuccess": "Your message has been submitted successfully.",
-  "@suggestionsSubmitSuccess": {
-    "description": "Metadata for suggestionsSubmitSuccess"
-  },
-  "suggestionsInvalidSaudiMobile": "Please enter a valid Saudi mobile number starting with 05 and containing 10 digits.",
-  "@suggestionsInvalidSaudiMobile": {
-    "description": "Metadata for suggestionsInvalidSaudiMobile"
-  },
-  "suggestionsTitle": "Suggestions & Complaints",
-  "@suggestionsTitle": {
-    "description": "Metadata for suggestionsTitle"
-  },
-  "suggestionTypeSuggestion": "Suggestion",
-  "@suggestionTypeSuggestion": {
-    "description": "Metadata for suggestionTypeSuggestion"
-  },
-  "suggestionTypeComplaint": "Complaint",
-  "@suggestionTypeComplaint": {
-    "description": "Metadata for suggestionTypeComplaint"
-  },
-  "submissionStatusNew": "New",
-  "@submissionStatusNew": {
-    "description": "Metadata for submissionStatusNew"
-  },
-  "submissionStatusInReview": "In Review",
-  "@submissionStatusInReview": {
-    "description": "Metadata for submissionStatusInReview"
-  },
-  "submissionStatusResolved": "Resolved",
-  "@submissionStatusResolved": {
-    "description": "Metadata for submissionStatusResolved"
-  },
-  "submissionReplyLabel": "Reply from Support",
-  "@submissionReplyLabel": {
-    "description": "Metadata for submissionReplyLabel"
-  },
-  "submissionNoReplyYet": "No reply yet — we'll respond here once we do.",
-  "@submissionNoReplyYet": {
-    "description": "Metadata for submissionNoReplyYet"
-  },
-  "submissionsEmpty": "You haven't submitted anything yet.",
-  "@submissionsEmpty": {
-    "description": "Metadata for submissionsEmpty"
-  },
-  "submissionsLoadErrorTitle": "Couldn't Load Submissions",
-  "@submissionsLoadErrorTitle": {
-    "description": "Metadata for submissionsLoadErrorTitle"
-  },
-  "submissionsLoadErrorMessage": "Unable to load your submissions. Please check your connection and try again.",
-  "@submissionsLoadErrorMessage": {
-    "description": "Metadata for submissionsLoadErrorMessage"
-  },
-  "submissionsLoadMoreFailedMessage": "Couldn't load more submissions. Please try again.",
-  "@submissionsLoadMoreFailedMessage": {
-    "description": "Shown when pagination fails on the submissions screen"
-  },
-  "submissionDetailsTitle": "Submission Details",
-  "@submissionDetailsTitle": {
-    "description": "Metadata for submissionDetailsTitle"
-  },
-  "submissionReferenceLabel": "Reference",
-  "@submissionReferenceLabel": {
-    "description": "Metadata for submissionReferenceLabel"
-  },
-  "submissionMessageLabel": "Your Message",
-  "@submissionMessageLabel": {
-    "description": "Metadata for submissionMessageLabel"
-  },
-  "submissionDateLabel": "Submitted On",
-  "@submissionDateLabel": {
-    "description": "Metadata for submissionDateLabel"
-  },
-  "submissionDetailsSectionTitle": "Request Details",
-  "@submissionDetailsSectionTitle": {
-    "description": "Heading above the details card on the submission details screen"
-  },
-  "submissionStatusLabel": "Status",
-  "@submissionStatusLabel": {
-    "description": "Metadata for submissionStatusLabel"
-  },
-  "submissionTypeLabel": "Type",
-  "@submissionTypeLabel": {
-    "description": "Metadata for submissionTypeLabel"
-  },
-  "submissionsSubmitNewCta": "Submit a Suggestion or Complaint",
-  "@submissionsSubmitNewCta": {
-    "description": "Footer button on the submissions list that opens the submission form"
-  },
-  "termsConditionsDesc": "Rules and terms for using the NOW app",
-  "@termsConditionsDesc": {
-    "description": "Metadata for termsConditionsDesc"
-  },
-  "termsConditionsTitle": "Terms & Conditions",
-  "@termsConditionsTitle": {
-    "description": "Metadata for termsConditionsTitle"
-  },
-  "ticketCreateNew": "Create New Ticket",
-  "@ticketCreateNew": {
-    "description": "Metadata for ticketCreateNew"
-  },
-  "ticketNumber": "Ticket Number {number}#",
-  "verificationChangeEmail": "Change\nYour Email",
-  "@verificationChangeEmail": {
-    "description": "Metadata for verificationChangeEmail"
-  },
-  "verificationCodeSentTo": "A 5-Digit Code Has Been Sent To Your Email\n({email}), ",
-  "verificationPasteCode": "Paste Code",
   "@verificationPasteCode": {
     "description": "Metadata for verificationPasteCode"
   },
-  "verificationResendIn": " Resend in",
   "@verificationResendIn": {
     "description": "Metadata for verificationResendIn"
   },
-  "verificationResendQuestion": "Didn't receive the code? ",
   "@verificationResendQuestion": {
     "description": "Metadata for verificationResendQuestion"
   },
-  "verificationTitle": "Verification Code",
   "@verificationTitle": {
     "description": "Metadata for verificationTitle"
   },
-  "ticketTitleLabel": "Issue title",
-  "@ticketTitleLabel": {
-    "description": "Metadata for ticketTitleLabel"
-  },
-  "ticketTitleHint": "Enter your issue title here",
-  "@ticketTitleHint": {
-    "description": "Metadata for ticketTitleHint"
-  },
-  "ticketCategoryHint": "Choose your section / category here",
-  "@ticketCategoryHint": {
-    "description": "Metadata for ticketCategoryHint"
-  },
-  "ticketAttachmentsLabel": "Attachments and proof",
-  "@ticketAttachmentsLabel": {
-    "description": "Metadata for ticketAttachmentsLabel"
-  },
-  "ticketAttachmentsUploadCta": "Tap to upload",
-  "@ticketAttachmentsUploadCta": {
-    "description": "Metadata for ticketAttachmentsUploadCta"
-  },
+  "attachmentLimitReached": "You can attach up to 5 images per ticket.",
+  "attachmentOpenFailed": "Unable to open this attachment. Please try again.",
+  "attachmentPickFailed": "Unable to attach that image. Please try again.",
+  "attachmentSourceCamera": "Take a Photo",
+  "attachmentSourceDocument": "Choose a Document (PDF)",
+  "attachmentSourceGallery": "Choose from Gallery",
+  "attachmentTooLarge": "This image is too large. Please choose one under 8 MB.",
+  "attachmentUnsupportedFormat": "This image format isn't supported. Please choose a JPEG, PNG, or WEBP image.",
+  "authPasswordPolicyError": "Password must be at least 8 characters and include both letters and numbers.",
+  "authTooManyAttemptsError": "Too many attempts. Please wait a moment and try again.",
+  "commonCancel": "Cancel",
+  "commonConfirm": "Confirm",
+  "commonEmailAddressLabel": "Email Address",
+  "commonEmailRequired": "Email is required",
+  "commonEnterEmailHint": "Enter Your Email Address Here",
+  "commonEnterPasswordHint": "Enter Your Password Here",
+  "commonHidePassword": "Hide password",
+  "commonInvalidEmail": "Please enter a valid email",
+  "commonMore": "More",
+  "commonOrderDetails": "Order Details",
+  "commonPasswordLabel": "Password",
+  "commonPasswordMinLength": "Password must be at least 6 length",
+  "commonPasswordRequired": "Password is required",
+  "commonShowPassword": "Show password",
+  "createPasswordSubtitle": "Please Add A Strong Password To Protect Your\nData",
+  "createPasswordTitle": "Create A New Password",
+  "faqContactSupportCta": "Contact Support",
+  "faqEmptyMessage": "We haven't published any FAQs yet. Please check back later.",
+  "faqEmptyTitle": "No FAQs Yet",
+  "faqLoadErrorMessage": "Unable to load FAQs. Please check your connection and try again.",
+  "faqLoadErrorTitle": "Couldn't Load FAQs",
+  "faqNoResultsMessage": "No questions match your search.",
+  "faqSearchHint": "Search for your question..",
+  "faqServerErrorMessage": "Something went wrong on our end. Please try again shortly.",
+  "faqSubtitle": "Learn everything about NOW Delivery",
+  "faqTitle": "FAQ",
+  "forgotPasswordRequestError": "Unable to send the reset code with the provided email.",
+  "forgotPasswordRequestOtp": "Request OTP",
+  "forgotPasswordSubtitle": "The activation verification will be sent to your email",
+  "forgotPasswordTitle": "Forgot password",
+  "helpCenterTitle": "Help Center",
+  "helpHeroSubtitle": "Didn't Find The Answer You Were Looking For? Contact Our Support Center!",
+  "helpHeroTitle": "How Can We Help?",
+  "helpSupportTicketsDesc": "Follow up on your complaints and inquiries with the support team",
+  "helpSupportTicketsTitle": "Support Tickets",
+  "helpWriteMessageHint": "Write Your Message Here..",
+  "invalidVerificationCode": "The verification code is invalid or has expired.",
+  "languageTitle": "Language",
+  "legalContentEmptyMessage": "This document hasn't been published yet. Please check back later.",
+  "legalContentEmptyTitle": "Nothing Here Yet",
+  "legalContentLastUpdated": "Last updated: {date}",
+  "legalContentLoadErrorMessage": "Unable to load this document. Please check your connection and try again.",
+  "legalContentLoadErrorTitle": "Couldn't Load Document",
+  "legalContentServerErrorMessage": "Something went wrong on our end. Please try again shortly.",
+  "loginButton": "Log in",
+  "loginForgotPassword": "Forgot Password?",
+  "loginInvalidCredentials": "Invalid login details or this account is not a vendor account.",
+  "loginNetworkError": "Unable to reach the server. Please try again.",
+  "loginSubtitle": "Please Log In To Activate Your Connection Status And Start Receiving Orders.",
+  "loginSuspendedError": "This vendor account has been suspended.",
+  "loginTitle": "Log In",
+  "loginUnexpectedError": "Something went wrong while signing in. Please try again.",
+  "loginVendorOnlyError": "Only vendor accounts are allowed to sign in to this app.",
+  "moreHelpCenterSubtitle": "Support Tickets, Privacy Policy - Terms And Conditions",
+  "moreLanguageSubtitle": "Control The App Language",
+  "moreLogout": "Log Out",
+  "moreLogoutConfirmMessage": "You will be required to enter your login information again.",
+  "moreLogoutConfirmTitle": "Log out?",
+  "moreLogoutFailedMessage": "Logout couldn't reach the server, but you've been signed out on this device.",
+  "moreLogoutSubtitle": "You Will Be Required To Enter Your Login Information Ag...",
+  "moreProfileSubtitle": "Edit Data - Login And Password",
+  "moreProfileTitle": "Profile",
+  "moreSuggestionsSubtitle": "Share Your Ideas & Help Develop The Now Delivery Com...",
+  "navProducts": "Products",
+  "navRequests": "Requests",
+  "notificationsTitle": "Notifications",
+  "notificationsToday": "Today",
+  "notificationsYesterday": "Yesterday",
+  "orderActionErrorMessage": "Something went wrong. Please try again.",
+  "orderActionErrorMessageNetwork": "No internet connection. Please check your network and try again.",
+  "orderApprove": "Approve",
+  "orderCountdownLabel": "Time Remaining To Confirm The Order",
+  "orderCustomerComment": "Customer Comment",
+  "orderIsReady": "The order is ready, the courier is on the way to pick it up",
+  "orderLocationLabel": "Location: ",
+  "orderNumberLabel": "Order Number : ",
+  "orderQuantityLabel": "Quantity: {count}",
+  "orderReadyForDelivery": "Ready For Delivery",
+  "orderReject": "Reject",
+  "orderStatusCancelled": "Cancelled",
+  "orderStatusCompleted": "Completed",
+  "orderStatusDelivery": "Delivery",
+  "orderStatusRejected": "Rejected",
+  "orderStatusReturned": "Returned",
+  "orderSummaryDelivery": "Delivery",
+  "orderSummarySubtotal": "Subtotal",
+  "orderSummaryTitle": "Order Summary",
+  "orderSummaryTotal": "Total Order",
+  "orderSummaryVat": "Total VAT.",
+  "orderTimelineStatusAccepted": "Accepted",
+  "orderTimelineStatusCancelled": "Cancelled",
+  "orderTimelineStatusDelivered": "Delivered",
+  "orderTimelineStatusOnTheWay": "Out for delivery",
+  "orderTimelineStatusPending": "Order placed",
+  "orderTimelineStatusPreparing": "Preparing",
+  "orderTimelineStatusReady": "Ready for pickup",
+  "orderTimelineStatusRejected": "Rejected",
+  "orderTotalLabel": "Total Order:",
+  "orderTracking": "Order Tracking",
+  "orderWaitingCourier": "Waiting for the courier to arrive...",
+  "ordersEmptyInPreparation": "No orders in preparation.",
+  "ordersEmptyLog": "No orders logged yet.",
+  "ordersEmptyNew": "No new orders right now.",
+  "ordersLoadErrorMessage": "Unable to load your orders. Please check your connection and try again.",
+  "ordersLoadErrorTitle": "Couldn't Load Orders",
+  "ordersTabInPreparation": "In Preparation",
+  "ordersTabLog": "Orders Log",
+  "ordersTabNew": "New Orders",
+  "passwordHintConfirm": "Enter Your Confirm Password Here",
+  "passwordLabelConfirm": "Confirm Password",
+  "passwordMismatch": "confirm Password is not match password",
+  "passwordRuleCase": "Must Contain Upper And Lower Case Letters",
+  "passwordRuleMatch": "The Passwords Must Match",
+  "passwordRuleMinChars": "At Least 8 Characters",
+  "passwordRuleNumber": "Must Contain At Least One Number",
+  "privacyPolicyDesc": "How we protect and process your personal data",
+  "privacyPolicyTitle": "Privacy Policy",
+  "productAvailabilityConflictError": "This product was updated elsewhere. Refreshing the list…",
+  "productAvailabilityUpdateError": "Couldn't update availability. Please try again.",
+  "productAvailable": "Available",
+  "productNotAvailable": "Not Available",
+  "productOutOfStockCannotEnable": "This product is out of stock and can't be marked available. Please restock it first.",
+  "productsEmptyMessage": "Sorry, the word you entered was not found. Please check again or search using a different keyword.",
+  "productsEmptyTitle": "No Product Found",
+  "productsLoadErrorMessage": "Unable to load your products. Please check your connection and try again.",
+  "productsLoadErrorTitle": "Couldn't Load Products",
+  "productsManagementTitle": "Products Management",
+  "productsPartialLoadMessage": "Some products could not be loaded. Showing the available results.",
+  "productsSearchHint": "Searching For A Product..",
+  "productsUnnamedProduct": "Unnamed product",
+  "profileChangePhoto": "Change photo",
+  "profileCityFallback": "Not set",
+  "profileCityLabel": "City",
+  "profileCountryLabel": "Country",
+  "profileCountrySaudiArabia": "Saudi Arabia",
+  "profileDiscardButton": "Discard",
+  "profileDiscardChangesMessage": "You have unsaved changes that will be lost.",
+  "profileDiscardChangesTitle": "Discard changes?",
+  "profileEditTitle": "Edit Profile",
+  "profileEmailLabel": "Email",
+  "profileLoadErrorMessage": "Unable to load your profile. Please check your connection and try again.",
+  "profileLoadErrorTitle": "Couldn't Load Profile",
+  "profilePhoneLabel": "Phone Number",
+  "profilePhotoSourceCamera": "Take a Photo",
+  "profilePhotoSourceGallery": "Choose from Gallery",
+  "profilePhotoUpdateFailed": "Unable to update your photo. Please try again.",
+  "profilePhotoUpdateFailedNetwork": "No internet connection. Please check your network and try again.",
+  "profileSaveButton": "Save Changes",
+  "profileSaveFailed": "Unable to save your changes. Please try again.",
+  "profileSaveFailedNetwork": "No internet connection. Please check your network and try again.",
+  "profileSaveSuccess": "Your changes have been saved successfully.",
+  "profileServerErrorMessage": "Something went wrong on our end. Please try again shortly.",
+  "profileUsernameLabel": "Username",
+  "requestDeniedConfirm": "Denial",
+  "requestDeniedReasonHint": "Please Enter Your Reason For Denial Here In Detail..",
+  "requestDeniedReasonTitle": "Reason for denial",
+  "requestDeniedReversal": "Reversal",
+  "requestDeniedTitle": "Request Denied",
+  "requestDeniedWarningBody": "Denying Requests Without A Significant Reason Violates The Terms Of Use, And Repeatedly Denying Purchase Requests May Lead To Account Suspension As Well As A Decrease In Store Rating.",
+  "requestDeniedWarningPrefix": "Warning: ",
+  "retryButtonLabel": "Retry",
+  "searchResultsFound": "Found",
+  "searchResultsOf": "Results Of ",
+  "settingsLanguageArabic": "العربية",
+  "settingsLanguageEnglish": "English",
+  "splashVendorLabel": "Vendor",
+  "storeClosedBody": "You Will Not Be Able To Receive Any New Customer Orders While The Store Status Is \"Closed.\" Please Activate The \"Store Status\" Button At The Top To Start Receiving Orders Immediately.",
+  "storeClosedTitle": "Your Store Is Currently Closed.",
+  "storeCodeLabel": "Store Code: {code}",
+  "storeStatusActive": "Active",
+  "storeStatusClosed": "Closed",
+  "storeStatusTitle": "Store Status",
+  "submissionDateLabel": "Submitted On",
+  "submissionDetailsSectionTitle": "Request Details",
+  "submissionDetailsTitle": "Submission Details",
+  "submissionMessageLabel": "Your Message",
+  "submissionNoReplyYet": "No reply yet — we'll respond here once we do.",
+  "submissionReferenceLabel": "Reference",
+  "submissionReplyLabel": "Reply from Support",
+  "submissionStatusInReview": "In Review",
+  "submissionStatusLabel": "Status",
+  "submissionStatusNew": "New",
+  "submissionStatusResolved": "Resolved",
+  "submissionTypeLabel": "Type",
+  "submissionsEmpty": "You haven't submitted anything yet.",
+  "submissionsLoadErrorMessage": "Unable to load your submissions. Please check your connection and try again.",
+  "submissionsLoadErrorTitle": "Couldn't Load Submissions",
+  "submissionsLoadMoreFailedMessage": "Couldn't load more submissions. Please try again.",
+  "submissionsSubmitNewCta": "Submit a Suggestion or Complaint",
+  "suggestionTypeComplaint": "Complaint",
+  "suggestionTypeSuggestion": "Suggestion",
+  "suggestionsInvalidSaudiMobile": "Please enter a valid Saudi mobile number starting with 05 and containing 10 digits.",
+  "suggestionsMessageHint": "Write Your Suggestion Or Your Comments Here",
+  "suggestionsMobileHint": "Enter Your Mobile Number Here",
+  "suggestionsMobileLabel": "Mobile Number",
+  "suggestionsNameHint": "Enter Your Full Name Here",
+  "suggestionsNameLabel": "Name",
+  "suggestionsSubmit": "Submitting The Proposal",
+  "suggestionsSubmitFailed": "Unable to submit your message. Please try again.",
+  "suggestionsSubmitFailedNetwork": "No internet connection. Please check your network and try again.",
+  "suggestionsSubmitSuccess": "Your message has been submitted successfully.",
+  "suggestionsTitle": "Suggestions & Complaints",
+  "supportTicketsEmpty": "You haven't opened any support tickets yet.",
+  "supportTicketsLoadFailed": "Unable to load support tickets. Please try again.",
+  "supportTicketsNoResults": "No tickets match your search or filter.",
+  "supportTicketsOpenAttachmentTooltip": "Open attachment",
+  "supportTicketsRemoveAttachmentTooltip": "Remove attachment",
+  "supportTicketsSearchHint": "Search by ticket number or title",
+  "supportTicketsSendButtonTooltip": "Send message",
+  "supportTicketsSendFailed": "Unable to send your message. Please try again.",
+  "termsConditionsDesc": "Rules and terms for using the NOW app",
+  "termsConditionsTitle": "Terms & Conditions",
   "ticketAttachmentsFormatsNote": "Supported image formats: JPEG, PNG, JPG, WEBP\n(Max size 8MB for images, 15MB for PDF files)",
-  "@ticketAttachmentsFormatsNote": {
-    "description": "Metadata for ticketAttachmentsFormatsNote"
-  },
-  "ticketDescriptionLabel": "Issue description",
-  "@ticketDescriptionLabel": {
-    "description": "Metadata for ticketDescriptionLabel"
-  },
-  "ticketDescriptionHint": "Write your issue description here",
-  "@ticketDescriptionHint": {
-    "description": "Metadata for ticketDescriptionHint"
-  },
+  "ticketAttachmentsLabel": "Attachments and proof",
+  "ticketAttachmentsUploadCta": "Tap to upload",
+  "ticketCategoryBranchesInventory": "Branches & Inventory",
+  "ticketCategoryFinancial": "Financial",
+  "ticketCategoryHint": "Choose your section / category here",
+  "ticketCategoryLabel": "Section / Category",
+  "ticketCategoryOrdersAndBanners": "Orders & Banners",
+  "ticketCategoryOther": "Other",
+  "ticketCategoryTechnical": "Technical",
+  "ticketClosedNotice": "This ticket is closed and can no longer receive replies.",
+  "ticketCreateNew": "Create New Ticket",
   "ticketCreateSubmit": "Create new ticket",
-  "@ticketCreateSubmit": {
-    "description": "Metadata for ticketCreateSubmit"
-  }
+  "ticketDescriptionHint": "Write your issue description here",
+  "ticketDescriptionLabel": "Issue description",
+  "ticketNumber": "Ticket Number {number}#",
+  "ticketStatusClosed": "Closed",
+  "ticketStatusFilterAll": "All",
+  "ticketStatusPending": "Pending",
+  "ticketStatusProcessing": "In Progress",
+  "ticketStatusUnderReview": "Under Review",
+  "ticketTitleHint": "Enter your issue title here",
+  "ticketTitleLabel": "Issue title",
+  "verificationChangeEmail": "Change\nYour Email",
+  "verificationCodeSentTo": "A 5-Digit Code Has Been Sent To Your Email\n({email}), ",
+  "verificationPasteCode": "Paste Code",
+  "verificationResendIn": " Resend in",
+  "verificationResendQuestion": "Didn't receive the code? ",
+  "verificationTitle": "Verification Code"
 }

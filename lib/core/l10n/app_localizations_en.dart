@@ -9,6 +9,43 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get attachmentLimitReached =>
+      'You can attach up to 5 images per ticket.';
+
+  @override
+  String get attachmentOpenFailed =>
+      'Unable to open this attachment. Please try again.';
+
+  @override
+  String get attachmentPickFailed =>
+      'Unable to attach that image. Please try again.';
+
+  @override
+  String get attachmentSourceCamera => 'Take a Photo';
+
+  @override
+  String get attachmentSourceDocument => 'Choose a Document (PDF)';
+
+  @override
+  String get attachmentSourceGallery => 'Choose from Gallery';
+
+  @override
+  String get attachmentTooLarge =>
+      'This image is too large. Please choose one under 8 MB.';
+
+  @override
+  String get attachmentUnsupportedFormat =>
+      'This image format isn\'t supported. Please choose a JPEG, PNG, or WEBP image.';
+
+  @override
+  String get authPasswordPolicyError =>
+      'Password must be at least 8 characters and include both letters and numbers.';
+
+  @override
+  String get authTooManyAttemptsError =>
+      'Too many attempts. Please wait a moment and try again.';
+
+  @override
   String get commonCancel => 'Cancel';
 
   @override
@@ -27,6 +64,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonEnterPasswordHint => 'Enter Your Password Here';
 
   @override
+  String get commonHidePassword => 'Hide password';
+
+  @override
   String get commonInvalidEmail => 'Please enter a valid email';
 
   @override
@@ -34,12 +74,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get commonOrderDetails => 'Order Details';
-
-  @override
-  String get commonShowPassword => 'Show password';
-
-  @override
-  String get commonHidePassword => 'Hide password';
 
   @override
   String get commonPasswordLabel => 'Password';
@@ -51,6 +85,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonPasswordRequired => 'Password is required';
 
   @override
+  String get commonShowPassword => 'Show password';
+
+  @override
   String get createPasswordSubtitle =>
       'Please Add A Strong Password To Protect Your\nData';
 
@@ -58,15 +95,44 @@ class AppLocalizationsEn extends AppLocalizations {
   String get createPasswordTitle => 'Create A New Password';
 
   @override
-  String get forgotPasswordRequestOtp => 'Request OTP';
+  String get faqContactSupportCta => 'Contact Support';
+
+  @override
+  String get faqEmptyMessage =>
+      'We haven\'t published any FAQs yet. Please check back later.';
+
+  @override
+  String get faqEmptyTitle => 'No FAQs Yet';
+
+  @override
+  String get faqLoadErrorMessage =>
+      'Unable to load FAQs. Please check your connection and try again.';
+
+  @override
+  String get faqLoadErrorTitle => 'Couldn\'t Load FAQs';
+
+  @override
+  String get faqNoResultsMessage => 'No questions match your search.';
+
+  @override
+  String get faqSearchHint => 'Search for your question..';
+
+  @override
+  String get faqServerErrorMessage =>
+      'Something went wrong on our end. Please try again shortly.';
+
+  @override
+  String get faqSubtitle => 'Learn everything about NOW Delivery';
+
+  @override
+  String get faqTitle => 'FAQ';
 
   @override
   String get forgotPasswordRequestError =>
       'Unable to send the reset code with the provided email.';
 
   @override
-  String get authPasswordPolicyError =>
-      'Password must be at least 8 characters and include both letters and numbers.';
+  String get forgotPasswordRequestOtp => 'Request OTP';
 
   @override
   String get forgotPasswordSubtitle =>
@@ -93,134 +159,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get helpSupportTicketsTitle => 'Support Tickets';
 
   @override
-  String get faqTitle => 'FAQ';
-
-  @override
-  String get faqSubtitle => 'Learn everything about NOW Delivery';
-
-  @override
-  String get faqSearchHint => 'Search for your question..';
-
-  @override
-  String get faqLoadErrorTitle => 'Couldn\'t Load FAQs';
-
-  @override
-  String get faqLoadErrorMessage =>
-      'Unable to load FAQs. Please check your connection and try again.';
-
-  @override
-  String get faqServerErrorMessage =>
-      'Something went wrong on our end. Please try again shortly.';
-
-  @override
-  String get faqEmptyTitle => 'No FAQs Yet';
-
-  @override
-  String get faqEmptyMessage =>
-      'We haven\'t published any FAQs yet. Please check back later.';
-
-  @override
-  String get faqNoResultsMessage => 'No questions match your search.';
-
-  @override
-  String get faqContactSupportCta => 'Contact Support';
-
-  @override
-  String get supportTicketsLoadFailed =>
-      'Unable to load support tickets. Please try again.';
-
-  @override
-  String get supportTicketsSendFailed =>
-      'Unable to send your message. Please try again.';
-
-  @override
-  String get supportTicketsEmpty =>
-      'You haven\'t opened any support tickets yet.';
-
-  @override
-  String get supportTicketsNoResults =>
-      'No tickets match your search or filter.';
-
-  @override
-  String get supportTicketsSearchHint => 'Search by ticket number or title';
-
-  @override
-  String get ticketStatusFilterAll => 'All';
-
-  @override
   String get helpWriteMessageHint => 'Write Your Message Here..';
 
   @override
-  String get ticketStatusPending => 'Pending';
-
-  @override
-  String get ticketStatusProcessing => 'In Progress';
-
-  @override
-  String get ticketStatusUnderReview => 'Under Review';
-
-  @override
-  String get ticketStatusClosed => 'Closed';
-
-  @override
-  String get ticketClosedNotice =>
-      'This ticket is closed and can no longer receive replies.';
-
-  @override
-  String get attachmentTooLarge =>
-      'This image is too large. Please choose one under 8 MB.';
-
-  @override
-  String get attachmentLimitReached =>
-      'You can attach up to 5 images per ticket.';
-
-  @override
-  String get attachmentPickFailed =>
-      'Unable to attach that image. Please try again.';
-
-  @override
-  String get attachmentOpenFailed =>
-      'Unable to open this attachment. Please try again.';
-
-  @override
-  String get attachmentSourceGallery => 'Choose from Gallery';
-
-  @override
-  String get attachmentSourceCamera => 'Take a Photo';
-
-  @override
-  String get attachmentSourceDocument => 'Choose a Document (PDF)';
-
-  @override
-  String get attachmentUnsupportedFormat =>
-      'This image format isn\'t supported. Please choose a JPEG, PNG, or WEBP image.';
-
-  @override
-  String get supportTicketsSendButtonTooltip => 'Send message';
-
-  @override
-  String get supportTicketsRemoveAttachmentTooltip => 'Remove attachment';
-
-  @override
-  String get supportTicketsOpenAttachmentTooltip => 'Open attachment';
-
-  @override
-  String get ticketCategoryLabel => 'Section / Category';
-
-  @override
-  String get ticketCategoryTechnical => 'Technical';
-
-  @override
-  String get ticketCategoryFinancial => 'Financial';
-
-  @override
-  String get ticketCategoryOrdersAndBanners => 'Orders & Banners';
-
-  @override
-  String get ticketCategoryBranchesInventory => 'Branches & Inventory';
-
-  @override
-  String get ticketCategoryOther => 'Other';
+  String get invalidVerificationCode =>
+      'The verification code is invalid or has expired.';
 
   @override
   String get languageTitle => 'Language';
@@ -263,15 +206,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Unable to reach the server. Please try again.';
 
   @override
-  String get authTooManyAttemptsError =>
-      'Too many attempts. Please wait a moment and try again.';
+  String get loginSubtitle =>
+      'Please Log In To Activate Your Connection Status And Start Receiving Orders.';
 
   @override
   String get loginSuspendedError => 'This vendor account has been suspended.';
-
-  @override
-  String get loginSubtitle =>
-      'Please Log In To Activate Your Connection Status And Start Receiving Orders.';
 
   @override
   String get loginTitle => 'Log In';
@@ -285,8 +224,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'Only vendor accounts are allowed to sign in to this app.';
 
   @override
-  String get invalidVerificationCode =>
-      'The verification code is invalid or has expired.';
+  String get moreHelpCenterSubtitle =>
+      'Support Tickets, Privacy Policy - Terms And Conditions';
 
   @override
   String get moreLanguageSubtitle => 'Control The App Language';
@@ -295,23 +234,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get moreLogout => 'Log Out';
 
   @override
-  String get moreLogoutSubtitle =>
-      'You Will Be Required To Enter Your Login Information Ag...';
+  String get moreLogoutConfirmMessage =>
+      'You will be required to enter your login information again.';
 
   @override
   String get moreLogoutConfirmTitle => 'Log out?';
-
-  @override
-  String get moreLogoutConfirmMessage =>
-      'You will be required to enter your login information again.';
 
   @override
   String get moreLogoutFailedMessage =>
       'Logout couldn\'t reach the server, but you\'ve been signed out on this device.';
 
   @override
-  String get moreHelpCenterSubtitle =>
-      'Support Tickets, Privacy Policy - Terms And Conditions';
+  String get moreLogoutSubtitle =>
+      'You Will Be Required To Enter Your Login Information Ag...';
 
   @override
   String get moreProfileSubtitle => 'Edit Data - Login And Password';
@@ -320,90 +255,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get moreProfileTitle => 'Profile';
 
   @override
-  String get profileEditTitle => 'Edit Profile';
-
-  @override
-  String get profileSaveButton => 'Save Changes';
-
-  @override
-  String get profileUsernameLabel => 'Username';
-
-  @override
-  String get profilePhoneLabel => 'Phone Number';
-
-  @override
-  String get profileEmailLabel => 'Email';
-
-  @override
-  String get profileCountryLabel => 'Country';
-
-  @override
-  String get profileCityLabel => 'City';
-
-  @override
-  String get profileCountrySaudiArabia => 'Saudi Arabia';
-
-  @override
-  String get profileCityFallback => 'Not set';
-
-  @override
-  String get profileLoadErrorTitle => 'Couldn\'t Load Profile';
-
-  @override
-  String get profileLoadErrorMessage =>
-      'Unable to load your profile. Please check your connection and try again.';
-
-  @override
-  String get profileServerErrorMessage =>
-      'Something went wrong on our end. Please try again shortly.';
-
-  @override
-  String get profileSaveSuccess => 'Your changes have been saved successfully.';
-
-  @override
-  String get profileSaveFailed =>
-      'Unable to save your changes. Please try again.';
-
-  @override
-  String get profileSaveFailedNetwork =>
-      'No internet connection. Please check your network and try again.';
-
-  @override
-  String get profilePhotoUpdateFailed =>
-      'Unable to update your photo. Please try again.';
-
-  @override
-  String get profilePhotoUpdateFailedNetwork =>
-      'No internet connection. Please check your network and try again.';
-
-  @override
-  String get profilePhotoSourceGallery => 'Choose from Gallery';
-
-  @override
-  String get profilePhotoSourceCamera => 'Take a Photo';
-
-  @override
-  String get profileChangePhoto => 'Change photo';
-
-  @override
-  String get profileDiscardChangesTitle => 'Discard changes?';
-
-  @override
-  String get profileDiscardChangesMessage =>
-      'You have unsaved changes that will be lost.';
-
-  @override
-  String get profileDiscardButton => 'Discard';
-
-  @override
   String get moreSuggestionsSubtitle =>
       'Share Your Ideas & Help Develop The Now Delivery Com...';
 
   @override
-  String get navOrders => 'Orders';
+  String get navProducts => 'Products';
 
   @override
-  String get navProducts => 'Products';
+  String get navRequests => 'Requests';
 
   @override
   String get notificationsTitle => 'Notifications';
@@ -483,16 +342,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get orderSummaryVat => 'Total VAT.';
 
   @override
-  String get orderTotalLabel => 'Total Order:';
+  String get orderTimelineStatusAccepted => 'Accepted';
 
   @override
-  String get orderTracking => 'Order Tracking';
+  String get orderTimelineStatusCancelled => 'Cancelled';
+
+  @override
+  String get orderTimelineStatusDelivered => 'Delivered';
+
+  @override
+  String get orderTimelineStatusOnTheWay => 'Out for delivery';
 
   @override
   String get orderTimelineStatusPending => 'Order placed';
-
-  @override
-  String get orderTimelineStatusAccepted => 'Accepted';
 
   @override
   String get orderTimelineStatusPreparing => 'Preparing';
@@ -501,16 +363,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get orderTimelineStatusReady => 'Ready for pickup';
 
   @override
-  String get orderTimelineStatusOnTheWay => 'Out for delivery';
-
-  @override
-  String get orderTimelineStatusDelivered => 'Delivered';
-
-  @override
   String get orderTimelineStatusRejected => 'Rejected';
 
   @override
-  String get orderTimelineStatusCancelled => 'Cancelled';
+  String get orderTotalLabel => 'Total Order:';
+
+  @override
+  String get orderTracking => 'Order Tracking';
 
   @override
   String get orderWaitingCourier => 'Waiting for the courier to arrive...';
@@ -601,9 +460,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get productsLoadErrorTitle => 'Couldn\'t Load Products';
 
   @override
-  String get productsUnnamedProduct => 'Unnamed product';
-
-  @override
   String get productsManagementTitle => 'Products Management';
 
   @override
@@ -612,6 +468,85 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get productsSearchHint => 'Searching For A Product..';
+
+  @override
+  String get productsUnnamedProduct => 'Unnamed product';
+
+  @override
+  String get profileChangePhoto => 'Change photo';
+
+  @override
+  String get profileCityFallback => 'Not set';
+
+  @override
+  String get profileCityLabel => 'City';
+
+  @override
+  String get profileCountryLabel => 'Country';
+
+  @override
+  String get profileCountrySaudiArabia => 'Saudi Arabia';
+
+  @override
+  String get profileDiscardButton => 'Discard';
+
+  @override
+  String get profileDiscardChangesMessage =>
+      'You have unsaved changes that will be lost.';
+
+  @override
+  String get profileDiscardChangesTitle => 'Discard changes?';
+
+  @override
+  String get profileEditTitle => 'Edit Profile';
+
+  @override
+  String get profileEmailLabel => 'Email';
+
+  @override
+  String get profileLoadErrorMessage =>
+      'Unable to load your profile. Please check your connection and try again.';
+
+  @override
+  String get profileLoadErrorTitle => 'Couldn\'t Load Profile';
+
+  @override
+  String get profilePhoneLabel => 'Phone Number';
+
+  @override
+  String get profilePhotoSourceCamera => 'Take a Photo';
+
+  @override
+  String get profilePhotoSourceGallery => 'Choose from Gallery';
+
+  @override
+  String get profilePhotoUpdateFailed =>
+      'Unable to update your photo. Please try again.';
+
+  @override
+  String get profilePhotoUpdateFailedNetwork =>
+      'No internet connection. Please check your network and try again.';
+
+  @override
+  String get profileSaveButton => 'Save Changes';
+
+  @override
+  String get profileSaveFailed =>
+      'Unable to save your changes. Please try again.';
+
+  @override
+  String get profileSaveFailedNetwork =>
+      'No internet connection. Please check your network and try again.';
+
+  @override
+  String get profileSaveSuccess => 'Your changes have been saved successfully.';
+
+  @override
+  String get profileServerErrorMessage =>
+      'Something went wrong on our end. Please try again shortly.';
+
+  @override
+  String get profileUsernameLabel => 'Username';
 
   @override
   String get requestDeniedConfirm => 'Denial';
@@ -676,6 +611,70 @@ class AppLocalizationsEn extends AppLocalizations {
   String get storeStatusTitle => 'Store Status';
 
   @override
+  String get submissionDateLabel => 'Submitted On';
+
+  @override
+  String get submissionDetailsSectionTitle => 'Request Details';
+
+  @override
+  String get submissionDetailsTitle => 'Submission Details';
+
+  @override
+  String get submissionMessageLabel => 'Your Message';
+
+  @override
+  String get submissionNoReplyYet =>
+      'No reply yet — we\'ll respond here once we do.';
+
+  @override
+  String get submissionReferenceLabel => 'Reference';
+
+  @override
+  String get submissionReplyLabel => 'Reply from Support';
+
+  @override
+  String get submissionStatusInReview => 'In Review';
+
+  @override
+  String get submissionStatusLabel => 'Status';
+
+  @override
+  String get submissionStatusNew => 'New';
+
+  @override
+  String get submissionStatusResolved => 'Resolved';
+
+  @override
+  String get submissionTypeLabel => 'Type';
+
+  @override
+  String get submissionsEmpty => 'You haven\'t submitted anything yet.';
+
+  @override
+  String get submissionsLoadErrorMessage =>
+      'Unable to load your submissions. Please check your connection and try again.';
+
+  @override
+  String get submissionsLoadErrorTitle => 'Couldn\'t Load Submissions';
+
+  @override
+  String get submissionsLoadMoreFailedMessage =>
+      'Couldn\'t load more submissions. Please try again.';
+
+  @override
+  String get submissionsSubmitNewCta => 'Submit a Suggestion or Complaint';
+
+  @override
+  String get suggestionTypeComplaint => 'Complaint';
+
+  @override
+  String get suggestionTypeSuggestion => 'Suggestion';
+
+  @override
+  String get suggestionsInvalidSaudiMobile =>
+      'Please enter a valid Saudi mobile number starting with 05 and containing 10 digits.';
+
+  @override
   String get suggestionsMessageHint =>
       'Write Your Suggestion Or Your Comments Here';
 
@@ -707,71 +706,35 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your message has been submitted successfully.';
 
   @override
-  String get suggestionsInvalidSaudiMobile =>
-      'Please enter a valid Saudi mobile number starting with 05 and containing 10 digits.';
-
-  @override
   String get suggestionsTitle => 'Suggestions & Complaints';
 
   @override
-  String get suggestionTypeSuggestion => 'Suggestion';
+  String get supportTicketsEmpty =>
+      'You haven\'t opened any support tickets yet.';
 
   @override
-  String get suggestionTypeComplaint => 'Complaint';
+  String get supportTicketsLoadFailed =>
+      'Unable to load support tickets. Please try again.';
 
   @override
-  String get submissionStatusNew => 'New';
+  String get supportTicketsNoResults =>
+      'No tickets match your search or filter.';
 
   @override
-  String get submissionStatusInReview => 'In Review';
+  String get supportTicketsOpenAttachmentTooltip => 'Open attachment';
 
   @override
-  String get submissionStatusResolved => 'Resolved';
+  String get supportTicketsRemoveAttachmentTooltip => 'Remove attachment';
 
   @override
-  String get submissionReplyLabel => 'Reply from Support';
+  String get supportTicketsSearchHint => 'Search by ticket number or title';
 
   @override
-  String get submissionNoReplyYet =>
-      'No reply yet — we\'ll respond here once we do.';
+  String get supportTicketsSendButtonTooltip => 'Send message';
 
   @override
-  String get submissionsEmpty => 'You haven\'t submitted anything yet.';
-
-  @override
-  String get submissionsLoadErrorTitle => 'Couldn\'t Load Submissions';
-
-  @override
-  String get submissionsLoadErrorMessage =>
-      'Unable to load your submissions. Please check your connection and try again.';
-
-  @override
-  String get submissionsLoadMoreFailedMessage =>
-      'Couldn\'t load more submissions. Please try again.';
-
-  @override
-  String get submissionDetailsTitle => 'Submission Details';
-
-  @override
-  String get submissionReferenceLabel => 'Reference';
-
-  @override
-  String get submissionMessageLabel => 'Your Message';
-
-  @override
-  String get submissionDateLabel => 'Submitted On';
-
-  @override
-  String get submissionDetailsSectionTitle => 'Request Details';
-
-  @override
-  String get submissionStatusLabel => 'Status';
-
-  @override
-  String get submissionTypeLabel => 'Type';
-
-  @override
-  String get submissionsSubmitNewCta => 'Submit a Suggestion or Complaint';
+  String get supportTicketsSendFailed =>
+      'Unable to send your message. Please try again.';
 
   @override
   String get termsConditionsDesc => 'Rules and terms for using the NOW app';
@@ -780,12 +743,77 @@ class AppLocalizationsEn extends AppLocalizations {
   String get termsConditionsTitle => 'Terms & Conditions';
 
   @override
+  String get ticketAttachmentsFormatsNote =>
+      'Supported image formats: JPEG, PNG, JPG, WEBP\n(Max size 8MB for images, 15MB for PDF files)';
+
+  @override
+  String get ticketAttachmentsLabel => 'Attachments and proof';
+
+  @override
+  String get ticketAttachmentsUploadCta => 'Tap to upload';
+
+  @override
+  String get ticketCategoryBranchesInventory => 'Branches & Inventory';
+
+  @override
+  String get ticketCategoryFinancial => 'Financial';
+
+  @override
+  String get ticketCategoryHint => 'Choose your section / category here';
+
+  @override
+  String get ticketCategoryLabel => 'Section / Category';
+
+  @override
+  String get ticketCategoryOrdersAndBanners => 'Orders & Banners';
+
+  @override
+  String get ticketCategoryOther => 'Other';
+
+  @override
+  String get ticketCategoryTechnical => 'Technical';
+
+  @override
+  String get ticketClosedNotice =>
+      'This ticket is closed and can no longer receive replies.';
+
+  @override
   String get ticketCreateNew => 'Create New Ticket';
+
+  @override
+  String get ticketCreateSubmit => 'Create new ticket';
+
+  @override
+  String get ticketDescriptionHint => 'Write your issue description here';
+
+  @override
+  String get ticketDescriptionLabel => 'Issue description';
 
   @override
   String ticketNumber(String number) {
     return 'Ticket Number $number#';
   }
+
+  @override
+  String get ticketStatusClosed => 'Closed';
+
+  @override
+  String get ticketStatusFilterAll => 'All';
+
+  @override
+  String get ticketStatusPending => 'Pending';
+
+  @override
+  String get ticketStatusProcessing => 'In Progress';
+
+  @override
+  String get ticketStatusUnderReview => 'Under Review';
+
+  @override
+  String get ticketTitleHint => 'Enter your issue title here';
+
+  @override
+  String get ticketTitleLabel => 'Issue title';
 
   @override
   String get verificationChangeEmail => 'Change\nYour Email';
@@ -806,32 +834,4 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get verificationTitle => 'Verification Code';
-
-  @override
-  String get ticketTitleLabel => 'Issue title';
-
-  @override
-  String get ticketTitleHint => 'Enter your issue title here';
-
-  @override
-  String get ticketCategoryHint => 'Choose your section / category here';
-
-  @override
-  String get ticketAttachmentsLabel => 'Attachments and proof';
-
-  @override
-  String get ticketAttachmentsUploadCta => 'Tap to upload';
-
-  @override
-  String get ticketAttachmentsFormatsNote =>
-      'Supported image formats: JPEG, PNG, JPG, WEBP\n(Max size 8MB for images, 15MB for PDF files)';
-
-  @override
-  String get ticketDescriptionLabel => 'Issue description';
-
-  @override
-  String get ticketDescriptionHint => 'Write your issue description here';
-
-  @override
-  String get ticketCreateSubmit => 'Create new ticket';
 }
