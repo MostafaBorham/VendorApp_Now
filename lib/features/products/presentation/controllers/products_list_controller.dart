@@ -4,7 +4,7 @@ import 'package:nowdelivery_vendor_app/core/presentation/controllers/request_tra
 import 'package:nowdelivery_vendor_app/core/result/app_result.dart';
 import 'package:nowdelivery_vendor_app/core/services/crash_reporter.dart';
 import 'package:nowdelivery_vendor_app/features/products/domain/usecases/products_commands.dart';
-import 'package:nowdelivery_vendor_app/features/products/domain/models/vendor_product.dart';
+import 'package:nowdelivery_vendor_app/features/products/domain/entities/vendor_product.dart';
 import 'package:nowdelivery_vendor_app/features/products/domain/usecases/products_use_cases.dart';
 
 import 'products_list_state.dart';

@@ -4,7 +4,7 @@ import 'package:nowdelivery_vendor_app/core/extentions.dart';
 import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/common_text.dart';
 
-import '../../domain/models/support_ticket.dart';
+import '../../domain/entities/support_ticket.dart';
 import 'ticket_status_chip.dart';
 
 /// The horizontal row of status filters above the ticket list: "All" first,

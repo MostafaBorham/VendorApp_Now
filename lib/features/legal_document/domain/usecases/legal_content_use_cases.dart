@@ -1,7 +1,7 @@
 import 'package:nowdelivery_vendor_app/core/result/app_result.dart';
 
 import '../repositories/legal_content_repository.dart';
-import '../../domain/models/legal_document_content.dart';
+import '../../domain/entities/legal_document_content.dart';
 
 class FetchLegalContentUseCase {
   const FetchLegalContentUseCase(this._repository);

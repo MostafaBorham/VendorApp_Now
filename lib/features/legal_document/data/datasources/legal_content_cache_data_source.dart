@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../domain/models/legal_document_content.dart';
+import '../../domain/entities/legal_document_content.dart';
 import '../mappers/legal_document_content_payload_mapper.dart';
 
 class LegalContentCacheDataSource {

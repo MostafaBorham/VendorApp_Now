@@ -1,5 +1,5 @@
-import '../models/vendor_product.dart';
-import '../models/vendor_products_fetch_result.dart';
+import '../entities/vendor_product.dart';
+import '../entities/vendor_products_fetch_result.dart';
 
 abstract interface class VendorProductsRepository {
   Future<VendorProductsFetchResult> fetchAllProducts({

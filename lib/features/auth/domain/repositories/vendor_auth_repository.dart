@@ -1,4 +1,4 @@
-import 'package:nowdelivery_vendor_app/features/auth/domain/models/vendor_session.dart';
+import 'package:nowdelivery_vendor_app/features/auth/domain/entities/vendor_session.dart';
 
 abstract interface class VendorAuthRepository {
   Future<VendorSession> login({

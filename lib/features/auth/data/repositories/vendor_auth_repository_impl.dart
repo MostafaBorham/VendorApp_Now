@@ -12,7 +12,7 @@ import '../services/auth_session_guard.dart';
 import '../services/auth_session_repository_service.dart';
 import '../../domain/repositories/vendor_auth_repository.dart';
 import '../../domain/repositories/vendor_session_store.dart';
-import '../../domain/models/vendor_session.dart';
+import '../../domain/entities/vendor_session.dart';
 
 class VendorAuthRepositoryImpl implements VendorAuthRepository {
   VendorAuthRepositoryImpl({

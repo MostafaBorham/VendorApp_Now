@@ -6,7 +6,7 @@ import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/common_text.dart';
 import 'package:svg_flutter/svg.dart';
 
-import '../../domain/models/pending_attachment.dart';
+import '../../domain/entities/pending_attachment.dart';
 import 'pending_attachment_preview.dart';
 
 /// The "attachments and proof" block on the new-ticket form: a tinted panel

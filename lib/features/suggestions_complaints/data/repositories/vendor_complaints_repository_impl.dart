@@ -6,7 +6,7 @@ import 'package:nowdelivery_vendor_app/core/session/vendor_session_guard.dart';
 import '../../../auth/domain/repositories/vendor_session_store.dart';
 import '../../domain/repositories/vendor_complaints_repository.dart';
 import '../../domain/exceptions/vendor_complaints_exception.dart';
-import '../../domain/models/vendor_complaints_page.dart';
+import '../../domain/entities/vendor_complaints_page.dart';
 import '../datasources/vendor_complaints_remote_data_source.dart';
 import '../mappers/vendor_complaint_payload_mapper.dart';
 

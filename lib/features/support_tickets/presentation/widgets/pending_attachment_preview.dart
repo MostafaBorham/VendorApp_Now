@@ -5,7 +5,7 @@ import 'package:gap/gap.dart';
 import 'package:nowdelivery_vendor_app/core/extentions.dart';
 import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
 
-import '../../domain/models/pending_attachment.dart';
+import '../../domain/entities/pending_attachment.dart';
 
 class PendingAttachmentsPreview extends StatelessWidget {
   const PendingAttachmentsPreview({

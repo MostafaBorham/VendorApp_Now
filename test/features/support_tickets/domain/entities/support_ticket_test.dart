@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nowdelivery_vendor_app/features/support_tickets/data/mappers/support_ticket_payload_mapper.dart';
-import 'package:nowdelivery_vendor_app/features/support_tickets/domain/models/support_ticket.dart';
+import 'package:nowdelivery_vendor_app/features/support_tickets/domain/entities/support_ticket.dart';
 
 void main() {
   group('SupportTicketPayloadMapper.ticketFromMap', () {

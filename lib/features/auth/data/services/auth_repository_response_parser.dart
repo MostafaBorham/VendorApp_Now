@@ -3,7 +3,7 @@ import 'package:nowdelivery_vendor_app/core/network/vendor_api_transport.dart';
 import 'package:nowdelivery_vendor_app/features/auth/data/datasources/vendor_auth_remote_data_source.dart';
 import 'package:nowdelivery_vendor_app/features/auth/data/mappers/vendor_session_mapper.dart';
 import 'package:nowdelivery_vendor_app/features/auth/domain/exceptions/vendor_auth_exception.dart';
-import 'package:nowdelivery_vendor_app/features/auth/domain/models/vendor_session.dart';
+import 'package:nowdelivery_vendor_app/features/auth/domain/entities/vendor_session.dart';
 
 class AuthRepositoryResponseParser {
   const AuthRepositoryResponseParser({required this.actorType});

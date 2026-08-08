@@ -4,7 +4,7 @@ import 'package:skeletonizer/skeletonizer.dart';
 
 import '../../domain/constants/complaint_status.dart';
 import '../../domain/constants/complaint_submission_type.dart';
-import '../../domain/models/vendor_complaint.dart';
+import '../../domain/entities/vendor_complaint.dart';
 import 'submission_card.dart';
 import 'submission_stats_row.dart';
 

@@ -1,6 +1,6 @@
-import '../models/order_timeline_entry.dart';
-import '../models/vendor_order.dart';
-import '../models/vendor_orders_page.dart';
+import '../entities/order_timeline_entry.dart';
+import '../entities/vendor_order.dart';
+import '../entities/vendor_orders_page.dart';
 
 abstract interface class VendorOrdersRepository {
   Future<List<VendorOrder>> fetchPendingOrders();

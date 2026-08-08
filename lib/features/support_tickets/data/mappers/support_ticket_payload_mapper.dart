@@ -1,9 +1,9 @@
 import 'package:nowdelivery_vendor_app/core/mappers/json_coerce.dart';
 
-import '../../domain/models/support_ticket.dart';
-import '../../domain/models/support_ticket_attachment.dart';
-import '../../domain/models/support_ticket_category.dart';
-import '../../domain/models/support_tickets_stats.dart';
+import '../../domain/entities/support_ticket.dart';
+import '../../domain/entities/support_ticket_attachment.dart';
+import '../../domain/entities/support_ticket_category.dart';
+import '../../domain/entities/support_tickets_stats.dart';
 import '../../domain/utils/support_ticket_text.dart';
 
 class SupportTicketPayloadMapper {

@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/intl.dart';
 import 'package:nowdelivery_vendor_app/core/l10n/app_localizations.dart';
-import 'package:nowdelivery_vendor_app/features/legal_document/domain/models/legal_document_content.dart';
+import 'package:nowdelivery_vendor_app/features/legal_document/domain/entities/legal_document_content.dart';
 import 'package:nowdelivery_vendor_app/features/legal_document/domain/exceptions/legal_content_exception.dart';
 import 'package:nowdelivery_vendor_app/features/legal_document/presentation/screens/legal_document_screen.dart';
 import 'package:nowdelivery_vendor_app/features/legal_document/presentation/controllers/legal_content_provider.dart';

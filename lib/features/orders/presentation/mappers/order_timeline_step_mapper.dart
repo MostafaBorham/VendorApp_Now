@@ -3,7 +3,7 @@ import 'package:intl/intl.dart';
 import 'package:nowdelivery_vendor_app/core/extentions.dart';
 import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
 
-import '../../domain/models/order_timeline_entry.dart';
+import '../../domain/entities/order_timeline_entry.dart';
 import '../widgets/order_activity_section.dart';
 
 class OrderTimelineStepMapper {

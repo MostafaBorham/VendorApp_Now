@@ -1,10 +1,10 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:nowdelivery_vendor_app/features/faq/domain/models/faq.dart';
+import 'package:nowdelivery_vendor_app/features/faq/domain/entities/faq.dart';
 import 'package:nowdelivery_vendor_app/core/mappers/localized_text_payload_mapper.dart';
 import 'package:nowdelivery_vendor_app/features/legal_document/data/mappers/faq_payload_mapper.dart';
 import 'package:nowdelivery_vendor_app/features/legal_document/data/mappers/legal_document_content_payload_mapper.dart';
-import 'package:nowdelivery_vendor_app/features/legal_document/domain/models/legal_document_content.dart';
+import 'package:nowdelivery_vendor_app/features/legal_document/domain/entities/legal_document_content.dart';
 
 void main() {
   group('LocalizedTextPayloadMapper.fromMap', () {

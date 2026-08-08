@@ -3,13 +3,13 @@ library;
 import 'package:nowdelivery_vendor_app/core/mappers/json_coerce.dart';
 
 import '../../domain/exceptions/vendor_support_tickets_exception.dart';
-import '../../domain/models/chat_message.dart';
-import '../../domain/models/support_ticket.dart';
-import '../../domain/models/support_ticket_attachment.dart';
-import '../../domain/models/support_ticket_category.dart';
-import '../../domain/models/support_ticket_reply.dart';
-import '../../domain/models/support_ticket_thread.dart';
-import '../../domain/models/support_tickets_stats.dart';
+import '../../domain/entities/chat_message.dart';
+import '../../domain/entities/support_ticket.dart';
+import '../../domain/entities/support_ticket_attachment.dart';
+import '../../domain/entities/support_ticket_category.dart';
+import '../../domain/entities/support_ticket_reply.dart';
+import '../../domain/entities/support_ticket_thread.dart';
+import '../../domain/entities/support_tickets_stats.dart';
 import '../mappers/support_ticket_payload_mapper.dart';
 
 class ParsedTicketsListResponse {

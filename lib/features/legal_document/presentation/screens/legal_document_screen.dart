@@ -10,7 +10,7 @@ import 'package:nowdelivery_vendor_app/core/widgets/common_appbar_with_back.dart
 import 'package:nowdelivery_vendor_app/core/widgets/common_text.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../../domain/models/legal_document_content.dart';
+import '../../domain/entities/legal_document_content.dart';
 import '../../domain/exceptions/legal_content_exception.dart';
 import '../controllers/legal_content_provider.dart';
 

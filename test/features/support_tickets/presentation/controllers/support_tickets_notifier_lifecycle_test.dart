@@ -5,10 +5,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nowdelivery_vendor_app/core/l10n/app_localizations.dart';
 import 'package:nowdelivery_vendor_app/features/support_tickets/data/repositories/vendor_support_tickets_repository_impl.dart';
-import 'package:nowdelivery_vendor_app/features/support_tickets/domain/models/support_ticket.dart';
-import 'package:nowdelivery_vendor_app/features/support_tickets/domain/models/support_ticket_category.dart';
-import 'package:nowdelivery_vendor_app/features/support_tickets/domain/models/support_ticket_thread.dart';
-import 'package:nowdelivery_vendor_app/features/support_tickets/domain/models/support_tickets_page.dart';
+import 'package:nowdelivery_vendor_app/features/support_tickets/domain/entities/support_ticket.dart';
+import 'package:nowdelivery_vendor_app/features/support_tickets/domain/entities/support_ticket_category.dart';
+import 'package:nowdelivery_vendor_app/features/support_tickets/domain/entities/support_ticket_thread.dart';
+import 'package:nowdelivery_vendor_app/features/support_tickets/domain/entities/support_tickets_page.dart';
 import 'package:nowdelivery_vendor_app/features/support_tickets/presentation/screens/support_tickets_screen.dart';
 import 'package:nowdelivery_vendor_app/features/support_tickets/presentation/controllers/support_tickets_controller.dart';
 

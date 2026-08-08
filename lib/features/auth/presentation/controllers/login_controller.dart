@@ -7,7 +7,7 @@ import 'package:nowdelivery_vendor_app/core/value_objects.dart';
 import '../../domain/usecases/auth_use_cases.dart';
 import '../../domain/repositories/vendor_auth_repository.dart';
 import '../../domain/exceptions/vendor_auth_exception.dart';
-import '../../domain/models/vendor_session.dart';
+import '../../domain/entities/vendor_session.dart';
 import 'auth_action_executor.dart';
 
 class LoginController extends ChangeNotifier with RequestTrackingChangeNotifier {

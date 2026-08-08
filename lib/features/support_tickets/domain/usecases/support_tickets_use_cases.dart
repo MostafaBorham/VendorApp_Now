@@ -1,8 +1,8 @@
 import 'package:nowdelivery_vendor_app/core/result/app_result.dart';
 
 import '../repositories/vendor_support_tickets_repository.dart';
-import '../models/support_ticket_thread.dart';
-import '../models/support_tickets_page.dart';
+import '../entities/support_ticket_thread.dart';
+import '../entities/support_tickets_page.dart';
 import 'support_tickets_queries.dart';
 
 class ListSupportTicketsUseCase {

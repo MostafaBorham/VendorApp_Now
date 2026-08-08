@@ -6,7 +6,7 @@
 /// imports touched.
 library;
 
-export '../../domain/models/chat_message.dart';
+export '../../domain/entities/chat_message.dart';
 export 'ticket_chat_state.dart';
 export 'ticket_chat_composer_controller.dart';
 export 'ticket_chat_notifier.dart';

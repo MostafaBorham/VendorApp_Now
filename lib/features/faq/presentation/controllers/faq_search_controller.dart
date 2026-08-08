@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:nowdelivery_vendor_app/core/presentation/controllers/debounced_text_query_controller.dart';
-import 'package:nowdelivery_vendor_app/features/faq/domain/models/faq.dart';
+import 'package:nowdelivery_vendor_app/features/faq/domain/entities/faq.dart';
 
 import '../../domain/utils/faq_text.dart';
 

@@ -1,6 +1,6 @@
 import 'package:nowdelivery_vendor_app/core/mappers/localized_text_payload_mapper.dart';
 
-import '../../domain/models/legal_document_content.dart';
+import '../../domain/entities/legal_document_content.dart';
 import 'faq_payload_mapper.dart';
 
 class LegalDocumentContentPayloadMapper {

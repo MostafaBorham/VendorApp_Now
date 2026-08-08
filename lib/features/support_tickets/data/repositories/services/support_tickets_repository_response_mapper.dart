@@ -1,8 +1,8 @@
 import 'package:nowdelivery_vendor_app/core/network/vendor_api_response.dart';
 import 'package:nowdelivery_vendor_app/features/support_tickets/data/repositories/support_tickets_response_parser.dart';
 import 'package:nowdelivery_vendor_app/features/support_tickets/domain/exceptions/vendor_support_tickets_exception.dart';
-import 'package:nowdelivery_vendor_app/features/support_tickets/domain/models/support_ticket_thread.dart';
-import 'package:nowdelivery_vendor_app/features/support_tickets/domain/models/support_tickets_page.dart';
+import 'package:nowdelivery_vendor_app/features/support_tickets/domain/entities/support_ticket_thread.dart';
+import 'package:nowdelivery_vendor_app/features/support_tickets/domain/entities/support_tickets_page.dart';
 
 class SupportTicketsRepositoryResponseMapper {
   const SupportTicketsRepositoryResponseMapper();

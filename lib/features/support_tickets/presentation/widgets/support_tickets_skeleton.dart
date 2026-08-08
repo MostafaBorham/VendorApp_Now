@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
-import '../../domain/models/support_ticket.dart';
+import '../../domain/entities/support_ticket.dart';
 import 'support_ticket_card.dart';
 
 /// Shown while the ticket list's first fetch is in flight — the real

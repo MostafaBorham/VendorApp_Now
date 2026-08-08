@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:nowdelivery_vendor_app/core/result/app_result.dart';
 import 'package:nowdelivery_vendor_app/core/value_objects.dart';
 import 'package:nowdelivery_vendor_app/features/orders/domain/usecases/orders_queries.dart';
-import 'package:nowdelivery_vendor_app/features/orders/domain/models/vendor_order.dart';
+import 'package:nowdelivery_vendor_app/features/orders/domain/entities/vendor_order.dart';
 import 'package:nowdelivery_vendor_app/features/orders/domain/usecases/orders_use_cases.dart';
 import 'package:nowdelivery_vendor_app/features/orders/presentation/widgets/order_model.dart';
 

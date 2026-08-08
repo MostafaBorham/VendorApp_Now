@@ -1,4 +1,4 @@
-import '../../domain/models/vendor_complaint.dart';
+import '../../domain/entities/vendor_complaint.dart';
 
 class MySubmissionsState {
   const MySubmissionsState({

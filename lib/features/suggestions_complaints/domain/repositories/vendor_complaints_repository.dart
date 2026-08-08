@@ -1,4 +1,4 @@
-import '../models/vendor_complaints_page.dart';
+import '../entities/vendor_complaints_page.dart';
 
 abstract interface class VendorComplaintsRepository {
   Future<VendorComplaintsPage> fetchMySubmissionsPage({

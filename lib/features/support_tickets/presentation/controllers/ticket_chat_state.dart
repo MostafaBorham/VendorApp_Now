@@ -1,8 +1,8 @@
-import '../../domain/models/chat_message.dart';
-import '../../domain/models/support_ticket_category.dart';
-import '../../domain/models/support_ticket.dart';
+import '../../domain/entities/chat_message.dart';
+import '../../domain/entities/support_ticket_category.dart';
+import '../../domain/entities/support_ticket.dart';
 
-export '../../domain/models/chat_message.dart';
+export '../../domain/entities/chat_message.dart';
 
 class TicketChatSendResult {
   const TicketChatSendResult._({required this.isSuccess, this.errorMessage});

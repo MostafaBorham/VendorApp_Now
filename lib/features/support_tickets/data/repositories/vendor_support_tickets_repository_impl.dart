@@ -4,10 +4,10 @@ import 'package:nowdelivery_vendor_app/core/session/session_expiry_handler.dart'
 
 import '../../../auth/domain/repositories/vendor_session_store.dart';
 import '../../domain/repositories/vendor_support_tickets_repository.dart';
-import '../../domain/models/pending_attachment.dart';
-import '../../domain/models/support_ticket.dart';
-import '../../domain/models/support_ticket_thread.dart';
-import '../../domain/models/support_tickets_page.dart';
+import '../../domain/entities/pending_attachment.dart';
+import '../../domain/entities/support_ticket.dart';
+import '../../domain/entities/support_ticket_thread.dart';
+import '../../domain/entities/support_tickets_page.dart';
 import '../datasources/vendor_support_tickets_remote_data_source.dart';
 import '../local/support_ticket_seen_store.dart';
 import 'attachment_payload_encoder.dart';

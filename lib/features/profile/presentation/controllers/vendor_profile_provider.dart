@@ -3,7 +3,7 @@ import 'package:nowdelivery_vendor_app/core/presentation/providers/async_command
 
 import 'package:nowdelivery_vendor_app/features/auth/application/auth_providers.dart';
 import 'package:nowdelivery_vendor_app/features/auth/presentation/controllers/vendor_profile_provider.dart';
-import 'package:nowdelivery_vendor_app/features/auth/domain/models/vendor_session.dart';
+import 'package:nowdelivery_vendor_app/features/auth/domain/entities/vendor_session.dart';
 import 'package:nowdelivery_vendor_app/core/value_objects.dart';
 import 'package:nowdelivery_vendor_app/core/result/app_result_async.dart';
 import '../../../../core/l10n/local.dart';

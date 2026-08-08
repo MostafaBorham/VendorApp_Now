@@ -16,7 +16,7 @@ import 'package:nowdelivery_vendor_app/features/suggestions_complaints/presentat
 import 'package:nowdelivery_vendor_app/features/suggestions_complaints/presentation/controllers/complaint_submission_controller.dart';
 import 'package:nowdelivery_vendor_app/features/suggestions_complaints/presentation/controllers/my_submissions_controller.dart';
 
-import '../../domain/models/vendor_complaint.dart';
+import '../../domain/entities/vendor_complaint.dart';
 import '../widgets/submission_card.dart';
 import '../widgets/submission_stats_row.dart';
 import '../widgets/submissions_error_state.dart';

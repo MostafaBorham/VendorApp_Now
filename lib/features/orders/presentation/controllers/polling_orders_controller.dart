@@ -6,7 +6,7 @@ import 'package:nowdelivery_vendor_app/core/presentation/controllers/lifecycle_p
 import 'package:nowdelivery_vendor_app/core/presentation/controllers/request_tracking_change_notifier.dart';
 import 'package:nowdelivery_vendor_app/core/presentation/messaging/failure_message_resolver.dart';
 import 'package:nowdelivery_vendor_app/core/result/app_result.dart';
-import 'package:nowdelivery_vendor_app/features/orders/domain/models/vendor_order.dart';
+import 'package:nowdelivery_vendor_app/features/orders/domain/entities/vendor_order.dart';
 import 'package:nowdelivery_vendor_app/features/orders/presentation/mappers/vendor_order_view_mapper.dart';
 import 'package:nowdelivery_vendor_app/features/orders/presentation/widgets/order_model.dart';
 

@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nowdelivery_vendor_app/core/navigation/app_navigator.dart';
 import 'package:nowdelivery_vendor_app/core/route/app_routes.dart';
-import 'package:nowdelivery_vendor_app/features/auth/domain/models/vendor_session.dart';
+import 'package:nowdelivery_vendor_app/features/auth/domain/entities/vendor_session.dart';
 import 'package:nowdelivery_vendor_app/features/auth/data/repositories/vendor_auth_repository_impl.dart';
 import 'package:nowdelivery_vendor_app/features/auth/domain/exceptions/vendor_auth_exception.dart';
 import 'package:nowdelivery_vendor_app/features/auth/domain/usecases/auth_use_cases.dart';

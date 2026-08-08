@@ -2,7 +2,7 @@ import 'package:nowdelivery_vendor_app/core/result/app_result.dart';
 
 import 'complaints_queries.dart';
 import '../repositories/vendor_complaints_repository.dart';
-import '../models/vendor_complaints_page.dart';
+import '../entities/vendor_complaints_page.dart';
 
 class FetchVendorComplaintsPageUseCase {
   const FetchVendorComplaintsPageUseCase(this._repository);

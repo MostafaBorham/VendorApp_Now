@@ -4,8 +4,8 @@ import 'package:nowdelivery_vendor_app/core/result/app_result_async.dart';
 
 import '../../application/support_tickets_providers.dart';
 import '../../domain/usecases/support_tickets_queries.dart';
-import '../../domain/models/support_ticket.dart';
-import '../../domain/models/support_tickets_stats.dart';
+import '../../domain/entities/support_ticket.dart';
+import '../../domain/entities/support_tickets_stats.dart';
 
 export '../../application/support_tickets_providers.dart'
     show vendorSupportTicketsRepositoryProvider;

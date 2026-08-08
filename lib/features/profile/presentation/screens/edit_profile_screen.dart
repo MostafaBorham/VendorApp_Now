@@ -6,7 +6,7 @@ import 'package:nowdelivery_vendor_app/core/widgets/app_toast.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/async_content_message_state.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/common_appbar_with_back.dart';
 
-import '../../../auth/domain/models/vendor_session.dart';
+import '../../../auth/domain/entities/vendor_session.dart';
 import '../controllers/edit_profile_handler.dart';
 import '../controllers/vendor_profile_provider.dart';
 import '../widgets/profile_bottom_button.dart';

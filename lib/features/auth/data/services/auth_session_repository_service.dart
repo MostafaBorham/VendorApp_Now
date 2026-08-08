@@ -2,7 +2,7 @@ import 'package:nowdelivery_vendor_app/core/services/crash_reporter.dart';
 import 'package:nowdelivery_vendor_app/features/auth/data/datasources/vendor_auth_remote_data_source.dart';
 import 'package:nowdelivery_vendor_app/features/auth/data/support/vendor_auth_error_mapper.dart';
 import 'package:nowdelivery_vendor_app/features/auth/domain/exceptions/vendor_auth_exception.dart';
-import 'package:nowdelivery_vendor_app/features/auth/domain/models/vendor_session.dart';
+import 'package:nowdelivery_vendor_app/features/auth/domain/entities/vendor_session.dart';
 
 import 'auth_repository_response_parser.dart';
 import 'auth_session_guard.dart';

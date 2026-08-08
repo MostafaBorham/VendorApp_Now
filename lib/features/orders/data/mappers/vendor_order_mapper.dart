@@ -1,7 +1,7 @@
 import 'package:nowdelivery_vendor_app/core/mappers/json_coerce.dart';
 import 'package:nowdelivery_vendor_app/features/products/data/mappers/vendor_product_payload_mapper.dart';
 
-import '../../domain/models/vendor_order.dart';
+import '../../domain/entities/vendor_order.dart';
 
 class VendorOrderMapper {
   static VendorOrder fromMap(Map<String, dynamic> json) {

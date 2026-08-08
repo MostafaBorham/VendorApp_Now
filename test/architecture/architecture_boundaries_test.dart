@@ -10,7 +10,7 @@ void main() {
   final applicationFiles = _under(featureFiles, '/application/');
   final useCaseFiles = _under(featureFiles, '/domain/usecases/');
   final domainModelFiles = [
-    ..._under(featureFiles, '/domain/models/'),
+    ..._under(featureFiles, '/domain/entities/'),
     ..._dartFilesUnder('lib/core/models'),
   ];
   final dataFiles = _under(featureFiles, '/data/');
@@ -31,7 +31,7 @@ void main() {
     expect(presentationFiles, isNotEmpty, reason: '**/presentation/**');
     expect(applicationFiles, isNotEmpty, reason: '**/application/**');
     expect(useCaseFiles, isNotEmpty, reason: '**/domain/usecases/**');
-    expect(domainModelFiles, isNotEmpty, reason: '**/domain/models/**');
+    expect(domainModelFiles, isNotEmpty, reason: '**/domain/entities/**');
     expect(dataFiles, isNotEmpty, reason: '**/data/**');
     expect(
       screenAndWidgetFiles,

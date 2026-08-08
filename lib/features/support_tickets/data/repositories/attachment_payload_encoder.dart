@@ -3,7 +3,7 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart' show compute;
 
-import '../../domain/models/pending_attachment.dart';
+import '../../domain/entities/pending_attachment.dart';
 
 Future<List<Map<String, String>>> encodeAttachmentPayloads(
   List<PendingAttachment> attachments,

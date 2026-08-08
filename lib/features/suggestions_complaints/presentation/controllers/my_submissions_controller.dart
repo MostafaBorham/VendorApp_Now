@@ -4,7 +4,7 @@ import 'package:nowdelivery_vendor_app/core/presentation/controllers/paginated_l
 import 'package:nowdelivery_vendor_app/core/result/app_result.dart';
 import 'package:nowdelivery_vendor_app/features/suggestions_complaints/domain/usecases/complaints_queries.dart';
 import 'package:nowdelivery_vendor_app/features/suggestions_complaints/domain/exceptions/vendor_complaints_exception.dart';
-import 'package:nowdelivery_vendor_app/features/suggestions_complaints/domain/models/vendor_complaint.dart';
+import 'package:nowdelivery_vendor_app/features/suggestions_complaints/domain/entities/vendor_complaint.dart';
 import 'package:nowdelivery_vendor_app/features/suggestions_complaints/domain/usecases/complaints_use_cases.dart';
 
 class MySubmissionsController extends PaginatedListController<VendorComplaint> {

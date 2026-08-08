@@ -5,7 +5,7 @@ import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/common_text.dart';
 import 'package:svg_flutter/svg.dart';
 
-import '../../domain/models/vendor_complaint.dart';
+import '../../domain/entities/vendor_complaint.dart';
 import '../utils/submission_labels.dart';
 import '../utils/submission_date_format.dart';
 import 'submission_status_badge.dart';

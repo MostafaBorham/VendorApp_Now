@@ -1,5 +1,5 @@
 import '../../domain/exceptions/vendor_auth_exception.dart';
-import '../../domain/models/vendor_session.dart';
+import '../../domain/entities/vendor_session.dart';
 
 abstract final class VendorSessionMapper {
   static VendorSession fromPayload(

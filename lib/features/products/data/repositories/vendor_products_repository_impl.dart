@@ -11,8 +11,8 @@ import 'package:nowdelivery_vendor_app/core/session/vendor_session_guard.dart';
 import '../../../auth/domain/repositories/vendor_session_store.dart';
 import '../../domain/repositories/vendor_products_repository.dart';
 import '../../domain/exceptions/vendor_products_exception.dart';
-import '../../domain/models/vendor_products_fetch_result.dart';
-import '../../domain/models/vendor_product.dart';
+import '../../domain/entities/vendor_products_fetch_result.dart';
+import '../../domain/entities/vendor_product.dart';
 import '../datasources/vendor_products_remote_data_source.dart';
 import '../mappers/vendor_product_payload_mapper.dart';
 

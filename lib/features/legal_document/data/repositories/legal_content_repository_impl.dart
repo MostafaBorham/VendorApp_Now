@@ -2,7 +2,7 @@ import '../../domain/repositories/legal_content_repository.dart';
 import '../../domain/exceptions/legal_content_exception.dart';
 import '../datasources/application_information_remote_data_source.dart';
 import '../datasources/legal_content_cache_data_source.dart';
-import '../../domain/models/legal_document_content.dart';
+import '../../domain/entities/legal_document_content.dart';
 import '../mappers/legal_document_content_payload_mapper.dart';
 
 class LegalContentRepositoryImpl implements LegalContentRepository {

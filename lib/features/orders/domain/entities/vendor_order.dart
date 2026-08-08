@@ -1,5 +1,5 @@
 import 'package:nowdelivery_vendor_app/core/value_objects.dart';
-import 'package:nowdelivery_vendor_app/features/products/domain/models/vendor_product.dart';
+import 'package:nowdelivery_vendor_app/features/products/domain/entities/vendor_product.dart';
 
 class VendorOrderItem {
   const VendorOrderItem({

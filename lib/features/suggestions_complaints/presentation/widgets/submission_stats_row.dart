@@ -7,7 +7,7 @@ import 'package:svg_flutter/svg.dart';
 
 import '../../domain/constants/complaint_status.dart';
 import '../utils/submission_labels.dart';
-import '../../domain/models/vendor_complaint.dart';
+import '../../domain/entities/vendor_complaint.dart';
 import 'submission_status_badge.dart';
 
 /// The three counters above the submissions list — one per status, resolved

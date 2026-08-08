@@ -1,6 +1,6 @@
 import 'package:clock/clock.dart';
 
-import '../../domain/models/vendor_order.dart';
+import '../../domain/entities/vendor_order.dart';
 import '../widgets/order_model.dart';
 
 class VendorOrderViewMapper {

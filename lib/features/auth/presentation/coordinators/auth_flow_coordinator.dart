@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:nowdelivery_vendor_app/core/navigation/app_navigator.dart';
 import 'package:nowdelivery_vendor_app/core/route/app_routes.dart';
-import 'package:nowdelivery_vendor_app/features/auth/domain/models/vendor_session.dart';
+import 'package:nowdelivery_vendor_app/features/auth/domain/entities/vendor_session.dart';
 
 import '../screens/forgot_password_screen.dart';
 import '../routes/auth_route_args.dart';

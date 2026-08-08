@@ -1,5 +1,5 @@
 import 'package:nowdelivery_vendor_app/core/mappers/localized_text_payload_mapper.dart';
-import 'package:nowdelivery_vendor_app/features/faq/domain/models/faq.dart';
+import 'package:nowdelivery_vendor_app/features/faq/domain/entities/faq.dart';
 
 class FaqPayloadMapper {
   static Faq fromMap(Map<String, dynamic> json) {

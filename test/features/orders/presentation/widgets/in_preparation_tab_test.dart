@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:nowdelivery_vendor_app/core/l10n/app_localizations.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/primary_action_button.dart';
 import 'package:nowdelivery_vendor_app/features/orders/data/mappers/vendor_order_mapper.dart';
-import 'package:nowdelivery_vendor_app/features/orders/domain/models/vendor_order.dart';
+import 'package:nowdelivery_vendor_app/features/orders/domain/entities/vendor_order.dart';
 import 'package:nowdelivery_vendor_app/features/orders/data/repositories/vendor_orders_repository_impl.dart';
 import 'package:nowdelivery_vendor_app/features/orders/domain/exceptions/vendor_orders_exception.dart';
 import 'package:nowdelivery_vendor_app/features/orders/presentation/widgets/in_preparation_order_card.dart';

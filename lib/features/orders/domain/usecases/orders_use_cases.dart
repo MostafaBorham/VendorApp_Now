@@ -1,8 +1,8 @@
 import 'package:nowdelivery_vendor_app/core/result/app_result.dart';
 
-import '../../domain/models/order_timeline_entry.dart';
-import '../../domain/models/vendor_order.dart';
-import '../../domain/models/vendor_orders_page.dart';
+import '../../domain/entities/order_timeline_entry.dart';
+import '../../domain/entities/vendor_order.dart';
+import '../../domain/entities/vendor_orders_page.dart';
 import '../repositories/vendor_orders_repository.dart';
 import 'orders_queries.dart';
 

@@ -12,4 +12,4 @@ All payload parsing and serialization now lives in data-layer mappers only. Doma
 ## Consequences
 - Domain entities stay reusable and easier to reason about.
 - API/cache schema changes are isolated to mapper files.
-- Architecture tests and CI now guard against serialization helpers returning to `domain/models` or `core/models`.
+- Architecture tests and CI now guard against serialization helpers returning to `domain/entities` or `core/models`.

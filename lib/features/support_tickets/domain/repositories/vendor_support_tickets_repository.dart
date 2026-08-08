@@ -1,7 +1,7 @@
-import '../models/pending_attachment.dart';
-import '../models/support_ticket.dart';
-import '../models/support_ticket_thread.dart';
-import '../models/support_tickets_page.dart';
+import '../entities/pending_attachment.dart';
+import '../entities/support_ticket.dart';
+import '../entities/support_ticket_thread.dart';
+import '../entities/support_tickets_page.dart';
 
 abstract interface class VendorSupportTicketsRepository {
   Future<SupportTicketsPage> listPage({

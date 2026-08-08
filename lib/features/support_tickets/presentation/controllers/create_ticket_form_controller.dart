@@ -5,9 +5,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nowdelivery_vendor_app/core/services/crash_reporter.dart';
 
 import '../../application/support_tickets_providers.dart';
-import '../../domain/models/pending_attachment.dart';
-import '../../domain/models/support_ticket.dart';
-import '../../domain/models/support_ticket_category.dart';
+import '../../domain/entities/pending_attachment.dart';
+import '../../domain/entities/support_ticket.dart';
+import '../../domain/entities/support_ticket_category.dart';
 import '../../domain/usecases/support_tickets_queries.dart';
 
 class CreateTicketFormState {

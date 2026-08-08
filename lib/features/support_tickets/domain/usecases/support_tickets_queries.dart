@@ -1,8 +1,8 @@
 import 'package:nowdelivery_vendor_app/core/value_objects.dart';
 
-import '../models/pending_attachment.dart';
-import '../models/support_ticket.dart';
-import '../models/support_ticket_category.dart';
+import '../entities/pending_attachment.dart';
+import '../entities/support_ticket.dart';
+import '../entities/support_ticket_category.dart';
 
 class ListSupportTicketsQuery {
   const ListSupportTicketsQuery({

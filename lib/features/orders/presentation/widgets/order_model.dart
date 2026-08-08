@@ -1,4 +1,4 @@
-import 'package:nowdelivery_vendor_app/features/products/domain/models/vendor_product.dart';
+import 'package:nowdelivery_vendor_app/features/products/domain/entities/vendor_product.dart';
 
 class OrderModel {
   const OrderModel({

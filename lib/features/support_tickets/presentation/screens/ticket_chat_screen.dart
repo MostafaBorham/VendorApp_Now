@@ -8,7 +8,7 @@ import '../widgets/chat_input_bar.dart';
 import '../widgets/chat_message_list.dart';
 import '../controllers/ticket_chat_provider.dart';
 import '../widgets/ticket_status_chip.dart';
-import '../../domain/models/support_ticket.dart';
+import '../../domain/entities/support_ticket.dart';
 
 class TicketChatScreen extends StatelessWidget {
   const TicketChatScreen({super.key, required this.ticket});

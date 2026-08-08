@@ -9,9 +9,9 @@ import 'package:nowdelivery_vendor_app/core/value_objects.dart';
 
 import '../../application/support_tickets_providers.dart';
 import '../../domain/usecases/support_tickets_queries.dart';
-import '../../domain/models/support_ticket_attachment.dart';
-import '../../domain/models/support_ticket.dart';
-import '../../domain/models/support_ticket_thread.dart';
+import '../../domain/entities/support_ticket_attachment.dart';
+import '../../domain/entities/support_ticket.dart';
+import '../../domain/entities/support_ticket_thread.dart';
 import 'ticket_chat_state.dart';
 
 const Duration ticketChatPollInterval = Duration(seconds: 20);

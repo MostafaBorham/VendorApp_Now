@@ -6,7 +6,7 @@ import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/common_text.dart';
 import 'package:svg_flutter/svg.dart';
 
-import '../../domain/models/support_ticket_category.dart';
+import '../../domain/entities/support_ticket_category.dart';
 
 /// The "category" row on the new-ticket form: a field-shaped button that opens
 /// a sheet of the five categories the backend accepts.

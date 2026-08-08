@@ -2,7 +2,7 @@ import 'package:nowdelivery_vendor_app/core/result/app_result.dart';
 import 'package:nowdelivery_vendor_app/core/value_objects.dart';
 
 import '../repositories/vendor_auth_repository.dart';
-import '../../domain/models/vendor_session.dart';
+import '../../domain/entities/vendor_session.dart';
 
 class LoginVendorUseCase {
   const LoginVendorUseCase(this._repository);

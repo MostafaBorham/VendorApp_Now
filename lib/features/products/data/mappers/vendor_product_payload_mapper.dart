@@ -1,6 +1,6 @@
 import 'package:nowdelivery_vendor_app/core/mappers/json_coerce.dart';
 
-import '../../domain/models/vendor_product.dart';
+import '../../domain/entities/vendor_product.dart';
 
 class VendorProductPayloadMapper {
   static VendorProduct fromMap(Map<String, dynamic> json) {

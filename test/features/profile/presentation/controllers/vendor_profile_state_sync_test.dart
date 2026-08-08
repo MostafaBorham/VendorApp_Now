@@ -4,7 +4,7 @@ import 'package:nowdelivery_vendor_app/core/constants/enums.dart';
 import 'package:nowdelivery_vendor_app/core/l10n/local.dart';
 import 'package:nowdelivery_vendor_app/features/auth/application/auth_providers.dart';
 import 'package:nowdelivery_vendor_app/features/auth/domain/repositories/vendor_auth_repository.dart';
-import 'package:nowdelivery_vendor_app/features/auth/domain/models/vendor_session.dart';
+import 'package:nowdelivery_vendor_app/features/auth/domain/entities/vendor_session.dart';
 import 'package:nowdelivery_vendor_app/features/auth/domain/usecases/auth_use_cases.dart';
 import 'package:nowdelivery_vendor_app/features/auth/presentation/controllers/vendor_profile_provider.dart';
 import 'package:nowdelivery_vendor_app/features/profile/presentation/controllers/vendor_profile_provider.dart';

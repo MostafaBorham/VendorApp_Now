@@ -1,5 +1,5 @@
 import 'package:nowdelivery_vendor_app/features/support_tickets/data/local/support_ticket_seen_store.dart';
-import 'package:nowdelivery_vendor_app/features/support_tickets/domain/models/support_tickets_page.dart';
+import 'package:nowdelivery_vendor_app/features/support_tickets/domain/entities/support_tickets_page.dart';
 
 class SupportTicketsSeenCounterService {
   const SupportTicketsSeenCounterService({required this.seenStore});

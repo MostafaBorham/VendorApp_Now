@@ -2,7 +2,7 @@ import 'package:nowdelivery_vendor_app/core/mappers/json_coerce.dart';
 
 import '../../domain/constants/complaint_status.dart';
 import '../../domain/constants/complaint_submission_type.dart';
-import '../../domain/models/vendor_complaint.dart';
+import '../../domain/entities/vendor_complaint.dart';
 
 class VendorComplaintPayloadMapper {
   static VendorComplaint fromMap(Map<String, dynamic> json) {

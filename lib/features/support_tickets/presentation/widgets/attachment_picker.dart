@@ -9,7 +9,7 @@ import 'package:nowdelivery_vendor_app/core/extentions.dart';
 import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/app_toast.dart';
 
-import '../../domain/models/pending_attachment.dart';
+import '../../domain/entities/pending_attachment.dart';
 import '../../domain/utils/attachment_signature_sniffer.dart';
 
 /// The backend only accepts this many files on a new ticket.

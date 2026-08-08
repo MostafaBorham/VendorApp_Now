@@ -2,7 +2,7 @@ export 'package:nowdelivery_vendor_app/core/models/localized_text.dart';
 
 import 'package:nowdelivery_vendor_app/core/models/localized_text.dart';
 
-import '../../../faq/domain/models/faq.dart';
+import '../../../faq/domain/entities/faq.dart';
 
 /// Which of the two legal documents a [LegalDocumentScreen] is showing.
 enum LegalDocumentKind {

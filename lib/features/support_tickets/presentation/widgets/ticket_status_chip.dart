@@ -4,7 +4,7 @@ import 'package:nowdelivery_vendor_app/core/extentions.dart';
 import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/common_text.dart';
 
-import '../../domain/models/support_ticket.dart';
+import '../../domain/entities/support_ticket.dart';
 
 /// A small colored pill showing a ticket's workflow status, shared between
 /// the ticket list and the conversation screen so both agree on the same
