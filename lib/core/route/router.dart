@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:nowdelivery_vendor_app/features/auth/presentation/pages/create_new_password_screen.dart';
-import 'package:nowdelivery_vendor_app/features/auth/presentation/pages/forgot_password_screen.dart';
-import 'package:nowdelivery_vendor_app/features/auth/presentation/pages/login_screen.dart';
-import 'package:nowdelivery_vendor_app/features/auth/presentation/pages/verification_screen.dart';
+import 'package:nowdelivery_vendor_app/features/auth/presentation/screens/create_new_password_screen.dart';
+import 'package:nowdelivery_vendor_app/features/auth/presentation/screens/forgot_password_screen.dart';
+import 'package:nowdelivery_vendor_app/features/auth/presentation/screens/login_screen.dart';
+import 'package:nowdelivery_vendor_app/features/auth/presentation/screens/verification_screen.dart';
 import 'package:nowdelivery_vendor_app/features/auth/presentation/routes/auth_route_args.dart';
-import 'package:nowdelivery_vendor_app/features/home/presentation/pages/main_screen.dart';
-import 'package:nowdelivery_vendor_app/features/notifications/presentation/pages/notifications_screen.dart';
-import 'package:nowdelivery_vendor_app/features/suggestions_complaints/presentation/pages/suggestions_screen.dart';
-import 'package:nowdelivery_vendor_app/features/splash/presentation/pages/splash_screen.dart';
+import 'package:nowdelivery_vendor_app/features/home/presentation/screens/main_screen.dart';
+import 'package:nowdelivery_vendor_app/features/notifications/presentation/screens/notifications_screen.dart';
+import 'package:nowdelivery_vendor_app/features/suggestions_complaints/presentation/screens/suggestions_screen.dart';
+import 'package:nowdelivery_vendor_app/features/splash/presentation/screens/splash_screen.dart';
 
 import 'app_routes.dart';
 

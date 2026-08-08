@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nowdelivery_vendor_app/core/l10n/app_localizations.dart';
-import 'package:nowdelivery_vendor_app/features/notifications/presentation/pages/notifications_screen.dart';
+import 'package:nowdelivery_vendor_app/features/notifications/presentation/screens/notifications_screen.dart';
 
 void main() {
   testWidgets('notifications screen renders its cards', (tester) async {

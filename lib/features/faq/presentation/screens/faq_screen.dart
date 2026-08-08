@@ -7,7 +7,7 @@ import 'package:nowdelivery_vendor_app/core/widgets/common_appbar_with_back.dart
 
 import '../../../legal_document/presentation/controllers/legal_content_provider.dart';
 import '../../../legal_document/domain/exceptions/legal_content_exception.dart';
-import '../../../support_tickets/presentation/pages/support_tickets_screen.dart';
+import '../../../support_tickets/presentation/screens/support_tickets_screen.dart';
 import '../controllers/faq_search_controller.dart';
 import '../widgets/faq_results_list.dart';
 import '../widgets/faq_search_field.dart';

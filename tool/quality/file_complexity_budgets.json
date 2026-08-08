@@ -5,11 +5,11 @@
       "max_lines": 170
     },
     {
-      "path": "lib/features/support_tickets/presentation/pages/support_tickets_screen.dart",
+      "path": "lib/features/support_tickets/presentation/screens/support_tickets_screen.dart",
       "max_lines": 170
     },
     {
-      "path": "lib/features/support_tickets/presentation/pages/ticket_chat_screen.dart",
+      "path": "lib/features/support_tickets/presentation/screens/ticket_chat_screen.dart",
       "max_lines": 130
     },
     {
@@ -25,15 +25,15 @@
       "max_lines": 190
     },
     {
-      "path": "lib/features/suggestions_complaints/presentation/pages/my_submissions_screen.dart",
+      "path": "lib/features/suggestions_complaints/presentation/screens/my_submissions_screen.dart",
       "max_lines": 280
     },
     {
-      "path": "lib/features/profile/presentation/pages/edit_profile_screen.dart",
+      "path": "lib/features/profile/presentation/screens/edit_profile_screen.dart",
       "max_lines": 170
     },
     {
-      "path": "lib/features/faq/presentation/pages/faq_screen.dart",
+      "path": "lib/features/faq/presentation/screens/faq_screen.dart",
       "max_lines": 130
     },
     {

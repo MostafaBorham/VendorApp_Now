@@ -10,8 +10,8 @@ import 'package:nowdelivery_vendor_app/features/suggestions_complaints/data/repo
 import 'package:nowdelivery_vendor_app/features/suggestions_complaints/domain/constants/complaint_status.dart';
 import 'package:nowdelivery_vendor_app/features/suggestions_complaints/domain/constants/complaint_submission_type.dart';
 import 'package:nowdelivery_vendor_app/features/suggestions_complaints/domain/exceptions/vendor_complaints_exception.dart';
-import 'package:nowdelivery_vendor_app/features/suggestions_complaints/presentation/pages/my_submissions_screen.dart';
-import 'package:nowdelivery_vendor_app/features/suggestions_complaints/presentation/pages/submission_details_screen.dart';
+import 'package:nowdelivery_vendor_app/features/suggestions_complaints/presentation/screens/my_submissions_screen.dart';
+import 'package:nowdelivery_vendor_app/features/suggestions_complaints/presentation/screens/submission_details_screen.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
 VendorComplaint _submission(

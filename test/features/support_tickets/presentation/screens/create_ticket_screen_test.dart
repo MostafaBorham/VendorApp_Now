@@ -12,7 +12,7 @@ import 'package:nowdelivery_vendor_app/features/support_tickets/domain/models/su
 import 'package:nowdelivery_vendor_app/features/support_tickets/domain/models/support_ticket_category.dart';
 import 'package:nowdelivery_vendor_app/features/support_tickets/domain/models/support_ticket_thread.dart';
 import 'package:nowdelivery_vendor_app/features/support_tickets/domain/models/support_tickets_page.dart';
-import 'package:nowdelivery_vendor_app/features/support_tickets/presentation/pages/create_ticket_screen.dart';
+import 'package:nowdelivery_vendor_app/features/support_tickets/presentation/screens/create_ticket_screen.dart';
 import 'package:nowdelivery_vendor_app/features/support_tickets/presentation/controllers/create_ticket_form_controller.dart';
 import 'package:nowdelivery_vendor_app/features/support_tickets/presentation/controllers/support_tickets_controller.dart';
 

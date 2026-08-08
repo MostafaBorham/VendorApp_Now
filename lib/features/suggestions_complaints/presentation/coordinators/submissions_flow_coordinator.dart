@@ -3,7 +3,7 @@ import 'package:nowdelivery_vendor_app/core/navigation/app_navigator.dart';
 import 'package:nowdelivery_vendor_app/core/route/app_routes.dart';
 
 import '../../domain/models/vendor_complaint.dart';
-import '../pages/submission_details_screen.dart';
+import '../screens/submission_details_screen.dart';
 
 class SubmissionsFlowCoordinator {
   const SubmissionsFlowCoordinator({required this.navigator});

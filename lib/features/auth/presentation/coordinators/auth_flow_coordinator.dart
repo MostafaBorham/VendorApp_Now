@@ -3,7 +3,7 @@ import 'package:nowdelivery_vendor_app/core/navigation/app_navigator.dart';
 import 'package:nowdelivery_vendor_app/core/route/app_routes.dart';
 import 'package:nowdelivery_vendor_app/features/auth/domain/models/vendor_session.dart';
 
-import '../pages/forgot_password_screen.dart';
+import '../screens/forgot_password_screen.dart';
 import '../routes/auth_route_args.dart';
 
 /// Owns "what screen comes next" for the auth flow, so no screen has to know
@@ -14,7 +14,7 @@ import '../routes/auth_route_args.dart';
 ///    [completeLogin], which routes on `session.mustChangePassword`.
 /// 2. `test/architecture/architecture_boundaries_test.dart` forbids
 ///    `pushNamed`, `pushNamedAndRemoveUntil`, `rootScaffoldMessengerKey`, and
-///    `showDialog(` inside `presentation/pages/` and `presentation/widgets/`,
+///    `showDialog(` inside `presentation/screens/` and `presentation/widgets/`,
 ///    and names coordinators as where that work belongs.
 ///
 /// Obtain one from `authFlowCoordinatorProvider` — never construct it inline,

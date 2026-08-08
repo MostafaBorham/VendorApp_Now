@@ -14,11 +14,11 @@ void main() {
     ..._dartFilesUnder('lib/core/models'),
   ];
   final dataFiles = _under(featureFiles, '/data/');
-  final pageAndWidgetFiles = [
-    ..._under(featureFiles, '/presentation/pages/'),
+  final screenAndWidgetFiles = [
+    ..._under(featureFiles, '/presentation/screens/'),
     ..._under(featureFiles, '/presentation/widgets/'),
   ];
-  final authPageFiles = _dartFilesUnder('lib/features/auth/presentation/pages');
+  final authScreenFiles = _dartFilesUnder('lib/features/auth/presentation/screens');
 
   // Every rule below is a "no file matches this bad pattern" assertion, which
   // also passes when the scanned set is empty. These filters were previously
@@ -34,11 +34,11 @@ void main() {
     expect(domainModelFiles, isNotEmpty, reason: '**/domain/models/**');
     expect(dataFiles, isNotEmpty, reason: '**/data/**');
     expect(
-      pageAndWidgetFiles,
+      screenAndWidgetFiles,
       isNotEmpty,
-      reason: '**/presentation/pages|widgets/**',
+      reason: '**/presentation/screens|widgets/**',
     );
-    expect(authPageFiles, isNotEmpty, reason: 'auth/presentation/pages/');
+    expect(authScreenFiles, isNotEmpty, reason: 'auth/presentation/screens/');
   });
 
   test(
@@ -209,9 +209,9 @@ void main() {
     );
   });
 
-  test('auth presentation pages use typed route args instead of raw maps', () {
+  test('auth presentation screens use typed route args instead of raw maps', () {
     final violations = _filesMatchingPattern(
-      authPageFiles,
+      authScreenFiles,
       RegExp(
         r'ModalRoute\.of\(context\)\?\.settings\.arguments|'
         r'settings\.arguments as Map<String,\s*dynamic>',
@@ -222,15 +222,15 @@ void main() {
       violations,
       isEmpty,
       reason:
-          'Auth presentation pages should consume typed route args objects, '
+          'Auth presentation screens should consume typed route args objects, '
           'not raw Map payloads from RouteSettings.',
     );
   });
 
-  test('presentation pages and widgets keep named-route navigation and global '
+  test('presentation screens and widgets keep named-route navigation and global '
       'side effects inside coordinators', () {
     final violations = _filesMatchingPattern(
-      pageAndWidgetFiles,
+      screenAndWidgetFiles,
       RegExp(
         r'\bpushNamedAndRemoveUntil\b|\bpushNamed\b|'
         r'rootScaffoldMessengerKey|showDialog\(',
@@ -241,7 +241,7 @@ void main() {
       violations,
       isEmpty,
       reason:
-          'Presentation pages/widgets should delegate named-route '
+          'Presentation screens/widgets should delegate named-route '
           'navigation, dialogs, and global snackbars to coordinators.',
     );
   });

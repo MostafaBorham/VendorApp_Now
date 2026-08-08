@@ -9,7 +9,7 @@ import 'package:nowdelivery_vendor_app/features/auth/domain/exceptions/vendor_au
 import 'package:nowdelivery_vendor_app/features/auth/domain/usecases/auth_use_cases.dart';
 import 'package:nowdelivery_vendor_app/features/splash/presentation/coordinators/startup_coordinator.dart';
 import 'package:nowdelivery_vendor_app/features/splash/presentation/coordinators/startup_coordinator_providers.dart';
-import 'package:nowdelivery_vendor_app/features/splash/presentation/pages/splash_screen.dart';
+import 'package:nowdelivery_vendor_app/features/splash/presentation/screens/splash_screen.dart';
 
 class FakeVendorAuthRepository extends VendorAuthRepositoryImpl {
   FakeVendorAuthRepository({this.restoreSessionHandler});

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:nowdelivery_vendor_app/core/navigation/app_navigator.dart';
 import 'package:nowdelivery_vendor_app/core/route/app_routes.dart';
 
-import '../pages/order_details_screen.dart';
+import '../screens/order_details_screen.dart';
 import '../widgets/order_model.dart';
 import '../widgets/request_denied_sheet.dart';
 

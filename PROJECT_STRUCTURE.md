@@ -566,7 +566,7 @@ features/auth/
 |  |- usecases/
 |- presentation/
 |  |- controllers/
-|  |- pages/
+|  |- screens/
 |  |- widgets/
 ```
 
@@ -769,7 +769,7 @@ Recommended content:
 ```text
 presentation/
 |- controllers/
-|- pages/
+|- screens/
 |- widgets/
 ```
 
@@ -794,9 +794,9 @@ Responsibilities:
 - hold loading state
 - hold error state
 - call use cases
-- expose UI-friendly state to pages
+- expose UI-friendly state to screens
 
-#### `features/auth/presentation/pages/`
+#### `features/auth/presentation/screens/`
 
 Purpose:
 
@@ -804,7 +804,7 @@ Purpose:
 
 What it should contain:
 
-- complete pages or routes
+- complete screens or routes
 
 Typical files:
 
@@ -813,14 +813,14 @@ Typical files:
 
 Rule:
 
-- page files compose UI
+- screen files compose UI
 - they should not contain heavy business logic
 
 #### `features/auth/presentation/widgets/`
 
 Purpose:
 
-- small auth-specific UI pieces reused inside auth pages only
+- small auth-specific UI pieces reused inside auth screens only
 
 What it should contain:
 
@@ -859,7 +859,7 @@ Simple examples:
 - login API call -> `features/auth/data/`
 - app-wide button -> `core/widgets/`
 - auth token storage wrapper -> `core/storage/`
-- login page -> `features/auth/presentation/pages/`
+- login screen -> `features/auth/presentation/screens/`
 - login use case -> `features/auth/domain/usecases/`
 
 ## Relationship With Backend

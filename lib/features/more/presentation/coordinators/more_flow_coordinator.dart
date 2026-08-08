@@ -3,14 +3,14 @@ import 'package:nowdelivery_vendor_app/core/navigation/app_navigator.dart';
 import 'package:nowdelivery_vendor_app/core/route/app_routes.dart';
 import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
 import 'package:nowdelivery_vendor_app/core/extentions.dart';
-import 'package:nowdelivery_vendor_app/features/faq/presentation/pages/faq_screen.dart';
+import 'package:nowdelivery_vendor_app/features/faq/presentation/screens/faq_screen.dart';
 import 'package:nowdelivery_vendor_app/features/legal_document/domain/models/legal_document_content.dart';
-import 'package:nowdelivery_vendor_app/features/legal_document/presentation/pages/legal_document_screen.dart';
+import 'package:nowdelivery_vendor_app/features/legal_document/presentation/screens/legal_document_screen.dart';
 import 'package:nowdelivery_vendor_app/features/more/presentation/coordinators/more_logout_coordinator.dart';
 import 'package:nowdelivery_vendor_app/features/more/presentation/widgets/language_bottom_sheet.dart';
-import 'package:nowdelivery_vendor_app/features/profile/presentation/pages/profile_screen.dart';
-import 'package:nowdelivery_vendor_app/features/suggestions_complaints/presentation/pages/my_submissions_screen.dart';
-import 'package:nowdelivery_vendor_app/features/support_tickets/presentation/pages/support_tickets_screen.dart';
+import 'package:nowdelivery_vendor_app/features/profile/presentation/screens/profile_screen.dart';
+import 'package:nowdelivery_vendor_app/features/suggestions_complaints/presentation/screens/my_submissions_screen.dart';
+import 'package:nowdelivery_vendor_app/features/support_tickets/presentation/screens/support_tickets_screen.dart';
 
 class MoreFlowCoordinator {
   const MoreFlowCoordinator({

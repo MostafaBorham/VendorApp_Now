@@ -3,8 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nowdelivery_vendor_app/core/navigation/app_navigator.dart';
 
 import '../../domain/models/support_ticket.dart';
-import '../pages/create_ticket_screen.dart';
-import '../pages/ticket_chat_screen.dart';
+import '../screens/create_ticket_screen.dart';
+import '../screens/ticket_chat_screen.dart';
 import '../controllers/support_tickets_controller.dart';
 
 class SupportTicketsFlowCoordinator {
