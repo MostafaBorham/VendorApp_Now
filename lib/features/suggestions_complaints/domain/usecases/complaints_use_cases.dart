@@ -1,13 +1,13 @@
 import 'package:nowdelivery_vendor_app/core/result/app_result.dart';
 
 import 'complaints_queries.dart';
-import '../contracts/vendor_complaints_repository.dart';
+import '../repositories/vendor_complaints_repository.dart';
 import '../models/vendor_complaints_page.dart';
 
 class FetchVendorComplaintsPageUseCase {
   const FetchVendorComplaintsPageUseCase(this._repository);
 
-  final VendorComplaintsRepositoryContract _repository;
+  final VendorComplaintsRepository _repository;
 
   Future<AppResult<VendorComplaintsPage>> call(
     FetchVendorComplaintsPageQuery query,
@@ -24,7 +24,7 @@ class FetchVendorComplaintsPageUseCase {
 class SubmitVendorComplaintUseCase {
   const SubmitVendorComplaintUseCase(this._repository);
 
-  final VendorComplaintsRepositoryContract _repository;
+  final VendorComplaintsRepository _repository;
 
   Future<AppResult<void>> call(SubmitVendorComplaintCommand command) {
     return guardAppResult(

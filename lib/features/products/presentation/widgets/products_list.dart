@@ -7,7 +7,7 @@ import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/app_toast.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/common_text.dart';
 import 'package:nowdelivery_vendor_app/features/products/application/products_providers.dart';
-import 'package:nowdelivery_vendor_app/features/products/domain/contracts/vendor_products_repository.dart';
+import 'package:nowdelivery_vendor_app/features/products/domain/repositories/vendor_products_repository.dart';
 import 'package:nowdelivery_vendor_app/features/products/domain/usecases/products_use_cases.dart';
 import 'package:nowdelivery_vendor_app/features/products/presentation/controllers/products_list_controller.dart';
 import 'package:nowdelivery_vendor_app/features/products/presentation/controllers/products_list_state.dart';
@@ -29,7 +29,7 @@ class ProductsList extends ConsumerStatefulWidget {
   });
 
   final String query;
-  final VendorProductsRepositoryContract? repository;
+  final VendorProductsRepository? repository;
   final String languageCode;
   final String unnamedProductLabel;
   final String loadErrorMessage;

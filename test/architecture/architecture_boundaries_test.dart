@@ -116,7 +116,7 @@ void main() {
     final violations = _filesMatchingPattern(
       presentationFiles,
       RegExp(
-        r'Vendor(Auth|Orders|Products|Complaints|SupportTickets)Repository\(',
+        r'Vendor(Auth|Orders|Products|Complaints|SupportTickets)RepositoryImpl\(',
       ),
     );
 

@@ -45,7 +45,7 @@ class LegalContentException implements Exception {
     // parse into the expected shape — a malformed/unexpected response body,
     // not a legitimate rejection of the request. That's the backend's fault
     // exactly like a 5xx is, so it gets the same treatment (including
-    // LegalContentRepository falling back to cached content) rather than
+    // LegalContentRepositoryImpl falling back to cached content) rather than
     // being lumped in with a genuine 4xx that has its own real status code.
     if (code == null) return LegalContentFailureKind.server;
     if (code >= 500) return LegalContentFailureKind.server;

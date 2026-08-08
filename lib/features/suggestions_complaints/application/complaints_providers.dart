@@ -2,13 +2,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nowdelivery_vendor_app/core/di/network_providers.dart';
 import 'package:nowdelivery_vendor_app/core/di/session_providers.dart';
 
-import '../data/repositories/vendor_complaints_repository.dart';
+import '../data/repositories/vendor_complaints_repository_impl.dart';
 import '../domain/usecases/complaints_use_cases.dart';
 
-final complaintsRepositoryProvider = Provider<VendorComplaintsRepository>((
+final complaintsRepositoryProvider = Provider<VendorComplaintsRepositoryImpl>((
   ref,
 ) {
-  final repository = VendorComplaintsRepository(
+  final repository = VendorComplaintsRepositoryImpl(
     client: ref.watch(httpClientProvider),
     localStorage: ref.watch(sessionStoreProvider),
     onSessionExpired: ref

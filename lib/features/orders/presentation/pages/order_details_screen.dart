@@ -7,7 +7,7 @@ import 'package:nowdelivery_vendor_app/core/value_objects.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/common_appbar_with_back.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/common_text.dart';
 import 'package:nowdelivery_vendor_app/features/orders/application/orders_providers.dart';
-import 'package:nowdelivery_vendor_app/features/orders/domain/contracts/vendor_orders_repository.dart';
+import 'package:nowdelivery_vendor_app/features/orders/domain/repositories/vendor_orders_repository.dart';
 import 'package:nowdelivery_vendor_app/features/orders/domain/models/order_timeline_entry.dart';
 import 'package:nowdelivery_vendor_app/features/orders/domain/usecases/orders_queries.dart';
 import 'package:nowdelivery_vendor_app/features/orders/domain/usecases/orders_use_cases.dart';
@@ -38,7 +38,7 @@ class OrderDetailsScreen extends ConsumerStatefulWidget {
 
   /// Hides the approve/reject action bar (order log entries are history only).
   final bool readOnly;
-  final VendorOrdersRepositoryContract? repository;
+  final VendorOrdersRepository? repository;
 
   @override
   ConsumerState<OrderDetailsScreen> createState() => _OrderDetailsScreenState();

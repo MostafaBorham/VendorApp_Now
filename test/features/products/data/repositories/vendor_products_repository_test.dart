@@ -5,7 +5,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:nowdelivery_vendor_app/core/network/session_expiry_bus.dart';
 import 'package:nowdelivery_vendor_app/features/auth/data/contracts/vendor_session_store.dart';
-import 'package:nowdelivery_vendor_app/features/products/data/repositories/vendor_products_repository.dart';
+import 'package:nowdelivery_vendor_app/features/products/data/repositories/vendor_products_repository_impl.dart';
 import 'package:nowdelivery_vendor_app/features/products/domain/exceptions/vendor_products_exception.dart';
 
 class _StubSessionStore implements VendorSessionStore {
@@ -61,13 +61,13 @@ void main() {
   // opened) — reset it before every test so none of them observe another
   // test's cached state.
   setUp(() {
-    VendorProductsRepository.invalidateCache();
-    VendorProductsRepository.debugResetCacheTtl();
+    VendorProductsRepositoryImpl.invalidateCache();
+    VendorProductsRepositoryImpl.debugResetCacheTtl();
   });
 
-  group('VendorProductsRepository.fetchAllProducts', () {
+  group('VendorProductsRepositoryImpl.fetchAllProducts', () {
     test('returns the products and the token used to fetch them', () async {
-      final repository = VendorProductsRepository(
+      final repository = VendorProductsRepositoryImpl(
         localStorage: _StubSessionStore(token: 'vendor-token'),
         client: MockClient((request) async {
           expect(request.url.path, '/api/v1/vendor/products');
@@ -84,7 +84,7 @@ void main() {
 
     test('follows pagination until has_more is false', () async {
       var requestCount = 0;
-      final repository = VendorProductsRepository(
+      final repository = VendorProductsRepositoryImpl(
         localStorage: _StubSessionStore(token: 'vendor-token'),
         client: MockClient((request) async {
           requestCount++;
@@ -108,7 +108,7 @@ void main() {
     test(
       'throws without calling the backend when there is no stored token',
       () async {
-        final repository = VendorProductsRepository(
+        final repository = VendorProductsRepositoryImpl(
           localStorage: _StubSessionStore(token: null),
           client: MockClient((request) async {
             fail('should not reach the network without a token');
@@ -124,7 +124,7 @@ void main() {
 
     test('throws and signals session expiry on a 401 response', () async {
       final initialTicks = SessionExpiryBus.ticks.value;
-      final repository = VendorProductsRepository(
+      final repository = VendorProductsRepositoryImpl(
         localStorage: _StubSessionStore(token: 'expired-token'),
         client: MockClient((request) async {
           return http.Response(
@@ -144,7 +144,7 @@ void main() {
     test('stops after maxPages even if the backend never flips has_more to '
         'false, returning whatever was fetched so far', () async {
       var requestCount = 0;
-      final repository = VendorProductsRepository(
+      final repository = VendorProductsRepositoryImpl(
         localStorage: _StubSessionStore(token: 'vendor-token'),
         client: MockClient((request) async {
           requestCount++;
@@ -156,12 +156,12 @@ void main() {
 
       final result = await repository.fetchAllProducts();
 
-      expect(requestCount, VendorProductsRepository.maxPages);
-      expect(result.products.length, VendorProductsRepository.maxPages);
+      expect(requestCount, VendorProductsRepositoryImpl.maxPages);
+      expect(result.products.length, VendorProductsRepositoryImpl.maxPages);
     });
 
     test('throws when the backend returns a non-success status', () async {
-      final repository = VendorProductsRepository(
+      final repository = VendorProductsRepositoryImpl(
         localStorage: _StubSessionStore(token: 'vendor-token'),
         client: MockClient((request) async {
           return http.Response(jsonEncode({'message': 'Server error'}), 500);
@@ -177,7 +177,7 @@ void main() {
     test('a second call within the cache TTL is served from cache without '
         'hitting the network again', () async {
       var requestCount = 0;
-      final repository = VendorProductsRepository(
+      final repository = VendorProductsRepositoryImpl(
         localStorage: _StubSessionStore(token: 'vendor-token'),
         client: MockClient((request) async {
           requestCount++;
@@ -193,7 +193,7 @@ void main() {
     });
 
     test(
-      'a fresh VendorProductsRepository instance still sees the cache — it '
+      'a fresh VendorProductsRepositoryImpl instance still sees the cache — it '
       'survives across instances, not just repeated calls on the same one',
       () async {
         var requestCount = 0;
@@ -202,13 +202,13 @@ void main() {
           return _pageResponse([1], hasMore: false);
         }
 
-        final first = VendorProductsRepository(
+        final first = VendorProductsRepositoryImpl(
           localStorage: _StubSessionStore(token: 'vendor-token'),
           client: MockClient(handler),
         );
         await first.fetchAllProducts();
 
-        final second = VendorProductsRepository(
+        final second = VendorProductsRepositoryImpl(
           localStorage: _StubSessionStore(token: 'vendor-token'),
           client: MockClient(handler),
         );
@@ -220,7 +220,7 @@ void main() {
 
     test('forceRefresh bypasses a fresh cache and re-fetches', () async {
       var requestCount = 0;
-      final repository = VendorProductsRepository(
+      final repository = VendorProductsRepositoryImpl(
         localStorage: _StubSessionStore(token: 'vendor-token'),
         client: MockClient((request) async {
           requestCount++;
@@ -238,7 +238,7 @@ void main() {
     test('invalidateCache forces the next call to re-fetch even without '
         'forceRefresh', () async {
       var requestCount = 0;
-      final repository = VendorProductsRepository(
+      final repository = VendorProductsRepositoryImpl(
         localStorage: _StubSessionStore(token: 'vendor-token'),
         client: MockClient((request) async {
           requestCount++;
@@ -247,19 +247,19 @@ void main() {
       );
 
       await repository.fetchAllProducts();
-      VendorProductsRepository.invalidateCache();
+      VendorProductsRepositoryImpl.invalidateCache();
       await repository.fetchAllProducts();
 
       expect(requestCount, 2);
     });
 
     test('evicts the cached catalogue after the TTL elapses', () async {
-      VendorProductsRepository.debugSetCacheTtl(
+      VendorProductsRepositoryImpl.debugSetCacheTtl(
         const Duration(milliseconds: 20),
       );
 
       var requestCount = 0;
-      final repository = VendorProductsRepository(
+      final repository = VendorProductsRepositoryImpl(
         localStorage: _StubSessionStore(token: 'vendor-token'),
         client: MockClient((request) async {
           requestCount++;
@@ -276,10 +276,10 @@ void main() {
     });
   });
 
-  group('VendorProductsRepository.setAvailability', () {
+  group('VendorProductsRepositoryImpl.setAvailability', () {
     test('PATCHes the status endpoint with the mapped status and lock_version, '
         'returning the refreshed product', () async {
-      final repository = VendorProductsRepository(
+      final repository = VendorProductsRepositoryImpl(
         localStorage: _StubSessionStore(token: 'vendor-token'),
         client: MockClient((request) async {
           expect(request.method, 'PATCH');
@@ -321,7 +321,7 @@ void main() {
     });
 
     test('maps isAvailable: false to a draft status', () async {
-      final repository = VendorProductsRepository(
+      final repository = VendorProductsRepositoryImpl(
         localStorage: _StubSessionStore(token: 'vendor-token'),
         client: MockClient((request) async {
           final body = jsonDecode(request.body) as Map<String, dynamic>;
@@ -355,7 +355,7 @@ void main() {
     });
 
     test('throws a conflict exception on a stale lock_version (409)', () async {
-      final repository = VendorProductsRepository(
+      final repository = VendorProductsRepositoryImpl(
         localStorage: _StubSessionStore(token: 'vendor-token'),
         client: MockClient((request) async {
           return http.Response(
@@ -382,7 +382,7 @@ void main() {
 
     test('throws and signals session expiry on a 401 response', () async {
       final initialTicks = SessionExpiryBus.ticks.value;
-      final repository = VendorProductsRepository(
+      final repository = VendorProductsRepositoryImpl(
         localStorage: _StubSessionStore(token: 'expired-token'),
         client: MockClient((request) async {
           return http.Response(
@@ -406,7 +406,7 @@ void main() {
     test(
       'throws without calling the backend when there is no stored token',
       () async {
-        final repository = VendorProductsRepository(
+        final repository = VendorProductsRepositoryImpl(
           localStorage: _StubSessionStore(token: null),
           client: MockClient((request) async {
             fail('should not reach the network without a token');
@@ -426,7 +426,7 @@ void main() {
 
     test('updates the matching product in an already-cached catalogue, so a '
         'subsequent cached fetchAllProducts reflects the change', () async {
-      final repository = VendorProductsRepository(
+      final repository = VendorProductsRepositoryImpl(
         localStorage: _StubSessionStore(token: 'vendor-token'),
         client: MockClient((request) async {
           if (request.method == 'GET') {

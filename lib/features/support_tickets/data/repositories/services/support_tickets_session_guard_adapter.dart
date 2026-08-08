@@ -1,5 +1,5 @@
 import 'package:nowdelivery_vendor_app/core/session/vendor_session_guard.dart';
-import 'package:nowdelivery_vendor_app/features/auth/domain/contracts/vendor_session_store.dart';
+import 'package:nowdelivery_vendor_app/features/auth/domain/repositories/vendor_session_store.dart';
 import 'package:nowdelivery_vendor_app/features/support_tickets/domain/exceptions/vendor_support_tickets_exception.dart';
 
 class SupportTicketsSessionGuardAdapter {

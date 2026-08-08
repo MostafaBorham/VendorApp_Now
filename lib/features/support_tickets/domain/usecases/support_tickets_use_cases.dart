@@ -1,6 +1,6 @@
 import 'package:nowdelivery_vendor_app/core/result/app_result.dart';
 
-import '../contracts/vendor_support_tickets_repository.dart';
+import '../repositories/vendor_support_tickets_repository.dart';
 import '../models/support_ticket_thread.dart';
 import '../models/support_tickets_page.dart';
 import 'support_tickets_queries.dart';
@@ -8,7 +8,7 @@ import 'support_tickets_queries.dart';
 class ListSupportTicketsUseCase {
   const ListSupportTicketsUseCase(this._repository);
 
-  final VendorSupportTicketsRepositoryContract _repository;
+  final VendorSupportTicketsRepository _repository;
 
   Future<AppResult<SupportTicketsPage>> call(ListSupportTicketsQuery query) {
     return guardAppResult(
@@ -25,7 +25,7 @@ class ListSupportTicketsUseCase {
 class ShowSupportTicketUseCase {
   const ShowSupportTicketUseCase(this._repository);
 
-  final VendorSupportTicketsRepositoryContract _repository;
+  final VendorSupportTicketsRepository _repository;
 
   Future<AppResult<SupportTicketThread>> call(ShowSupportTicketQuery query) {
     return guardAppResult(() => _repository.showTicket(query.ticketId.value));
@@ -35,7 +35,7 @@ class ShowSupportTicketUseCase {
 class CreateSupportTicketUseCase {
   const CreateSupportTicketUseCase(this._repository);
 
-  final VendorSupportTicketsRepositoryContract _repository;
+  final VendorSupportTicketsRepository _repository;
 
   Future<AppResult<SupportTicketThread>> call(
     CreateSupportTicketCommand command,
@@ -55,7 +55,7 @@ class CreateSupportTicketUseCase {
 class ReplySupportTicketUseCase {
   const ReplySupportTicketUseCase(this._repository);
 
-  final VendorSupportTicketsRepositoryContract _repository;
+  final VendorSupportTicketsRepository _repository;
 
   Future<AppResult<SupportTicketThread>> call(
     ReplySupportTicketCommand command,
@@ -72,7 +72,7 @@ class ReplySupportTicketUseCase {
 class DownloadSupportTicketAttachmentUseCase {
   const DownloadSupportTicketAttachmentUseCase(this._repository);
 
-  final VendorSupportTicketsRepositoryContract _repository;
+  final VendorSupportTicketsRepository _repository;
 
   Future<AppResult<List<int>>> call(
     DownloadSupportTicketAttachmentQuery query,

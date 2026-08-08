@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nowdelivery_vendor_app/core/l10n/app_localizations.dart';
-import 'package:nowdelivery_vendor_app/features/support_tickets/data/repositories/vendor_support_tickets_repository.dart';
+import 'package:nowdelivery_vendor_app/features/support_tickets/data/repositories/vendor_support_tickets_repository_impl.dart';
 import 'package:nowdelivery_vendor_app/features/support_tickets/domain/models/support_ticket.dart';
 import 'package:nowdelivery_vendor_app/features/support_tickets/domain/models/support_ticket_category.dart';
 import 'package:nowdelivery_vendor_app/features/support_tickets/domain/models/support_ticket_thread.dart';
@@ -15,7 +15,7 @@ import 'package:nowdelivery_vendor_app/features/support_tickets/presentation/con
 /// The first page resolves immediately (with `hasMore: true`); every
 /// subsequent page waits on [loadMoreCompleter] — lets a test pop the
 /// screen while `loadMore()`'s request is still in flight, deterministically.
-class _SlowLoadMoreRepository implements VendorSupportTicketsRepository {
+class _SlowLoadMoreRepository implements VendorSupportTicketsRepositoryImpl {
   final Completer<SupportTicketsPage> loadMoreCompleter =
       Completer<SupportTicketsPage>();
 
@@ -63,7 +63,7 @@ class _SlowLoadMoreRepository implements VendorSupportTicketsRepository {
   void dispose() {}
 }
 
-class _OutOfOrderSearchRepository implements VendorSupportTicketsRepository {
+class _OutOfOrderSearchRepository implements VendorSupportTicketsRepositoryImpl {
   final Map<String, Completer<SupportTicketsPage>> _completers = {};
 
   @override

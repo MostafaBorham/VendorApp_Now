@@ -3,11 +3,11 @@ import 'package:nowdelivery_vendor_app/core/di/network_providers.dart';
 import 'package:nowdelivery_vendor_app/core/di/session_providers.dart';
 
 import 'order_image_access_service.dart';
-import '../data/repositories/vendor_orders_repository.dart';
+import '../data/repositories/vendor_orders_repository_impl.dart';
 import '../domain/usecases/orders_use_cases.dart';
 
-final ordersRepositoryProvider = Provider<VendorOrdersRepository>((ref) {
-  final repository = VendorOrdersRepository(
+final ordersRepositoryProvider = Provider<VendorOrdersRepositoryImpl>((ref) {
+  final repository = VendorOrdersRepositoryImpl(
     client: ref.watch(httpClientProvider),
     localStorage: ref.watch(sessionStoreProvider),
     onSessionExpired: ref

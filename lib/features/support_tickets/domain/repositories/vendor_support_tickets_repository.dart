@@ -3,7 +3,7 @@ import '../models/support_ticket.dart';
 import '../models/support_ticket_thread.dart';
 import '../models/support_tickets_page.dart';
 
-abstract interface class VendorSupportTicketsRepositoryContract {
+abstract interface class VendorSupportTicketsRepository {
   Future<SupportTicketsPage> listPage({
     int page = 1,
     int perPage = 20,

@@ -2,13 +2,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nowdelivery_vendor_app/core/di/network_providers.dart';
 import 'package:nowdelivery_vendor_app/core/di/session_providers.dart';
 
-import '../data/repositories/vendor_auth_repository.dart';
+import '../data/repositories/vendor_auth_repository_impl.dart';
 import '../domain/usecases/auth_use_cases.dart';
 
 /// Feature composition root for auth: the repository and the use cases
 /// consumed by presentation.
-final authRepositoryProvider = Provider<VendorAuthRepository>((ref) {
-  final repository = VendorAuthRepository(
+final authRepositoryProvider = Provider<VendorAuthRepositoryImpl>((ref) {
+  final repository = VendorAuthRepositoryImpl(
     client: ref.watch(httpClientProvider),
     localStorage: ref.watch(sessionStoreProvider),
     onSessionExpired: ref

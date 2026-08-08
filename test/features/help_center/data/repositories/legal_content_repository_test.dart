@@ -8,7 +8,7 @@ import 'package:nowdelivery_vendor_app/features/faq/domain/models/faq.dart';
 import 'package:nowdelivery_vendor_app/features/legal_document/data/datasources/application_information_remote_data_source.dart';
 import 'package:nowdelivery_vendor_app/features/legal_document/data/datasources/legal_content_cache_data_source.dart';
 import 'package:nowdelivery_vendor_app/features/legal_document/domain/models/legal_document_content.dart';
-import 'package:nowdelivery_vendor_app/features/legal_document/data/repositories/legal_content_repository.dart';
+import 'package:nowdelivery_vendor_app/features/legal_document/data/repositories/legal_content_repository_impl.dart';
 import 'package:nowdelivery_vendor_app/features/legal_document/domain/exceptions/legal_content_exception.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -30,11 +30,11 @@ void main() {
     SharedPreferences.setMockInitialValues({});
   });
 
-  group('LegalContentRepository', () {
+  group('LegalContentRepositoryImpl', () {
     test(
       'stores the latest successful legal content in the local cache',
       () async {
-        final repository = LegalContentRepository(
+        final repository = LegalContentRepositoryImpl(
           remote: ApplicationInformationRemoteDataSource(
             connectivity: const _AlwaysOnline(),
             client: MockClient((request) async {
@@ -69,7 +69,7 @@ void main() {
 
     test('stores and restores the faqs list itself through the local cache, '
         'not just privacy/terms', () async {
-      final repository = LegalContentRepository(
+      final repository = LegalContentRepositoryImpl(
         remote: ApplicationInformationRemoteDataSource(
           connectivity: const _AlwaysOnline(),
           client: MockClient((request) async {
@@ -128,7 +128,7 @@ void main() {
           ),
         );
 
-        final repository = LegalContentRepository(
+        final repository = LegalContentRepositoryImpl(
           remote: ApplicationInformationRemoteDataSource(
             connectivity: const _AlwaysOnline(),
             client: MockClient((request) async {
@@ -156,7 +156,7 @@ void main() {
         ),
       );
 
-      final repository = LegalContentRepository(
+      final repository = LegalContentRepositoryImpl(
         remote: ApplicationInformationRemoteDataSource(
           connectivity: const _AlwaysOnline(),
           client: MockClient((request) async {
@@ -181,7 +181,7 @@ void main() {
     test(
       'still throws on a 4xx when there is no cached content to fall back to',
       () async {
-        final repository = LegalContentRepository(
+        final repository = LegalContentRepositoryImpl(
           remote: ApplicationInformationRemoteDataSource(
             connectivity: const _AlwaysOnline(),
             client: MockClient((request) async {
@@ -209,7 +209,7 @@ void main() {
           ),
         );
 
-        final repository = LegalContentRepository(
+        final repository = LegalContentRepositoryImpl(
           remote: ApplicationInformationRemoteDataSource(
             connectivity: const _AlwaysOnline(),
             client: MockClient((request) async {
@@ -241,7 +241,7 @@ void main() {
     test(
       'rethrows the remote exception when no cached content exists',
       () async {
-        final repository = LegalContentRepository(
+        final repository = LegalContentRepositoryImpl(
           remote: ApplicationInformationRemoteDataSource(
             connectivity: const _AlwaysOnline(),
             client: MockClient((request) async {

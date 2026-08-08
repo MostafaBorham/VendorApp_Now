@@ -2,7 +2,7 @@ import '../models/order_timeline_entry.dart';
 import '../models/vendor_order.dart';
 import '../models/vendor_orders_page.dart';
 
-abstract interface class VendorOrdersRepositoryContract {
+abstract interface class VendorOrdersRepository {
   Future<List<VendorOrder>> fetchPendingOrders();
   Future<List<VendorOrder>> fetchInProgressOrders();
   Future<VendorOrdersPage> fetchOrdersLogPage({required int page});

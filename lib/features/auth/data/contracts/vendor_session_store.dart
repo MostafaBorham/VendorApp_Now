@@ -1,1 +1,1 @@
-export '../../domain/contracts/vendor_session_store.dart';
+export '../../domain/repositories/vendor_session_store.dart';

@@ -2,8 +2,8 @@ import 'package:http/http.dart' as http;
 import 'package:nowdelivery_vendor_app/core/services/local_storage.dart';
 import 'package:nowdelivery_vendor_app/core/session/session_expiry_handler.dart';
 
-import '../../../auth/domain/contracts/vendor_session_store.dart';
-import '../../domain/contracts/vendor_support_tickets_repository.dart';
+import '../../../auth/domain/repositories/vendor_session_store.dart';
+import '../../domain/repositories/vendor_support_tickets_repository.dart';
 import '../../domain/models/pending_attachment.dart';
 import '../../domain/models/support_ticket.dart';
 import '../../domain/models/support_ticket_thread.dart';
@@ -15,9 +15,9 @@ import 'services/support_tickets_repository_response_mapper.dart';
 import 'services/support_tickets_seen_counter_service.dart';
 import 'services/support_tickets_session_guard_adapter.dart';
 
-class VendorSupportTicketsRepository
-    implements VendorSupportTicketsRepositoryContract {
-  VendorSupportTicketsRepository({
+class VendorSupportTicketsRepositoryImpl
+    implements VendorSupportTicketsRepository {
+  VendorSupportTicketsRepositoryImpl({
     VendorSupportTicketsRemoteDataSource? remoteDataSource,
     http.Client? client,
     VendorSessionStore? localStorage,
@@ -32,7 +32,7 @@ class VendorSupportTicketsRepository
          onSessionExpired: onSessionExpired,
        );
 
-  VendorSupportTicketsRepository._({
+  VendorSupportTicketsRepositoryImpl._({
     required this._remote,
     required this._localStorage,
     required this._seenStore,

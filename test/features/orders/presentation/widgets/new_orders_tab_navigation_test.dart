@@ -4,11 +4,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:nowdelivery_vendor_app/core/l10n/app_localizations.dart';
 import 'package:nowdelivery_vendor_app/features/orders/data/mappers/vendor_order_mapper.dart';
 import 'package:nowdelivery_vendor_app/features/orders/domain/models/vendor_order.dart';
-import 'package:nowdelivery_vendor_app/features/orders/data/repositories/vendor_orders_repository.dart';
+import 'package:nowdelivery_vendor_app/features/orders/data/repositories/vendor_orders_repository_impl.dart';
 import 'package:nowdelivery_vendor_app/features/orders/presentation/widgets/new_orders_tab.dart';
 import 'package:nowdelivery_vendor_app/features/orders/presentation/widgets/order_countdown.dart';
 
-class _FakeRepo extends VendorOrdersRepository {
+class _FakeRepo extends VendorOrdersRepositoryImpl {
   final List<VendorOrder> orders;
   _FakeRepo(this.orders);
 

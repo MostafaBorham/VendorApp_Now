@@ -6,8 +6,8 @@ import 'package:nowdelivery_vendor_app/core/services/local_storage.dart';
 import 'package:nowdelivery_vendor_app/core/session/session_expiry_handler.dart';
 import 'package:nowdelivery_vendor_app/core/session/vendor_session_guard.dart';
 
-import '../../../auth/domain/contracts/vendor_session_store.dart';
-import '../../domain/contracts/vendor_orders_repository.dart';
+import '../../../auth/domain/repositories/vendor_session_store.dart';
+import '../../domain/repositories/vendor_orders_repository.dart';
 import '../../domain/exceptions/vendor_orders_exception.dart';
 import '../../domain/models/order_timeline_entry.dart';
 import '../../domain/models/vendor_order.dart';
@@ -16,8 +16,8 @@ import '../datasources/vendor_orders_remote_data_source.dart';
 import '../mappers/order_timeline_mapper.dart';
 import '../mappers/vendor_order_mapper.dart';
 
-class VendorOrdersRepository implements VendorOrdersRepositoryContract {
-  VendorOrdersRepository({
+class VendorOrdersRepositoryImpl implements VendorOrdersRepository {
+  VendorOrdersRepositoryImpl({
     VendorOrdersRemoteDataSource? remoteDataSource,
     http.Client? client,
     VendorSessionStore? localStorage,
@@ -161,7 +161,7 @@ class VendorOrdersRepository implements VendorOrdersRepositoryContract {
       CrashReporter.recordError(
         error,
         stack,
-        reason: 'VendorOrdersRepository.fetchOrder',
+        reason: 'VendorOrdersRepositoryImpl.fetchOrder',
       );
       throw const VendorOrdersException('Invalid order response.', 500);
     }
@@ -218,7 +218,7 @@ class VendorOrdersRepository implements VendorOrdersRepositoryContract {
       CrashReporter.recordError(
         error,
         stack,
-        reason: 'VendorOrdersRepository.fetchTimeline',
+        reason: 'VendorOrdersRepositoryImpl.fetchTimeline',
       );
       throw const VendorOrdersException(
         'Invalid order timeline response.',

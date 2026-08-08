@@ -6,7 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nowdelivery_vendor_app/core/l10n/app_localizations.dart';
-import 'package:nowdelivery_vendor_app/features/support_tickets/data/repositories/vendor_support_tickets_repository.dart';
+import 'package:nowdelivery_vendor_app/features/support_tickets/data/repositories/vendor_support_tickets_repository_impl.dart';
 import 'package:nowdelivery_vendor_app/features/support_tickets/domain/models/pending_attachment.dart';
 import 'package:nowdelivery_vendor_app/features/support_tickets/domain/models/support_ticket.dart';
 import 'package:nowdelivery_vendor_app/features/support_tickets/domain/models/support_ticket_category.dart';
@@ -16,7 +16,7 @@ import 'package:nowdelivery_vendor_app/features/support_tickets/presentation/pag
 import 'package:nowdelivery_vendor_app/features/support_tickets/presentation/controllers/create_ticket_form_controller.dart';
 import 'package:nowdelivery_vendor_app/features/support_tickets/presentation/controllers/support_tickets_controller.dart';
 
-class _RecordingRepository implements VendorSupportTicketsRepository {
+class _RecordingRepository implements VendorSupportTicketsRepositoryImpl {
   final List<
     ({
       String title,

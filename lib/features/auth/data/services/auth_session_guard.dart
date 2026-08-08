@@ -1,6 +1,6 @@
 import 'package:nowdelivery_vendor_app/core/network/session_expiry_bus.dart';
 import 'package:nowdelivery_vendor_app/core/session/session_expiry_handler.dart';
-import 'package:nowdelivery_vendor_app/features/auth/domain/contracts/vendor_session_store.dart';
+import 'package:nowdelivery_vendor_app/features/auth/domain/repositories/vendor_session_store.dart';
 import 'package:nowdelivery_vendor_app/features/auth/domain/exceptions/vendor_auth_exception.dart';
 
 class AuthSessionGuard {

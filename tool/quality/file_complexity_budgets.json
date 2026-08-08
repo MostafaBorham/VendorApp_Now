@@ -1,7 +1,7 @@
 {
   "budgets": [
     {
-      "path": "lib/features/support_tickets/data/repositories/vendor_support_tickets_repository.dart",
+      "path": "lib/features/support_tickets/data/repositories/vendor_support_tickets_repository_impl.dart",
       "max_lines": 170
     },
     {

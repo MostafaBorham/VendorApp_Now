@@ -5,7 +5,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:nowdelivery_vendor_app/core/network/session_expiry_bus.dart';
 import 'package:nowdelivery_vendor_app/features/auth/data/contracts/vendor_session_store.dart';
-import 'package:nowdelivery_vendor_app/features/suggestions_complaints/data/repositories/vendor_complaints_repository.dart';
+import 'package:nowdelivery_vendor_app/features/suggestions_complaints/data/repositories/vendor_complaints_repository_impl.dart';
 import 'package:nowdelivery_vendor_app/features/suggestions_complaints/domain/exceptions/vendor_complaints_exception.dart';
 
 class _StubSessionStore implements VendorSessionStore {
@@ -51,9 +51,9 @@ http.Response _pageResponse(List<String> references, {required bool hasMore}) {
 }
 
 void main() {
-  group('VendorComplaintsRepository.submit', () {
+  group('VendorComplaintsRepositoryImpl.submit', () {
     test('POSTs the trimmed payload with the stored bearer token', () async {
-      final repository = VendorComplaintsRepository(
+      final repository = VendorComplaintsRepositoryImpl(
         localStorage: _StubSessionStore(token: 'vendor-token'),
         client: MockClient((request) async {
           expect(request.method, 'POST');
@@ -81,7 +81,7 @@ void main() {
       'throws without calling the backend when there is no stored token',
       () async {
         var wasCalled = false;
-        final repository = VendorComplaintsRepository(
+        final repository = VendorComplaintsRepositoryImpl(
           localStorage: _StubSessionStore(token: null),
           client: MockClient((request) async {
             wasCalled = true;
@@ -106,7 +106,7 @@ void main() {
     test('throws and signals session expiry on a 401 response', () async {
       final initialTicks = SessionExpiryBus.ticks.value;
 
-      final repository = VendorComplaintsRepository(
+      final repository = VendorComplaintsRepositoryImpl(
         localStorage: _StubSessionStore(token: 'vendor-token'),
         client: MockClient((request) async => http.Response('{}', 401)),
       );
@@ -127,7 +127,7 @@ void main() {
     test(
       'surfaces the backend\'s first validation error message on a 422',
       () async {
-        final repository = VendorComplaintsRepository(
+        final repository = VendorComplaintsRepositoryImpl(
           localStorage: _StubSessionStore(token: 'vendor-token'),
           client: MockClient((request) async {
             return http.Response(
@@ -169,7 +169,7 @@ void main() {
     );
 
     test('a transport failure classifies as a network failure', () async {
-      final repository = VendorComplaintsRepository(
+      final repository = VendorComplaintsRepositoryImpl(
         localStorage: _StubSessionStore(token: 'vendor-token'),
         client: MockClient(
           (request) async => throw http.ClientException('offline'),
@@ -195,11 +195,11 @@ void main() {
     });
   });
 
-  group('VendorComplaintsRepository.fetchMySubmissionsPage', () {
+  group('VendorComplaintsRepositoryImpl.fetchMySubmissionsPage', () {
     test(
       'requests the given page and reports hasMore from the pagination block',
       () async {
-        final repository = VendorComplaintsRepository(
+        final repository = VendorComplaintsRepositoryImpl(
           localStorage: _StubSessionStore(token: 'vendor-token'),
           client: MockClient((request) async {
             expect(request.method, 'GET');
@@ -219,7 +219,7 @@ void main() {
     test(
       'hasMore is false once the backend reports no further pages',
       () async {
-        final repository = VendorComplaintsRepository(
+        final repository = VendorComplaintsRepositoryImpl(
           localStorage: _StubSessionStore(token: 'vendor-token'),
           client: MockClient(
             (request) async => _pageResponse([], hasMore: false),
@@ -237,7 +237,7 @@ void main() {
       'throws without calling the backend when there is no stored token',
       () async {
         var wasCalled = false;
-        final repository = VendorComplaintsRepository(
+        final repository = VendorComplaintsRepositoryImpl(
           localStorage: _StubSessionStore(token: null),
           client: MockClient((request) async {
             wasCalled = true;
@@ -256,7 +256,7 @@ void main() {
     test(
       'throws a server-classified exception when a 200 response has an invalid complaints list shape',
       () async {
-        final repository = VendorComplaintsRepository(
+        final repository = VendorComplaintsRepositoryImpl(
           localStorage: _StubSessionStore(token: 'vendor-token'),
           client: MockClient(
             (request) async => http.Response(

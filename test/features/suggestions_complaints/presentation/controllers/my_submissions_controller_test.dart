@@ -3,14 +3,14 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nowdelivery_vendor_app/features/suggestions_complaints/domain/constants/complaint_status.dart';
 import 'package:nowdelivery_vendor_app/features/suggestions_complaints/domain/constants/complaint_submission_type.dart';
-import 'package:nowdelivery_vendor_app/features/suggestions_complaints/domain/contracts/vendor_complaints_repository.dart';
+import 'package:nowdelivery_vendor_app/features/suggestions_complaints/domain/repositories/vendor_complaints_repository.dart';
 import 'package:nowdelivery_vendor_app/features/suggestions_complaints/domain/models/vendor_complaint.dart';
 import 'package:nowdelivery_vendor_app/features/suggestions_complaints/domain/models/vendor_complaints_page.dart';
 import 'package:nowdelivery_vendor_app/features/suggestions_complaints/domain/usecases/complaints_use_cases.dart';
 import 'package:nowdelivery_vendor_app/features/suggestions_complaints/presentation/controllers/my_submissions_controller.dart';
 
 class _FakeVendorComplaintsRepository
-    implements VendorComplaintsRepositoryContract {
+    implements VendorComplaintsRepository {
   Completer<VendorComplaintsPage>? fetchCompleter;
 
   @override

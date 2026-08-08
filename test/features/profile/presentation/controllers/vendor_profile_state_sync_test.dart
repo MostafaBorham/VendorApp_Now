@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:nowdelivery_vendor_app/core/constants/enums.dart';
 import 'package:nowdelivery_vendor_app/core/l10n/local.dart';
 import 'package:nowdelivery_vendor_app/features/auth/application/auth_providers.dart';
-import 'package:nowdelivery_vendor_app/features/auth/domain/contracts/vendor_auth_repository.dart';
+import 'package:nowdelivery_vendor_app/features/auth/domain/repositories/vendor_auth_repository.dart';
 import 'package:nowdelivery_vendor_app/features/auth/domain/models/vendor_session.dart';
 import 'package:nowdelivery_vendor_app/features/auth/domain/usecases/auth_use_cases.dart';
 import 'package:nowdelivery_vendor_app/features/auth/presentation/controllers/vendor_profile_provider.dart';
@@ -26,7 +26,7 @@ class _FakeAppLocalizationViewModel extends AppLocalizationViewModel {
   }
 }
 
-class _FakeVendorAuthRepository implements VendorAuthRepositoryContract {
+class _FakeVendorAuthRepository implements VendorAuthRepository {
   int restoreSessionCalls = 0;
   int fetchProfileDetailsCalls = 0;
 

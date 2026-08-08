@@ -5,7 +5,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:nowdelivery_vendor_app/core/network/session_expiry_bus.dart';
 import 'package:nowdelivery_vendor_app/features/auth/data/contracts/vendor_session_store.dart';
-import 'package:nowdelivery_vendor_app/features/orders/data/repositories/vendor_orders_repository.dart';
+import 'package:nowdelivery_vendor_app/features/orders/data/repositories/vendor_orders_repository_impl.dart';
 import 'package:nowdelivery_vendor_app/features/orders/domain/exceptions/vendor_orders_exception.dart';
 
 class _StubSessionStore implements VendorSessionStore {
@@ -54,9 +54,9 @@ http.Response _pageResponse(
 }
 
 void main() {
-  group('VendorOrdersRepository.fetchPendingOrders', () {
+  group('VendorOrdersRepositoryImpl.fetchPendingOrders', () {
     test('requests status=pending with the stored bearer token', () async {
-      final repository = VendorOrdersRepository(
+      final repository = VendorOrdersRepositoryImpl(
         localStorage: _StubSessionStore(token: 'vendor-token'),
         client: MockClient((request) async {
           expect(request.url.path, '/api/v1/vendor/orders');
@@ -73,7 +73,7 @@ void main() {
 
     test('follows pagination until current_page reaches last_page', () async {
       var requestCount = 0;
-      final repository = VendorOrdersRepository(
+      final repository = VendorOrdersRepositoryImpl(
         localStorage: _StubSessionStore(token: 'vendor-token'),
         client: MockClient((request) async {
           requestCount++;
@@ -97,7 +97,7 @@ void main() {
     test(
       'throws without calling the backend when there is no stored token',
       () async {
-        final repository = VendorOrdersRepository(
+        final repository = VendorOrdersRepositoryImpl(
           localStorage: _StubSessionStore(token: null),
           client: MockClient((request) async {
             fail('should not reach the network without a token');
@@ -113,7 +113,7 @@ void main() {
 
     test('throws and signals session expiry on a 401 response', () async {
       final initialTicks = SessionExpiryBus.ticks.value;
-      final repository = VendorOrdersRepository(
+      final repository = VendorOrdersRepositoryImpl(
         localStorage: _StubSessionStore(token: 'expired-token'),
         client: MockClient((request) async {
           return http.Response(
@@ -131,7 +131,7 @@ void main() {
     });
 
     test('throws when the backend returns a non-success status', () async {
-      final repository = VendorOrdersRepository(
+      final repository = VendorOrdersRepositoryImpl(
         localStorage: _StubSessionStore(token: 'vendor-token'),
         client: MockClient((request) async {
           return http.Response(jsonEncode({'message': 'Server error'}), 500);
@@ -147,7 +147,7 @@ void main() {
     test('stops after maxPages if pagination never converges, returning '
         'whatever was fetched so far', () async {
       var requestCount = 0;
-      final repository = VendorOrdersRepository(
+      final repository = VendorOrdersRepositoryImpl(
         localStorage: _StubSessionStore(token: 'vendor-token'),
         client: MockClient((request) async {
           requestCount++;
@@ -159,14 +159,14 @@ void main() {
 
       final orders = await repository.fetchPendingOrders();
 
-      expect(requestCount, VendorOrdersRepository.maxPages);
-      expect(orders.length, VendorOrdersRepository.maxPages);
+      expect(requestCount, VendorOrdersRepositoryImpl.maxPages);
+      expect(orders.length, VendorOrdersRepositoryImpl.maxPages);
     });
   });
 
-  group('VendorOrdersRepository multi-status feeds', () {
+  group('VendorOrdersRepositoryImpl multi-status feeds', () {
     test('fetchInProgressOrders requests accepted,preparing,ready', () async {
-      final repository = VendorOrdersRepository(
+      final repository = VendorOrdersRepositoryImpl(
         localStorage: _StubSessionStore(token: 'vendor-token'),
         client: MockClient((request) async {
           expect(
@@ -184,7 +184,7 @@ void main() {
     test(
       'fetchOrdersLogPage requests rejected,cancelled,on_the_way,delivered',
       () async {
-        final repository = VendorOrdersRepository(
+        final repository = VendorOrdersRepositoryImpl(
           localStorage: _StubSessionStore(token: 'vendor-token'),
           client: MockClient((request) async {
             expect(
@@ -200,11 +200,11 @@ void main() {
     );
   });
 
-  group('VendorOrdersRepository.fetchOrdersLogPage', () {
+  group('VendorOrdersRepositoryImpl.fetchOrdersLogPage', () {
     test(
       'requests the given page and reports hasMore from the pagination block',
       () async {
-        final repository = VendorOrdersRepository(
+        final repository = VendorOrdersRepositoryImpl(
           localStorage: _StubSessionStore(token: 'vendor-token'),
           client: MockClient((request) async {
             expect(request.url.queryParameters['page'], '2');
@@ -221,7 +221,7 @@ void main() {
     );
 
     test('hasMore is false once currentPage reaches lastPage', () async {
-      final repository = VendorOrdersRepository(
+      final repository = VendorOrdersRepositoryImpl(
         localStorage: _StubSessionStore(token: 'vendor-token'),
         client: MockClient((request) async {
           return _pageResponse([], currentPage: 3, lastPage: 3);
@@ -237,7 +237,7 @@ void main() {
       'does not aggregate further pages itself — only the requested page is fetched',
       () async {
         var requestCount = 0;
-        final repository = VendorOrdersRepository(
+        final repository = VendorOrdersRepositoryImpl(
           localStorage: _StubSessionStore(token: 'vendor-token'),
           client: MockClient((request) async {
             requestCount++;
@@ -252,9 +252,9 @@ void main() {
     );
   });
 
-  group('VendorOrdersRepository status-update actions', () {
+  group('VendorOrdersRepositoryImpl status-update actions', () {
     test('acceptOrder PUTs status=accepted to the order', () async {
-      final repository = VendorOrdersRepository(
+      final repository = VendorOrdersRepositoryImpl(
         localStorage: _StubSessionStore(token: 'vendor-token'),
         client: MockClient((request) async {
           expect(request.method, 'PUT');
@@ -270,7 +270,7 @@ void main() {
     });
 
     test('rejectOrder sends the reason when provided', () async {
-      final repository = VendorOrdersRepository(
+      final repository = VendorOrdersRepositoryImpl(
         localStorage: _StubSessionStore(token: 'vendor-token'),
         client: MockClient((request) async {
           final body = jsonDecode(request.body) as Map<String, dynamic>;
@@ -284,7 +284,7 @@ void main() {
     });
 
     test('rejectOrder omits reason entirely when null', () async {
-      final repository = VendorOrdersRepository(
+      final repository = VendorOrdersRepositoryImpl(
         localStorage: _StubSessionStore(token: 'vendor-token'),
         client: MockClient((request) async {
           final body = jsonDecode(request.body) as Map<String, dynamic>;
@@ -297,7 +297,7 @@ void main() {
     });
 
     test('markReady PUTs status=ready', () async {
-      final repository = VendorOrdersRepository(
+      final repository = VendorOrdersRepositoryImpl(
         localStorage: _StubSessionStore(token: 'vendor-token'),
         client: MockClient((request) async {
           final body = jsonDecode(request.body) as Map<String, dynamic>;
@@ -311,7 +311,7 @@ void main() {
 
     test('throws and signals session expiry on a 401 response', () async {
       final initialTicks = SessionExpiryBus.ticks.value;
-      final repository = VendorOrdersRepository(
+      final repository = VendorOrdersRepositoryImpl(
         localStorage: _StubSessionStore(token: 'expired-token'),
         client: MockClient((request) async {
           return http.Response(
@@ -329,7 +329,7 @@ void main() {
     });
 
     test('throws when the backend rejects the transition', () async {
-      final repository = VendorOrdersRepository(
+      final repository = VendorOrdersRepositoryImpl(
         localStorage: _StubSessionStore(token: 'vendor-token'),
         client: MockClient((request) async {
           return http.Response(
@@ -351,7 +351,7 @@ void main() {
     test(
       'throws without calling the backend when there is no stored token',
       () async {
-        final repository = VendorOrdersRepository(
+        final repository = VendorOrdersRepositoryImpl(
           localStorage: _StubSessionStore(token: null),
           client: MockClient((request) async {
             fail('should not reach the network without a token');
@@ -366,11 +366,11 @@ void main() {
     );
   });
 
-  group('VendorOrdersRepository order details endpoints', () {
+  group('VendorOrdersRepositoryImpl order details endpoints', () {
     test(
       'fetchOrder throws on backend failure instead of returning null',
       () async {
-        final repository = VendorOrdersRepository(
+        final repository = VendorOrdersRepositoryImpl(
           localStorage: _StubSessionStore(token: 'vendor-token'),
           client: MockClient(
             (request) async =>
@@ -394,7 +394,7 @@ void main() {
     test(
       'fetchOrder throws a server-classified exception when a 200 response has an invalid order shape',
       () async {
-        final repository = VendorOrdersRepository(
+        final repository = VendorOrdersRepositoryImpl(
           localStorage: _StubSessionStore(token: 'vendor-token'),
           client: MockClient(
             (request) async => http.Response(
@@ -421,7 +421,7 @@ void main() {
     test(
       'fetchTimeline throws on backend failure instead of returning an empty list',
       () async {
-        final repository = VendorOrdersRepository(
+        final repository = VendorOrdersRepositoryImpl(
           localStorage: _StubSessionStore(token: 'vendor-token'),
           client: MockClient(
             (request) async =>
@@ -445,7 +445,7 @@ void main() {
     test(
       'fetchTimeline throws a server-classified exception when a 200 response has an invalid timeline shape',
       () async {
-        final repository = VendorOrdersRepository(
+        final repository = VendorOrdersRepositoryImpl(
           localStorage: _StubSessionStore(token: 'vendor-token'),
           client: MockClient(
             (request) async => http.Response(

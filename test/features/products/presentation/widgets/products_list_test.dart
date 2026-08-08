@@ -7,7 +7,7 @@ import 'package:nowdelivery_vendor_app/core/l10n/app_localizations.dart';
 import 'package:nowdelivery_vendor_app/features/products/data/mappers/vendor_product_payload_mapper.dart';
 import 'package:nowdelivery_vendor_app/features/products/domain/models/vendor_product.dart';
 import 'package:nowdelivery_vendor_app/features/products/domain/models/vendor_products_fetch_result.dart';
-import 'package:nowdelivery_vendor_app/features/products/data/repositories/vendor_products_repository.dart';
+import 'package:nowdelivery_vendor_app/features/products/data/repositories/vendor_products_repository_impl.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/availability_toggle.dart';
 import 'package:nowdelivery_vendor_app/features/products/presentation/widgets/product_list_item.dart';
 import 'package:nowdelivery_vendor_app/features/products/presentation/widgets/products_list.dart';
@@ -37,7 +37,7 @@ VendorProduct _product(int id, String name) {
 /// A fake that returns whatever [responses] yields next, one item per call,
 /// and blocks on [gate] (when set) until the test lets it resolve — so the
 /// widget test can inspect on-screen state mid-refresh.
-class FakeVendorProductsRepository extends VendorProductsRepository {
+class FakeVendorProductsRepository extends VendorProductsRepositoryImpl {
   FakeVendorProductsRepository(this.responses);
 
   final List<List<VendorProduct>> responses;

@@ -4,8 +4,8 @@ import 'package:nowdelivery_vendor_app/core/services/local_storage.dart';
 import 'package:nowdelivery_vendor_app/core/session/app_session_coordinator.dart';
 import 'package:nowdelivery_vendor_app/core/session/session_cleanup_service.dart';
 import 'package:nowdelivery_vendor_app/core/session/session_cleanup_task.dart';
-import 'package:nowdelivery_vendor_app/features/auth/domain/contracts/vendor_session_store.dart';
-import 'package:nowdelivery_vendor_app/features/products/data/repositories/vendor_products_repository.dart';
+import 'package:nowdelivery_vendor_app/features/auth/domain/repositories/vendor_session_store.dart';
+import 'package:nowdelivery_vendor_app/features/products/data/repositories/vendor_products_repository_impl.dart';
 import 'package:nowdelivery_vendor_app/features/support_tickets/data/local/support_ticket_seen_store.dart';
 import 'package:nowdelivery_vendor_app/features/support_tickets/presentation/controllers/attachment_bytes_provider.dart';
 
@@ -71,11 +71,11 @@ class _VendorProductsCacheCleanupTask implements SessionCleanupTask {
   const _VendorProductsCacheCleanupTask();
 
   @override
-  String get debugLabel => 'VendorProductsRepository.invalidateCache';
+  String get debugLabel => 'VendorProductsRepositoryImpl.invalidateCache';
 
   @override
   Future<void> clear() async {
-    VendorProductsRepository.invalidateCache();
+    VendorProductsRepositoryImpl.invalidateCache();
   }
 }
 

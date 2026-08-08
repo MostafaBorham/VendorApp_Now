@@ -10,12 +10,12 @@ import '../services/auth_profile_repository_service.dart';
 import '../services/auth_repository_response_parser.dart';
 import '../services/auth_session_guard.dart';
 import '../services/auth_session_repository_service.dart';
-import '../../domain/contracts/vendor_auth_repository.dart';
-import '../../domain/contracts/vendor_session_store.dart';
+import '../../domain/repositories/vendor_auth_repository.dart';
+import '../../domain/repositories/vendor_session_store.dart';
 import '../../domain/models/vendor_session.dart';
 
-class VendorAuthRepository implements VendorAuthRepositoryContract {
-  VendorAuthRepository({
+class VendorAuthRepositoryImpl implements VendorAuthRepository {
+  VendorAuthRepositoryImpl({
     VendorAuthRemoteDataSource? remoteDataSource,
     http.Client? client,
     VendorSessionStore? localStorage,
@@ -26,7 +26,7 @@ class VendorAuthRepository implements VendorAuthRepositoryContract {
          onSessionExpired: onSessionExpired,
        );
 
-  VendorAuthRepository._({
+  VendorAuthRepositoryImpl._({
     required this._remote,
     required this._localStorage,
     required this._onSessionExpired,

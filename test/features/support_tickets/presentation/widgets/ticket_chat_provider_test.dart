@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nowdelivery_vendor_app/core/l10n/app_localizations.dart';
-import 'package:nowdelivery_vendor_app/features/support_tickets/data/repositories/vendor_support_tickets_repository.dart';
+import 'package:nowdelivery_vendor_app/features/support_tickets/data/repositories/vendor_support_tickets_repository_impl.dart';
 import 'package:nowdelivery_vendor_app/features/support_tickets/domain/models/pending_attachment.dart';
 import 'package:nowdelivery_vendor_app/features/support_tickets/domain/models/support_ticket_category.dart';
 import 'package:nowdelivery_vendor_app/features/support_tickets/domain/models/support_ticket.dart';
@@ -16,7 +16,7 @@ import 'package:nowdelivery_vendor_app/features/support_tickets/presentation/con
 /// A repository whose `reply` only resolves once the test tells it to — lets a
 /// test pop the screen while the request is still in flight, deterministically,
 /// the way a vendor backing out mid-send would.
-class _SlowRepository implements VendorSupportTicketsRepository {
+class _SlowRepository implements VendorSupportTicketsRepositoryImpl {
   final Completer<SupportTicketThread> replyCompleter =
       Completer<SupportTicketThread>();
 

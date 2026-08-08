@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nowdelivery_vendor_app/core/l10n/app_localizations.dart';
-import 'package:nowdelivery_vendor_app/features/suggestions_complaints/data/repositories/vendor_complaints_repository.dart';
+import 'package:nowdelivery_vendor_app/features/suggestions_complaints/data/repositories/vendor_complaints_repository_impl.dart';
 import 'package:nowdelivery_vendor_app/features/suggestions_complaints/domain/models/vendor_complaints_page.dart';
 import 'package:nowdelivery_vendor_app/features/suggestions_complaints/domain/exceptions/vendor_complaints_exception.dart';
 import 'package:nowdelivery_vendor_app/features/suggestions_complaints/presentation/pages/suggestions_screen.dart';
@@ -10,7 +10,7 @@ import 'package:nowdelivery_vendor_app/features/suggestions_complaints/presentat
 import 'package:nowdelivery_vendor_app/features/suggestions_complaints/presentation/widgets/submission_type_toggle.dart';
 import 'package:nowdelivery_vendor_app/features/suggestions_complaints/presentation/controllers/suggestion_form_controller.dart';
 
-class _FakeVendorComplaintsRepository implements VendorComplaintsRepository {
+class _FakeVendorComplaintsRepository implements VendorComplaintsRepositoryImpl {
   _FakeVendorComplaintsRepository({
     this.shouldFail = false,
     this.failureMessage,

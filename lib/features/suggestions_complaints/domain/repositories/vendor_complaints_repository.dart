@@ -1,6 +1,6 @@
 import '../models/vendor_complaints_page.dart';
 
-abstract interface class VendorComplaintsRepositoryContract {
+abstract interface class VendorComplaintsRepository {
   Future<VendorComplaintsPage> fetchMySubmissionsPage({
     required int page,
     int perPage = 20,

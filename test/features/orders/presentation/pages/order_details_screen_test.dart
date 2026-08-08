@@ -6,11 +6,11 @@ import 'package:nowdelivery_vendor_app/core/di/session_providers.dart';
 import 'package:nowdelivery_vendor_app/core/l10n/app_localizations.dart';
 import 'package:nowdelivery_vendor_app/features/auth/data/contracts/vendor_session_store.dart';
 import 'package:nowdelivery_vendor_app/features/orders/domain/models/order_timeline_entry.dart';
-import 'package:nowdelivery_vendor_app/features/orders/data/repositories/vendor_orders_repository.dart';
+import 'package:nowdelivery_vendor_app/features/orders/data/repositories/vendor_orders_repository_impl.dart';
 import 'package:nowdelivery_vendor_app/features/orders/presentation/pages/order_details_screen.dart';
 import 'package:nowdelivery_vendor_app/features/orders/presentation/widgets/order_model.dart';
 
-class FakeVendorOrdersRepository extends VendorOrdersRepository {
+class FakeVendorOrdersRepository extends VendorOrdersRepositoryImpl {
   List<OrderTimelineEntry> timelineToReturn = [];
   int fetchTimelineCallCount = 0;
 

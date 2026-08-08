@@ -7,7 +7,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:nowdelivery_vendor_app/features/auth/data/contracts/vendor_session_store.dart';
 import 'package:nowdelivery_vendor_app/features/support_tickets/data/datasources/vendor_support_tickets_remote_data_source.dart';
-import 'package:nowdelivery_vendor_app/features/support_tickets/data/repositories/vendor_support_tickets_repository.dart';
+import 'package:nowdelivery_vendor_app/features/support_tickets/data/repositories/vendor_support_tickets_repository_impl.dart';
 import 'package:nowdelivery_vendor_app/features/support_tickets/domain/exceptions/vendor_support_tickets_exception.dart';
 import 'package:nowdelivery_vendor_app/features/support_tickets/domain/models/pending_attachment.dart';
 import 'package:nowdelivery_vendor_app/features/support_tickets/domain/models/support_ticket.dart';
@@ -64,7 +64,7 @@ void main() {
         });
       });
 
-      final repository = VendorSupportTicketsRepository(
+      final repository = VendorSupportTicketsRepositoryImpl(
         remoteDataSource: VendorSupportTicketsRemoteDataSource(client: client),
         localStorage: _FakeSessionStore(),
       );
@@ -94,7 +94,7 @@ void main() {
         }),
       );
 
-      final repository = VendorSupportTicketsRepository(
+      final repository = VendorSupportTicketsRepositoryImpl(
         remoteDataSource: VendorSupportTicketsRemoteDataSource(client: client),
         localStorage: _FakeSessionStore(),
       );
@@ -122,7 +122,7 @@ void main() {
         });
       });
 
-      final repository = VendorSupportTicketsRepository(
+      final repository = VendorSupportTicketsRepositoryImpl(
         remoteDataSource: VendorSupportTicketsRemoteDataSource(client: client),
         localStorage: _FakeSessionStore(),
       );
@@ -140,7 +140,7 @@ void main() {
     });
 
     test('throws when there is no token', () async {
-      final repository = VendorSupportTicketsRepository(
+      final repository = VendorSupportTicketsRepositoryImpl(
         remoteDataSource: VendorSupportTicketsRemoteDataSource(
           client: MockClient((_) async => _jsonResponse({})),
         ),
@@ -156,7 +156,7 @@ void main() {
     test(
       'throws when a 200 response contains an invalid tickets list shape instead of returning an empty page',
       () async {
-        final repository = VendorSupportTicketsRepository(
+        final repository = VendorSupportTicketsRepositoryImpl(
           remoteDataSource: VendorSupportTicketsRemoteDataSource(
             client: MockClient(
               (_) async => _jsonResponse({
@@ -186,7 +186,7 @@ void main() {
     test(
       'surfaces a non-success response even when the backend message is not a string',
       () async {
-        final repository = VendorSupportTicketsRepository(
+        final repository = VendorSupportTicketsRepositoryImpl(
           remoteDataSource: VendorSupportTicketsRemoteDataSource(
             client: MockClient(
               (_) async => _jsonResponse({
@@ -222,7 +222,7 @@ void main() {
         }, statusCode: 201);
       });
 
-      final repository = VendorSupportTicketsRepository(
+      final repository = VendorSupportTicketsRepositoryImpl(
         remoteDataSource: VendorSupportTicketsRemoteDataSource(client: client),
         localStorage: _FakeSessionStore(),
       );
@@ -267,7 +267,7 @@ void main() {
         }, statusCode: 201);
       });
 
-      final repository = VendorSupportTicketsRepository(
+      final repository = VendorSupportTicketsRepositoryImpl(
         remoteDataSource: VendorSupportTicketsRemoteDataSource(client: client),
         localStorage: _FakeSessionStore(),
       );
@@ -300,7 +300,7 @@ void main() {
           }
         });
 
-        final repository = VendorSupportTicketsRepository(
+        final repository = VendorSupportTicketsRepositoryImpl(
           remoteDataSource: VendorSupportTicketsRemoteDataSource(
             client: client,
           ),
@@ -337,7 +337,7 @@ void main() {
         return http.Response.bytes([1, 2, 3], 200);
       });
 
-      final repository = VendorSupportTicketsRepository(
+      final repository = VendorSupportTicketsRepositoryImpl(
         remoteDataSource: VendorSupportTicketsRemoteDataSource(client: client),
         localStorage: _FakeSessionStore(),
       );
@@ -356,7 +356,7 @@ void main() {
         (request) async => http.Response.bytes([9, 9, 9], 200),
       );
 
-      final repository = VendorSupportTicketsRepository(
+      final repository = VendorSupportTicketsRepositoryImpl(
         remoteDataSource: VendorSupportTicketsRemoteDataSource(client: client),
         localStorage: _FakeSessionStore(),
       );
@@ -402,7 +402,7 @@ void main() {
         });
       });
 
-      final repository = VendorSupportTicketsRepository(
+      final repository = VendorSupportTicketsRepositoryImpl(
         remoteDataSource: VendorSupportTicketsRemoteDataSource(client: client),
         localStorage: _FakeSessionStore(),
       );

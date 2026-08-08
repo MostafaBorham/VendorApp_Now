@@ -1,7 +1,7 @@
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../features/auth/domain/contracts/vendor_session_store.dart';
+import '../../features/auth/domain/repositories/vendor_session_store.dart';
 
 class LocalStorageService implements VendorSessionStore {
   static const String _clientTokenKey = 'client_token';

@@ -5,7 +5,7 @@ import 'package:nowdelivery_vendor_app/core/extentions.dart';
 import 'package:nowdelivery_vendor_app/core/result/app_result.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/app_toast.dart';
 import 'package:nowdelivery_vendor_app/features/auth/application/auth_providers.dart';
-import 'package:nowdelivery_vendor_app/features/auth/domain/contracts/vendor_auth_repository.dart';
+import 'package:nowdelivery_vendor_app/features/auth/domain/repositories/vendor_auth_repository.dart';
 import 'package:nowdelivery_vendor_app/features/auth/domain/usecases/auth_use_cases.dart';
 
 import 'orders_tabs.dart';
@@ -20,7 +20,7 @@ class OrdersBody extends ConsumerStatefulWidget {
     this.isVisible = true,
     this.onStoreStatusPersisted,
   });
-  final VendorAuthRepositoryContract? authRepository;
+  final VendorAuthRepository? authRepository;
   final bool? initialIsOpen;
   final bool isStoreStatusLoading;
   final bool isVisible;

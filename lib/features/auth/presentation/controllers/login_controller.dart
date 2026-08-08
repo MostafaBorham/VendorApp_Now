@@ -5,7 +5,7 @@ import 'package:nowdelivery_vendor_app/core/presentation/controllers/request_tra
 import 'package:nowdelivery_vendor_app/core/value_objects.dart';
 
 import '../../domain/usecases/auth_use_cases.dart';
-import '../../domain/contracts/vendor_auth_repository.dart';
+import '../../domain/repositories/vendor_auth_repository.dart';
 import '../../domain/exceptions/vendor_auth_exception.dart';
 import '../../domain/models/vendor_session.dart';
 import 'auth_action_executor.dart';
@@ -13,7 +13,7 @@ import 'auth_action_executor.dart';
 class LoginController extends ChangeNotifier with RequestTrackingChangeNotifier {
   LoginController({
     LoginVendorUseCase? loginUseCase,
-    VendorAuthRepositoryContract? repository,
+    VendorAuthRepository? repository,
   }) : assert(loginUseCase != null || repository != null),
        _loginUseCase = loginUseCase ?? LoginVendorUseCase(repository!);
 

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:nowdelivery_vendor_app/core/extentions.dart';
 import 'package:nowdelivery_vendor_app/core/presentation/controllers/debounced_text_query_controller.dart';
-import 'package:nowdelivery_vendor_app/features/products/domain/contracts/vendor_products_repository.dart';
+import 'package:nowdelivery_vendor_app/features/products/domain/repositories/vendor_products_repository.dart';
 
 import 'product_search_field.dart';
 import 'products_list.dart';
@@ -9,7 +9,7 @@ import 'products_list.dart';
 class ProductsBody extends StatefulWidget {
   const ProductsBody({super.key, this.repository});
 
-  final VendorProductsRepositoryContract? repository;
+  final VendorProductsRepository? repository;
 
   @override
   State<ProductsBody> createState() => _ProductsBodyState();

@@ -5,7 +5,7 @@ import 'package:nowdelivery_vendor_app/core/l10n/app_localizations.dart';
 import 'package:nowdelivery_vendor_app/features/products/data/mappers/vendor_product_payload_mapper.dart';
 import 'package:nowdelivery_vendor_app/features/products/domain/models/vendor_products_fetch_result.dart';
 import 'package:nowdelivery_vendor_app/features/products/domain/models/vendor_product.dart';
-import 'package:nowdelivery_vendor_app/features/products/data/repositories/vendor_products_repository.dart';
+import 'package:nowdelivery_vendor_app/features/products/data/repositories/vendor_products_repository_impl.dart';
 import 'package:nowdelivery_vendor_app/features/products/presentation/widgets/products_body.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -28,7 +28,7 @@ VendorProduct _product(int id, String name) {
   });
 }
 
-class FakeVendorProductsRepository extends VendorProductsRepository {
+class FakeVendorProductsRepository extends VendorProductsRepositoryImpl {
   final List<VendorProduct> products = [
     _product(1, 'Wireless Mouse'),
     _product(2, 'Wired Keyboard'),

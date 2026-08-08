@@ -3,7 +3,7 @@ import 'package:nowdelivery_vendor_app/core/di/network_providers.dart';
 
 import '../data/datasources/application_information_remote_data_source.dart';
 import '../data/datasources/legal_content_cache_data_source.dart';
-import '../data/repositories/legal_content_repository.dart';
+import '../data/repositories/legal_content_repository_impl.dart';
 import '../domain/usecases/legal_content_use_cases.dart';
 
 final legalContentRemoteDataSourceProvider =
@@ -20,8 +20,8 @@ final legalContentCacheDataSourceProvider =
       return LegalContentCacheDataSource();
     });
 
-final legalContentRepositoryProvider = Provider<LegalContentRepository>((ref) {
-  final repository = LegalContentRepository(
+final legalContentRepositoryProvider = Provider<LegalContentRepositoryImpl>((ref) {
+  final repository = LegalContentRepositoryImpl(
     remote: ref.watch(legalContentRemoteDataSourceProvider),
     cache: ref.watch(legalContentCacheDataSourceProvider),
   );

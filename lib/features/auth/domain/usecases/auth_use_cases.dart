@@ -1,13 +1,13 @@
 import 'package:nowdelivery_vendor_app/core/result/app_result.dart';
 import 'package:nowdelivery_vendor_app/core/value_objects.dart';
 
-import '../contracts/vendor_auth_repository.dart';
+import '../repositories/vendor_auth_repository.dart';
 import '../../domain/models/vendor_session.dart';
 
 class LoginVendorUseCase {
   const LoginVendorUseCase(this._repository);
 
-  final VendorAuthRepositoryContract _repository;
+  final VendorAuthRepository _repository;
 
   Future<AppResult<VendorSession>> call({
     required EmailAddress email,
@@ -27,7 +27,7 @@ class LoginVendorUseCase {
 class RestoreVendorSessionUseCase {
   const RestoreVendorSessionUseCase(this._repository);
 
-  final VendorAuthRepositoryContract _repository;
+  final VendorAuthRepository _repository;
 
   Future<AppResult<VendorSession?>> call() {
     return guardAppResult(_repository.restoreSession);
@@ -37,7 +37,7 @@ class RestoreVendorSessionUseCase {
 class RequestPasswordResetOtpUseCase {
   const RequestPasswordResetOtpUseCase(this._repository);
 
-  final VendorAuthRepositoryContract _repository;
+  final VendorAuthRepository _repository;
 
   Future<AppResult<void>> call({required EmailAddress email}) {
     return guardAppResult(
@@ -49,7 +49,7 @@ class RequestPasswordResetOtpUseCase {
 class VerifyPasswordResetOtpUseCase {
   const VerifyPasswordResetOtpUseCase(this._repository);
 
-  final VendorAuthRepositoryContract _repository;
+  final VendorAuthRepository _repository;
 
   Future<AppResult<String>> call({
     required EmailAddress email,
@@ -64,7 +64,7 @@ class VerifyPasswordResetOtpUseCase {
 class ChangeVendorPasswordUseCase {
   const ChangeVendorPasswordUseCase(this._repository);
 
-  final VendorAuthRepositoryContract _repository;
+  final VendorAuthRepository _repository;
 
   Future<AppResult<void>> call({
     required Password password,
@@ -84,7 +84,7 @@ class ChangeVendorPasswordUseCase {
 class FetchVendorProfileDetailsUseCase {
   const FetchVendorProfileDetailsUseCase(this._repository);
 
-  final VendorAuthRepositoryContract _repository;
+  final VendorAuthRepository _repository;
 
   Future<AppResult<VendorSession>> call({String? lang}) {
     return guardAppResult(() => _repository.fetchProfileDetails(lang: lang));
@@ -94,7 +94,7 @@ class FetchVendorProfileDetailsUseCase {
 class UpdateVendorProfileUseCase {
   const UpdateVendorProfileUseCase(this._repository);
 
-  final VendorAuthRepositoryContract _repository;
+  final VendorAuthRepository _repository;
 
   Future<AppResult<VendorSession>> call({
     required String name,
@@ -116,7 +116,7 @@ class UpdateVendorProfileUseCase {
 class UploadVendorLogoUseCase {
   const UploadVendorLogoUseCase(this._repository);
 
-  final VendorAuthRepositoryContract _repository;
+  final VendorAuthRepository _repository;
 
   Future<AppResult<VendorSession>> call({
     required String imagePath,
@@ -131,7 +131,7 @@ class UploadVendorLogoUseCase {
 class LogoutVendorUseCase {
   const LogoutVendorUseCase(this._repository);
 
-  final VendorAuthRepositoryContract _repository;
+  final VendorAuthRepository _repository;
 
   Future<AppResult<void>> call() {
     return guardAppResult(_repository.logout);
@@ -141,7 +141,7 @@ class LogoutVendorUseCase {
 class UpdateVendorStoreStatusUseCase {
   const UpdateVendorStoreStatusUseCase(this._repository);
 
-  final VendorAuthRepositoryContract _repository;
+  final VendorAuthRepository _repository;
 
   Future<AppResult<void>> call(bool isOpen) {
     return guardAppResult(() => _repository.updateStoreStatus(isOpen));

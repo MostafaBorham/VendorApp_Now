@@ -5,9 +5,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:nowdelivery_vendor_app/features/auth/data/contracts/vendor_session_store.dart';
-import 'package:nowdelivery_vendor_app/features/auth/data/repositories/vendor_auth_repository.dart';
+import 'package:nowdelivery_vendor_app/features/auth/data/repositories/vendor_auth_repository_impl.dart';
 import 'package:nowdelivery_vendor_app/features/auth/domain/exceptions/vendor_auth_exception.dart';
-import 'package:nowdelivery_vendor_app/features/products/data/repositories/vendor_products_repository.dart';
+import 'package:nowdelivery_vendor_app/features/products/data/repositories/vendor_products_repository_impl.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 
@@ -46,14 +46,14 @@ class InMemoryVendorSessionStore implements VendorSessionStore {
 void main() {
   PathProviderPlatform.instance = _FakePathProviderPlatform();
 
-  setUp(VendorProductsRepository.invalidateCache);
+  setUp(VendorProductsRepositoryImpl.invalidateCache);
 
-  group('VendorAuthRepository', () {
+  group('VendorAuthRepositoryImpl', () {
     test(
       'login stores the vendor dashboard session from the response cookie',
       () async {
         final store = InMemoryVendorSessionStore();
-        final repository = VendorAuthRepository(
+        final repository = VendorAuthRepositoryImpl(
           localStorage: store,
           client: MockClient((request) async {
             expect(request.url.path, '/api/v1/auth/vendor/login');
@@ -92,7 +92,7 @@ void main() {
     test('login stores the vendor dashboard session from the response body '
         'token when remember is false and no cookie is set', () async {
       final store = InMemoryVendorSessionStore();
-      final repository = VendorAuthRepository(
+      final repository = VendorAuthRepositoryImpl(
         localStorage: store,
         client: MockClient((request) async {
           expect(request.url.path, '/api/v1/auth/vendor/login');
@@ -128,7 +128,7 @@ void main() {
       'login throws a server error when the body token is not a string',
       () async {
         final store = InMemoryVendorSessionStore();
-        final repository = VendorAuthRepository(
+        final repository = VendorAuthRepositoryImpl(
           localStorage: store,
           client: MockClient((request) async {
             expect(request.url.path, '/api/v1/auth/vendor/login');
@@ -171,7 +171,7 @@ void main() {
         final store = InMemoryVendorSessionStore()
           ..token = 'dashboard-token'
           ..actorType = 'vendor';
-        final repository = VendorAuthRepository(
+        final repository = VendorAuthRepositoryImpl(
           localStorage: store,
           client: MockClient((request) async {
             expect(request.url.path, '/api/v1/vendor/profile');
@@ -196,7 +196,7 @@ void main() {
         final store = InMemoryVendorSessionStore()
           ..token = 'dashboard-token'
           ..actorType = 'vendor';
-        final repository = VendorAuthRepository(
+        final repository = VendorAuthRepositoryImpl(
           localStorage: store,
           client: MockClient((request) async {
             expect(request.url.path, '/api/v1/vendor/profile');
@@ -231,7 +231,7 @@ void main() {
         final store = InMemoryVendorSessionStore()
           ..token = 'dashboard-token'
           ..actorType = 'vendor';
-        final repository = VendorAuthRepository(
+        final repository = VendorAuthRepositoryImpl(
           localStorage: store,
           client: MockClient((request) async {
             expect(request.url.path, '/api/v1/vendor/profile');
@@ -262,7 +262,7 @@ void main() {
         final store = InMemoryVendorSessionStore()
           ..token = 'dashboard-token'
           ..actorType = 'vendor';
-        final repository = VendorAuthRepository(
+        final repository = VendorAuthRepositoryImpl(
           localStorage: store,
           client: MockClient((request) async {
             expect(request.url.path, '/api/v1/vendor/profile');
@@ -299,7 +299,7 @@ void main() {
         final store = InMemoryVendorSessionStore()
           ..token = 'dashboard-token'
           ..actorType = 'vendor';
-        final repository = VendorAuthRepository(
+        final repository = VendorAuthRepositoryImpl(
           localStorage: store,
           client: MockClient((request) async {
             expect(request.url.path, '/api/v1/vendor/profile');
@@ -333,7 +333,7 @@ void main() {
         final store = InMemoryVendorSessionStore()
           ..token = 'dashboard-token'
           ..actorType = 'vendor';
-        final repository = VendorAuthRepository(
+        final repository = VendorAuthRepositoryImpl(
           localStorage: store,
           client: MockClient((request) async {
             throw http.ClientException('offline');
@@ -352,7 +352,7 @@ void main() {
       final store = InMemoryVendorSessionStore()
         ..token = 'dashboard-token'
         ..actorType = 'vendor';
-      final repository = VendorAuthRepository(
+      final repository = VendorAuthRepositoryImpl(
         localStorage: store,
         client: MockClient((request) async {
           throw http.ClientException('offline');
@@ -360,7 +360,7 @@ void main() {
       );
 
       var productsRequestCount = 0;
-      final productsRepository = VendorProductsRepository(
+      final productsRepository = VendorProductsRepositoryImpl(
         localStorage: store,
         client: MockClient((request) async {
           productsRequestCount++;
@@ -406,7 +406,7 @@ void main() {
       'changePassword maps validation 422 responses to validation errors',
       () async {
         final store = InMemoryVendorSessionStore();
-        final repository = VendorAuthRepository(
+        final repository = VendorAuthRepositoryImpl(
           localStorage: store,
           client: MockClient((request) async {
             return http.Response(
@@ -442,7 +442,7 @@ void main() {
       'changePassword preserves invalid OTP responses separately from validation errors',
       () async {
         final store = InMemoryVendorSessionStore();
-        final repository = VendorAuthRepository(
+        final repository = VendorAuthRepositoryImpl(
           localStorage: store,
           client: MockClient((request) async {
             return http.Response(
@@ -474,7 +474,7 @@ void main() {
       final store = InMemoryVendorSessionStore()
         ..token = 'old-revoked-token'
         ..actorType = 'vendor';
-      final repository = VendorAuthRepository(
+      final repository = VendorAuthRepositoryImpl(
         localStorage: store,
         client: MockClient((request) async {
           expect(request.url.path, '/api/v1/auth/vendor/password/change');
@@ -509,7 +509,7 @@ void main() {
       'verifyPasswordResetOtp posts the code and returns the reset token',
       () async {
         late String requestBody;
-        final repository = VendorAuthRepository(
+        final repository = VendorAuthRepositoryImpl(
           localStorage: InMemoryVendorSessionStore(),
           client: MockClient((request) async {
             expect(
@@ -541,7 +541,7 @@ void main() {
     test(
       'verifyPasswordResetOtp maps an invalid code (422) to an auth exception',
       () async {
-        final repository = VendorAuthRepository(
+        final repository = VendorAuthRepositoryImpl(
           localStorage: InMemoryVendorSessionStore(),
           client: MockClient((request) async {
             return http.Response(
@@ -564,7 +564,7 @@ void main() {
     test(
       'verifyPasswordResetOtp throws a server error when no token is returned',
       () async {
-        final repository = VendorAuthRepository(
+        final repository = VendorAuthRepositoryImpl(
           localStorage: InMemoryVendorSessionStore(),
           client: MockClient((request) async {
             return http.Response(jsonEncode({'data': {}}), 200);
@@ -592,7 +592,7 @@ void main() {
       () async {
         late String requestBody;
         late String requestPath;
-        final repository = VendorAuthRepository(
+        final repository = VendorAuthRepositoryImpl(
           localStorage: InMemoryVendorSessionStore(),
           client: MockClient((request) async {
             requestPath = request.url.path;
@@ -617,7 +617,7 @@ void main() {
     test(
       'requestPasswordResetOtp rejects an empty 200 body as a malformed success response',
       () async {
-        final repository = VendorAuthRepository(
+        final repository = VendorAuthRepositoryImpl(
           localStorage: InMemoryVendorSessionStore(),
           client: MockClient((request) async {
             expect(
@@ -650,7 +650,7 @@ void main() {
         final store = InMemoryVendorSessionStore()
           ..token = 'dashboard-token'
           ..actorType = 'vendor';
-        final repository = VendorAuthRepository(
+        final repository = VendorAuthRepositoryImpl(
           localStorage: store,
           client: MockClient((request) async {
             requestPath = request.url.path;
@@ -674,7 +674,7 @@ void main() {
         final store = InMemoryVendorSessionStore()
           ..token = 'dashboard-token'
           ..actorType = 'vendor';
-        final repository = VendorAuthRepository(
+        final repository = VendorAuthRepositoryImpl(
           localStorage: store,
           client: MockClient((request) async {
             return http.Response(
@@ -697,7 +697,7 @@ void main() {
         final store = InMemoryVendorSessionStore()
           ..token = 'dashboard-token'
           ..actorType = 'vendor';
-        final repository = VendorAuthRepository(
+        final repository = VendorAuthRepositoryImpl(
           localStorage: store,
           client: MockClient((request) async {
             // 409 is one of the codes VendorAuthErrorMapper maps to
@@ -735,7 +735,7 @@ void main() {
         final store = InMemoryVendorSessionStore()
           ..token = 'dashboard-token'
           ..actorType = 'vendor';
-        final repository = VendorAuthRepository(
+        final repository = VendorAuthRepositoryImpl(
           localStorage: store,
           client: MockClient((request) async {
             return http.Response(
@@ -764,7 +764,7 @@ void main() {
         final store = InMemoryVendorSessionStore()
           ..token = 'dashboard-token'
           ..actorType = 'vendor';
-        final repository = VendorAuthRepository(
+        final repository = VendorAuthRepositoryImpl(
           localStorage: store,
           client: MockClient((request) async {
             return http.Response(
@@ -793,7 +793,7 @@ void main() {
         final store = InMemoryVendorSessionStore()
           ..token = 'dashboard-token'
           ..actorType = 'vendor';
-        final repository = VendorAuthRepository(
+        final repository = VendorAuthRepositoryImpl(
           localStorage: store,
           client: MockClient((request) async {
             return http.Response(
@@ -822,7 +822,7 @@ void main() {
         final store = InMemoryVendorSessionStore()
           ..token = 'dashboard-token'
           ..actorType = 'vendor';
-        final repository = VendorAuthRepository(
+        final repository = VendorAuthRepositoryImpl(
           localStorage: store,
           client: MockClient((request) async {
             return http.Response(
@@ -855,7 +855,7 @@ void main() {
       final store = InMemoryVendorSessionStore()
         ..token = 'dashboard-token'
         ..actorType = 'vendor';
-      final repository = VendorAuthRepository(
+      final repository = VendorAuthRepositoryImpl(
         localStorage: store,
         client: MockClient((request) async {
           expect(request.url.path, '/api/v1/vendor/profile');
@@ -893,7 +893,7 @@ void main() {
 
     test('fetchProfileDetails throws without hitting the network when no '
         'session token is stored', () async {
-      final repository = VendorAuthRepository(
+      final repository = VendorAuthRepositoryImpl(
         localStorage: InMemoryVendorSessionStore(),
         client: MockClient((request) async {
           fail('should not have made a request without a stored token');
@@ -913,7 +913,7 @@ void main() {
       final store = InMemoryVendorSessionStore()
         ..token = 'dashboard-token'
         ..actorType = 'vendor';
-      final repository = VendorAuthRepository(
+      final repository = VendorAuthRepositoryImpl(
         localStorage: store,
         client: MockClient((request) async {
           requestMethod = request.method;
@@ -957,7 +957,7 @@ void main() {
       final store = InMemoryVendorSessionStore()
         ..token = 'dashboard-token'
         ..actorType = 'vendor';
-      final repository = VendorAuthRepository(
+      final repository = VendorAuthRepositoryImpl(
         localStorage: store,
         client: MockClient((request) async {
           return http.Response(
@@ -994,7 +994,7 @@ void main() {
         final store = InMemoryVendorSessionStore()
           ..token = 'dashboard-token'
           ..actorType = 'vendor';
-        final repository = VendorAuthRepository(
+        final repository = VendorAuthRepositoryImpl(
           localStorage: store,
           client: MockClient((request) async {
             return http.Response(
@@ -1019,7 +1019,7 @@ void main() {
       final store = InMemoryVendorSessionStore()
         ..token = 'dashboard-token'
         ..actorType = 'vendor';
-      final repository = VendorAuthRepository(
+      final repository = VendorAuthRepositoryImpl(
         localStorage: store,
         client: MockClient.streaming((request, bodyStream) async {
           requestMethod = request.method;
@@ -1076,7 +1076,7 @@ void main() {
         final store = InMemoryVendorSessionStore()
           ..token = 'dashboard-token'
           ..actorType = 'vendor';
-        final repository = VendorAuthRepository(
+        final repository = VendorAuthRepositoryImpl(
           localStorage: store,
           client: MockClient.streaming((request, bodyStream) async {
             expect(request.url.path, '/api/v1/vendor/profile/logo');
@@ -1126,7 +1126,7 @@ void main() {
 
     test('login forwards the remember flag to the backend', () async {
       late String requestBody;
-      final repository = VendorAuthRepository(
+      final repository = VendorAuthRepositoryImpl(
         localStorage: InMemoryVendorSessionStore(),
         client: MockClient((request) async {
           requestBody = request.body;

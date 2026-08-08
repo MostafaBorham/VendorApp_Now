@@ -3,15 +3,15 @@ import 'package:nowdelivery_vendor_app/core/services/local_storage.dart';
 import 'package:nowdelivery_vendor_app/core/session/session_expiry_handler.dart';
 import 'package:nowdelivery_vendor_app/core/session/vendor_session_guard.dart';
 
-import '../../../auth/domain/contracts/vendor_session_store.dart';
-import '../../domain/contracts/vendor_complaints_repository.dart';
+import '../../../auth/domain/repositories/vendor_session_store.dart';
+import '../../domain/repositories/vendor_complaints_repository.dart';
 import '../../domain/exceptions/vendor_complaints_exception.dart';
 import '../../domain/models/vendor_complaints_page.dart';
 import '../datasources/vendor_complaints_remote_data_source.dart';
 import '../mappers/vendor_complaint_payload_mapper.dart';
 
-class VendorComplaintsRepository implements VendorComplaintsRepositoryContract {
-  VendorComplaintsRepository({
+class VendorComplaintsRepositoryImpl implements VendorComplaintsRepository {
+  VendorComplaintsRepositoryImpl({
     VendorComplaintsRemoteDataSource? remoteDataSource,
     http.Client? client,
     VendorSessionStore? localStorage,

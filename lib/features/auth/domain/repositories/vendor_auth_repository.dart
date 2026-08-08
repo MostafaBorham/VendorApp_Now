@@ -1,6 +1,6 @@
 import 'package:nowdelivery_vendor_app/features/auth/domain/models/vendor_session.dart';
 
-abstract interface class VendorAuthRepositoryContract {
+abstract interface class VendorAuthRepository {
   Future<VendorSession> login({
     required String email,
     required String password,

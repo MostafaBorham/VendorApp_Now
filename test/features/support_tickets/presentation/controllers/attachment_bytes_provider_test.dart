@@ -6,14 +6,14 @@ import 'package:nowdelivery_vendor_app/core/di/session_providers.dart';
 import 'package:nowdelivery_vendor_app/core/session/session_cleanup_service.dart';
 import 'package:nowdelivery_vendor_app/core/session/session_cleanup_task.dart';
 import 'package:nowdelivery_vendor_app/features/support_tickets/application/support_tickets_providers.dart';
-import 'package:nowdelivery_vendor_app/features/support_tickets/data/repositories/vendor_support_tickets_repository.dart';
+import 'package:nowdelivery_vendor_app/features/support_tickets/data/repositories/vendor_support_tickets_repository_impl.dart';
 import 'package:nowdelivery_vendor_app/features/support_tickets/domain/models/pending_attachment.dart';
 import 'package:nowdelivery_vendor_app/features/support_tickets/domain/models/support_ticket.dart';
 import 'package:nowdelivery_vendor_app/features/support_tickets/domain/models/support_ticket_thread.dart';
 import 'package:nowdelivery_vendor_app/features/support_tickets/domain/models/support_tickets_page.dart';
 import 'package:nowdelivery_vendor_app/features/support_tickets/presentation/controllers/attachment_bytes_provider.dart';
 
-class _CountingRepository extends VendorSupportTicketsRepository {
+class _CountingRepository extends VendorSupportTicketsRepositoryImpl {
   int downloadCallCount = 0;
 
   @override
