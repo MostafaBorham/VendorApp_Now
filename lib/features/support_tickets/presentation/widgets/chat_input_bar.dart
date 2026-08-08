@@ -6,7 +6,7 @@ import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/app_toast.dart';
 
 import 'composer_action_buttons.dart';
-import 'ticket_chat_provider.dart';
+import '../controllers/ticket_chat_provider.dart';
 
 /// The reply composer pinned to the bottom of the conversation: a bordered
 /// text field with the round send button on the end edge, on the design's

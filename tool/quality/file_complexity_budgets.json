@@ -37,7 +37,7 @@
       "max_lines": 130
     },
     {
-      "path": "lib/features/products/presentation/viewmodels/products_list_controller.dart",
+      "path": "lib/features/products/presentation/controllers/products_list_controller.dart",
       "max_lines": 370
     }
   ]

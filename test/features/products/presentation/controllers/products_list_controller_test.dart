@@ -5,7 +5,7 @@ import 'package:nowdelivery_vendor_app/features/products/domain/contracts/vendor
 import 'package:nowdelivery_vendor_app/features/products/domain/models/vendor_product.dart';
 import 'package:nowdelivery_vendor_app/features/products/domain/models/vendor_products_fetch_result.dart';
 import 'package:nowdelivery_vendor_app/features/products/domain/usecases/products_use_cases.dart';
-import 'package:nowdelivery_vendor_app/features/products/presentation/viewmodels/products_list_controller.dart';
+import 'package:nowdelivery_vendor_app/features/products/presentation/controllers/products_list_controller.dart';
 
 class _FakeVendorProductsRepository
     implements VendorProductsRepositoryContract {

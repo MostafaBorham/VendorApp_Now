@@ -8,5 +8,5 @@ library;
 
 export '../../domain/models/chat_message.dart';
 export 'ticket_chat_state.dart';
-export 'ticket_chat_composer_providers.dart';
+export 'ticket_chat_composer_controller.dart';
 export 'ticket_chat_notifier.dart';

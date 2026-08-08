@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gap/gap.dart';
 
 import 'chat_message_bubble.dart';
-import 'ticket_chat_provider.dart';
+import '../controllers/ticket_chat_provider.dart';
 
 /// Section: the scrollable conversation.
 ///

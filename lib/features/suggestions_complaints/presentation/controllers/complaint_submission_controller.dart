@@ -5,7 +5,7 @@ import 'package:nowdelivery_vendor_app/features/suggestions_complaints/applicati
 import 'package:nowdelivery_vendor_app/features/suggestions_complaints/domain/usecases/complaints_queries.dart';
 
 import '../../domain/constants/complaint_submission_type.dart';
-import '../widgets/suggestion_form_provider.dart';
+import '../controllers/suggestion_form_controller.dart';
 
 final vendorComplaintsRepositoryProvider = complaintsRepositoryProvider;
 

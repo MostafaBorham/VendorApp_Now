@@ -5,7 +5,7 @@ import 'package:nowdelivery_vendor_app/core/extentions.dart';
 import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/async_content_message_state.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/common_text.dart';
-import 'package:nowdelivery_vendor_app/features/faq/presentation/viewmodels/faq_search_controller.dart';
+import 'package:nowdelivery_vendor_app/features/faq/presentation/controllers/faq_search_controller.dart';
 import 'package:svg_flutter/svg.dart';
 
 class FaqResultsList extends StatelessWidget {

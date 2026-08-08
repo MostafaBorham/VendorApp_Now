@@ -8,7 +8,7 @@ import 'package:nowdelivery_vendor_app/features/orders/domain/usecases/orders_us
 import 'package:nowdelivery_vendor_app/features/orders/presentation/coordinators/orders_flow_coordinator.dart';
 import 'package:nowdelivery_vendor_app/features/orders/presentation/coordinators/orders_flow_providers.dart';
 import 'package:nowdelivery_vendor_app/features/orders/presentation/pages/order_details_screen.dart';
-import 'package:nowdelivery_vendor_app/features/orders/presentation/viewmodels/new_orders_controller.dart';
+import 'package:nowdelivery_vendor_app/features/orders/presentation/controllers/new_orders_controller.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
 import 'new_order_card.dart';

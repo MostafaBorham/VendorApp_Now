@@ -23,7 +23,7 @@ import '../routes/auth_route_args.dart';
 ///
 /// A class that shows dialogs or drives pickers but navigates nowhere is a
 /// *handler*, not a coordinator (see
-/// `profile/presentation/handlers/edit_profile_handler.dart`).
+/// `profile/presentation/controllers/edit_profile_handler.dart`).
 class AuthFlowCoordinator {
   const AuthFlowCoordinator({required this.navigator});
 

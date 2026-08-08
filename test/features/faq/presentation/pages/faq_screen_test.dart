@@ -6,7 +6,7 @@ import 'package:nowdelivery_vendor_app/features/faq/domain/models/faq.dart';
 import 'package:nowdelivery_vendor_app/features/legal_document/domain/models/legal_document_content.dart';
 import 'package:nowdelivery_vendor_app/features/legal_document/domain/exceptions/legal_content_exception.dart';
 import 'package:nowdelivery_vendor_app/features/faq/presentation/pages/faq_screen.dart';
-import 'package:nowdelivery_vendor_app/features/legal_document/presentation/providers/legal_content_provider.dart';
+import 'package:nowdelivery_vendor_app/features/legal_document/presentation/controllers/legal_content_provider.dart';
 
 const _content = LegalDocumentContent(
   privacy: LocalizedText(ar: '', en: ''),

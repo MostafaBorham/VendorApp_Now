@@ -2,7 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nowdelivery_vendor_app/core/presentation/controllers/debounced_text_query_controller.dart';
 import 'package:nowdelivery_vendor_app/core/presentation/controllers/pagination_scroll_controller.dart';
 
-import '../support_tickets_provider.dart';
+import 'support_tickets_controller.dart';
 
 const double supportTicketsLoadMoreThreshold = 300;
 

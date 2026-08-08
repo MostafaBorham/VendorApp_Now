@@ -6,9 +6,9 @@ import 'package:nowdelivery_vendor_app/features/suggestions_complaints/data/repo
 import 'package:nowdelivery_vendor_app/features/suggestions_complaints/domain/models/vendor_complaints_page.dart';
 import 'package:nowdelivery_vendor_app/features/suggestions_complaints/domain/exceptions/vendor_complaints_exception.dart';
 import 'package:nowdelivery_vendor_app/features/suggestions_complaints/presentation/pages/suggestions_screen.dart';
-import 'package:nowdelivery_vendor_app/features/suggestions_complaints/presentation/providers/complaint_submission_provider.dart';
+import 'package:nowdelivery_vendor_app/features/suggestions_complaints/presentation/controllers/complaint_submission_controller.dart';
 import 'package:nowdelivery_vendor_app/features/suggestions_complaints/presentation/widgets/submission_type_toggle.dart';
-import 'package:nowdelivery_vendor_app/features/suggestions_complaints/presentation/widgets/suggestion_form_provider.dart';
+import 'package:nowdelivery_vendor_app/features/suggestions_complaints/presentation/controllers/suggestion_form_controller.dart';
 
 class _FakeVendorComplaintsRepository implements VendorComplaintsRepository {
   _FakeVendorComplaintsRepository({

@@ -6,7 +6,7 @@ import 'package:nowdelivery_vendor_app/core/widgets/common_appbar_with_back.dart
 
 import '../widgets/chat_input_bar.dart';
 import '../widgets/chat_message_list.dart';
-import '../widgets/ticket_chat_provider.dart';
+import '../controllers/ticket_chat_provider.dart';
 import '../widgets/ticket_status_chip.dart';
 import '../../domain/models/support_ticket.dart';
 

@@ -13,8 +13,8 @@ import 'package:nowdelivery_vendor_app/features/suggestions_complaints/domain/co
 import 'package:nowdelivery_vendor_app/features/suggestions_complaints/domain/usecases/complaints_use_cases.dart';
 import 'package:nowdelivery_vendor_app/features/suggestions_complaints/presentation/coordinators/submissions_flow_coordinator.dart';
 import 'package:nowdelivery_vendor_app/features/suggestions_complaints/presentation/coordinators/submissions_flow_providers.dart';
-import 'package:nowdelivery_vendor_app/features/suggestions_complaints/presentation/providers/complaint_submission_provider.dart';
-import 'package:nowdelivery_vendor_app/features/suggestions_complaints/presentation/viewmodels/my_submissions_controller.dart';
+import 'package:nowdelivery_vendor_app/features/suggestions_complaints/presentation/controllers/complaint_submission_controller.dart';
+import 'package:nowdelivery_vendor_app/features/suggestions_complaints/presentation/controllers/my_submissions_controller.dart';
 
 import '../../domain/models/vendor_complaint.dart';
 import '../widgets/submission_card.dart';

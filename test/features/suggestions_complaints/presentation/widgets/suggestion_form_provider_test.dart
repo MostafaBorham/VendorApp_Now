@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nowdelivery_vendor_app/features/suggestions_complaints/domain/constants/complaint_submission_type.dart';
-import 'package:nowdelivery_vendor_app/features/suggestions_complaints/presentation/widgets/suggestion_form_provider.dart';
+import 'package:nowdelivery_vendor_app/features/suggestions_complaints/presentation/controllers/suggestion_form_controller.dart';
 
 void main() {
   group('SuggestionForm defaults', () {

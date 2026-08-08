@@ -14,7 +14,7 @@ import 'package:path_provider/path_provider.dart';
 import '../../application/support_tickets_providers.dart';
 import '../../domain/usecases/support_tickets_queries.dart';
 import '../../domain/models/support_ticket_attachment.dart';
-import '../providers/attachment_bytes_provider.dart';
+import '../controllers/attachment_bytes_provider.dart';
 
 const double _thumbnailSize = 160;
 

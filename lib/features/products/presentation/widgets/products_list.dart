@@ -9,8 +9,8 @@ import 'package:nowdelivery_vendor_app/core/widgets/common_text.dart';
 import 'package:nowdelivery_vendor_app/features/products/application/products_providers.dart';
 import 'package:nowdelivery_vendor_app/features/products/domain/contracts/vendor_products_repository.dart';
 import 'package:nowdelivery_vendor_app/features/products/domain/usecases/products_use_cases.dart';
-import 'package:nowdelivery_vendor_app/features/products/presentation/viewmodels/products_list_controller.dart';
-import 'package:nowdelivery_vendor_app/features/products/presentation/viewmodels/products_list_state.dart';
+import 'package:nowdelivery_vendor_app/features/products/presentation/controllers/products_list_controller.dart';
+import 'package:nowdelivery_vendor_app/features/products/presentation/controllers/products_list_state.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 import 'package:svg_flutter/svg.dart';
 

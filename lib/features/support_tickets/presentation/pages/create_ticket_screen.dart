@@ -9,7 +9,7 @@ import 'package:nowdelivery_vendor_app/core/widgets/common_appbar_with_back.dart
 import 'package:nowdelivery_vendor_app/core/widgets/labeled_input_field.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/primary_action_button.dart';
 
-import '../providers/create_ticket_form_provider.dart';
+import '../controllers/create_ticket_form_controller.dart';
 import '../widgets/attachment_picker.dart';
 import '../widgets/ticket_attachments_field.dart';
 import '../widgets/ticket_category_field.dart';

@@ -5,7 +5,7 @@ import 'package:nowdelivery_vendor_app/core/navigation/app_navigator.dart';
 import '../../domain/models/support_ticket.dart';
 import '../pages/create_ticket_screen.dart';
 import '../pages/ticket_chat_screen.dart';
-import '../providers/support_tickets_provider.dart';
+import '../controllers/support_tickets_controller.dart';
 
 class SupportTicketsFlowCoordinator {
   const SupportTicketsFlowCoordinator({required this.navigator});

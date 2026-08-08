@@ -6,7 +6,7 @@ import 'package:nowdelivery_vendor_app/features/support_tickets/domain/models/su
 import 'package:nowdelivery_vendor_app/features/support_tickets/domain/models/support_ticket_thread.dart';
 import 'package:nowdelivery_vendor_app/features/support_tickets/domain/models/support_tickets_page.dart';
 import 'package:nowdelivery_vendor_app/features/support_tickets/domain/models/support_tickets_stats.dart';
-import 'package:nowdelivery_vendor_app/features/support_tickets/presentation/providers/support_tickets_provider.dart';
+import 'package:nowdelivery_vendor_app/features/support_tickets/presentation/controllers/support_tickets_controller.dart';
 
 class _StatsRepository implements VendorSupportTicketsRepository {
   @override

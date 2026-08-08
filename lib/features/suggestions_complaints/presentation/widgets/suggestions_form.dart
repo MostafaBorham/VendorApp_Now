@@ -10,7 +10,7 @@ import 'package:nowdelivery_vendor_app/core/widgets/common_text.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/labeled_input_field.dart';
 
 import 'submission_type_toggle.dart';
-import 'suggestion_form_provider.dart';
+import '../controllers/suggestion_form_controller.dart';
 
 class SuggestionsForm extends ConsumerWidget {
   const SuggestionsForm({super.key});

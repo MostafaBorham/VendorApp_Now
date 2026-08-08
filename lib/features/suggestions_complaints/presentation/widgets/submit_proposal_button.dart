@@ -5,8 +5,8 @@ import 'package:nowdelivery_vendor_app/core/presentation/messaging/failure_messa
 import 'package:nowdelivery_vendor_app/core/widgets/app_toast.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/primary_action_button.dart';
 
-import '../providers/complaint_submission_provider.dart';
-import 'suggestion_form_provider.dart';
+import '../controllers/complaint_submission_controller.dart';
+import '../controllers/suggestion_form_controller.dart';
 
 class SubmitProposalButton extends ConsumerWidget {
   const SubmitProposalButton({super.key});

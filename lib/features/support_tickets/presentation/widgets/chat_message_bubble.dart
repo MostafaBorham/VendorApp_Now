@@ -6,7 +6,7 @@ import 'package:nowdelivery_vendor_app/core/widgets/common_text.dart';
 import 'package:svg_flutter/svg.dart';
 
 import 'attachment_preview.dart';
-import 'ticket_chat_provider.dart';
+import '../controllers/ticket_chat_provider.dart';
 
 /// A single chat bubble. Both kinds span the conversation's full width, as in
 /// the design:

@@ -5,10 +5,10 @@ import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/async_content_message_state.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/common_appbar_with_back.dart';
 
-import '../../../legal_document/presentation/providers/legal_content_provider.dart';
+import '../../../legal_document/presentation/controllers/legal_content_provider.dart';
 import '../../../legal_document/domain/exceptions/legal_content_exception.dart';
 import '../../../support_tickets/presentation/pages/support_tickets_screen.dart';
-import '../viewmodels/faq_search_controller.dart';
+import '../controllers/faq_search_controller.dart';
 import '../widgets/faq_results_list.dart';
 import '../widgets/faq_search_field.dart';
 

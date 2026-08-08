@@ -4,7 +4,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:nowdelivery_vendor_app/core/extentions.dart';
 import 'package:nowdelivery_vendor_app/core/presentation/messaging/failure_message_resolver.dart';
 import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
-import 'package:nowdelivery_vendor_app/features/profile/presentation/providers/vendor_profile_provider.dart';
+import 'package:nowdelivery_vendor_app/features/profile/presentation/controllers/vendor_profile_provider.dart';
 import 'package:nowdelivery_vendor_app/features/profile/presentation/widgets/profile_photo_source_sheet.dart';
 import 'package:nowdelivery_vendor_app/features/support_tickets/domain/utils/attachment_signature_sniffer.dart';
 

@@ -12,7 +12,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../domain/models/legal_document_content.dart';
 import '../../domain/exceptions/legal_content_exception.dart';
-import '../providers/legal_content_provider.dart';
+import '../controllers/legal_content_provider.dart';
 
 final _legalScrollControllerProvider = Provider.autoDispose<ScrollController>((
   ref,

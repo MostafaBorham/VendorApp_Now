@@ -10,8 +10,8 @@ import 'package:nowdelivery_vendor_app/core/widgets/primary_action_button.dart';
 
 import '../coordinators/support_tickets_flow_coordinator.dart';
 import '../coordinators/support_tickets_flow_providers.dart';
-import '../providers/support_tickets_provider.dart';
-import '../providers/ui/support_tickets_ui_providers.dart';
+import '../controllers/support_tickets_controller.dart';
+import '../controllers/support_tickets_ui_providers.dart';
 import '../widgets/support_ticket_card.dart';
 import '../widgets/support_tickets_empty_state.dart';
 import '../widgets/support_tickets_error_state.dart';

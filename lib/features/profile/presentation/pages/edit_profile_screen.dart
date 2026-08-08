@@ -7,8 +7,8 @@ import 'package:nowdelivery_vendor_app/core/widgets/async_content_message_state.
 import 'package:nowdelivery_vendor_app/core/widgets/common_appbar_with_back.dart';
 
 import '../../../auth/domain/models/vendor_session.dart';
-import '../handlers/edit_profile_handler.dart';
-import '../providers/vendor_profile_provider.dart';
+import '../controllers/edit_profile_handler.dart';
+import '../controllers/vendor_profile_provider.dart';
 import '../widgets/profile_bottom_button.dart';
 import '../widgets/profile_edit_form.dart';
 import '../widgets/profile_identity.dart';

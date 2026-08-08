@@ -5,7 +5,7 @@ import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/async_content_message_state.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/common_appbar_with_back.dart';
 
-import '../providers/vendor_profile_provider.dart';
+import '../controllers/vendor_profile_provider.dart';
 import '../widgets/profile_bottom_button.dart';
 import '../widgets/profile_identity.dart';
 import '../widgets/profile_info_card.dart';
