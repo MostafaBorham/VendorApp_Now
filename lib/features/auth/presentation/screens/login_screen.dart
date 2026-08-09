@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nowdelivery_vendor_app/core/assets/app_icons.dart';
 import 'package:nowdelivery_vendor_app/core/extentions.dart';
 import 'package:nowdelivery_vendor_app/core/validation/email_validator.dart';
-import 'package:nowdelivery_vendor_app/features/auth/application/auth_providers.dart';
+import 'package:nowdelivery_vendor_app/features/auth/di/auth_providers.dart';
 import 'package:svg_flutter/svg.dart';
 
 import '../../../../core/theme/app_colors.dart';

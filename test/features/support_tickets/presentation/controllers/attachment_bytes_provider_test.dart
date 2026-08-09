@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:nowdelivery_vendor_app/core/di/session_providers.dart';
 import 'package:nowdelivery_vendor_app/core/session/session_cleanup_service.dart';
 import 'package:nowdelivery_vendor_app/core/session/session_cleanup_task.dart';
-import 'package:nowdelivery_vendor_app/features/support_tickets/application/support_tickets_providers.dart';
+import 'package:nowdelivery_vendor_app/features/support_tickets/di/support_tickets_providers.dart';
 import 'package:nowdelivery_vendor_app/features/support_tickets/data/repositories/vendor_support_tickets_repository_impl.dart';
 import 'package:nowdelivery_vendor_app/features/support_tickets/domain/entities/pending_attachment.dart';
 import 'package:nowdelivery_vendor_app/features/support_tickets/domain/entities/support_ticket.dart';

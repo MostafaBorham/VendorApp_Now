@@ -7,7 +7,7 @@ void main() {
   final featureFiles = _dartFilesUnder('lib/features');
 
   final presentationFiles = _under(featureFiles, '/presentation/');
-  final applicationFiles = _under(featureFiles, '/application/');
+  final diFiles = _under(featureFiles, '/di/');
   final useCaseFiles = _under(featureFiles, '/domain/usecases/');
   final domainModelFiles = [
     ..._under(featureFiles, '/domain/entities/'),
@@ -29,7 +29,7 @@ void main() {
     expect(runtimeFiles, isNotEmpty, reason: 'lib/');
     expect(featureFiles, isNotEmpty, reason: 'lib/features/');
     expect(presentationFiles, isNotEmpty, reason: '**/presentation/**');
-    expect(applicationFiles, isNotEmpty, reason: '**/application/**');
+    expect(diFiles, isNotEmpty, reason: '**/di/**');
     expect(useCaseFiles, isNotEmpty, reason: '**/domain/usecases/**');
     expect(domainModelFiles, isNotEmpty, reason: '**/domain/entities/**');
     expect(dataFiles, isNotEmpty, reason: '**/data/**');
@@ -146,9 +146,9 @@ void main() {
     },
   );
 
-  test('application avoids raw Map payloads', () {
+  test('di layer avoids raw Map payloads', () {
     final violations = _filesMatchingPattern(
-      applicationFiles,
+      diFiles,
       RegExp(r'Map<String,\s*dynamic>'),
     );
 
@@ -157,7 +157,7 @@ void main() {
       isEmpty,
       reason:
           'Raw transport payloads must stay in data-layer parsing code, not '
-          'application.',
+          'the di layer.',
     );
   });
 

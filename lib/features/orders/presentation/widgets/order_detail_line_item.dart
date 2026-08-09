@@ -10,9 +10,9 @@ import 'package:nowdelivery_vendor_app/core/widgets/app_toast.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/common_text.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
-import 'package:nowdelivery_vendor_app/features/orders/application/orders_providers.dart';
+import 'package:nowdelivery_vendor_app/features/orders/di/orders_providers.dart';
 import 'package:nowdelivery_vendor_app/features/products/domain/usecases/products_commands.dart';
-import 'package:nowdelivery_vendor_app/features/products/application/products_providers.dart';
+import 'package:nowdelivery_vendor_app/features/products/di/products_providers.dart';
 import 'package:nowdelivery_vendor_app/features/products/domain/entities/vendor_product.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/availability_toggle.dart';
 import 'order_model.dart';

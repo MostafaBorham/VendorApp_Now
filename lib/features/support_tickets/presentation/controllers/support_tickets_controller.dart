@@ -2,12 +2,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nowdelivery_vendor_app/core/presentation/providers/stale_safe_async_notifier.dart';
 import 'package:nowdelivery_vendor_app/core/result/app_result_async.dart';
 
-import '../../application/support_tickets_providers.dart';
+import '../../di/support_tickets_providers.dart';
 import '../../domain/usecases/support_tickets_queries.dart';
 import '../../domain/entities/support_ticket.dart';
 import '../../domain/entities/support_tickets_stats.dart';
 
-export '../../application/support_tickets_providers.dart'
+export '../../di/support_tickets_providers.dart'
     show vendorSupportTicketsRepositoryProvider;
 
 class SupportTicketsState {

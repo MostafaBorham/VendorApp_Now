@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nowdelivery_vendor_app/core/result/app_result.dart';
 import 'package:nowdelivery_vendor_app/core/result/app_result_async.dart';
 import 'package:nowdelivery_vendor_app/core/services/crash_reporter.dart';
-import 'package:nowdelivery_vendor_app/features/auth/application/auth_providers.dart';
+import 'package:nowdelivery_vendor_app/features/auth/di/auth_providers.dart';
 
 import '../../domain/entities/vendor_session.dart';
 

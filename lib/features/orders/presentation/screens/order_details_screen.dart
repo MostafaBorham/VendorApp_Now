@@ -6,7 +6,7 @@ import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
 import 'package:nowdelivery_vendor_app/core/value_objects.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/common_appbar_with_back.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/common_text.dart';
-import 'package:nowdelivery_vendor_app/features/orders/application/orders_providers.dart';
+import 'package:nowdelivery_vendor_app/features/orders/di/orders_providers.dart';
 import 'package:nowdelivery_vendor_app/features/orders/domain/repositories/vendor_orders_repository.dart';
 import 'package:nowdelivery_vendor_app/features/orders/domain/entities/order_timeline_entry.dart';
 import 'package:nowdelivery_vendor_app/features/orders/domain/usecases/orders_queries.dart';

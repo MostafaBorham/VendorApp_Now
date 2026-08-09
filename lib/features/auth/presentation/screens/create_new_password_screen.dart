@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nowdelivery_vendor_app/core/extentions.dart';
 import 'package:nowdelivery_vendor_app/core/value_objects.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/app_auth_scaffold.dart';
-import 'package:nowdelivery_vendor_app/features/auth/application/auth_providers.dart';
+import 'package:nowdelivery_vendor_app/features/auth/di/auth_providers.dart';
 import 'package:nowdelivery_vendor_app/features/auth/presentation/controllers/auth_async_action_controller.dart';
 import 'package:nowdelivery_vendor_app/features/auth/presentation/coordinators/auth_flow_coordinator.dart';
 import 'package:nowdelivery_vendor_app/features/auth/presentation/coordinators/auth_flow_providers.dart';

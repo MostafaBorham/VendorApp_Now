@@ -11,7 +11,7 @@ import 'package:nowdelivery_vendor_app/core/widgets/common_text.dart';
 import 'package:open_filex/open_filex.dart';
 import 'package:path_provider/path_provider.dart';
 
-import '../../application/support_tickets_providers.dart';
+import '../../di/support_tickets_providers.dart';
 import '../../domain/usecases/support_tickets_queries.dart';
 import '../../domain/entities/support_ticket_attachment.dart';
 import '../controllers/attachment_bytes_provider.dart';

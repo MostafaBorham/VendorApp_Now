@@ -4,7 +4,7 @@ import 'dart:collection';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nowdelivery_vendor_app/core/result/app_result_async.dart';
 
-import '../../application/support_tickets_providers.dart';
+import '../../di/support_tickets_providers.dart';
 import '../../domain/usecases/support_tickets_queries.dart';
 
 class AttachmentBytesCache {

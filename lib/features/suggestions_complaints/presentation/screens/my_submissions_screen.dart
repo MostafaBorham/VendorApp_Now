@@ -8,7 +8,7 @@ import 'package:nowdelivery_vendor_app/core/widgets/app_toast.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/common_appbar_with_back.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/common_text.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/primary_action_button.dart';
-import 'package:nowdelivery_vendor_app/features/suggestions_complaints/application/complaints_providers.dart';
+import 'package:nowdelivery_vendor_app/features/suggestions_complaints/di/complaints_providers.dart';
 import 'package:nowdelivery_vendor_app/features/suggestions_complaints/domain/repositories/vendor_complaints_repository.dart';
 import 'package:nowdelivery_vendor_app/features/suggestions_complaints/domain/usecases/complaints_use_cases.dart';
 import 'package:nowdelivery_vendor_app/features/suggestions_complaints/presentation/coordinators/submissions_flow_coordinator.dart';

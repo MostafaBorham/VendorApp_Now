@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nowdelivery_vendor_app/core/presentation/providers/async_command_notifier.dart';
 
-import 'package:nowdelivery_vendor_app/features/auth/application/auth_providers.dart';
+import 'package:nowdelivery_vendor_app/features/auth/di/auth_providers.dart';
 import 'package:nowdelivery_vendor_app/features/auth/presentation/controllers/vendor_profile_provider.dart';
 import 'package:nowdelivery_vendor_app/features/auth/domain/entities/vendor_session.dart';
 import 'package:nowdelivery_vendor_app/core/value_objects.dart';

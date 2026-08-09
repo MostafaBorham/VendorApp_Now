@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nowdelivery_vendor_app/core/result/app_result_async.dart';
-import 'package:nowdelivery_vendor_app/features/legal_document/application/legal_content_providers.dart';
+import 'package:nowdelivery_vendor_app/features/legal_document/di/legal_content_providers.dart';
 
 import '../../domain/entities/legal_document_content.dart';
 
