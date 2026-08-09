@@ -16,7 +16,7 @@ class VendorAuthException implements Exception {
 
   /// The request never reached the backend at all (offline, DNS, timeout) —
   /// [message], if set, is a raw transport-layer string never meant to be
-  /// shown to a vendor as-is. Mirrors `LegalContentException.isNetworkFailure`
+  /// shown to a vendor as-is. Mirrors `ApplicationInformationException.isNetworkFailure`
   /// / `VendorComplaintsException.isNetworkFailure`.
   bool get isNetworkFailure => code == networkCode;
 

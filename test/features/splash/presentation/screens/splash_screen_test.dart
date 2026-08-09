@@ -32,7 +32,7 @@ class FakeVendorAuthRepository extends VendorAuthRepositoryImpl {
 
 /// SplashScreen resolves its coordinator from `startupCoordinatorProvider`, so
 /// the fake repository is injected by overriding that provider. No
-/// `prefetchLegalContentUseCase` is supplied, keeping `prefetch()` a no-op as
+/// `prefetchApplicationInformationUseCase` is supplied, keeping `prefetch()` a no-op as
 /// before.
 Widget _buildTestable(FakeVendorAuthRepository repository) {
   return ProviderScope(

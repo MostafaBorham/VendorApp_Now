@@ -5,8 +5,8 @@ import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/async_content_message_state.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/common_appbar_with_back.dart';
 
-import '../../../legal_document/presentation/controllers/legal_content_provider.dart';
-import '../../../legal_document/domain/exceptions/legal_content_exception.dart';
+import 'package:nowdelivery_vendor_app/features/application_information/presentation/controllers/application_information_provider.dart';
+import 'package:nowdelivery_vendor_app/features/application_information/domain/exceptions/application_information_exception.dart';
 import '../../../support_tickets/presentation/screens/support_tickets_screen.dart';
 import '../controllers/faq_search_controller.dart';
 import '../widgets/faq_results_list.dart';
@@ -32,7 +32,7 @@ class _FaqScreenState extends ConsumerState<FaqScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final contentAsync = ref.watch(legalContentProvider);
+    final contentAsync = ref.watch(applicationInformationProvider);
 
     return Scaffold(
       appBar: CommonAppBarWithBackButton(title: context.translate.faqTitle),
@@ -55,10 +55,10 @@ class _FaqScreenState extends ConsumerState<FaqScreen> {
                   error: (error, _) {
                     return AsyncContentMessageState(
                       title: context.translate.faqLoadErrorTitle,
-                      message: isLegalContentServerFailure(error)
+                      message: isApplicationInformationServerFailure(error)
                           ? context.translate.faqServerErrorMessage
                           : context.translate.faqLoadErrorMessage,
-                      onRetry: () => ref.invalidate(legalContentProvider),
+                      onRetry: () => ref.invalidate(applicationInformationProvider),
                     );
                   },
                   data: (content) {
@@ -66,7 +66,7 @@ class _FaqScreenState extends ConsumerState<FaqScreen> {
                       return AsyncContentMessageState(
                         title: context.translate.faqEmptyTitle,
                         message: context.translate.faqEmptyMessage,
-                        onRetry: () => ref.invalidate(legalContentProvider),
+                        onRetry: () => ref.invalidate(applicationInformationProvider),
                       );
                     }
 
@@ -82,7 +82,7 @@ class _FaqScreenState extends ConsumerState<FaqScreen> {
 
                     return RefreshIndicator(
                       color: AppColors.primary500Main,
-                      onRefresh: () => refreshLegalContent(ref),
+                      onRefresh: () => refreshApplicationInformation(ref),
                       child: FaqResultsList(
                         items: visible,
                         expandedIndex: _expandedIndex,

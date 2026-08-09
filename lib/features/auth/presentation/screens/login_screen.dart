@@ -13,7 +13,7 @@ import '../../../../core/widgets/primary_action_button.dart';
 import '../controllers/login_controller.dart';
 import '../coordinators/auth_flow_coordinator.dart';
 import '../coordinators/auth_flow_providers.dart';
-import '../support/vendor_auth_message_mapper.dart';
+import '../mappers/vendor_auth_message_mapper.dart';
 import '../widgets/auth_error_banner.dart';
 import '../widgets/login_header.dart';
 

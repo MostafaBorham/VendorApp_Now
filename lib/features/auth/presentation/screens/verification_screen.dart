@@ -12,7 +12,7 @@ import 'package:nowdelivery_vendor_app/features/auth/presentation/controllers/au
 import 'package:nowdelivery_vendor_app/features/auth/presentation/coordinators/auth_flow_coordinator.dart';
 import 'package:nowdelivery_vendor_app/features/auth/presentation/coordinators/auth_flow_providers.dart';
 import 'package:nowdelivery_vendor_app/features/auth/presentation/routes/auth_route_args.dart';
-import 'package:nowdelivery_vendor_app/features/auth/presentation/support/vendor_auth_message_mapper.dart';
+import 'package:nowdelivery_vendor_app/features/auth/presentation/mappers/vendor_auth_message_mapper.dart';
 
 import '../../../../core/widgets/primary_action_button.dart';
 import '../../../../core/widgets/screen_home_indicator.dart';

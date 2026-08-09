@@ -2,13 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nowdelivery_vendor_app/core/l10n/app_localizations.dart';
-import 'package:nowdelivery_vendor_app/features/faq/domain/entities/faq.dart';
-import 'package:nowdelivery_vendor_app/features/legal_document/domain/entities/legal_document_content.dart';
-import 'package:nowdelivery_vendor_app/features/legal_document/domain/exceptions/legal_content_exception.dart';
+import 'package:nowdelivery_vendor_app/core/models/localized_text.dart';
+import 'package:nowdelivery_vendor_app/features/application_information/domain/entities/faq.dart';
+import 'package:nowdelivery_vendor_app/features/application_information/domain/entities/application_information.dart';
+import 'package:nowdelivery_vendor_app/features/application_information/domain/exceptions/application_information_exception.dart';
 import 'package:nowdelivery_vendor_app/features/faq/presentation/screens/faq_screen.dart';
-import 'package:nowdelivery_vendor_app/features/legal_document/presentation/controllers/legal_content_provider.dart';
+import 'package:nowdelivery_vendor_app/features/application_information/presentation/controllers/application_information_provider.dart';
 
-const _content = LegalDocumentContent(
+const _content = ApplicationInformation(
   privacy: LocalizedText(ar: '', en: ''),
   terms: LocalizedText(ar: '', en: ''),
   faqs: [
@@ -37,17 +38,17 @@ const _content = LegalDocumentContent(
   ],
 );
 
-const _emptyContent = LegalDocumentContent(
+const _emptyContent = ApplicationInformation(
   privacy: LocalizedText(ar: '', en: ''),
   terms: LocalizedText(ar: '', en: ''),
 );
 
 Widget _buildTestable({
-  required Future<LegalDocumentContent> Function() fetch,
+  required Future<ApplicationInformation> Function() fetch,
   Locale locale = const Locale('en'),
 }) {
   return ProviderScope(
-    overrides: [legalContentProvider.overrideWith((ref) => fetch())],
+    overrides: [applicationInformationProvider.overrideWith((ref) => fetch())],
     child: MaterialApp(
       locale: locale,
       supportedLocales: AppLocalizations.supportedLocales,
@@ -163,7 +164,7 @@ void main() {
       await tester.pumpWidget(
         _buildTestable(
           fetch: () async =>
-              throw const LegalContentException.transportFailure(),
+              throw const ApplicationInformationException.transportFailure(),
         ),
       );
       await tester.pumpAndSettle();
@@ -184,7 +185,7 @@ void main() {
     (tester) async {
       await tester.pumpWidget(
         _buildTestable(
-          fetch: () async => throw const LegalContentException(500),
+          fetch: () async => throw const ApplicationInformationException(500),
         ),
       );
       await tester.pumpAndSettle();
@@ -208,7 +209,7 @@ void main() {
       _buildTestable(
         fetch: () async {
           if (!shouldSucceed) {
-            throw const LegalContentException.transportFailure();
+            throw const ApplicationInformationException.transportFailure();
           }
           return _content;
         },

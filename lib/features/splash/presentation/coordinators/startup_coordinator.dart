@@ -4,7 +4,7 @@ import 'package:nowdelivery_vendor_app/core/navigation/app_navigator.dart';
 import 'package:nowdelivery_vendor_app/core/route/app_routes.dart';
 import 'package:nowdelivery_vendor_app/features/auth/domain/entities/vendor_session.dart';
 import 'package:nowdelivery_vendor_app/features/auth/domain/usecases/auth_use_cases.dart';
-import 'package:nowdelivery_vendor_app/features/legal_document/domain/usecases/legal_content_use_cases.dart';
+import 'package:nowdelivery_vendor_app/features/application_information/domain/usecases/application_information_use_cases.dart';
 
 import '../../../auth/presentation/routes/auth_route_args.dart';
 
@@ -45,15 +45,15 @@ class StartupCoordinator {
   StartupCoordinator({
     required this.restoreSessionUseCase,
     required this.navigator,
-    this.prefetchLegalContentUseCase,
+    this.prefetchApplicationInformationUseCase,
   });
 
   final RestoreVendorSessionUseCase restoreSessionUseCase;
-  final PrefetchLegalContentUseCase? prefetchLegalContentUseCase;
+  final PrefetchApplicationInformationUseCase? prefetchApplicationInformationUseCase;
   final AppNavigator navigator;
 
   void prefetch() {
-    prefetchLegalContentUseCase?.call();
+    prefetchApplicationInformationUseCase?.call();
   }
 
   Future<StartupDestination> resolveDestination() async {

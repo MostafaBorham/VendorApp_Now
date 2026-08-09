@@ -81,53 +81,6 @@ class ChangeVendorPasswordUseCase {
   }
 }
 
-class FetchVendorProfileDetailsUseCase {
-  const FetchVendorProfileDetailsUseCase(this._repository);
-
-  final VendorAuthRepository _repository;
-
-  Future<AppResult<VendorSession>> call({String? lang}) {
-    return guardAppResult(() => _repository.fetchProfileDetails(lang: lang));
-  }
-}
-
-class UpdateVendorProfileUseCase {
-  const UpdateVendorProfileUseCase(this._repository);
-
-  final VendorAuthRepository _repository;
-
-  Future<AppResult<VendorSession>> call({
-    required String name,
-    required String nameLocale,
-    SaudiPhoneNumber? phone,
-    String? lang,
-  }) {
-    return guardAppResult(
-      () => _repository.updateProfile(
-        name: name,
-        nameLocale: nameLocale,
-        phone: phone?.value,
-        lang: lang,
-      ),
-    );
-  }
-}
-
-class UploadVendorLogoUseCase {
-  const UploadVendorLogoUseCase(this._repository);
-
-  final VendorAuthRepository _repository;
-
-  Future<AppResult<VendorSession>> call({
-    required String imagePath,
-    String? lang,
-  }) {
-    return guardAppResult(
-      () => _repository.uploadLogo(imagePath: imagePath, lang: lang),
-    );
-  }
-}
-
 class LogoutVendorUseCase {
   const LogoutVendorUseCase(this._repository);
 

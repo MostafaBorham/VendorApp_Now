@@ -22,17 +22,6 @@ abstract interface class VendorAuthRepository {
     String? resetToken,
   });
 
-  Future<VendorSession> fetchProfileDetails({String? lang});
-
-  Future<VendorSession> updateProfile({
-    required String name,
-    required String nameLocale,
-    String? phone,
-    String? lang,
-  });
-
-  Future<VendorSession> uploadLogo({required String imagePath, String? lang});
-
   Future<void> logout();
 
   Future<void> updateStoreStatus(bool isOpen);

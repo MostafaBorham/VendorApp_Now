@@ -43,25 +43,6 @@ final changeVendorPasswordUseCaseProvider =
       return ChangeVendorPasswordUseCase(ref.watch(authRepositoryProvider));
     });
 
-final fetchVendorProfileDetailsUseCaseProvider =
-    Provider<FetchVendorProfileDetailsUseCase>((ref) {
-      return FetchVendorProfileDetailsUseCase(
-        ref.watch(authRepositoryProvider),
-      );
-    });
-
-final updateVendorProfileUseCaseProvider = Provider<UpdateVendorProfileUseCase>(
-  (ref) {
-    return UpdateVendorProfileUseCase(ref.watch(authRepositoryProvider));
-  },
-);
-
-final uploadVendorLogoUseCaseProvider = Provider<UploadVendorLogoUseCase>((
-  ref,
-) {
-  return UploadVendorLogoUseCase(ref.watch(authRepositoryProvider));
-});
-
 final logoutVendorUseCaseProvider = Provider<LogoutVendorUseCase>((ref) {
   return LogoutVendorUseCase(ref.watch(authRepositoryProvider));
 });

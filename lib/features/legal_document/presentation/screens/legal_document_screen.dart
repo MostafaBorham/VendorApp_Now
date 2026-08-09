@@ -10,9 +10,10 @@ import 'package:nowdelivery_vendor_app/core/widgets/common_appbar_with_back.dart
 import 'package:nowdelivery_vendor_app/core/widgets/common_text.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../../domain/entities/legal_document_content.dart';
-import '../../domain/exceptions/legal_content_exception.dart';
-import '../controllers/legal_content_provider.dart';
+import 'package:nowdelivery_vendor_app/features/application_information/domain/exceptions/application_information_exception.dart';
+import 'package:nowdelivery_vendor_app/features/application_information/presentation/controllers/application_information_provider.dart';
+
+import '../legal_document_kind.dart';
 
 final _legalScrollControllerProvider = Provider.autoDispose<ScrollController>((
   ref,
@@ -35,7 +36,7 @@ class LegalDocumentScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final controller = ref.watch(_legalScrollControllerProvider);
-    final contentAsync = ref.watch(legalContentProvider);
+    final contentAsync = ref.watch(applicationInformationProvider);
 
     return Scaffold(
       appBar: CommonAppBarWithBackButton(title: title),
@@ -45,10 +46,10 @@ class LegalDocumentScreen extends ConsumerWidget {
         error: (error, _) {
           return AsyncContentMessageState(
             title: context.translate.legalContentLoadErrorTitle,
-            message: isLegalContentServerFailure(error)
+            message: isApplicationInformationServerFailure(error)
                 ? context.translate.legalContentServerErrorMessage
                 : context.translate.legalContentLoadErrorMessage,
-            onRetry: () => ref.invalidate(legalContentProvider),
+            onRetry: () => ref.invalidate(applicationInformationProvider),
           );
         },
         data: (content) {
@@ -65,7 +66,7 @@ class LegalDocumentScreen extends ConsumerWidget {
             return AsyncContentMessageState(
               title: context.translate.legalContentEmptyTitle,
               message: context.translate.legalContentEmptyMessage,
-              onRetry: () => ref.invalidate(legalContentProvider),
+              onRetry: () => ref.invalidate(applicationInformationProvider),
             );
           }
 
@@ -73,7 +74,7 @@ class LegalDocumentScreen extends ConsumerWidget {
 
           return RefreshIndicator(
             color: AppColors.primary500Main,
-            onRefresh: () => refreshLegalContent(ref),
+            onRefresh: () => refreshApplicationInformation(ref),
             child: RawScrollbar(
               controller: controller,
               thumbVisibility: true,

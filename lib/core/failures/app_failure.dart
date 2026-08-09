@@ -1,5 +1,5 @@
 import 'package:nowdelivery_vendor_app/features/auth/domain/exceptions/vendor_auth_exception.dart';
-import 'package:nowdelivery_vendor_app/features/legal_document/domain/exceptions/legal_content_exception.dart';
+import 'package:nowdelivery_vendor_app/features/application_information/domain/exceptions/application_information_exception.dart';
 import 'package:nowdelivery_vendor_app/features/orders/domain/exceptions/vendor_orders_exception.dart';
 import 'package:nowdelivery_vendor_app/features/products/domain/exceptions/vendor_products_exception.dart';
 import 'package:nowdelivery_vendor_app/features/suggestions_complaints/domain/exceptions/vendor_complaints_exception.dart';
@@ -182,16 +182,16 @@ AppFailure mapToAppFailure(Object error) {
     return UnknownFailure(message: error.message, statusCode: error.statusCode);
   }
 
-  if (error is LegalContentException) {
+  if (error is ApplicationInformationException) {
     switch (error.kind) {
-      case LegalContentFailureKind.network:
+      case ApplicationInformationFailureKind.network:
         return NetworkFailure(statusCode: error.statusCode);
-      case LegalContentFailureKind.server:
+      case ApplicationInformationFailureKind.server:
         return ServerFailure(
           code: 'legal_content_server',
           statusCode: error.statusCode,
         );
-      case LegalContentFailureKind.unknown:
+      case ApplicationInformationFailureKind.unknown:
         return UnknownFailure(statusCode: error.statusCode);
     }
   }
