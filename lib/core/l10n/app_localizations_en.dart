@@ -9,6 +9,392 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get notificationsNavWallet =>
+      'Navigating to wallet section… (Financial Notifications)';
+
+  @override
+  String get notificationsNavCatalog => 'Navigating to catalog section…';
+
+  @override
+  String get notificationsNavViolations => 'Navigating to violations section…';
+
+  @override
+  String notificationsSystemAnnouncement(String title) {
+    return 'System announcement: $title';
+  }
+
+  @override
+  String get notificationsNoDetailsPage =>
+      'No details page is available for this notification type yet.';
+
+  @override
+  String get notificationsDeleteTitle => 'Delete Notification';
+
+  @override
+  String get notificationsDeleteMessage =>
+      'Are you sure you want to delete this notification? This action cannot be undone.';
+
+  @override
+  String get notificationsDeleteConfirm => 'Delete';
+
+  @override
+  String get notificationsMarkAllTitle => 'Mark All As Read';
+
+  @override
+  String notificationsMarkAllMessage(String count) {
+    return 'Mark $count notifications as read. Continue?';
+  }
+
+  @override
+  String get notificationsMarkAllConfirm => 'Mark All';
+
+  @override
+  String get notificationsOpLoadMoreFailed =>
+      'Failed to load more notifications.';
+
+  @override
+  String get notificationsOpMarkReadFailed =>
+      'Failed to mark notification as read.';
+
+  @override
+  String get notificationsOpMarkAllFailed =>
+      'Failed to mark notifications as read.';
+
+  @override
+  String get notificationsOpDeleteFailed => 'Failed to delete notification.';
+
+  @override
+  String get notificationsSnackDeleted => 'Notification deleted.';
+
+  @override
+  String get notificationsSnackAllMarked => 'All notifications marked as read.';
+
+  @override
+  String get notificationsAppBarReadAll => 'Read All';
+
+  @override
+  String get notificationsFilterAll => 'All';
+
+  @override
+  String get notificationsFilterUnread => 'Unread';
+
+  @override
+  String get notificationsFilterRead => 'Read';
+
+  @override
+  String get notificationsCategoryAll => 'All Categories';
+
+  @override
+  String get notificationsCategoryOrders => 'Orders';
+
+  @override
+  String get notificationsCategoryWallet => 'Wallet';
+
+  @override
+  String get notificationsCategoryAccount => 'Account';
+
+  @override
+  String get notificationsCategoryCatalog => 'Catalog';
+
+  @override
+  String get notificationsCategoryViolations => 'Violations';
+
+  @override
+  String get notificationsCategorySystem => 'System';
+
+  @override
+  String get notificationsErrorNetwork =>
+      'Could not connect to the internet. Please check your connection and try again.';
+
+  @override
+  String get notificationsErrorLoad =>
+      'Could not load notifications. Please try again.';
+
+  @override
+  String get notificationsEmptyTitle => 'No notifications';
+
+  @override
+  String get notificationsEmptySubtitle =>
+      'Your notifications will appear here when they arrive.';
+
+  @override
+  String get notificationsPrefsTitle => 'Notification Preferences';
+
+  @override
+  String get notificationsPrefsSaveFailed => 'Failed to save preferences.';
+
+  @override
+  String get notificationsPrefsLoadFailed =>
+      'Could not load notification preferences.';
+
+  @override
+  String get notificationsPrefsEmptyTitle => 'No preferences';
+
+  @override
+  String get notificationsPrefsEmptyMsg =>
+      'No notification preferences are currently available.';
+
+  @override
+  String get notificationsPrefsDescOrders =>
+      'Manage order and delivery notifications.';
+
+  @override
+  String get notificationsPrefsDescWallet =>
+      'Manage wallet and payment notifications.';
+
+  @override
+  String get notificationsPrefsDescAccount =>
+      'Manage account and approval notifications.';
+
+  @override
+  String get notificationsPrefsDescCatalog =>
+      'Manage product and catalog notifications.';
+
+  @override
+  String get notificationsPrefsDescViolations =>
+      'Manage violation notifications.';
+
+  @override
+  String get notificationsPrefsDescSystem =>
+      'Manage system and announcement notifications.';
+
+  @override
+  String get notificationsChannelPush => 'Push Notifications';
+
+  @override
+  String get notificationsChannelEmail => 'Email';
+
+  @override
+  String get notificationsChannelSms => 'SMS';
+
+  @override
+  String get notificationsChannelPushDesc =>
+      'Receive notifications on your device.';
+
+  @override
+  String get notificationsChannelEmailDesc => 'Receive updates via email.';
+
+  @override
+  String get notificationsChannelSmsDesc => 'Receive alerts via SMS.';
+
+  @override
+  String get notificationsActionTrackOrder => 'Track Order';
+
+  @override
+  String get notificationsActionShopNow => 'Shop Now';
+
+  @override
+  String get notificationsActionReceivePoints => 'Receive Points';
+
+  @override
+  String get notificationsActionChatNow => 'Chat Now';
+
+  @override
+  String get notificationsActionViewDetails => 'View Details';
+
+  @override
+  String get notificationsTimeNow => 'Now';
+
+  @override
+  String notificationsTimeMinutesAgo(String count) {
+    return '$count min ago';
+  }
+
+  @override
+  String notificationsTimeHoursAgo(String count) {
+    return '$count hr ago';
+  }
+
+  @override
+  String get notificationsTimeYesterdayShort => 'Yesterday';
+
+  @override
+  String get notificationsFbTitleOrderPlaced => 'New Order';
+
+  @override
+  String get notificationsFbTitleOrderConfirmed => 'Order Confirmed';
+
+  @override
+  String get notificationsFbTitleOrderCancelled => 'Order Cancelled';
+
+  @override
+  String get notificationsFbTitleOrderRejected => 'Order Rejected';
+
+  @override
+  String get notificationsFbTitleOrderOnTheWay => 'Order On The Way';
+
+  @override
+  String get notificationsFbTitleOrderDelivered => 'Order Delivered';
+
+  @override
+  String get notificationsFbTitleDeliveryOffered => 'New Delivery Offer';
+
+  @override
+  String get notificationsFbTitleDeliveryAssigned => 'Order Assigned';
+
+  @override
+  String get notificationsFbTitleDeliveryPickedUp => 'Order Picked Up';
+
+  @override
+  String get notificationsFbTitleDeliveryCompleted => 'Delivery Completed';
+
+  @override
+  String get notificationsFbTitleWalletCredited => 'Wallet Credited';
+
+  @override
+  String get notificationsFbTitleWalletDebited => 'Wallet Debited';
+
+  @override
+  String get notificationsFbTitleWalletPayoutProcessed => 'Payout Processed';
+
+  @override
+  String get notificationsFbTitleAccountApproved => 'Account Approved';
+
+  @override
+  String get notificationsFbTitleAccountRejected => 'Account Rejected';
+
+  @override
+  String get notificationsFbTitleAccountSuspended => 'Account Suspended';
+
+  @override
+  String get notificationsFbTitleCatalogReviewApproved => 'Product Approved';
+
+  @override
+  String get notificationsFbTitleCatalogReviewRejected => 'Product Rejected';
+
+  @override
+  String get notificationsFbTitleViolationIssued => 'Violation Issued';
+
+  @override
+  String get notificationsFbTitleViolationStatusChanged =>
+      'Violation Status Updated';
+
+  @override
+  String get notificationsFbTitleSystemAnnouncement => 'System Announcement';
+
+  @override
+  String get notificationsFbTitleSupportChatMsgReceived => 'New Message';
+
+  @override
+  String get notificationsFbTitleSupportTicketCreated =>
+      'Support Ticket Created';
+
+  @override
+  String get notificationsFbTitleSupportTicketStatusChanged =>
+      'Ticket Status Updated';
+
+  @override
+  String get notificationsFbTitleSupportTicketReplyReceived =>
+      'New Ticket Reply';
+
+  @override
+  String get notificationsFbTitleDefault => 'Notification';
+
+  @override
+  String get notificationsFbBodyOrderPlaced =>
+      'You have a new order. Please review it as soon as possible.';
+
+  @override
+  String get notificationsFbBodyOrderConfirmed =>
+      'Your order has been confirmed successfully.';
+
+  @override
+  String get notificationsFbBodyOrderCancelled =>
+      'The order has been cancelled. Please visit the orders page for more details.';
+
+  @override
+  String get notificationsFbBodyOrderRejected =>
+      'The order has been rejected. Please check the orders page for more details.';
+
+  @override
+  String get notificationsFbBodyOrderOnTheWay =>
+      'The order is on its way to you now.';
+
+  @override
+  String get notificationsFbBodyOrderDelivered =>
+      'The order has been delivered successfully. Thank you for your cooperation.';
+
+  @override
+  String get notificationsFbBodyDeliveryOffered =>
+      'A new delivery offer is available for you. Tap to view.';
+
+  @override
+  String get notificationsFbBodyDeliveryAssigned =>
+      'A delivery order has been assigned to you successfully.';
+
+  @override
+  String get notificationsFbBodyDeliveryPickedUp =>
+      'The order has been picked up from the store successfully.';
+
+  @override
+  String get notificationsFbBodyDeliveryCompleted =>
+      'Congratulations! The delivery has been completed successfully.';
+
+  @override
+  String get notificationsFbBodyWalletCredited =>
+      'An amount has been deposited to your wallet successfully.';
+
+  @override
+  String get notificationsFbBodyWalletDebited =>
+      'An amount has been deducted from your wallet.';
+
+  @override
+  String get notificationsFbBodyWalletPayoutProcessed =>
+      'Your wallet payout request has been processed.';
+
+  @override
+  String get notificationsFbBodyAccountApproved =>
+      'Congratulations! Your vendor account has been approved. You can now add your products.';
+
+  @override
+  String get notificationsFbBodyAccountRejected =>
+      'Unfortunately, your account was not approved. Please review your details and resubmit.';
+
+  @override
+  String get notificationsFbBodyAccountSuspended =>
+      'Your account has been suspended temporarily. Please check your email for details.';
+
+  @override
+  String get notificationsFbBodyCatalogReviewApproved =>
+      'The product has been approved and is now available in the catalog.';
+
+  @override
+  String get notificationsFbBodyCatalogReviewRejected =>
+      'The product was not approved. Please review the rejection reasons.';
+
+  @override
+  String get notificationsFbBodyViolationIssued =>
+      'A new violation has been issued on your account. Tap for details.';
+
+  @override
+  String get notificationsFbBodyViolationStatusChanged =>
+      'The violation status has been updated. Tap to view details.';
+
+  @override
+  String get notificationsFbBodySystemAnnouncement =>
+      'You have a new announcement from the app. Tap for more details.';
+
+  @override
+  String get notificationsFbBodySupportTicketCreated =>
+      'Your ticket has been created successfully. The support team will contact you shortly.';
+
+  @override
+  String get notificationsFbBodySupportTicketStatusChanged =>
+      'Your ticket status has been updated. Tap to chat.';
+
+  @override
+  String get notificationsFbBodySupportTicketReplyReceived =>
+      'You have a new reply on your ticket. Tap to chat.';
+
+  @override
+  String get notificationsFbBodySupportChatMsgReceived =>
+      'You have a new message from the support team.';
+
+  @override
+  String get notificationsFbBodyDefault =>
+      'You have a new notification. Tap to view details.';
+
+  @override
   String get attachmentLimitReached =>
       'You can attach up to 5 images per ticket.';
 
@@ -263,6 +649,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get navRequests => 'Requests';
+
+  @override
+  String get notificationsFieldSubCategory => 'Sub Category';
+
+  @override
+  String get notificationsFieldCategory => 'Category';
+
+  @override
+  String get notificationsFieldProduct => 'Product';
+
+  @override
+  String get notificationsFieldSku => 'SKU';
+
+  @override
+  String get notificationsFieldName => 'Name';
 
   @override
   String get notificationsTitle => 'Notifications';

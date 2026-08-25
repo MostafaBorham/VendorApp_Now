@@ -1,119 +1,238 @@
 import 'package:flutter/material.dart';
-import 'package:gap/gap.dart';
-import 'package:nowdelivery_vendor_app/core/assets/app_icons.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nowdelivery_vendor_app/core/extentions.dart';
+import 'package:nowdelivery_vendor_app/core/presentation/controllers/pagination_scroll_controller.dart';
 import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/common_appbar_with_back.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/common_text.dart';
 
-import '../widgets/notification_card.dart';
+import 'package:nowdelivery_vendor_app/features/notifications/di/notifications_providers.dart';
+import 'package:nowdelivery_vendor_app/features/notifications/domain/entities/vendor_notification.dart';
+import 'package:nowdelivery_vendor_app/features/notifications/domain/usecases/notifications_use_cases.dart';
+import 'package:nowdelivery_vendor_app/features/notifications/presentation/coordinators/notifications_flow_coordinator.dart';
+import 'package:nowdelivery_vendor_app/features/notifications/presentation/controllers/notifications_controller.dart';
+import 'package:nowdelivery_vendor_app/features/notifications/presentation/widgets/notification_card.dart';
 
-/// Notifications list, grouped by day. UI only — the cards below are the
-/// design's sample content until a notifications endpoint exists.
-class NotificationsScreen extends StatelessWidget {
+import '../widgets/notifications_body.dart';
+import '../widgets/notifications_empty_state.dart';
+import '../widgets/notifications_error_state.dart';
+import '../widgets/notifications_skeleton.dart';
+
+class NotificationsScreen extends ConsumerStatefulWidget {
   const NotificationsScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.white,
-      appBar: CommonAppBarWithBackButton(
-        title: context.translate.notificationsTitle,
-      ),
-      body: ListView(
-        padding: const EdgeInsets.all(18),
-        children: [
-          _DaySection(
-            title: context.translate.notificationsToday,
-            items: _todayItems,
-          ),
-          const Gap(18),
-          _DaySection(
-            title: context.translate.notificationsYesterday,
-            items: _yesterdayItems,
-          ),
-        ],
+  ConsumerState<NotificationsScreen> createState() =>
+      _NotificationsScreenState();
+}
+
+class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
+    with WidgetsBindingObserver {
+  static const double _loadMoreThreshold = 200;
+  late final PaginationScrollController _paginationController;
+  NotificationsController? _controller;
+
+  FetchNotificationsPageUseCase get _fetchPageUseCase =>
+      ref.read(fetchNotificationsPageUseCaseProvider);
+  MarkNotificationReadUseCase get _markReadUseCase =>
+      ref.read(markNotificationReadUseCaseProvider);
+  DeleteNotificationUseCase get _deleteUseCase =>
+      ref.read(deleteNotificationUseCaseProvider);
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _paginationController = PaginationScrollController(
+      loadMoreThreshold: _loadMoreThreshold,
+      onLoadMore: _handleLoadMore,
+    );
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        _controller = _createController();
+        setState(() {});
+        _controller!.initialize();
+        final polling = ref.read(
+          notificationsUnreadCounterServiceProvider.notifier,
+        );
+        polling.refresh();
+      }
+    });
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && mounted) {
+      _controller?.loadNotifications();
+      final polling = ref.read(
+        notificationsUnreadCounterServiceProvider.notifier,
+      );
+      polling.refresh();
+    }
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _paginationController.dispose();
+    _controller?.dispose();
+    super.dispose();
+  }
+
+  void _handleLoadMore() {
+    if (!mounted) return;
+    _controller?.loadMore();
+  }
+
+  NotificationsController _createController() {
+    final coordinator = ref.read(notificationsFlowCoordinatorProvider);
+    final messages = NotificationsOperationMessages(
+      loadMoreFailed: context.translate.notificationsOpLoadMoreFailed,
+      markReadFailed: context.translate.notificationsOpMarkReadFailed,
+      deleteFailed: context.translate.notificationsOpDeleteFailed,
+    );
+    return NotificationsController(
+      fetchNotificationsPage: _fetchPageUseCase,
+      markNotificationRead: _markReadUseCase,
+      deleteNotification: _deleteUseCase,
+      messages: messages,
+      onMessage: (msg) {
+        if (mounted) coordinator.showMessage(context, msg);
+      },
+      onUnreadCountBroadcast: (unread) {
+        if (!mounted) return;
+        final polling = ref.read(
+          notificationsUnreadCounterServiceProvider.notifier,
+        );
+        polling.setStateExternal(unread);
+      },
+    );
+  }
+
+  Future<void> _onDeleteLongPress(NotificationItem item) async {
+    final ctrl = _controller;
+    final id = item.notificationId;
+    if (ctrl == null || id == null || id.isEmpty) return;
+    final coordinator = ref.read(notificationsFlowCoordinatorProvider);
+    final messenger = ScaffoldMessenger.of(context);
+    if (!mounted) return;
+    await HapticFeedback.mediumImpact();
+    if (!mounted) return;
+    final confirmed = await coordinator.askConfirmDelete(context);
+    if (confirmed != true) return;
+    await ctrl.delete(id);
+    if (!mounted) return;
+    messenger.showSnackBar(
+      SnackBar(
+        content: CommonText(
+          context.translate.notificationsSnackDeleted,
+          color: AppColors.white,
+          fontSize: 14,
+          weight: FontWeight.w500,
+        ),
+        backgroundColor: AppColors.neutral1000,
+        behavior: SnackBarBehavior.floating,
+        duration: const Duration(seconds: 3),
       ),
     );
   }
-}
 
-class _DaySection extends StatelessWidget {
-  const _DaySection({required this.title, required this.items});
-
-  final String title;
-  final List<NotificationItem> items;
+  Future<void> _onRefresh() async {
+    await _controller?.loadNotifications();
+    final polling = ref.read(
+      notificationsUnreadCounterServiceProvider.notifier,
+    );
+    await polling.refresh();
+  }
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        CommonText(
-          title,
-          fontSize: 16,
-          weight: FontWeight.w700,
-          color: AppColors.neutral1200,
+    final ctrl = _controller;
+    if (ctrl == null) {
+      return const Scaffold(
+        backgroundColor: AppColors.white,
+        body: Center(child: CircularProgressIndicator()),
+      );
+    }
+    return Scaffold(
+      backgroundColor: AppColors.white,
+      appBar: _buildAppBar(ctrl),
+      body: SafeArea(
+        top: false,
+        child: AnimatedBuilder(
+          animation: ctrl,
+          builder: (context, _) => RefreshIndicator(
+            color: AppColors.primary500Main,
+            onRefresh: _onRefresh,
+            child: _buildBody(ctrl),
+          ),
         ),
-        for (final item in items) ...[
-          const Gap(12),
-          NotificationCard(item: item),
-        ],
+      ),
+    );
+  }
+
+  PreferredSizeWidget _buildAppBar(NotificationsController ctrl) {
+    return CommonAppBarWithBackButton(
+      title: context.translate.notificationsTitle,
+    );
+  }
+
+  Widget _buildBody(NotificationsController ctrl) {
+    final state = ctrl.state;
+    if (state.isLoading) {
+      return const NotificationsSkeleton();
+    }
+    if (state.hasError) {
+      return NotificationsErrorState(
+        isNetworkError: state.isNetworkError,
+        onRetry: ctrl.loadNotifications,
+      );
+    }
+    if (state.items.isEmpty) {
+      return const NotificationsEmptyState();
+    }
+    return Column(
+      children: [
+        const Divider(height: 1, color: AppColors.neutral100),
+        Expanded(
+          child: NotificationsBody(
+            items: state.items,
+            hasMore: state.hasMore,
+            isLoadingMore: state.isLoadingMore,
+            scrollController: _paginationController.scrollController,
+            onTap: _onNotificationTap,
+            onLongPress: _onDeleteLongPress,
+            onRetry: ctrl.loadNotifications,
+          ),
+        ),
       ],
     );
   }
+
+  Future<void> _onNotificationTap(NotificationItem item) async {
+    final ctrl = _controller;
+    if (ctrl == null) return;
+    final id = item.notificationId;
+    if (id != null && id.isNotEmpty && item.isUnread) {
+      ctrl.markRead(id);
+    }
+    final raw = _rawVendorNotification(item, ctrl);
+    if (raw == null) return;
+    final coordinator = ref.read(notificationsFlowCoordinatorProvider);
+    await coordinator.handleTap(context, raw);
+  }
+
+  VendorNotification? _rawVendorNotification(
+    NotificationItem item,
+    NotificationsController ctrl,
+  ) {
+    final id = item.notificationId;
+    if (id == null || id.isEmpty) return null;
+    try {
+      return ctrl.state.items.firstWhere((n) => n.id == id);
+    } catch (_) {
+      return null;
+    }
+  }
 }
-
-// ponytail: the design's sample notifications, hardcoded — delete the two lists
-// when the API lands and feed the same cards from its payload.
-const List<NotificationItem> _todayItems = [
-  NotificationItem(
-    title: 'اطلب التوصيل',
-    body: 'طلب البقالة الخاص بك رقم 9821 في الطريق. الوصول المتوقع: خلال 15 دقيقة.',
-    actionLabel: 'تتبع الطلب',
-    timeLabel: 'الآن',
-    iconAsset: AppSvgIcons.notificationDeliveryIcon,
-    iconBackground: AppColors.secondary100,
-  ),
-  NotificationItem(
-    title: 'مكافآت يومية',
-    body: 'وجودك يسعدنا، ونقاطك اليومية جاهزة بانتظارك. اضغطي هنا واستلميها الآن!',
-    actionLabel: 'استلام النقاط',
-    timeLabel: 'الآن',
-    iconAsset: AppSvgIcons.notificationGiftIcon,
-    iconBackground: AppColors.purpleAlpha10,
-  ),
-];
-
-const List<NotificationItem> _yesterdayItems = [
-  NotificationItem(
-    title: 'تخفيضات سريعة',
-    body: 'خصم 30% على جميع الفواكه الطازجة والمنتجات المنزلية العضوية.',
-    actionLabel: 'تسوق الآن',
-    timeLabel: 'صالح حتى 8 يناير',
-    iconAsset: AppSvgIcons.notificationDiscountIcon,
-    iconBackground: AppColors.secondary100,
-  ),
-  NotificationItem(
-    title: 'تخفيضات متجر بانده',
-    body: 'خصم 30% على جميع الفواكه الطازجة والمنتجات المنزلية العضوية.',
-    actionLabel: 'تسوق الآن',
-    timeLabel: 'صالح حتى 8 يناير',
-    isUnread: false,
-  ),
-  NotificationItem(
-    title: 'مركز قصر الاميرات',
-    body: 'حضرتك يفندم هتنورينا في المركز امتي',
-    actionLabel: 'دردش الآن',
-    timeLabel: '2026/5/20',
-    iconAsset: AppSvgIcons.notificationMessagesIcon,
-    iconBackground: AppColors.greenAlpha10,
-  ),
-  NotificationItem(
-    title: 'تخفيضات متجر بانده',
-    body: 'خصم 30% على جميع الفواكه الطازجة والمنتجات المنزلية العضوية.',
-    actionLabel: 'تسوق الآن',
-    timeLabel: 'صالح حتى 8 يناير',
-    isUnread: false,
-  ),
-];

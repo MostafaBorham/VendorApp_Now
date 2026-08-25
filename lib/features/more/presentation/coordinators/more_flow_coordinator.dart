@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nowdelivery_vendor_app/core/navigation/app_navigator.dart';
 import 'package:nowdelivery_vendor_app/core/route/app_routes.dart';
 import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
@@ -8,16 +11,21 @@ import 'package:nowdelivery_vendor_app/features/legal_document/presentation/lega
 import 'package:nowdelivery_vendor_app/features/legal_document/presentation/screens/legal_document_screen.dart';
 import 'package:nowdelivery_vendor_app/features/more/presentation/coordinators/more_logout_coordinator.dart';
 import 'package:nowdelivery_vendor_app/features/more/presentation/widgets/language_bottom_sheet.dart';
+import 'package:nowdelivery_vendor_app/features/notifications/di/notifications_providers.dart';
+import 'package:nowdelivery_vendor_app/features/notifications/presentation/screens/notification_preferences_screen.dart';
+import 'package:nowdelivery_vendor_app/features/notifications/presentation/screens/notifications_screen.dart';
 import 'package:nowdelivery_vendor_app/features/profile/presentation/screens/profile_screen.dart';
 import 'package:nowdelivery_vendor_app/features/suggestions_complaints/presentation/screens/my_submissions_screen.dart';
 import 'package:nowdelivery_vendor_app/features/support_tickets/presentation/screens/support_tickets_screen.dart';
 
 class MoreFlowCoordinator {
   const MoreFlowCoordinator({
+    required this.ref,
     required this.navigator,
     required this.logoutCoordinator,
   });
 
+  final Ref ref;
   final AppNavigator navigator;
   final MoreLogoutCoordinator logoutCoordinator;
 
@@ -51,6 +59,20 @@ class MoreFlowCoordinator {
     return navigator.pushPage<void>(
       context,
       (_) => const SupportTicketsScreen(),
+    );
+  }
+
+  Future<void> openNotifications(BuildContext context) {
+    return navigator.pushPage<void>(
+      context,
+      (_) => const NotificationsScreen(),
+    );
+  }
+
+  Future<void> openNotificationPreferences(BuildContext context) {
+    return navigator.pushPage<void>(
+      context,
+      (_) => const NotificationPreferencesScreen(),
     );
   }
 
@@ -90,6 +112,15 @@ class MoreFlowCoordinator {
     if (!confirmed || !context.mounted) {
       return;
     }
+
+    final polling = ref.read(
+      notificationsUnreadCounterServiceProvider.notifier,
+    );
+    polling.stopPolling();
+    polling.reset();
+
+    final registrar = ref.read(notificationDeviceTokenRegistrarProvider);
+    unawaited(registrar.unregisterToken(null));
 
     final outcome = await logoutCoordinator.execute();
     if (!context.mounted) {

@@ -9,6 +9,7 @@ class LocalStorageService implements VendorSessionStore {
   static const String _deviceIdKey = 'device_id';
   static const String _isMember = 'isMember';
   static const String _currentLocal = 'current_local';
+  static const String _fcmDeviceTokenKey = 'vendor_fcm_device_token';
 
   static LocalStorageService? _localStorageService;
   static const FlutterSecureStorage _secureStorage = FlutterSecureStorage(
@@ -178,5 +179,35 @@ class LocalStorageService implements VendorSessionStore {
     await _secureStorage.delete(key: _dashboardActorTypeKey);
     await pref.remove(_clientTokenKey);
     await pref.remove(_dashboardActorTypeKey);
+  }
+
+  @override
+  Future<void> storeFcmDeviceToken(String token) async {
+    try {
+      await _secureStorage.write(key: _fcmDeviceTokenKey, value: token);
+    } on Exception {
+      rethrow;
+    }
+  }
+
+  @override
+  Future<String?> storedFcmDeviceTokenOrNull() async {
+    final secure = await _secureStorage.read(key: _fcmDeviceTokenKey);
+    if (secure != null && secure.isNotEmpty) return secure;
+    final SharedPreferences pref = await SharedPreferences.getInstance();
+    final legacy = pref.getString(_fcmDeviceTokenKey);
+    if (legacy != null && legacy.isNotEmpty) {
+      await _secureStorage.write(key: _fcmDeviceTokenKey, value: legacy);
+      await pref.remove(_fcmDeviceTokenKey);
+      return legacy;
+    }
+    return null;
+  }
+
+  @override
+  Future<void> clearFcmDeviceToken() async {
+    final SharedPreferences pref = await SharedPreferences.getInstance();
+    await _secureStorage.delete(key: _fcmDeviceTokenKey);
+    await pref.remove(_fcmDeviceTokenKey);
   }
 }

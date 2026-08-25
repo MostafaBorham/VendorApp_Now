@@ -1,9 +1,14 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nowdelivery_vendor_app/core/assets/app_icons.dart';
+import 'package:nowdelivery_vendor_app/core/di/session_providers.dart';
 import 'package:nowdelivery_vendor_app/core/extentions.dart';
+import 'package:nowdelivery_vendor_app/core/services/crash_reporter.dart';
 import 'package:nowdelivery_vendor_app/core/validation/email_validator.dart';
 import 'package:nowdelivery_vendor_app/features/auth/di/auth_providers.dart';
+import 'package:nowdelivery_vendor_app/features/notifications/di/notifications_providers.dart';
 import 'package:svg_flutter/svg.dart';
 
 import '../../../../core/theme/app_colors.dart';
@@ -96,9 +101,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               top: 24,
               bottom:
                   12 +
-                  (keyboardOpen
-                      ? 0
-                      : MediaQuery.viewPaddingOf(context).bottom),
+                  (keyboardOpen ? 0 : MediaQuery.viewPaddingOf(context).bottom),
             ),
             decoration: const BoxDecoration(
               color: AppColors.white,
@@ -132,18 +135,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
                               return null;
                             },
-                            prefixIcon: SvgPicture.asset(
-                              AppSvgIcons.emailIcon,
-                            ),
+                            prefixIcon: SvgPicture.asset(AppSvgIcons.emailIcon),
                           ),
                           const SizedBox(height: 16),
                           AuthTextField(
                             label: context.translate.commonPasswordLabel,
                             onValidate: (value) {
                               if (value == null || value.isEmpty) {
-                                return context
-                                    .translate
-                                    .commonPasswordRequired;
+                                return context.translate.commonPasswordRequired;
                               }
                               return null;
                             },
@@ -153,9 +152,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             autofillHints: const [AutofillHints.password],
                             autocorrect: false,
                             enableSuggestions: false,
-                            prefixIcon: SvgPicture.asset(
-                              AppSvgIcons.lockIcon,
-                            ),
+                            prefixIcon: SvgPicture.asset(AppSvgIcons.lockIcon),
                             suffixIcon: IconButton(
                               onPressed: _togglePasswordVisibility,
                               tooltip: obscurePassword
@@ -172,9 +169,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           ),
                           if (_loginController.error != null) ...[
                             const SizedBox(height: 14),
-                            AuthErrorBanner(
-                              message: _buildLoginErrorMessage(),
-                            ),
+                            AuthErrorBanner(message: _buildLoginErrorMessage()),
                           ],
                           const SizedBox(height: 12),
                           Align(
@@ -188,8 +183,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                               style: TextButton.styleFrom(
                                 padding: EdgeInsets.zero,
                                 minimumSize: Size.zero,
-                                tapTargetSize:
-                                    MaterialTapTargetSize.shrinkWrap,
+                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                               ),
                               child: Text(
                                 context.translate.loginForgotPassword,
@@ -254,7 +248,64 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       return;
     }
 
+    unawaited(_bootstrapNotificationsAfterLogin(ref));
+
     await _flowCoordinator.completeLogin(context, result);
+  }
+
+  Future<void> _bootstrapNotificationsAfterLogin(WidgetRef ref) async {
+    final fcm = ref.read(firebaseNotificationServiceProvider);
+    final registrar = ref.read(notificationDeviceTokenRegistrarProvider);
+    final sessionStore = ref.read(sessionStoreProvider);
+    try {
+      if (!fcm.isConfigured) {
+        try {
+          await fcm.initialize(
+            onTokenRefresh: (newToken) async {
+              try {
+                await sessionStore.storeFcmDeviceToken(newToken);
+                await registrar.registerTokenIfNeeded(newToken);
+              } catch (error, stack) {
+                CrashReporter.recordError(
+                  error,
+                  stack,
+                  reason: 'LoginScreen.onTokenRefreshCb',
+                );
+              }
+            },
+          );
+        } catch (error, stack) {
+          CrashReporter.recordError(
+            error,
+            stack,
+            reason: 'LoginScreen.fcmInitialize',
+          );
+        }
+      }
+      final String? token;
+      try {
+        token = await fcm.getToken();
+      } catch (error, stack) {
+        CrashReporter.recordError(
+          error,
+          stack,
+          reason: 'LoginScreen.fcmGetToken',
+        );
+        return;
+      }
+      if (token != null && token.isNotEmpty) {
+        try {
+          await sessionStore.storeFcmDeviceToken(token);
+        } catch (_) {}
+      }
+      await registrar.registerTokenIfNeeded(token);
+    } catch (error, stack) {
+      CrashReporter.recordError(
+        error,
+        stack,
+        reason: 'LoginScreen.bootstrapNotificationsAfterLogin',
+      );
+    }
   }
 
   String _buildLoginErrorMessage() {

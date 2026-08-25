@@ -9,6 +9,380 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
+  String get notificationsNavWallet =>
+      'سيتم توجيهك إلى المزيد… (الإشعارات المالية)';
+
+  @override
+  String get notificationsNavCatalog => 'سيتم توجيهك إلى الكتالوج…';
+
+  @override
+  String get notificationsNavViolations => 'سيتم توجيهك إلى قسم المخالفات…';
+
+  @override
+  String notificationsSystemAnnouncement(String title) {
+    return 'إشعار عام: $title';
+  }
+
+  @override
+  String get notificationsNoDetailsPage =>
+      'لا توجد صفحة تفاصيل متاحة لهذا النوع من الإشعارات حالياً.';
+
+  @override
+  String get notificationsDeleteTitle => 'حذف الإشعار';
+
+  @override
+  String get notificationsDeleteMessage =>
+      'هل تريد بالتأكيد حذف هذا الإشعار؟ لا يمكن التراجع عن هذه العملية.';
+
+  @override
+  String get notificationsDeleteConfirm => 'حذف';
+
+  @override
+  String get notificationsMarkAllTitle => 'تعليم الكل كمقروء';
+
+  @override
+  String notificationsMarkAllMessage(String count) {
+    return 'سيتم تعليم $count إشعار كمقروء. هل تريد المتابعة؟';
+  }
+
+  @override
+  String get notificationsMarkAllConfirm => 'تعليم الكل';
+
+  @override
+  String get notificationsOpLoadMoreFailed => 'تعذر تحميل المزيد من الإشعارات.';
+
+  @override
+  String get notificationsOpMarkReadFailed => 'تعذر تعليم الإشعار كمقروء.';
+
+  @override
+  String get notificationsOpMarkAllFailed => 'تعذر تعليم الإشعارات كمقروءة.';
+
+  @override
+  String get notificationsOpDeleteFailed => 'تعذر حذف الإشعار.';
+
+  @override
+  String get notificationsSnackDeleted => 'تم حذف الإشعار.';
+
+  @override
+  String get notificationsSnackAllMarked => 'تم تعليم الإشعارات كمقروءة.';
+
+  @override
+  String get notificationsAppBarReadAll => 'قراءة الكل';
+
+  @override
+  String get notificationsFilterAll => 'الكل';
+
+  @override
+  String get notificationsFilterUnread => 'غير المقروءة';
+
+  @override
+  String get notificationsFilterRead => 'المقروءة';
+
+  @override
+  String get notificationsCategoryAll => 'جميع الفئات';
+
+  @override
+  String get notificationsCategoryOrders => 'الطلبات';
+
+  @override
+  String get notificationsCategoryWallet => 'المحفظة';
+
+  @override
+  String get notificationsCategoryAccount => 'الحساب';
+
+  @override
+  String get notificationsCategoryCatalog => 'الكتالوج';
+
+  @override
+  String get notificationsCategoryViolations => 'المخالفات';
+
+  @override
+  String get notificationsCategorySystem => 'النظام';
+
+  @override
+  String get notificationsErrorNetwork =>
+      'تعذر الاتصال بالإنترنت. برجاء التحقق من اتصالك ثم المحاولة مرة أخرى.';
+
+  @override
+  String get notificationsErrorLoad =>
+      'تعذر تحميل الإشعارات. برجاء المحاولة مرة أخرى.';
+
+  @override
+  String get notificationsEmptyTitle => 'لا توجد إشعارات';
+
+  @override
+  String get notificationsEmptySubtitle => 'ستظهر إشعاراتك هنا عند وصولها.';
+
+  @override
+  String get notificationsPrefsTitle => 'إعدادات الإشعارات';
+
+  @override
+  String get notificationsPrefsSaveFailed => 'تعذر حفظ الإعدادات.';
+
+  @override
+  String get notificationsPrefsLoadFailed => 'تعذر تحميل إعدادات الإشعارات.';
+
+  @override
+  String get notificationsPrefsEmptyTitle => 'لا توجد إعدادات';
+
+  @override
+  String get notificationsPrefsEmptyMsg =>
+      'لا توجد إعدادات إشعارات متاحة حالياً.';
+
+  @override
+  String get notificationsPrefsDescOrders => 'إدارة إشعارات الطلبات والتوصيل.';
+
+  @override
+  String get notificationsPrefsDescWallet =>
+      'إدارة إشعارات المحفظة والمدفوعات.';
+
+  @override
+  String get notificationsPrefsDescAccount => 'إدارة إشعارات الحساب والموافقة.';
+
+  @override
+  String get notificationsPrefsDescCatalog =>
+      'إدارة إشعارات المنتجات والكتالوج.';
+
+  @override
+  String get notificationsPrefsDescViolations => 'إدارة إشعارات المخالفات.';
+
+  @override
+  String get notificationsPrefsDescSystem => 'إدارة إشعارات النظام والإعلانات.';
+
+  @override
+  String get notificationsChannelPush => 'الإشعارات المنبثقة';
+
+  @override
+  String get notificationsChannelEmail => 'البريد الإلكتروني';
+
+  @override
+  String get notificationsChannelSms => 'الرسائل النصية';
+
+  @override
+  String get notificationsChannelPushDesc => 'استلام إشعارات على الجهاز.';
+
+  @override
+  String get notificationsChannelEmailDesc =>
+      'استلام تحديثات عبر البريد الإلكتروني.';
+
+  @override
+  String get notificationsChannelSmsDesc =>
+      'استلام تنبيهات عبر الرسائل النصية.';
+
+  @override
+  String get notificationsActionTrackOrder => 'تتبع الطلب';
+
+  @override
+  String get notificationsActionShopNow => 'تسوق الآن';
+
+  @override
+  String get notificationsActionReceivePoints => 'استلام النقاط';
+
+  @override
+  String get notificationsActionChatNow => 'دردش الآن';
+
+  @override
+  String get notificationsActionViewDetails => 'عرض التفاصيل';
+
+  @override
+  String get notificationsTimeNow => 'الآن';
+
+  @override
+  String notificationsTimeMinutesAgo(String count) {
+    return '$count دقيقة';
+  }
+
+  @override
+  String notificationsTimeHoursAgo(String count) {
+    return '$count ساعة';
+  }
+
+  @override
+  String get notificationsTimeYesterdayShort => 'أمس';
+
+  @override
+  String get notificationsFbTitleOrderPlaced => 'طلب جديد';
+
+  @override
+  String get notificationsFbTitleOrderConfirmed => 'تم تأكيد الطلب';
+
+  @override
+  String get notificationsFbTitleOrderCancelled => 'تم إلغاء الطلب';
+
+  @override
+  String get notificationsFbTitleOrderRejected => 'تم رفض الطلب';
+
+  @override
+  String get notificationsFbTitleOrderOnTheWay => 'الطلب في الطريق';
+
+  @override
+  String get notificationsFbTitleOrderDelivered => 'تم توصيل الطلب';
+
+  @override
+  String get notificationsFbTitleDeliveryOffered => 'عرض توصيل جديد';
+
+  @override
+  String get notificationsFbTitleDeliveryAssigned => 'تم تخصيص طلب لك';
+
+  @override
+  String get notificationsFbTitleDeliveryPickedUp => 'تم استلام الطلب';
+
+  @override
+  String get notificationsFbTitleDeliveryCompleted => 'تم إكمال التوصيل';
+
+  @override
+  String get notificationsFbTitleWalletCredited => 'إيداع في المحفظة';
+
+  @override
+  String get notificationsFbTitleWalletDebited => 'خصم من المحفظة';
+
+  @override
+  String get notificationsFbTitleWalletPayoutProcessed => 'تم معالجة الدفع';
+
+  @override
+  String get notificationsFbTitleAccountApproved => 'تم قبول الحساب';
+
+  @override
+  String get notificationsFbTitleAccountRejected => 'تم رفض الحساب';
+
+  @override
+  String get notificationsFbTitleAccountSuspended => 'تم تعليق الحساب';
+
+  @override
+  String get notificationsFbTitleCatalogReviewApproved => 'تم قبول المنتج';
+
+  @override
+  String get notificationsFbTitleCatalogReviewRejected => 'تم رفض المنتج';
+
+  @override
+  String get notificationsFbTitleViolationIssued => 'تم إصدار مخالفة';
+
+  @override
+  String get notificationsFbTitleViolationStatusChanged =>
+      'تم تحديث حالة المخالفة';
+
+  @override
+  String get notificationsFbTitleSystemAnnouncement => 'إعلان عام';
+
+  @override
+  String get notificationsFbTitleSupportChatMsgReceived => 'رسالة جديدة';
+
+  @override
+  String get notificationsFbTitleSupportTicketCreated => 'تم إنشاء تذكرة دعم';
+
+  @override
+  String get notificationsFbTitleSupportTicketStatusChanged =>
+      'تحديث حالة التذكرة';
+
+  @override
+  String get notificationsFbTitleSupportTicketReplyReceived =>
+      'رد جديد على التذكرة';
+
+  @override
+  String get notificationsFbTitleDefault => 'إشعار';
+
+  @override
+  String get notificationsFbBodyOrderPlaced =>
+      'لديك طلب جديد، يرجى مراجعته في أقرب وقت.';
+
+  @override
+  String get notificationsFbBodyOrderConfirmed => 'تم تأكيد طلبك بنجاح.';
+
+  @override
+  String get notificationsFbBodyOrderCancelled =>
+      'تم إلغاء الطلب، لمزيد من التفاصيل تفضل بزيارة صفحة الطلبات.';
+
+  @override
+  String get notificationsFbBodyOrderRejected =>
+      'تم رفض الطلب، لمزيد من التفاصيل راجع صفحة الطلبات.';
+
+  @override
+  String get notificationsFbBodyOrderOnTheWay => 'الطلب في الطريق إليك الآن.';
+
+  @override
+  String get notificationsFbBodyOrderDelivered =>
+      'تم توصيل الطلب بنجاح. نشكرك على تعاملكم معنا.';
+
+  @override
+  String get notificationsFbBodyDeliveryOffered =>
+      'يوجد عرض توصيل جديد متاح لك، اضغط للعرض.';
+
+  @override
+  String get notificationsFbBodyDeliveryAssigned =>
+      'تم تخصيص طلب توصيل لك بنجاح.';
+
+  @override
+  String get notificationsFbBodyDeliveryPickedUp =>
+      'تم استلام الطلب من المتجر بنجاح.';
+
+  @override
+  String get notificationsFbBodyDeliveryCompleted =>
+      'تهانينا! تم إكمال عملية التوصيل بنجاح.';
+
+  @override
+  String get notificationsFbBodyWalletCredited =>
+      'تم إيداع مبلغ في محفظتك بنجاح.';
+
+  @override
+  String get notificationsFbBodyWalletDebited => 'تم خصم مبلغ من محفظتك.';
+
+  @override
+  String get notificationsFbBodyWalletPayoutProcessed =>
+      'تم معالجة طلب السحب من المحفظة.';
+
+  @override
+  String get notificationsFbBodyAccountApproved =>
+      'مبروك! تم قبول حسابك كبائع. يمكنك الآن إضافة منتجاتك.';
+
+  @override
+  String get notificationsFbBodyAccountRejected =>
+      'عذراً، لم يتم قبول حسابك. راجع بياناتك ثم أعد الإرسال.';
+
+  @override
+  String get notificationsFbBodyAccountSuspended =>
+      'تم تعليق حسابك مؤقتاً. راجع البريد الإلكتروني للتفاصيل.';
+
+  @override
+  String get notificationsFbBodyCatalogReviewApproved =>
+      'تم قبول المنتج وأصبح متاحاً في الكتالوج.';
+
+  @override
+  String get notificationsFbBodyCatalogReviewRejected =>
+      'لم يتم قبول المنتج. يرجى مراجعة أسباب الرفض.';
+
+  @override
+  String get notificationsFbBodyViolationIssued =>
+      'تم إصدار مخالفة جديدة على حسابك. اضغط للتفاصيل.';
+
+  @override
+  String get notificationsFbBodyViolationStatusChanged =>
+      'تم تحديث حالة المخالفة. اضغط لعرض التفاصيل.';
+
+  @override
+  String get notificationsFbBodySystemAnnouncement =>
+      'لديك إعلان جديد من التطبيق، اضغط للمزيد من التفاصيل.';
+
+  @override
+  String get notificationsFbBodySupportTicketCreated =>
+      'تم إنشاء تذكرتك بنجاح، سيتواصل معك فريق الدعم قريباً.';
+
+  @override
+  String get notificationsFbBodySupportTicketStatusChanged =>
+      'تم تحديث حالة تذكرتك. اضغط للدردشة.';
+
+  @override
+  String get notificationsFbBodySupportTicketReplyReceived =>
+      'لديك رد جديد على تذكرتك، اضغط للدردشة.';
+
+  @override
+  String get notificationsFbBodySupportChatMsgReceived =>
+      'لديك رسالة جديدة من فريق الدعم.';
+
+  @override
+  String get notificationsFbBodyDefault =>
+      'لديك إشعار جديد، اضغط لعرض التفاصيل.';
+
+  @override
   String get attachmentLimitReached => 'يمكنك إرفاق حتى 5 صور لكل تذكرة.';
 
   @override
@@ -259,6 +633,21 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get navRequests => 'الطلبات';
+
+  @override
+  String get notificationsFieldSubCategory => 'الفئة الفرعية';
+
+  @override
+  String get notificationsFieldCategory => 'الفئة';
+
+  @override
+  String get notificationsFieldProduct => 'المنتج';
+
+  @override
+  String get notificationsFieldSku => 'كود المنتج';
+
+  @override
+  String get notificationsFieldName => 'الاسم';
 
   @override
   String get notificationsTitle => 'الاشعارات';

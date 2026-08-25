@@ -27,6 +27,15 @@ class _StubSessionStore implements VendorSessionStore {
     required String token,
     required String actorType,
   }) async {}
+
+  @override
+  Future<void> storeFcmDeviceToken(String token) async {}
+
+  @override
+  Future<String?> storedFcmDeviceTokenOrNull() async => null;
+
+  @override
+  Future<void> clearFcmDeviceToken() async {}
 }
 
 Map<String, dynamic> _productJson(int id) => {

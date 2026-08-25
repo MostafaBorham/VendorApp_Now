@@ -41,6 +41,15 @@ class InMemoryVendorSessionStore implements VendorSessionStore {
     this.token = token;
     this.actorType = actorType;
   }
+
+  @override
+  Future<void> storeFcmDeviceToken(String token) async {}
+
+  @override
+  Future<String?> storedFcmDeviceTokenOrNull() async => null;
+
+  @override
+  Future<void> clearFcmDeviceToken() async {}
 }
 
 void main() {

@@ -9,7 +9,7 @@ import 'package:nowdelivery_vendor_app/core/widgets/app_header_background.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/common_text.dart';
 import 'package:svg_flutter/svg.dart';
 
-import '../coordinators/orders_flow_providers.dart';
+import 'package:nowdelivery_vendor_app/features/notifications/presentation/coordinators/notifications_flow_coordinator.dart';
 
 /// App bar for the home/orders screen: store logo and names on the start edge,
 /// notifications on the end edge, and the watermark behind them on the end edge
@@ -72,7 +72,7 @@ class CommonAppBar2 extends ConsumerWidget implements PreferredSizeWidget {
             const Gap(12),
             InkWell(
               onTap: () => ref
-                  .read(ordersFlowCoordinatorProvider)
+                  .read(notificationsFlowCoordinatorProvider)
                   .openNotifications(context),
               customBorder: const CircleBorder(),
               // The asset bakes in its own white circle.

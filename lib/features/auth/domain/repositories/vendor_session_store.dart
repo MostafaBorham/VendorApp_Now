@@ -9,4 +9,10 @@ abstract interface class VendorSessionStore {
   });
 
   Future<void> deleteDashboardSession();
+
+  Future<void> storeFcmDeviceToken(String token);
+
+  Future<String?> storedFcmDeviceTokenOrNull();
+
+  Future<void> clearFcmDeviceToken();
 }

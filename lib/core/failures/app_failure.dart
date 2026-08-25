@@ -1,5 +1,6 @@
 import 'package:nowdelivery_vendor_app/features/auth/domain/exceptions/vendor_auth_exception.dart';
 import 'package:nowdelivery_vendor_app/features/application_information/domain/exceptions/application_information_exception.dart';
+import 'package:nowdelivery_vendor_app/features/notifications/domain/exceptions/vendor_notifications_exception.dart';
 import 'package:nowdelivery_vendor_app/features/orders/domain/exceptions/vendor_orders_exception.dart';
 import 'package:nowdelivery_vendor_app/features/products/domain/exceptions/vendor_products_exception.dart';
 import 'package:nowdelivery_vendor_app/features/suggestions_complaints/domain/exceptions/vendor_complaints_exception.dart';
@@ -193,6 +194,35 @@ AppFailure mapToAppFailure(Object error) {
         );
       case ApplicationInformationFailureKind.unknown:
         return UnknownFailure(statusCode: error.statusCode);
+    }
+  }
+
+  if (error is VendorNotificationsException) {
+    switch (error.kind) {
+      case VendorNotificationsFailureKind.network:
+        return NetworkFailure(message: error.message);
+      case VendorNotificationsFailureKind.unauthenticated:
+        return UnauthorizedFailure(
+          message: error.message,
+          statusCode: error.statusCode,
+        );
+      case VendorNotificationsFailureKind.validation:
+        return ValidationFailure(
+          code: 'notifications_validation',
+          message: error.message,
+          statusCode: error.statusCode,
+        );
+      case VendorNotificationsFailureKind.server:
+        return ServerFailure(
+          code: 'notifications_server',
+          message: error.message,
+          statusCode: error.statusCode,
+        );
+      case VendorNotificationsFailureKind.unknown:
+        return UnknownFailure(
+          message: error.message,
+          statusCode: error.statusCode,
+        );
     }
   }
 

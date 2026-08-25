@@ -121,7 +121,7 @@ class CreateTicketFormController extends Notifier<CreateTicketFormState> {
             ),
           );
 
-      return result.when(
+      final outcome = result.when(
         success: (thread) => (
           ticket: SupportTicket(
             id: thread.id,
@@ -135,6 +135,7 @@ class CreateTicketFormController extends Notifier<CreateTicketFormState> {
         ),
         failure: (failure) => (ticket: null, errorMessage: failure.message),
       );
+      return outcome;
     } catch (error, stack) {
       CrashReporter.recordError(
         error,

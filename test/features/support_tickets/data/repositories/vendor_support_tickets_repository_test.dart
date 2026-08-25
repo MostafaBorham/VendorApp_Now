@@ -32,6 +32,15 @@ class _FakeSessionStore implements VendorSessionStore {
 
   @override
   Future<void> deleteDashboardSession() async {}
+
+  @override
+  Future<void> storeFcmDeviceToken(String token) async {}
+
+  @override
+  Future<String?> storedFcmDeviceTokenOrNull() async => null;
+
+  @override
+  Future<void> clearFcmDeviceToken() async {}
 }
 
 http.Response _jsonResponse(Map<String, dynamic> body, {int statusCode = 200}) {

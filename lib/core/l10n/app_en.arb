@@ -1,5 +1,465 @@
 {
   "@@locale": "en",
+  "@notificationsNavWallet": {
+    "description": "Navigation message for wallet section"
+  },
+  "@notificationsNavCatalog": {
+    "description": "Navigation message for catalog section"
+  },
+  "@notificationsNavViolations": {
+    "description": "Navigation message for violations section"
+  },
+  "@notificationsSystemAnnouncement": {
+    "description": "System announcement notification title with title placeholder",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "@notificationsNoDetailsPage": {
+    "description": "Message when no details page available"
+  },
+  "@notificationsDeleteTitle": {
+    "description": "Delete notification dialog title"
+  },
+  "@notificationsDeleteMessage": {
+    "description": "Delete notification dialog message"
+  },
+  "@notificationsDeleteConfirm": {
+    "description": "Delete notification dialog confirm button"
+  },
+  "@notificationsMarkAllTitle": {
+    "description": "Mark all as read dialog title"
+  },
+  "@notificationsMarkAllMessage": {
+    "description": "Mark all as read dialog message with count placeholder",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@notificationsMarkAllConfirm": {
+    "description": "Mark all as read dialog confirm button"
+  },
+  "@notificationsOpLoadMoreFailed": {
+    "description": "Error when loading more notifications fails"
+  },
+  "@notificationsOpMarkReadFailed": {
+    "description": "Error when marking notification as read fails"
+  },
+  "@notificationsOpMarkAllFailed": {
+    "description": "Error when marking all notifications as read fails"
+  },
+  "@notificationsOpDeleteFailed": {
+    "description": "Error when deleting notification fails"
+  },
+  "@notificationsSnackDeleted": {
+    "description": "Snackbar message when notification is deleted"
+  },
+  "@notificationsSnackAllMarked": {
+    "description": "Snackbar message when all notifications are marked as read"
+  },
+  "@notificationsAppBarReadAll": {
+    "description": "App bar action to read all notifications"
+  },
+  "@notificationsFilterAll": {
+    "description": "Filter option: all notifications"
+  },
+  "@notificationsFilterUnread": {
+    "description": "Filter option: unread notifications"
+  },
+  "@notificationsFilterRead": {
+    "description": "Filter option: read notifications"
+  },
+  "@notificationsCategoryAll": {
+    "description": "Category filter: all categories"
+  },
+  "@notificationsCategoryOrders": {
+    "description": "Category filter: orders"
+  },
+  "@notificationsCategoryWallet": {
+    "description": "Category filter: wallet"
+  },
+  "@notificationsCategoryAccount": {
+    "description": "Category filter: account"
+  },
+  "@notificationsCategoryCatalog": {
+    "description": "Category filter: catalog"
+  },
+  "@notificationsCategoryViolations": {
+    "description": "Category filter: violations"
+  },
+  "@notificationsCategorySystem": {
+    "description": "Category filter: system"
+  },
+  "@notificationsErrorNetwork": {
+    "description": "Network error message"
+  },
+  "@notificationsErrorLoad": {
+    "description": "General load error message"
+  },
+  "@notificationsEmptyTitle": {
+    "description": "Empty state title for notifications"
+  },
+  "@notificationsEmptySubtitle": {
+    "description": "Empty state subtitle for notifications"
+  },
+  "@notificationsPrefsTitle": {
+    "description": "Notification preferences screen title"
+  },
+  "@notificationsPrefsSaveFailed": {
+    "description": "Error when saving notification preferences fails"
+  },
+  "@notificationsPrefsLoadFailed": {
+    "description": "Error when loading notification preferences fails"
+  },
+  "@notificationsPrefsEmptyTitle": {
+    "description": "Empty state title for notification preferences"
+  },
+  "@notificationsPrefsEmptyMsg": {
+    "description": "Empty state message for notification preferences"
+  },
+  "@notificationsPrefsDescOrders": {
+    "description": "Description for orders notifications preferences"
+  },
+  "@notificationsPrefsDescWallet": {
+    "description": "Description for wallet notifications preferences"
+  },
+  "@notificationsPrefsDescAccount": {
+    "description": "Description for account notifications preferences"
+  },
+  "@notificationsPrefsDescCatalog": {
+    "description": "Description for catalog notifications preferences"
+  },
+  "@notificationsPrefsDescViolations": {
+    "description": "Description for violations notifications preferences"
+  },
+  "@notificationsPrefsDescSystem": {
+    "description": "Description for system notifications preferences"
+  },
+  "@notificationsChannelPush": {
+    "description": "Push notifications channel label"
+  },
+  "@notificationsChannelEmail": {
+    "description": "Email notifications channel label"
+  },
+  "@notificationsChannelSms": {
+    "description": "SMS notifications channel label"
+  },
+  "@notificationsChannelPushDesc": {
+    "description": "Push notifications channel description"
+  },
+  "@notificationsChannelEmailDesc": {
+    "description": "Email notifications channel description"
+  },
+  "@notificationsChannelSmsDesc": {
+    "description": "SMS notifications channel description"
+  },
+  "@notificationsActionTrackOrder": {
+    "description": "Notification action: track order"
+  },
+  "@notificationsActionShopNow": {
+    "description": "Notification action: shop now"
+  },
+  "@notificationsActionReceivePoints": {
+    "description": "Notification action: receive points"
+  },
+  "@notificationsActionChatNow": {
+    "description": "Notification action: chat now"
+  },
+  "@notificationsActionViewDetails": {
+    "description": "Notification action: view details"
+  },
+  "@notificationsTimeNow": {
+    "description": "Relative time label for now"
+  },
+  "@notificationsTimeMinutesAgo": {
+    "description": "Relative time label for minutes ago with count placeholder",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@notificationsTimeHoursAgo": {
+    "description": "Relative time label for hours ago with count placeholder",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@notificationsTimeYesterdayShort": {
+    "description": "Relative time label for yesterday (short form)"
+  },
+  "@notificationsFbTitleOrderPlaced": {
+    "description": "Fallback title: order placed"
+  },
+  "@notificationsFbTitleOrderConfirmed": {
+    "description": "Fallback title: order confirmed"
+  },
+  "@notificationsFbTitleOrderCancelled": {
+    "description": "Fallback title: order cancelled"
+  },
+  "@notificationsFbTitleOrderRejected": {
+    "description": "Fallback title: order rejected"
+  },
+  "@notificationsFbTitleOrderOnTheWay": {
+    "description": "Fallback title: order on the way"
+  },
+  "@notificationsFbTitleOrderDelivered": {
+    "description": "Fallback title: order delivered"
+  },
+  "@notificationsFbTitleDeliveryOffered": {
+    "description": "Fallback title: delivery offered"
+  },
+  "@notificationsFbTitleDeliveryAssigned": {
+    "description": "Fallback title: delivery assigned"
+  },
+  "@notificationsFbTitleDeliveryPickedUp": {
+    "description": "Fallback title: delivery picked up"
+  },
+  "@notificationsFbTitleDeliveryCompleted": {
+    "description": "Fallback title: delivery completed"
+  },
+  "@notificationsFbTitleWalletCredited": {
+    "description": "Fallback title: wallet credited"
+  },
+  "@notificationsFbTitleWalletDebited": {
+    "description": "Fallback title: wallet debited"
+  },
+  "@notificationsFbTitleWalletPayoutProcessed": {
+    "description": "Fallback title: wallet payout processed"
+  },
+  "@notificationsFbTitleAccountApproved": {
+    "description": "Fallback title: account approved"
+  },
+  "@notificationsFbTitleAccountRejected": {
+    "description": "Fallback title: account rejected"
+  },
+  "@notificationsFbTitleAccountSuspended": {
+    "description": "Fallback title: account suspended"
+  },
+  "@notificationsFbTitleCatalogReviewApproved": {
+    "description": "Fallback title: catalog review approved"
+  },
+  "@notificationsFbTitleCatalogReviewRejected": {
+    "description": "Fallback title: catalog review rejected"
+  },
+  "@notificationsFbTitleViolationIssued": {
+    "description": "Fallback title: violation issued"
+  },
+  "@notificationsFbTitleViolationStatusChanged": {
+    "description": "Fallback title: violation status changed"
+  },
+  "@notificationsFbTitleSystemAnnouncement": {
+    "description": "Fallback title: system announcement"
+  },
+  "@notificationsFbTitleSupportChatMsgReceived": {
+    "description": "Fallback title: support chat message received"
+  },
+  "@notificationsFbTitleSupportTicketCreated": {
+    "description": "Fallback title: support ticket created"
+  },
+  "@notificationsFbTitleSupportTicketStatusChanged": {
+    "description": "Fallback title: support ticket status changed"
+  },
+  "@notificationsFbTitleSupportTicketReplyReceived": {
+    "description": "Fallback title: support ticket reply received"
+  },
+  "@notificationsFbTitleDefault": {
+    "description": "Fallback default title"
+  },
+  "@notificationsFbBodyOrderPlaced": {
+    "description": "Fallback body: order placed"
+  },
+  "@notificationsFbBodyOrderConfirmed": {
+    "description": "Fallback body: order confirmed"
+  },
+  "@notificationsFbBodyOrderCancelled": {
+    "description": "Fallback body: order cancelled"
+  },
+  "@notificationsFbBodyOrderRejected": {
+    "description": "Fallback body: order rejected"
+  },
+  "@notificationsFbBodyOrderOnTheWay": {
+    "description": "Fallback body: order on the way"
+  },
+  "@notificationsFbBodyOrderDelivered": {
+    "description": "Fallback body: order delivered"
+  },
+  "@notificationsFbBodyDeliveryOffered": {
+    "description": "Fallback body: delivery offered"
+  },
+  "@notificationsFbBodyDeliveryAssigned": {
+    "description": "Fallback body: delivery assigned"
+  },
+  "@notificationsFbBodyDeliveryPickedUp": {
+    "description": "Fallback body: delivery picked up"
+  },
+  "@notificationsFbBodyDeliveryCompleted": {
+    "description": "Fallback body: delivery completed"
+  },
+  "@notificationsFbBodyWalletCredited": {
+    "description": "Fallback body: wallet credited"
+  },
+  "@notificationsFbBodyWalletDebited": {
+    "description": "Fallback body: wallet debited"
+  },
+  "@notificationsFbBodyWalletPayoutProcessed": {
+    "description": "Fallback body: wallet payout processed"
+  },
+  "@notificationsFbBodyAccountApproved": {
+    "description": "Fallback body: account approved"
+  },
+  "@notificationsFbBodyAccountRejected": {
+    "description": "Fallback body: account rejected"
+  },
+  "@notificationsFbBodyAccountSuspended": {
+    "description": "Fallback body: account suspended"
+  },
+  "@notificationsFbBodyCatalogReviewApproved": {
+    "description": "Fallback body: catalog review approved"
+  },
+  "@notificationsFbBodyCatalogReviewRejected": {
+    "description": "Fallback body: catalog review rejected"
+  },
+  "@notificationsFbBodyViolationIssued": {
+    "description": "Fallback body: violation issued"
+  },
+  "@notificationsFbBodyViolationStatusChanged": {
+    "description": "Fallback body: violation status changed"
+  },
+  "@notificationsFbBodySystemAnnouncement": {
+    "description": "Fallback body: system announcement"
+  },
+  "@notificationsFbBodySupportTicketCreated": {
+    "description": "Fallback body: support ticket created"
+  },
+  "@notificationsFbBodySupportTicketStatusChanged": {
+    "description": "Fallback body: support ticket status changed"
+  },
+  "@notificationsFbBodySupportTicketReplyReceived": {
+    "description": "Fallback body: support ticket reply received"
+  },
+  "@notificationsFbBodySupportChatMsgReceived": {
+    "description": "Fallback body: support chat message received"
+  },
+  "@notificationsFbBodyDefault": {
+    "description": "Fallback default body"
+  },
+  "notificationsNavWallet": "Navigating to wallet section… (Financial Notifications)",
+  "notificationsNavCatalog": "Navigating to catalog section…",
+  "notificationsNavViolations": "Navigating to violations section…",
+  "notificationsSystemAnnouncement": "System announcement: {title}",
+  "notificationsNoDetailsPage": "No details page is available for this notification type yet.",
+  "notificationsDeleteTitle": "Delete Notification",
+  "notificationsDeleteMessage": "Are you sure you want to delete this notification? This action cannot be undone.",
+  "notificationsDeleteConfirm": "Delete",
+  "notificationsMarkAllTitle": "Mark All As Read",
+  "notificationsMarkAllMessage": "Mark {count} notifications as read. Continue?",
+  "notificationsMarkAllConfirm": "Mark All",
+  "notificationsOpLoadMoreFailed": "Failed to load more notifications.",
+  "notificationsOpMarkReadFailed": "Failed to mark notification as read.",
+  "notificationsOpMarkAllFailed": "Failed to mark notifications as read.",
+  "notificationsOpDeleteFailed": "Failed to delete notification.",
+  "notificationsSnackDeleted": "Notification deleted.",
+  "notificationsSnackAllMarked": "All notifications marked as read.",
+  "notificationsAppBarReadAll": "Read All",
+  "notificationsFilterAll": "All",
+  "notificationsFilterUnread": "Unread",
+  "notificationsFilterRead": "Read",
+  "notificationsCategoryAll": "All Categories",
+  "notificationsCategoryOrders": "Orders",
+  "notificationsCategoryWallet": "Wallet",
+  "notificationsCategoryAccount": "Account",
+  "notificationsCategoryCatalog": "Catalog",
+  "notificationsCategoryViolations": "Violations",
+  "notificationsCategorySystem": "System",
+  "notificationsErrorNetwork": "Could not connect to the internet. Please check your connection and try again.",
+  "notificationsErrorLoad": "Could not load notifications. Please try again.",
+  "notificationsEmptyTitle": "No notifications",
+  "notificationsEmptySubtitle": "Your notifications will appear here when they arrive.",
+  "notificationsPrefsTitle": "Notification Preferences",
+  "notificationsPrefsSaveFailed": "Failed to save preferences.",
+  "notificationsPrefsLoadFailed": "Could not load notification preferences.",
+  "notificationsPrefsEmptyTitle": "No preferences",
+  "notificationsPrefsEmptyMsg": "No notification preferences are currently available.",
+  "notificationsPrefsDescOrders": "Manage order and delivery notifications.",
+  "notificationsPrefsDescWallet": "Manage wallet and payment notifications.",
+  "notificationsPrefsDescAccount": "Manage account and approval notifications.",
+  "notificationsPrefsDescCatalog": "Manage product and catalog notifications.",
+  "notificationsPrefsDescViolations": "Manage violation notifications.",
+  "notificationsPrefsDescSystem": "Manage system and announcement notifications.",
+  "notificationsChannelPush": "Push Notifications",
+  "notificationsChannelEmail": "Email",
+  "notificationsChannelSms": "SMS",
+  "notificationsChannelPushDesc": "Receive notifications on your device.",
+  "notificationsChannelEmailDesc": "Receive updates via email.",
+  "notificationsChannelSmsDesc": "Receive alerts via SMS.",
+  "notificationsActionTrackOrder": "Track Order",
+  "notificationsActionShopNow": "Shop Now",
+  "notificationsActionReceivePoints": "Receive Points",
+  "notificationsActionChatNow": "Chat Now",
+  "notificationsActionViewDetails": "View Details",
+  "notificationsTimeNow": "Now",
+  "notificationsTimeMinutesAgo": "{count} min ago",
+  "notificationsTimeHoursAgo": "{count} hr ago",
+  "notificationsTimeYesterdayShort": "Yesterday",
+  "notificationsFbTitleOrderPlaced": "New Order",
+  "notificationsFbTitleOrderConfirmed": "Order Confirmed",
+  "notificationsFbTitleOrderCancelled": "Order Cancelled",
+  "notificationsFbTitleOrderRejected": "Order Rejected",
+  "notificationsFbTitleOrderOnTheWay": "Order On The Way",
+  "notificationsFbTitleOrderDelivered": "Order Delivered",
+  "notificationsFbTitleDeliveryOffered": "New Delivery Offer",
+  "notificationsFbTitleDeliveryAssigned": "Order Assigned",
+  "notificationsFbTitleDeliveryPickedUp": "Order Picked Up",
+  "notificationsFbTitleDeliveryCompleted": "Delivery Completed",
+  "notificationsFbTitleWalletCredited": "Wallet Credited",
+  "notificationsFbTitleWalletDebited": "Wallet Debited",
+  "notificationsFbTitleWalletPayoutProcessed": "Payout Processed",
+  "notificationsFbTitleAccountApproved": "Account Approved",
+  "notificationsFbTitleAccountRejected": "Account Rejected",
+  "notificationsFbTitleAccountSuspended": "Account Suspended",
+  "notificationsFbTitleCatalogReviewApproved": "Product Approved",
+  "notificationsFbTitleCatalogReviewRejected": "Product Rejected",
+  "notificationsFbTitleViolationIssued": "Violation Issued",
+  "notificationsFbTitleViolationStatusChanged": "Violation Status Updated",
+  "notificationsFbTitleSystemAnnouncement": "System Announcement",
+  "notificationsFbTitleSupportChatMsgReceived": "New Message",
+  "notificationsFbTitleSupportTicketCreated": "Support Ticket Created",
+  "notificationsFbTitleSupportTicketStatusChanged": "Ticket Status Updated",
+  "notificationsFbTitleSupportTicketReplyReceived": "New Ticket Reply",
+  "notificationsFbTitleDefault": "Notification",
+  "notificationsFbBodyOrderPlaced": "You have a new order. Please review it as soon as possible.",
+  "notificationsFbBodyOrderConfirmed": "Your order has been confirmed successfully.",
+  "notificationsFbBodyOrderCancelled": "The order has been cancelled. Please visit the orders page for more details.",
+  "notificationsFbBodyOrderRejected": "The order has been rejected. Please check the orders page for more details.",
+  "notificationsFbBodyOrderOnTheWay": "The order is on its way to you now.",
+  "notificationsFbBodyOrderDelivered": "The order has been delivered successfully. Thank you for your cooperation.",
+  "notificationsFbBodyDeliveryOffered": "A new delivery offer is available for you. Tap to view.",
+  "notificationsFbBodyDeliveryAssigned": "A delivery order has been assigned to you successfully.",
+  "notificationsFbBodyDeliveryPickedUp": "The order has been picked up from the store successfully.",
+  "notificationsFbBodyDeliveryCompleted": "Congratulations! The delivery has been completed successfully.",
+  "notificationsFbBodyWalletCredited": "An amount has been deposited to your wallet successfully.",
+  "notificationsFbBodyWalletDebited": "An amount has been deducted from your wallet.",
+  "notificationsFbBodyWalletPayoutProcessed": "Your wallet payout request has been processed.",
+  "notificationsFbBodyAccountApproved": "Congratulations! Your vendor account has been approved. You can now add your products.",
+  "notificationsFbBodyAccountRejected": "Unfortunately, your account was not approved. Please review your details and resubmit.",
+  "notificationsFbBodyAccountSuspended": "Your account has been suspended temporarily. Please check your email for details.",
+  "notificationsFbBodyCatalogReviewApproved": "The product has been approved and is now available in the catalog.",
+  "notificationsFbBodyCatalogReviewRejected": "The product was not approved. Please review the rejection reasons.",
+  "notificationsFbBodyViolationIssued": "A new violation has been issued on your account. Tap for details.",
+  "notificationsFbBodyViolationStatusChanged": "The violation status has been updated. Tap to view details.",
+  "notificationsFbBodySystemAnnouncement": "You have a new announcement from the app. Tap for more details.",
+  "notificationsFbBodySupportTicketCreated": "Your ticket has been created successfully. The support team will contact you shortly.",
+  "notificationsFbBodySupportTicketStatusChanged": "Your ticket status has been updated. Tap to chat.",
+  "notificationsFbBodySupportTicketReplyReceived": "You have a new reply on your ticket. Tap to chat.",
+  "notificationsFbBodySupportChatMsgReceived": "You have a new message from the support team.",
+  "notificationsFbBodyDefault": "You have a new notification. Tap to view details.",
   "@attachmentLimitReached": {
     "description": "Metadata for attachmentLimitReached"
   },
@@ -228,6 +688,21 @@
   },
   "@navRequests": {
     "description": "Metadata for navRequests"
+  },
+  "@notificationsFieldSubCategory": {
+    "description": "Metadata for notificationsFieldSubCategory"
+  },
+  "@notificationsFieldCategory": {
+    "description": "Metadata for notificationsFieldCategory"
+  },
+  "@notificationsFieldProduct": {
+    "description": "Metadata for notificationsFieldProduct"
+  },
+  "@notificationsFieldSku": {
+    "description": "Metadata for notificationsFieldSku"
+  },
+  "@notificationsFieldName": {
+    "description": "Metadata for notificationsFieldName"
   },
   "@notificationsTitle": {
     "description": "Metadata for notificationsTitle"
@@ -848,6 +1323,11 @@
   "moreSuggestionsSubtitle": "Share Your Ideas & Help Develop The Now Delivery Com...",
   "navProducts": "Products",
   "navRequests": "Requests",
+  "notificationsFieldSubCategory": "Sub Category",
+  "notificationsFieldCategory": "Category",
+  "notificationsFieldProduct": "Product",
+  "notificationsFieldSku": "SKU",
+  "notificationsFieldName": "Name",
   "notificationsTitle": "Notifications",
   "notificationsToday": "Today",
   "notificationsYesterday": "Yesterday",

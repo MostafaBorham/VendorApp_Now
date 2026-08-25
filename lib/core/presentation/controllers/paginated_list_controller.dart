@@ -170,6 +170,14 @@ abstract class PaginatedListController<T> extends ChangeNotifier
     }
   }
 
+  void mutateItems(List<T> Function(List<T> current) transform) {
+    _emit(_state.copyWith(items: List<T>.unmodifiable(transform(_state.items))));
+  }
+
+  void refresh() {
+    _emit(_state);
+  }
+
   @protected
   void _emit(PaginatedListState<T> nextState) {
     if (isDisposed) {

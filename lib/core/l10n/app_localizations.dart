@@ -98,6 +98,666 @@ abstract class AppLocalizations {
     Locale('en'),
   ];
 
+  /// Navigation message for wallet section
+  ///
+  /// In ar, this message translates to:
+  /// **'سيتم توجيهك إلى المزيد… (الإشعارات المالية)'**
+  String get notificationsNavWallet;
+
+  /// Navigation message for catalog section
+  ///
+  /// In ar, this message translates to:
+  /// **'سيتم توجيهك إلى الكتالوج…'**
+  String get notificationsNavCatalog;
+
+  /// Navigation message for violations section
+  ///
+  /// In ar, this message translates to:
+  /// **'سيتم توجيهك إلى قسم المخالفات…'**
+  String get notificationsNavViolations;
+
+  /// System announcement notification title with title placeholder
+  ///
+  /// In ar, this message translates to:
+  /// **'إشعار عام: {title}'**
+  String notificationsSystemAnnouncement(String title);
+
+  /// Message when no details page available
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد صفحة تفاصيل متاحة لهذا النوع من الإشعارات حالياً.'**
+  String get notificationsNoDetailsPage;
+
+  /// Delete notification dialog title
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف الإشعار'**
+  String get notificationsDeleteTitle;
+
+  /// Delete notification dialog message
+  ///
+  /// In ar, this message translates to:
+  /// **'هل تريد بالتأكيد حذف هذا الإشعار؟ لا يمكن التراجع عن هذه العملية.'**
+  String get notificationsDeleteMessage;
+
+  /// Delete notification dialog confirm button
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف'**
+  String get notificationsDeleteConfirm;
+
+  /// Mark all as read dialog title
+  ///
+  /// In ar, this message translates to:
+  /// **'تعليم الكل كمقروء'**
+  String get notificationsMarkAllTitle;
+
+  /// Mark all as read dialog message with count placeholder
+  ///
+  /// In ar, this message translates to:
+  /// **'سيتم تعليم {count} إشعار كمقروء. هل تريد المتابعة؟'**
+  String notificationsMarkAllMessage(String count);
+
+  /// Mark all as read dialog confirm button
+  ///
+  /// In ar, this message translates to:
+  /// **'تعليم الكل'**
+  String get notificationsMarkAllConfirm;
+
+  /// Error when loading more notifications fails
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر تحميل المزيد من الإشعارات.'**
+  String get notificationsOpLoadMoreFailed;
+
+  /// Error when marking notification as read fails
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر تعليم الإشعار كمقروء.'**
+  String get notificationsOpMarkReadFailed;
+
+  /// Error when marking all notifications as read fails
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر تعليم الإشعارات كمقروءة.'**
+  String get notificationsOpMarkAllFailed;
+
+  /// Error when deleting notification fails
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر حذف الإشعار.'**
+  String get notificationsOpDeleteFailed;
+
+  /// Snackbar message when notification is deleted
+  ///
+  /// In ar, this message translates to:
+  /// **'تم حذف الإشعار.'**
+  String get notificationsSnackDeleted;
+
+  /// Snackbar message when all notifications are marked as read
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تعليم الإشعارات كمقروءة.'**
+  String get notificationsSnackAllMarked;
+
+  /// App bar action to read all notifications
+  ///
+  /// In ar, this message translates to:
+  /// **'قراءة الكل'**
+  String get notificationsAppBarReadAll;
+
+  /// Filter option: all notifications
+  ///
+  /// In ar, this message translates to:
+  /// **'الكل'**
+  String get notificationsFilterAll;
+
+  /// Filter option: unread notifications
+  ///
+  /// In ar, this message translates to:
+  /// **'غير المقروءة'**
+  String get notificationsFilterUnread;
+
+  /// Filter option: read notifications
+  ///
+  /// In ar, this message translates to:
+  /// **'المقروءة'**
+  String get notificationsFilterRead;
+
+  /// Category filter: all categories
+  ///
+  /// In ar, this message translates to:
+  /// **'جميع الفئات'**
+  String get notificationsCategoryAll;
+
+  /// Category filter: orders
+  ///
+  /// In ar, this message translates to:
+  /// **'الطلبات'**
+  String get notificationsCategoryOrders;
+
+  /// Category filter: wallet
+  ///
+  /// In ar, this message translates to:
+  /// **'المحفظة'**
+  String get notificationsCategoryWallet;
+
+  /// Category filter: account
+  ///
+  /// In ar, this message translates to:
+  /// **'الحساب'**
+  String get notificationsCategoryAccount;
+
+  /// Category filter: catalog
+  ///
+  /// In ar, this message translates to:
+  /// **'الكتالوج'**
+  String get notificationsCategoryCatalog;
+
+  /// Category filter: violations
+  ///
+  /// In ar, this message translates to:
+  /// **'المخالفات'**
+  String get notificationsCategoryViolations;
+
+  /// Category filter: system
+  ///
+  /// In ar, this message translates to:
+  /// **'النظام'**
+  String get notificationsCategorySystem;
+
+  /// Network error message
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر الاتصال بالإنترنت. برجاء التحقق من اتصالك ثم المحاولة مرة أخرى.'**
+  String get notificationsErrorNetwork;
+
+  /// General load error message
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر تحميل الإشعارات. برجاء المحاولة مرة أخرى.'**
+  String get notificationsErrorLoad;
+
+  /// Empty state title for notifications
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد إشعارات'**
+  String get notificationsEmptyTitle;
+
+  /// Empty state subtitle for notifications
+  ///
+  /// In ar, this message translates to:
+  /// **'ستظهر إشعاراتك هنا عند وصولها.'**
+  String get notificationsEmptySubtitle;
+
+  /// Notification preferences screen title
+  ///
+  /// In ar, this message translates to:
+  /// **'إعدادات الإشعارات'**
+  String get notificationsPrefsTitle;
+
+  /// Error when saving notification preferences fails
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر حفظ الإعدادات.'**
+  String get notificationsPrefsSaveFailed;
+
+  /// Error when loading notification preferences fails
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر تحميل إعدادات الإشعارات.'**
+  String get notificationsPrefsLoadFailed;
+
+  /// Empty state title for notification preferences
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد إعدادات'**
+  String get notificationsPrefsEmptyTitle;
+
+  /// Empty state message for notification preferences
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد إعدادات إشعارات متاحة حالياً.'**
+  String get notificationsPrefsEmptyMsg;
+
+  /// Description for orders notifications preferences
+  ///
+  /// In ar, this message translates to:
+  /// **'إدارة إشعارات الطلبات والتوصيل.'**
+  String get notificationsPrefsDescOrders;
+
+  /// Description for wallet notifications preferences
+  ///
+  /// In ar, this message translates to:
+  /// **'إدارة إشعارات المحفظة والمدفوعات.'**
+  String get notificationsPrefsDescWallet;
+
+  /// Description for account notifications preferences
+  ///
+  /// In ar, this message translates to:
+  /// **'إدارة إشعارات الحساب والموافقة.'**
+  String get notificationsPrefsDescAccount;
+
+  /// Description for catalog notifications preferences
+  ///
+  /// In ar, this message translates to:
+  /// **'إدارة إشعارات المنتجات والكتالوج.'**
+  String get notificationsPrefsDescCatalog;
+
+  /// Description for violations notifications preferences
+  ///
+  /// In ar, this message translates to:
+  /// **'إدارة إشعارات المخالفات.'**
+  String get notificationsPrefsDescViolations;
+
+  /// Description for system notifications preferences
+  ///
+  /// In ar, this message translates to:
+  /// **'إدارة إشعارات النظام والإعلانات.'**
+  String get notificationsPrefsDescSystem;
+
+  /// Push notifications channel label
+  ///
+  /// In ar, this message translates to:
+  /// **'الإشعارات المنبثقة'**
+  String get notificationsChannelPush;
+
+  /// Email notifications channel label
+  ///
+  /// In ar, this message translates to:
+  /// **'البريد الإلكتروني'**
+  String get notificationsChannelEmail;
+
+  /// SMS notifications channel label
+  ///
+  /// In ar, this message translates to:
+  /// **'الرسائل النصية'**
+  String get notificationsChannelSms;
+
+  /// Push notifications channel description
+  ///
+  /// In ar, this message translates to:
+  /// **'استلام إشعارات على الجهاز.'**
+  String get notificationsChannelPushDesc;
+
+  /// Email notifications channel description
+  ///
+  /// In ar, this message translates to:
+  /// **'استلام تحديثات عبر البريد الإلكتروني.'**
+  String get notificationsChannelEmailDesc;
+
+  /// SMS notifications channel description
+  ///
+  /// In ar, this message translates to:
+  /// **'استلام تنبيهات عبر الرسائل النصية.'**
+  String get notificationsChannelSmsDesc;
+
+  /// Notification action: track order
+  ///
+  /// In ar, this message translates to:
+  /// **'تتبع الطلب'**
+  String get notificationsActionTrackOrder;
+
+  /// Notification action: shop now
+  ///
+  /// In ar, this message translates to:
+  /// **'تسوق الآن'**
+  String get notificationsActionShopNow;
+
+  /// Notification action: receive points
+  ///
+  /// In ar, this message translates to:
+  /// **'استلام النقاط'**
+  String get notificationsActionReceivePoints;
+
+  /// Notification action: chat now
+  ///
+  /// In ar, this message translates to:
+  /// **'دردش الآن'**
+  String get notificationsActionChatNow;
+
+  /// Notification action: view details
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض التفاصيل'**
+  String get notificationsActionViewDetails;
+
+  /// Relative time label for now
+  ///
+  /// In ar, this message translates to:
+  /// **'الآن'**
+  String get notificationsTimeNow;
+
+  /// Relative time label for minutes ago with count placeholder
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} دقيقة'**
+  String notificationsTimeMinutesAgo(String count);
+
+  /// Relative time label for hours ago with count placeholder
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} ساعة'**
+  String notificationsTimeHoursAgo(String count);
+
+  /// Relative time label for yesterday (short form)
+  ///
+  /// In ar, this message translates to:
+  /// **'أمس'**
+  String get notificationsTimeYesterdayShort;
+
+  /// Fallback title: order placed
+  ///
+  /// In ar, this message translates to:
+  /// **'طلب جديد'**
+  String get notificationsFbTitleOrderPlaced;
+
+  /// Fallback title: order confirmed
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تأكيد الطلب'**
+  String get notificationsFbTitleOrderConfirmed;
+
+  /// Fallback title: order cancelled
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إلغاء الطلب'**
+  String get notificationsFbTitleOrderCancelled;
+
+  /// Fallback title: order rejected
+  ///
+  /// In ar, this message translates to:
+  /// **'تم رفض الطلب'**
+  String get notificationsFbTitleOrderRejected;
+
+  /// Fallback title: order on the way
+  ///
+  /// In ar, this message translates to:
+  /// **'الطلب في الطريق'**
+  String get notificationsFbTitleOrderOnTheWay;
+
+  /// Fallback title: order delivered
+  ///
+  /// In ar, this message translates to:
+  /// **'تم توصيل الطلب'**
+  String get notificationsFbTitleOrderDelivered;
+
+  /// Fallback title: delivery offered
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض توصيل جديد'**
+  String get notificationsFbTitleDeliveryOffered;
+
+  /// Fallback title: delivery assigned
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تخصيص طلب لك'**
+  String get notificationsFbTitleDeliveryAssigned;
+
+  /// Fallback title: delivery picked up
+  ///
+  /// In ar, this message translates to:
+  /// **'تم استلام الطلب'**
+  String get notificationsFbTitleDeliveryPickedUp;
+
+  /// Fallback title: delivery completed
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إكمال التوصيل'**
+  String get notificationsFbTitleDeliveryCompleted;
+
+  /// Fallback title: wallet credited
+  ///
+  /// In ar, this message translates to:
+  /// **'إيداع في المحفظة'**
+  String get notificationsFbTitleWalletCredited;
+
+  /// Fallback title: wallet debited
+  ///
+  /// In ar, this message translates to:
+  /// **'خصم من المحفظة'**
+  String get notificationsFbTitleWalletDebited;
+
+  /// Fallback title: wallet payout processed
+  ///
+  /// In ar, this message translates to:
+  /// **'تم معالجة الدفع'**
+  String get notificationsFbTitleWalletPayoutProcessed;
+
+  /// Fallback title: account approved
+  ///
+  /// In ar, this message translates to:
+  /// **'تم قبول الحساب'**
+  String get notificationsFbTitleAccountApproved;
+
+  /// Fallback title: account rejected
+  ///
+  /// In ar, this message translates to:
+  /// **'تم رفض الحساب'**
+  String get notificationsFbTitleAccountRejected;
+
+  /// Fallback title: account suspended
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تعليق الحساب'**
+  String get notificationsFbTitleAccountSuspended;
+
+  /// Fallback title: catalog review approved
+  ///
+  /// In ar, this message translates to:
+  /// **'تم قبول المنتج'**
+  String get notificationsFbTitleCatalogReviewApproved;
+
+  /// Fallback title: catalog review rejected
+  ///
+  /// In ar, this message translates to:
+  /// **'تم رفض المنتج'**
+  String get notificationsFbTitleCatalogReviewRejected;
+
+  /// Fallback title: violation issued
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إصدار مخالفة'**
+  String get notificationsFbTitleViolationIssued;
+
+  /// Fallback title: violation status changed
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تحديث حالة المخالفة'**
+  String get notificationsFbTitleViolationStatusChanged;
+
+  /// Fallback title: system announcement
+  ///
+  /// In ar, this message translates to:
+  /// **'إعلان عام'**
+  String get notificationsFbTitleSystemAnnouncement;
+
+  /// Fallback title: support chat message received
+  ///
+  /// In ar, this message translates to:
+  /// **'رسالة جديدة'**
+  String get notificationsFbTitleSupportChatMsgReceived;
+
+  /// Fallback title: support ticket created
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إنشاء تذكرة دعم'**
+  String get notificationsFbTitleSupportTicketCreated;
+
+  /// Fallback title: support ticket status changed
+  ///
+  /// In ar, this message translates to:
+  /// **'تحديث حالة التذكرة'**
+  String get notificationsFbTitleSupportTicketStatusChanged;
+
+  /// Fallback title: support ticket reply received
+  ///
+  /// In ar, this message translates to:
+  /// **'رد جديد على التذكرة'**
+  String get notificationsFbTitleSupportTicketReplyReceived;
+
+  /// Fallback default title
+  ///
+  /// In ar, this message translates to:
+  /// **'إشعار'**
+  String get notificationsFbTitleDefault;
+
+  /// Fallback body: order placed
+  ///
+  /// In ar, this message translates to:
+  /// **'لديك طلب جديد، يرجى مراجعته في أقرب وقت.'**
+  String get notificationsFbBodyOrderPlaced;
+
+  /// Fallback body: order confirmed
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تأكيد طلبك بنجاح.'**
+  String get notificationsFbBodyOrderConfirmed;
+
+  /// Fallback body: order cancelled
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إلغاء الطلب، لمزيد من التفاصيل تفضل بزيارة صفحة الطلبات.'**
+  String get notificationsFbBodyOrderCancelled;
+
+  /// Fallback body: order rejected
+  ///
+  /// In ar, this message translates to:
+  /// **'تم رفض الطلب، لمزيد من التفاصيل راجع صفحة الطلبات.'**
+  String get notificationsFbBodyOrderRejected;
+
+  /// Fallback body: order on the way
+  ///
+  /// In ar, this message translates to:
+  /// **'الطلب في الطريق إليك الآن.'**
+  String get notificationsFbBodyOrderOnTheWay;
+
+  /// Fallback body: order delivered
+  ///
+  /// In ar, this message translates to:
+  /// **'تم توصيل الطلب بنجاح. نشكرك على تعاملكم معنا.'**
+  String get notificationsFbBodyOrderDelivered;
+
+  /// Fallback body: delivery offered
+  ///
+  /// In ar, this message translates to:
+  /// **'يوجد عرض توصيل جديد متاح لك، اضغط للعرض.'**
+  String get notificationsFbBodyDeliveryOffered;
+
+  /// Fallback body: delivery assigned
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تخصيص طلب توصيل لك بنجاح.'**
+  String get notificationsFbBodyDeliveryAssigned;
+
+  /// Fallback body: delivery picked up
+  ///
+  /// In ar, this message translates to:
+  /// **'تم استلام الطلب من المتجر بنجاح.'**
+  String get notificationsFbBodyDeliveryPickedUp;
+
+  /// Fallback body: delivery completed
+  ///
+  /// In ar, this message translates to:
+  /// **'تهانينا! تم إكمال عملية التوصيل بنجاح.'**
+  String get notificationsFbBodyDeliveryCompleted;
+
+  /// Fallback body: wallet credited
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إيداع مبلغ في محفظتك بنجاح.'**
+  String get notificationsFbBodyWalletCredited;
+
+  /// Fallback body: wallet debited
+  ///
+  /// In ar, this message translates to:
+  /// **'تم خصم مبلغ من محفظتك.'**
+  String get notificationsFbBodyWalletDebited;
+
+  /// Fallback body: wallet payout processed
+  ///
+  /// In ar, this message translates to:
+  /// **'تم معالجة طلب السحب من المحفظة.'**
+  String get notificationsFbBodyWalletPayoutProcessed;
+
+  /// Fallback body: account approved
+  ///
+  /// In ar, this message translates to:
+  /// **'مبروك! تم قبول حسابك كبائع. يمكنك الآن إضافة منتجاتك.'**
+  String get notificationsFbBodyAccountApproved;
+
+  /// Fallback body: account rejected
+  ///
+  /// In ar, this message translates to:
+  /// **'عذراً، لم يتم قبول حسابك. راجع بياناتك ثم أعد الإرسال.'**
+  String get notificationsFbBodyAccountRejected;
+
+  /// Fallback body: account suspended
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تعليق حسابك مؤقتاً. راجع البريد الإلكتروني للتفاصيل.'**
+  String get notificationsFbBodyAccountSuspended;
+
+  /// Fallback body: catalog review approved
+  ///
+  /// In ar, this message translates to:
+  /// **'تم قبول المنتج وأصبح متاحاً في الكتالوج.'**
+  String get notificationsFbBodyCatalogReviewApproved;
+
+  /// Fallback body: catalog review rejected
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يتم قبول المنتج. يرجى مراجعة أسباب الرفض.'**
+  String get notificationsFbBodyCatalogReviewRejected;
+
+  /// Fallback body: violation issued
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إصدار مخالفة جديدة على حسابك. اضغط للتفاصيل.'**
+  String get notificationsFbBodyViolationIssued;
+
+  /// Fallback body: violation status changed
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تحديث حالة المخالفة. اضغط لعرض التفاصيل.'**
+  String get notificationsFbBodyViolationStatusChanged;
+
+  /// Fallback body: system announcement
+  ///
+  /// In ar, this message translates to:
+  /// **'لديك إعلان جديد من التطبيق، اضغط للمزيد من التفاصيل.'**
+  String get notificationsFbBodySystemAnnouncement;
+
+  /// Fallback body: support ticket created
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إنشاء تذكرتك بنجاح، سيتواصل معك فريق الدعم قريباً.'**
+  String get notificationsFbBodySupportTicketCreated;
+
+  /// Fallback body: support ticket status changed
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تحديث حالة تذكرتك. اضغط للدردشة.'**
+  String get notificationsFbBodySupportTicketStatusChanged;
+
+  /// Fallback body: support ticket reply received
+  ///
+  /// In ar, this message translates to:
+  /// **'لديك رد جديد على تذكرتك، اضغط للدردشة.'**
+  String get notificationsFbBodySupportTicketReplyReceived;
+
+  /// Fallback body: support chat message received
+  ///
+  /// In ar, this message translates to:
+  /// **'لديك رسالة جديدة من فريق الدعم.'**
+  String get notificationsFbBodySupportChatMsgReceived;
+
+  /// Fallback default body
+  ///
+  /// In ar, this message translates to:
+  /// **'لديك إشعار جديد، اضغط لعرض التفاصيل.'**
+  String get notificationsFbBodyDefault;
+
   /// Metadata for attachmentLimitReached
   ///
   /// In ar, this message translates to:
@@ -547,6 +1207,36 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'الطلبات'**
   String get navRequests;
+
+  /// Metadata for notificationsFieldSubCategory
+  ///
+  /// In ar, this message translates to:
+  /// **'الفئة الفرعية'**
+  String get notificationsFieldSubCategory;
+
+  /// Metadata for notificationsFieldCategory
+  ///
+  /// In ar, this message translates to:
+  /// **'الفئة'**
+  String get notificationsFieldCategory;
+
+  /// Metadata for notificationsFieldProduct
+  ///
+  /// In ar, this message translates to:
+  /// **'المنتج'**
+  String get notificationsFieldProduct;
+
+  /// Metadata for notificationsFieldSku
+  ///
+  /// In ar, this message translates to:
+  /// **'كود المنتج'**
+  String get notificationsFieldSku;
+
+  /// Metadata for notificationsFieldName
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم'**
+  String get notificationsFieldName;
 
   /// Metadata for notificationsTitle
   ///

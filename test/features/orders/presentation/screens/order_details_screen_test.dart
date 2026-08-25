@@ -43,6 +43,15 @@ class FakeVendorSessionStore implements VendorSessionStore {
 
   @override
   Future<void> deleteDashboardSession() async {}
+
+  @override
+  Future<void> storeFcmDeviceToken(String token) async {}
+
+  @override
+  Future<String?> storedFcmDeviceTokenOrNull() async => null;
+
+  @override
+  Future<void> clearFcmDeviceToken() async {}
 }
 
 OrderModel _order({required String status, bool withSummary = true}) {

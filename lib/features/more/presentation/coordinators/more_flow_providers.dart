@@ -15,6 +15,7 @@ final moreLogoutCoordinatorProvider = Provider<MoreLogoutCoordinator>((ref) {
 
 final moreFlowCoordinatorProvider = Provider<MoreFlowCoordinator>((ref) {
   return MoreFlowCoordinator(
+    ref: ref,
     navigator: ref.read(appNavigatorProvider),
     logoutCoordinator: ref.read(moreLogoutCoordinatorProvider),
   );
