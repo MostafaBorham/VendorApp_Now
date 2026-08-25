@@ -84,8 +84,10 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
 
     final didSave = await _handler.save(context, name: name, phone: phone);
     if (didSave && mounted) {
+      _initialUsername = name;
+      _initialPhone = phone;
       AppToast.showSuccess(context, context.translate.profileSaveSuccess);
-      Navigator.of(context).maybePop();
+      Navigator.of(context).pop();
     }
   }
 
