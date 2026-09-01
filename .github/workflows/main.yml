@@ -3,11 +3,11 @@ name: Flutter CI
 on:
   push:
     branches:
-      - develop
+      - devops
 
   pull_request:
     branches:
-      - develop
+      - devops
 
   workflow_dispatch:
 
