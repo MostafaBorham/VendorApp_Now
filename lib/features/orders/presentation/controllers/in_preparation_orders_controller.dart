@@ -12,6 +12,7 @@ class InPreparationOrdersController extends PollingOrdersController {
   InPreparationOrdersController({
     required this._fetchInProgressOrders,
     required this._markOrderReady,
+    required this._markOrderPreparing,
     required super.actionErrorMessage,
     required super.networkActionErrorMessage,
     required super.onMessage,
@@ -22,6 +23,7 @@ class InPreparationOrdersController extends PollingOrdersController {
 
   final FetchInProgressOrdersUseCase _fetchInProgressOrders;
   final MarkOrderReadyUseCase _markOrderReady;
+  final MarkOrderPreparingUseCase _markOrderPreparing;
   final ValueChanged<int>? onCountChanged;
 
   @override
@@ -46,6 +48,29 @@ class InPreparationOrdersController extends PollingOrdersController {
       }
 
       updateOrderStatus(order.uuid, 'ready');
+    } catch (error) {
+      endProcessing(order.uuid);
+      showActionError(error);
+    }
+  }
+
+  Future<void> markPreparing(OrderModel order) async {
+    if (!beginProcessing(order.uuid)) {
+      return;
+    }
+
+    try {
+      final result = await _markOrderPreparing(
+        UpdateOrderStatusCommand(orderId: OrderId.parse(order.uuid)),
+      );
+      final failure = result.failureOrNull;
+      if (failure != null) {
+        endProcessing(order.uuid);
+        showActionError(failure);
+        return;
+      }
+
+      updateOrderStatus(order.uuid, 'preparing');
     } catch (error) {
       endProcessing(order.uuid);
       showActionError(error);

@@ -68,3 +68,8 @@ final rejectOrderUseCaseProvider = Provider<RejectOrderUseCase>((ref) {
 final markOrderReadyUseCaseProvider = Provider<MarkOrderReadyUseCase>((ref) {
   return MarkOrderReadyUseCase(ref.watch(ordersRepositoryProvider));
 });
+
+final markOrderPreparingUseCaseProvider =
+    Provider<MarkOrderPreparingUseCase>((ref) {
+      return MarkOrderPreparingUseCase(ref.watch(ordersRepositoryProvider));
+    });

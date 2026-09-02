@@ -91,3 +91,15 @@ class MarkOrderReadyUseCase {
     return guardAppResult(() => _repository.markReady(command.orderId.value));
   }
 }
+
+class MarkOrderPreparingUseCase {
+  const MarkOrderPreparingUseCase(this._repository);
+
+  final VendorOrdersRepository _repository;
+
+  Future<AppResult<void>> call(UpdateOrderStatusCommand command) {
+    return guardAppResult(
+      () => _repository.markPreparing(command.orderId.value),
+    );
+  }
+}

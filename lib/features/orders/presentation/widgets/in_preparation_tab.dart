@@ -55,6 +55,14 @@ class _InPreparationTabState extends ConsumerState<InPreparationTab>
     return ref.read(markOrderReadyUseCaseProvider);
   }
 
+  MarkOrderPreparingUseCase get _markOrderPreparingUseCase {
+    final repository = widget.repository;
+    if (repository != null) {
+      return MarkOrderPreparingUseCase(repository);
+    }
+    return ref.read(markOrderPreparingUseCaseProvider);
+  }
+
   @override
   void initState() {
     super.initState();
@@ -82,6 +90,7 @@ class _InPreparationTabState extends ConsumerState<InPreparationTab>
     return InPreparationOrdersController(
       fetchInProgressOrders: _fetchInProgressOrders,
       markOrderReady: _markOrderReadyUseCase,
+      markOrderPreparing: _markOrderPreparingUseCase,
       actionErrorMessage: '',
       networkActionErrorMessage: '',
       onMessage: _showMessage,
@@ -165,7 +174,7 @@ class _InPreparationTabState extends ConsumerState<InPreparationTab>
                 key: ValueKey(order.uuid),
                 order: order,
                 waitingForCourier: waitingForCourier,
-                onReadyForDelivery: () => _controller.markReady(order),
+                onReadyForDelivery: () => _controller.markPreparing(order),
                 onDetails: () =>
                     _openDetails(order, waitingForCourier: waitingForCourier),
                 isProcessing: _controller.isProcessing(order),

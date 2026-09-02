@@ -11,4 +11,5 @@ abstract interface class VendorOrdersRepository {
   Future<void> acceptOrder(String uuid);
   Future<void> rejectOrder(String uuid, String? reason);
   Future<void> markReady(String uuid);
+  Future<void> markPreparing(String uuid);
 }

@@ -238,6 +238,10 @@ class VendorOrdersRepositoryImpl implements VendorOrdersRepository {
   @override
   Future<void> markReady(String uuid) => _updateStatus(uuid, 'ready');
 
+  /// Marks an accepted order as being prepared by the vendor.
+  @override
+  Future<void> markPreparing(String uuid) => _updateStatus(uuid, 'preparing');
+
   Future<void> _updateStatus(
     String uuid,
     String status, {

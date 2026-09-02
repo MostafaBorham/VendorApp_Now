@@ -318,6 +318,19 @@ void main() {
       await repository.markReady('order-1');
     });
 
+    test('markPreparing PUTs status=preparing', () async {
+      final repository = VendorOrdersRepositoryImpl(
+        localStorage: _StubSessionStore(token: 'vendor-token'),
+        client: MockClient((request) async {
+          final body = jsonDecode(request.body) as Map<String, dynamic>;
+          expect(body['status'], 'preparing');
+          return http.Response(jsonEncode({'success': true}), 200);
+        }),
+      );
+
+      await repository.markPreparing('order-1');
+    });
+
     test('throws and signals session expiry on a 401 response', () async {
       final initialTicks = SessionExpiryBus.ticks.value;
       final repository = VendorOrdersRepositoryImpl(
