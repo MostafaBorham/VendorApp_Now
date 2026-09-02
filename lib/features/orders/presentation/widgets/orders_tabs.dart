@@ -125,9 +125,6 @@ class _OrdersTabsState extends State<OrdersTabs>
             onCountChanged: widget.onNewCountChanged,
           ),
         ),
-        // In Preparation is intentionally NOT gated by store status: orders
-        // already being prepared still need managing after the store closes,
-        // so this tab's content stays visible whatever the store status is.
         InPreparationTab(
           onCountChanged: widget.onInPreparationCountChanged,
           isActive: widget.isVisible && widget.selectedIndex == 1,

@@ -79,6 +79,44 @@ void main() {
       expect(logs.every((l) => !l.startsWith('{')), isTrue);
     });
 
+    test('silences a successful request when isMuted returns true', () async {
+      final inner = MockClient((request) async => http.Response('{}', 200));
+      final client = LoggingHttpClient(inner, isMuted: (_) => true);
+
+      final response = await client.get(Uri.parse('https://example.com/poll'));
+
+      // Caller still gets the real response...
+      expect(response.statusCode, 200);
+      // ...but nothing was printed for the successful poll.
+      expect(logs, isEmpty);
+    });
+
+    test('still logs a muted request when the response is not 2xx', () async {
+      final inner = MockClient((request) async => http.Response('{}', 500));
+      final client = LoggingHttpClient(inner, isMuted: (_) => true);
+
+      await client.get(Uri.parse('https://example.com/poll'));
+
+      final joined = logs.join('\n');
+      // Both the request (for context) and the failing response are printed.
+      expect(joined.contains('╔╣ Request ║ GET'), isTrue);
+      expect(joined.contains('╔╣ Response ║ GET ║ Status: 500'), isTrue);
+    });
+
+    test('still logs a muted request that throws a transport error', () async {
+      final inner = MockClient((request) async {
+        throw http.ClientException('connection reset');
+      });
+      final client = LoggingHttpClient(inner, isMuted: (_) => true);
+
+      await expectLater(
+        client.get(Uri.parse('https://example.com/poll')),
+        throwsA(isA<http.ClientException>()),
+      );
+      expect(logs.any((l) => l.contains('╔╣ Request ║ GET')), isTrue);
+      expect(logs.any((l) => l.contains('TRANSPORT ERROR')), isTrue);
+    });
+
     test('prints a transport error and rethrows it', () async {
       final inner = MockClient((request) async {
         throw http.ClientException('connection reset');

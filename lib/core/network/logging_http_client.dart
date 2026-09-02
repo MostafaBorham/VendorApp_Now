@@ -15,9 +15,16 @@ import 'package:http/http.dart' as http;
 /// In release builds it delegates straight to the inner client, so there is no
 /// logging cost — and no risk of leaking tokens or payloads — in production.
 class LoggingHttpClient extends http.BaseClient {
-  LoggingHttpClient(this._inner);
+  LoggingHttpClient(this._inner, {this.isMuted});
 
   final http.Client _inner;
+
+  /// Optional predicate for high-frequency traffic (e.g. the orders polling
+  /// endpoint, which refreshes every 20s while the In Preparation / New tabs are
+  /// open). When it returns `true` for a request, a *successful* request/response
+  /// pair is not printed, keeping the terminal quiet. Transport errors and
+  /// non-2xx responses are always logged so failures still surface.
+  final bool Function(http.BaseRequest request)? isMuted;
 
   /// Width of the box borders. Long body lines wrap at this width so they stay
   /// inside the box instead of overflowing the terminal.
@@ -31,14 +38,22 @@ class LoggingHttpClient extends http.BaseClient {
       return _inner.send(request);
     }
 
+    final muted = isMuted?.call(request) ?? false;
     final stopwatch = Stopwatch()..start();
-    _printRequest(request);
+    if (!muted) {
+      _printRequest(request);
+    }
 
     final http.StreamedResponse response;
     try {
       response = await _inner.send(request);
     } catch (error) {
       stopwatch.stop();
+      // Muted requests skipped the request box above; print it now so the error
+      // still has context.
+      if (muted) {
+        _printRequest(request);
+      }
       _printError(request, error, stopwatch.elapsedMilliseconds);
       rethrow;
     }
@@ -47,7 +62,13 @@ class LoggingHttpClient extends http.BaseClient {
     // hand a fresh stream back to the caller.
     final bytes = await response.stream.toBytes();
     stopwatch.stop();
-    _printResponse(request, response, bytes, stopwatch.elapsedMilliseconds);
+    final isSuccess = response.statusCode >= 200 && response.statusCode < 300;
+    if (!muted || !isSuccess) {
+      if (muted) {
+        _printRequest(request);
+      }
+      _printResponse(request, response, bytes, stopwatch.elapsedMilliseconds);
+    }
 
     return http.StreamedResponse(
       Stream<List<int>>.value(bytes),
