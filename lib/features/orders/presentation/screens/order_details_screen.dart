@@ -149,13 +149,16 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
       ),
       bottomNavigationBar: widget.readOnly
           ? null
-          : ActionBar(
-              isPreparation: widget.inPreparation,
-              waitingForCourier: widget.waitingForCourier,
-              onApprove: () =>
-                  Navigator.of(context).pop(OrderDecision.approved),
-              onReject: () => Navigator.of(context).pop(OrderDecision.rejected),
-            ),
+          : SafeArea(
+        top: false,
+            child: ActionBar(
+                isPreparation: widget.inPreparation,
+                waitingForCourier: widget.waitingForCourier,
+                onApprove: () =>
+                    Navigator.of(context).pop(OrderDecision.approved),
+                onReject: () => Navigator.of(context).pop(OrderDecision.rejected),
+              ),
+          ),
     );
   }
 }
