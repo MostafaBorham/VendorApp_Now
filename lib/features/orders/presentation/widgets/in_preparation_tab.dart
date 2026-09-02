@@ -174,7 +174,7 @@ class _InPreparationTabState extends ConsumerState<InPreparationTab>
                 key: ValueKey(order.uuid),
                 order: order,
                 waitingForCourier: waitingForCourier,
-                onReadyForDelivery: () => _controller.markPreparing(order),
+                onReadyForDelivery: () => _controller.markReady(order),
                 onDetails: () =>
                     _openDetails(order, waitingForCourier: waitingForCourier),
                 isProcessing: _controller.isProcessing(order),

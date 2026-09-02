@@ -12,7 +12,7 @@ import 'package:nowdelivery_vendor_app/features/orders/presentation/widgets/in_p
 import 'package:nowdelivery_vendor_app/features/orders/presentation/widgets/in_preparation_tab.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
-VendorOrder _order(String uuid, {String status = 'accepted'}) {
+VendorOrder _order(String uuid, {String status = 'preparing'}) {
   return VendorOrderMapper.fromMap({
     'uuid': uuid,
     'order_number': uuid,
@@ -148,8 +148,8 @@ void main() {
   );
 
   testWidgets(
-    'marking an order preparing updates its card locally without refetching '
-    'the list',
+    'marking an order ready flips its card to the courier-waiting state '
+    'locally without refetching the list',
     (tester) async {
       final repository = FakeVendorOrdersRepository()
         ..ordersToReturn = [_order('order-1')];
@@ -163,14 +163,15 @@ void main() {
       await tester.tap(find.text('Ready For Delivery'));
       await tester.pumpAndSettle();
 
-      expect(repository.lastPreparingUuid, 'order-1');
+      expect(repository.lastReadyUuid, 'order-1');
       // Still a single fetch — the status flip must be a local update, not a
       // full network refetch of the whole list.
       expect(repository.fetchCallCount, 1);
-      // A preparing order stays actionable: no courier-waiting banner appears
-      // and the button remains available for the eventual ready step.
-      expect(find.text('Waiting for the courier to arrive...'), findsNothing);
-      expect(find.text('Ready For Delivery'), findsOneWidget);
+      // A ready order now waits for the courier: the button flips to the
+      // waiting label and the order stays put in the in-preparation list.
+      expect(find.text('Waiting for the courier to arrive...'), findsOneWidget);
+      expect(find.text('Ready For Delivery'), findsNothing);
+      expect(_orderNumberShowing('#order-1'), findsOneWidget);
     },
   );
 
@@ -181,7 +182,7 @@ void main() {
       final gate = Completer<void>();
       final repository = FakeVendorOrdersRepository()
         ..ordersToReturn = [_order('order-1')]
-        ..markPreparingGate = gate;
+        ..markReadyGate = gate;
 
       await tester.pumpWidget(_buildTestable(repository));
       await tester.pumpAndSettle();
@@ -199,22 +200,22 @@ void main() {
       await tester.tap(readyButton);
       await tester.pump();
 
-      expect(repository.markPreparingCallCount, 1);
+      expect(repository.markReadyCallCount, 1);
 
       gate.complete();
       await tester.pumpAndSettle();
 
-      expect(repository.markPreparingCallCount, 1);
-      expect(find.text('Ready For Delivery'), findsOneWidget);
+      expect(repository.markReadyCallCount, 1);
+      expect(find.text('Waiting for the courier to arrive...'), findsOneWidget);
     },
   );
 
-  testWidgets('a failed mark-preparing leaves the card in its original state', (
+  testWidgets('a failed mark-ready leaves the card in its original state', (
     tester,
   ) async {
     final repository = FakeVendorOrdersRepository()
       ..ordersToReturn = [_order('order-1')]
-      ..shouldThrowOnMarkPreparing = true;
+      ..shouldThrowOnMarkReady = true;
 
     await tester.pumpWidget(_buildTestable(repository));
     await tester.pumpAndSettle();
@@ -313,12 +314,12 @@ void main() {
       },
     );
 
-    testWidgets('never removes a card whose mark-preparing is still in flight', (
+    testWidgets('never removes a card whose mark-ready is still in flight', (
       tester,
     ) async {
       final repository = FakeVendorOrdersRepository()
         ..ordersToReturn = [_order('order-1')]
-        ..markPreparingGate = Completer<void>();
+        ..markReadyGate = Completer<void>();
 
       await tester.pumpWidget(_buildTestable(repository));
       await tester.pumpAndSettle();
@@ -331,7 +332,7 @@ void main() {
 
       expect(_orderNumberShowing('#order-1'), findsOneWidget);
 
-      repository.markPreparingGate!.complete();
+      repository.markReadyGate!.complete();
       await tester.pumpAndSettle();
     });
 

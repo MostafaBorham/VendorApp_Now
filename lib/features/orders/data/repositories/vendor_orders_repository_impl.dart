@@ -227,8 +227,11 @@ class VendorOrdersRepositoryImpl implements VendorOrdersRepository {
     }
   }
 
+  /// Accepting a new order moves it straight into preparation, so the backend
+  /// status jumps from `pending` to `preparing` and the order lands in the
+  /// in-preparation tab ready for the vendor to mark it ready for delivery.
   @override
-  Future<void> acceptOrder(String uuid) => _updateStatus(uuid, 'accepted');
+  Future<void> acceptOrder(String uuid) => _updateStatus(uuid, 'preparing');
 
   @override
   Future<void> rejectOrder(String uuid, String? reason) =>

@@ -262,14 +262,14 @@ void main() {
   });
 
   group('VendorOrdersRepositoryImpl status-update actions', () {
-    test('acceptOrder PUTs status=accepted to the order', () async {
+    test('acceptOrder PUTs status=preparing to the order', () async {
       final repository = VendorOrdersRepositoryImpl(
         localStorage: _StubSessionStore(token: 'vendor-token'),
         client: MockClient((request) async {
           expect(request.method, 'PUT');
           expect(request.url.path, '/api/v1/vendor/orders/order-1/status');
           final body = jsonDecode(request.body) as Map<String, dynamic>;
-          expect(body['status'], 'accepted');
+          expect(body['status'], 'preparing');
           expect(body.containsKey('reason'), isFalse);
           return http.Response(jsonEncode({'success': true}), 200);
         }),
