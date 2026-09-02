@@ -16,16 +16,6 @@ class FetchPendingOrdersUseCase {
   }
 }
 
-class FetchInProgressOrdersUseCase {
-  const FetchInProgressOrdersUseCase(this._repository);
-
-  final VendorOrdersRepository _repository;
-
-  Future<AppResult<List<VendorOrder>>> call() {
-    return guardAppResult(_repository.fetchInProgressOrders);
-  }
-}
-
 class FetchOrdersLogPageUseCase {
   const FetchOrdersLogPageUseCase(this._repository);
 
@@ -34,6 +24,23 @@ class FetchOrdersLogPageUseCase {
   Future<AppResult<VendorOrdersPage>> call(FetchOrdersLogPageQuery query) {
     return guardAppResult(
       () => _repository.fetchOrdersLogPage(page: query.page),
+    );
+  }
+}
+
+class FetchInProgressOrdersPageUseCase {
+  const FetchInProgressOrdersPageUseCase(this._repository);
+
+  final VendorOrdersRepository _repository;
+
+  Future<AppResult<VendorOrdersPage>> call(
+    FetchInProgressOrdersPageQuery query,
+  ) {
+    return guardAppResult(
+      () => _repository.fetchInProgressOrdersPage(
+        page: query.page,
+        perPage: query.perPage,
+      ),
     );
   }
 }

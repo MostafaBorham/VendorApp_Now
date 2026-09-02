@@ -39,9 +39,21 @@ class VendorOrdersRepositoryImpl implements VendorOrdersRepository {
   @override
   Future<List<VendorOrder>> fetchPendingOrders() => _fetch(status: 'pending');
 
+  static const List<String> inProgressStatuses = [
+    'accepted',
+    'preparing',
+    'ready',
+  ];
+
   @override
   Future<List<VendorOrder>> fetchInProgressOrders() =>
-      _fetch(statuses: const ['accepted', 'preparing', 'ready']);
+      _fetch(statuses: inProgressStatuses);
+
+  @override
+  Future<VendorOrdersPage> fetchInProgressOrdersPage({
+    required int page,
+    int? perPage,
+  }) => _fetchPage(statuses: inProgressStatuses, page: page, perPage: perPage);
 
   static const List<String> logStatuses = [
     'rejected',
@@ -58,28 +70,35 @@ class VendorOrdersRepositoryImpl implements VendorOrdersRepository {
     String? status,
     List<String>? statuses,
   }) async {
-    final orders = <VendorOrder>[];
-    var page = 1;
+    // Fetch the first page to learn how many pages the feed has, then fan the
+    // rest out concurrently instead of walking them one blocking round-trip at
+    // a time. This keeps the load time close to a single request even when the
+    // feed spans several pages.
+    final first = await _fetchPage(status: status, statuses: statuses, page: 1);
 
-    while (page <= maxPages) {
-      final result = await _fetchPage(
-        status: status,
-        statuses: statuses,
-        page: page,
-      );
-      orders.addAll(result.orders);
-
-      if (!result.hasMore) break;
-      page++;
+    final lastPage = first.lastPage ?? 1;
+    if (lastPage <= 1) {
+      return first.orders;
     }
 
-    return orders;
+    // Cap a misbehaving backend that reports an unbounded page count.
+    final effectiveLastPage = lastPage > maxPages ? maxPages : lastPage;
+    final remaining = await Future.wait([
+      for (var page = 2; page <= effectiveLastPage; page++)
+        _fetchPage(status: status, statuses: statuses, page: page),
+    ]);
+
+    return <VendorOrder>[
+      ...first.orders,
+      for (final page in remaining) ...page.orders,
+    ];
   }
 
   Future<VendorOrdersPage> _fetchPage({
     String? status,
     List<String>? statuses,
     required int page,
+    int? perPage,
   }) async {
     final token = await _sessionGuard.requireToken(
       const VendorOrdersException(),
@@ -90,6 +109,7 @@ class VendorOrdersRepositoryImpl implements VendorOrdersRepository {
       status: status,
       statuses: statuses,
       page: page,
+      perPage: perPage ?? VendorOrdersRemoteDataSource.maxPerPage,
     );
 
     if (response.statusCode == 401) {
@@ -120,8 +140,19 @@ class VendorOrdersRepositoryImpl implements VendorOrdersRepository {
     final lastPage = pagination is Map<String, dynamic>
         ? coerceInt(pagination['last_page'], fallback: page)
         : page;
+    // Only surface a total when the backend actually reports one; otherwise
+    // leave it null so callers fall back to the accumulated loaded count rather
+    // than mistaking a single page's size for the grand total.
+    final total = pagination is Map<String, dynamic> && pagination['total'] != null
+        ? coerceInt(pagination['total'], fallback: orders.length)
+        : null;
 
-    return VendorOrdersPage(orders: orders, hasMore: currentPage < lastPage);
+    return VendorOrdersPage(
+      orders: orders,
+      hasMore: currentPage < lastPage,
+      lastPage: lastPage,
+      total: total,
+    );
   }
 
   @override

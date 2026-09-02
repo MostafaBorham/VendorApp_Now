@@ -36,9 +36,11 @@ final fetchPendingOrdersUseCaseProvider = Provider<FetchPendingOrdersUseCase>((
   return FetchPendingOrdersUseCase(ref.watch(ordersRepositoryProvider));
 });
 
-final fetchInProgressOrdersUseCaseProvider =
-    Provider<FetchInProgressOrdersUseCase>((ref) {
-      return FetchInProgressOrdersUseCase(ref.watch(ordersRepositoryProvider));
+final fetchInProgressOrdersPageUseCaseProvider =
+    Provider<FetchInProgressOrdersPageUseCase>((ref) {
+      return FetchInProgressOrdersPageUseCase(
+        ref.watch(ordersRepositoryProvider),
+      );
     });
 
 final fetchOrdersLogPageUseCaseProvider = Provider<FetchOrdersLogPageUseCase>((

@@ -5,6 +5,10 @@ import '../entities/vendor_orders_page.dart';
 abstract interface class VendorOrdersRepository {
   Future<List<VendorOrder>> fetchPendingOrders();
   Future<List<VendorOrder>> fetchInProgressOrders();
+  Future<VendorOrdersPage> fetchInProgressOrdersPage({
+    required int page,
+    int? perPage,
+  });
   Future<VendorOrdersPage> fetchOrdersLogPage({required int page});
   Future<VendorOrder?> fetchOrder(String uuid);
   Future<List<OrderTimelineEntry>> fetchTimeline(String uuid);

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nowdelivery_vendor_app/core/extentions.dart';
+import 'package:nowdelivery_vendor_app/core/presentation/controllers/pagination_scroll_controller.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/app_toast.dart';
 import 'package:nowdelivery_vendor_app/features/orders/di/orders_providers.dart';
 import 'package:nowdelivery_vendor_app/features/orders/domain/repositories/vendor_orders_repository.dart';
@@ -33,18 +34,27 @@ class InPreparationTab extends ConsumerStatefulWidget {
 
 class _InPreparationTabState extends ConsumerState<InPreparationTab>
     with AutomaticKeepAliveClientMixin {
+  static const double _loadMoreThreshold = 300;
+
   late final OrdersFlowCoordinator _flowCoordinator = ref.read(
     ordersFlowCoordinatorProvider,
   );
   final Set<String> _openingDetailsUuids = <String>{};
-  late InPreparationOrdersController _controller;
 
-  FetchInProgressOrdersUseCase get _fetchInProgressOrders {
+  late InPreparationOrdersController _controller;
+  late final PaginationScrollController _paginationController;
+
+  /// The 20s auto-refresh timer starts the first time the vendor opens this tab
+  /// (not when it is merely constructed off-screen) and then keeps ticking for
+  /// as long as the view is alive.
+  bool _autoRefreshStarted = false;
+
+  FetchInProgressOrdersPageUseCase get _fetchInProgressOrdersPage {
     final repository = widget.repository;
     if (repository != null) {
-      return FetchInProgressOrdersUseCase(repository);
+      return FetchInProgressOrdersPageUseCase(repository);
     }
-    return ref.read(fetchInProgressOrdersUseCaseProvider);
+    return ref.read(fetchInProgressOrdersPageUseCaseProvider);
   }
 
   MarkOrderReadyUseCase get _markOrderReadyUseCase {
@@ -67,7 +77,12 @@ class _InPreparationTabState extends ConsumerState<InPreparationTab>
   void initState() {
     super.initState();
     _controller = _createController();
-    _controller.initialize(isActive: widget.isActive);
+    _paginationController = PaginationScrollController(
+      loadMoreThreshold: _loadMoreThreshold,
+      onLoadMore: () => _controller.loadMore(),
+    );
+    _controller.initialize();
+    _ensureAutoRefreshStarted();
   }
 
   @override
@@ -75,20 +90,38 @@ class _InPreparationTabState extends ConsumerState<InPreparationTab>
     super.didUpdateWidget(oldWidget);
     if (oldWidget.repository != widget.repository ||
         oldWidget.onCountChanged != widget.onCountChanged) {
+      _autoRefreshStarted = false;
       _controller.dispose();
       _controller = _createController();
-      _controller.initialize(isActive: widget.isActive);
+      _controller.initialize();
+      _ensureAutoRefreshStarted();
       return;
     }
 
-    if (oldWidget.isActive != widget.isActive) {
-      _controller.setActive(widget.isActive);
+    _ensureAutoRefreshStarted();
+  }
+
+  /// Kicks off the auto-refresh timer the first time the tab becomes active.
+  /// The initial list load already happened in [initState]; refreshes from then
+  /// on are the timer's job, so there is no extra fetch on activation.
+  void _ensureAutoRefreshStarted() {
+    if (_autoRefreshStarted || !widget.isActive) {
+      return;
     }
+    _autoRefreshStarted = true;
+    _controller.startAutoRefresh();
+  }
+
+  Future<void> _onPullToRefresh() async {
+    // Reset the 20s countdown immediately so it runs afresh from this refresh.
+    _autoRefreshStarted = true;
+    _controller.resetAutoRefresh();
+    await _controller.loadFirstPage();
   }
 
   InPreparationOrdersController _createController() {
     return InPreparationOrdersController(
-      fetchInProgressOrders: _fetchInProgressOrders,
+      fetchInProgressOrdersPage: _fetchInProgressOrdersPage,
       markOrderReady: _markOrderReadyUseCase,
       markOrderPreparing: _markOrderPreparingUseCase,
       actionErrorMessage: '',
@@ -131,9 +164,13 @@ class _InPreparationTabState extends ConsumerState<InPreparationTab>
 
   @override
   void dispose() {
+    _paginationController.dispose();
     _controller.dispose();
     super.dispose();
   }
+
+  @override
+  bool get wantKeepAlive => true;
 
   @override
   Widget build(BuildContext context) {
@@ -154,21 +191,35 @@ class _InPreparationTabState extends ConsumerState<InPreparationTab>
 
         if (state.hasError) {
           return OrderLoadErrorState(
-            onRetry: _controller.loadOrders,
+            onRetry: _controller.loadFirstPage,
             isNetworkError: state.isNetworkError,
           );
         }
 
-        if (state.orders.isEmpty) {
+        if (state.items.isEmpty) {
           return EmptyTab(message: context.translate.ordersEmptyInPreparation);
         }
 
         return RefreshIndicator(
-          onRefresh: _controller.loadOrders,
+          onRefresh: _onPullToRefresh,
           child: OrdersList(
-            itemCount: state.orders.length,
+            controller: _paginationController.scrollController,
+            itemCount: state.items.length + (state.isLoadingMore ? 1 : 0),
             itemBuilder: (context, index) {
-              final order = state.orders[index];
+              if (index >= state.items.length) {
+                return const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 8),
+                  child: Center(
+                    child: SizedBox(
+                      width: 24,
+                      height: 24,
+                      child: CircularProgressIndicator(strokeWidth: 2.5),
+                    ),
+                  ),
+                );
+              }
+
+              final order = state.items[index];
               final waitingForCourier = order.status == 'ready';
               return InPreparationOrderCard(
                 key: ValueKey(order.uuid),
@@ -185,9 +236,6 @@ class _InPreparationTabState extends ConsumerState<InPreparationTab>
       },
     );
   }
-
-  @override
-  bool get wantKeepAlive => true;
 }
 
 class _InPreparationSkeleton extends StatelessWidget {

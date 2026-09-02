@@ -42,79 +42,81 @@ class LegalDocumentScreen extends ConsumerWidget {
     return Scaffold(
       appBar: CommonAppBarWithBackButton(title: title),
       backgroundColor: AppColors.white,
-      body: contentAsync.when(
-        loading: () => const AsyncContentLoading(),
-        error: (error, _) {
-          return AsyncContentMessageState(
-            title: context.translate.legalContentLoadErrorTitle,
-            message: isApplicationInformationServerFailure(error)
-                ? context.translate.legalContentServerErrorMessage
-                : context.translate.legalContentLoadErrorMessage,
-            onRetry: () => ref.invalidate(applicationInformationProvider),
-          );
-        },
-        data: (content) {
-          final locale = Localizations.localeOf(context);
-          final section = kind.select(content);
-          final text = section.forLocale(locale);
-          final style = section.styleForLocale(locale);
-
-          final paragraphs = text
-              .split(RegExp(r'\n\s*\n'))
-              .map((p) => p.trim())
-              .where((p) => p.isNotEmpty)
-              .toList();
-
-          if (paragraphs.isEmpty) {
+      body: SafeArea(
+        child: contentAsync.when(
+          loading: () => const AsyncContentLoading(),
+          error: (error, _) {
             return AsyncContentMessageState(
-              title: context.translate.legalContentEmptyTitle,
-              message: context.translate.legalContentEmptyMessage,
+              title: context.translate.legalContentLoadErrorTitle,
+              message: isApplicationInformationServerFailure(error)
+                  ? context.translate.legalContentServerErrorMessage
+                  : context.translate.legalContentLoadErrorMessage,
               onRetry: () => ref.invalidate(applicationInformationProvider),
             );
-          }
-
-          final updatedAt = section.updatedAt;
-          final paragraphGap = style.paragraphSpacing ?? 16.0;
-
-          return RefreshIndicator(
-            color: AppColors.primary500Main,
-            onRefresh: () => refreshApplicationInformation(ref),
-            child: RawScrollbar(
-              controller: controller,
-              thumbVisibility: true,
-              thumbColor: AppColors.primary500Main,
-              thickness: 5,
-              radius: const Radius.circular(10),
-              child: SingleChildScrollView(
+          },
+          data: (content) {
+            final locale = Localizations.localeOf(context);
+            final section = kind.select(content);
+            final text = section.forLocale(locale);
+            final style = section.styleForLocale(locale);
+        
+            final paragraphs = text
+                .split(RegExp(r'\n\s*\n'))
+                .map((p) => p.trim())
+                .where((p) => p.isNotEmpty)
+                .toList();
+        
+            if (paragraphs.isEmpty) {
+              return AsyncContentMessageState(
+                title: context.translate.legalContentEmptyTitle,
+                message: context.translate.legalContentEmptyMessage,
+                onRetry: () => ref.invalidate(applicationInformationProvider),
+              );
+            }
+        
+            final updatedAt = section.updatedAt;
+            final paragraphGap = style.paragraphSpacing ?? 16.0;
+        
+            return RefreshIndicator(
+              color: AppColors.primary500Main,
+              onRefresh: () => refreshApplicationInformation(ref),
+              child: RawScrollbar(
                 controller: controller,
-                physics: const AlwaysScrollableScrollPhysics(),
-                padding: const EdgeInsets.fromLTRB(20, 22, 20, 32),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    if (updatedAt != null) ...[
-                      CommonText(
-                        context.translate.legalContentLastUpdated(
-                          DateFormat.yMMMMd(
-                            locale.toString(),
-                          ).format(updatedAt),
+                thumbVisibility: true,
+                thumbColor: AppColors.primary500Main,
+                thickness: 5,
+                radius: const Radius.circular(10),
+                child: SingleChildScrollView(
+                  controller: controller,
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: const EdgeInsets.fromLTRB(20, 22, 20, 32),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (updatedAt != null) ...[
+                        CommonText(
+                          context.translate.legalContentLastUpdated(
+                            DateFormat.yMMMMd(
+                              locale.toString(),
+                            ).format(updatedAt),
+                          ),
+                          fontSize: 12,
+                          weight: FontWeight.w500,
+                          color: AppColors.neutral400,
                         ),
-                        fontSize: 12,
-                        weight: FontWeight.w500,
-                        color: AppColors.neutral400,
-                      ),
-                      Gap(paragraphGap),
+                        Gap(paragraphGap),
+                      ],
+                      for (var i = 0; i < paragraphs.length; i++) ...[
+                        _LegalParagraph(text: paragraphs[i], style: style),
+                        if (i != paragraphs.length - 1) Gap(paragraphGap),
+                      ],
                     ],
-                    for (var i = 0; i < paragraphs.length; i++) ...[
-                      _LegalParagraph(text: paragraphs[i], style: style),
-                      if (i != paragraphs.length - 1) Gap(paragraphGap),
-                    ],
-                  ],
+                  ),
                 ),
               ),
-            ),
-          );
-        },
+            );
+          },
+        ),
       ),
     );
   }

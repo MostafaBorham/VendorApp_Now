@@ -6,6 +6,13 @@ class FetchOrdersLogPageQuery {
   final int page;
 }
 
+class FetchInProgressOrdersPageQuery {
+  const FetchInProgressOrdersPageQuery({required this.page, this.perPage});
+
+  final int page;
+  final int? perPage;
+}
+
 class FetchOrderQuery {
   const FetchOrderQuery({required this.orderId});
 

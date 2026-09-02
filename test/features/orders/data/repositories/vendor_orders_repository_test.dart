@@ -80,27 +80,22 @@ void main() {
       expect(orders.map((o) => o.uuid), ['o1']);
     });
 
-    test('follows pagination until current_page reaches last_page', () async {
+    test('fetches every reported page and preserves page order', () async {
       var requestCount = 0;
       final repository = VendorOrdersRepositoryImpl(
         localStorage: _StubSessionStore(token: 'vendor-token'),
         client: MockClient((request) async {
           requestCount++;
           final page = int.parse(request.url.queryParameters['page']!);
-
-          if (page == 1) {
-            return _pageResponse(['o1'], currentPage: 1, lastPage: 2);
-          }
-
-          expect(page, 2);
-          return _pageResponse(['o2'], currentPage: 2, lastPage: 2);
+          return _pageResponse(['o$page'], currentPage: page, lastPage: 3);
         }),
       );
 
       final orders = await repository.fetchPendingOrders();
 
-      expect(requestCount, 2);
-      expect(orders.map((o) => o.uuid), ['o1', 'o2']);
+      // Page 1 tells us there are 3 pages; pages 2 and 3 are then fetched.
+      expect(requestCount, 3);
+      expect(orders.map((o) => o.uuid), ['o1', 'o2', 'o3']);
     });
 
     test(
@@ -153,16 +148,16 @@ void main() {
       );
     });
 
-    test('stops after maxPages if pagination never converges, returning '
-        'whatever was fetched so far', () async {
+    test('caps concurrent pagination at maxPages when the backend reports '
+        'an unbounded page count', () async {
       var requestCount = 0;
       final repository = VendorOrdersRepositoryImpl(
         localStorage: _StubSessionStore(token: 'vendor-token'),
         client: MockClient((request) async {
           requestCount++;
           final page = int.parse(request.url.queryParameters['page']!);
-          // A misbehaving backend that never advances current_page.
-          return _pageResponse(['o$page'], currentPage: 1, lastPage: 2);
+          // A misbehaving backend that reports far more pages than exist.
+          return _pageResponse(['o$page'], currentPage: page, lastPage: 100);
         }),
       );
 
@@ -188,6 +183,29 @@ void main() {
       );
 
       await repository.fetchInProgressOrders();
+    });
+
+    test('fetchInProgressOrdersPage requests the given page and per_page', () async {
+      final repository = VendorOrdersRepositoryImpl(
+        localStorage: _StubSessionStore(token: 'vendor-token'),
+        client: MockClient((request) async {
+          expect(
+            request.url.queryParameters['statuses'],
+            'accepted,preparing,ready',
+          );
+          expect(request.url.queryParameters['page'], '2');
+          expect(request.url.queryParameters['per_page'], '30');
+          return _pageResponse(['o1'], currentPage: 2, lastPage: 5);
+        }),
+      );
+
+      final page = await repository.fetchInProgressOrdersPage(
+        page: 2,
+        perPage: 30,
+      );
+
+      expect(page.orders.single.uuid, 'o1');
+      expect(page.hasMore, isTrue);
     });
 
     test(

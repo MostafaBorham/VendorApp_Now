@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 import 'package:nowdelivery_vendor_app/core/failures/app_failure.dart';
+import 'package:nowdelivery_vendor_app/core/network/poll_request_scope.dart';
 import 'package:nowdelivery_vendor_app/core/presentation/controllers/lifecycle_polling_controller.dart';
 import 'package:nowdelivery_vendor_app/core/presentation/controllers/request_tracking_change_notifier.dart';
 import 'package:nowdelivery_vendor_app/core/presentation/messaging/failure_message_resolver.dart';
@@ -116,7 +117,10 @@ abstract class PollingOrdersController extends ChangeNotifier
     }
 
     final generation = beginTrackedRequest();
-    final result = await fetchOrdersSafely();
+    // Runs inside the poll zone so LoggingHttpClient mutes this recurring
+    // refresh; the initial load / manual refresh in loadOrders() is not wrapped
+    // and stays logged.
+    final result = await runAsPollRequest(fetchOrdersSafely);
     if (shouldIgnoreTrackedRequest(generation)) {
       return;
     }

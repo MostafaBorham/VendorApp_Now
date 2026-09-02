@@ -64,6 +64,12 @@ abstract class PaginatedListController<T> extends ChangeNotifier
   @protected
   void onLoadMoreFailed() {}
 
+  /// Called whenever the backing item list is replaced (first page, load-more,
+  /// or [mutateItems]) — but not on a bare [refresh] that keeps the same list.
+  /// Lets subclasses react to the visible set changing (e.g. update a count).
+  @protected
+  void onItemsChanged(List<T> items) {}
+
   Future<void> initialize() {
     return loadFirstPage();
   }
@@ -174,6 +180,28 @@ abstract class PaginatedListController<T> extends ChangeNotifier
     _emit(_state.copyWith(items: List<T>.unmodifiable(transform(_state.items))));
   }
 
+  /// Replaces the currently-loaded span in one shot — used when re-fetching all
+  /// loaded pages together (e.g. a periodic refresh that pulls `pageCount` pages
+  /// in a single request) rather than page-by-page. Keeps the list at
+  /// [pageCount] so the next scroll continues from the right page.
+  @protected
+  void replaceLoadedPages(
+    PaginatedItemsPage<T> page, {
+    required int pageCount,
+  }) {
+    _emit(
+      _state.copyWith(
+        items: List<T>.unmodifiable(page.items),
+        currentPage: pageCount,
+        hasMore: page.hasMore,
+        isLoading: false,
+        isLoadingMore: false,
+        hasError: false,
+        isNetworkError: false,
+      ),
+    );
+  }
+
   void refresh() {
     _emit(_state);
   }
@@ -184,7 +212,12 @@ abstract class PaginatedListController<T> extends ChangeNotifier
       return;
     }
 
+    final previousItems = _state.items;
     _state = nextState;
     notifyListenersIfActive();
+
+    if (!identical(previousItems, nextState.items)) {
+      onItemsChanged(nextState.items);
+    }
   }
 }

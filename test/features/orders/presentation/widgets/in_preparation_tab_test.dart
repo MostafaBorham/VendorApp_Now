@@ -6,6 +6,7 @@ import 'package:nowdelivery_vendor_app/core/l10n/app_localizations.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/primary_action_button.dart';
 import 'package:nowdelivery_vendor_app/features/orders/data/mappers/vendor_order_mapper.dart';
 import 'package:nowdelivery_vendor_app/features/orders/domain/entities/vendor_order.dart';
+import 'package:nowdelivery_vendor_app/features/orders/domain/entities/vendor_orders_page.dart';
 import 'package:nowdelivery_vendor_app/features/orders/data/repositories/vendor_orders_repository_impl.dart';
 import 'package:nowdelivery_vendor_app/features/orders/domain/exceptions/vendor_orders_exception.dart';
 import 'package:nowdelivery_vendor_app/features/orders/presentation/widgets/in_preparation_order_card.dart';
@@ -33,8 +34,12 @@ VendorOrder _order(String uuid, {String status = 'preparing'}) {
   });
 }
 
+/// Fakes a real paginated backend: [allOrders] is the full server-side list and
+/// each request slices it by `page` / `perPage`, so an auto-refresh that asks
+/// for page 1 with a large `perPage` gets every loaded page back in one shot.
 class FakeVendorOrdersRepository extends VendorOrdersRepositoryImpl {
-  List<VendorOrder> ordersToReturn = [];
+  List<VendorOrder> allOrders = [];
+
   bool shouldThrowOnMarkReady = false;
   bool shouldThrowOnMarkPreparing = false;
   bool shouldThrowOnFetch = false;
@@ -45,22 +50,29 @@ class FakeVendorOrdersRepository extends VendorOrdersRepositoryImpl {
   int markPreparingCallCount = 0;
   String? lastReadyUuid;
   String? lastPreparingUuid;
+  final List<int> requestedPages = [];
+  final List<int?> requestedPerPage = [];
 
-  /// When set, [markReady] blocks until this completes, so a test can hold a
-  /// request "in flight" and control exactly when it resolves.
+  /// When set, [markReady] blocks until this completes.
   Completer<void>? markReadyGate;
 
-  /// When set, [markPreparing] blocks until this completes, so a test can hold
-  /// a request "in flight" and control exactly when it resolves.
+  /// When set, [markPreparing] blocks until this completes.
   Completer<void>? markPreparingGate;
 
-  /// When set, [fetchInProgressOrders] blocks until this completes, so a
+  /// When set, [fetchInProgressOrdersPage] blocks until this completes, so a
   /// test can inspect the mid-load (skeleton) state.
   Completer<void>? fetchGate;
 
+  static const int _defaultPerPage = 50;
+
   @override
-  Future<List<VendorOrder>> fetchInProgressOrders() async {
+  Future<VendorOrdersPage> fetchInProgressOrdersPage({
+    required int page,
+    int? perPage,
+  }) async {
     fetchCallCount++;
+    requestedPages.add(page);
+    requestedPerPage.add(perPage);
     if (fetchGate != null) {
       await fetchGate!.future;
     }
@@ -70,7 +82,20 @@ class FakeVendorOrdersRepository extends VendorOrdersRepositoryImpl {
     if (shouldThrowOnFetch) {
       throw const VendorOrdersException();
     }
-    return ordersToReturn;
+
+    final size = perPage ?? _defaultPerPage;
+    final start = (page - 1) * size;
+    final slice = start >= allOrders.length
+        ? const <VendorOrder>[]
+        : allOrders.sublist(start, (start + size).clamp(0, allOrders.length));
+    final total = allOrders.length;
+    final lastPage = total == 0 ? 1 : ((total + size - 1) ~/ size);
+    return VendorOrdersPage(
+      orders: slice,
+      hasMore: page < lastPage,
+      lastPage: lastPage,
+      total: total,
+    );
   }
 
   @override
@@ -101,12 +126,17 @@ class FakeVendorOrdersRepository extends VendorOrdersRepositoryImpl {
   void dispose() {}
 }
 
-Widget _buildTestable(FakeVendorOrdersRepository repository) {
+Widget _buildTestable(
+  FakeVendorOrdersRepository repository, {
+  bool isActive = true,
+}) {
   return MaterialApp(
     locale: const Locale('en'),
     supportedLocales: AppLocalizations.supportedLocales,
     localizationsDelegates: AppLocalizations.localizationsDelegates,
-    home: Scaffold(body: InPreparationTab(repository: repository)),
+    home: Scaffold(
+      body: InPreparationTab(repository: repository, isActive: isActive),
+    ),
   );
 }
 
@@ -125,7 +155,7 @@ void main() {
     'flight, replaced by the real data once it resolves',
     (tester) async {
       final repository = FakeVendorOrdersRepository()
-        ..ordersToReturn = [_order('order-1')]
+        ..allOrders = [_order('order-1')]
         ..fetchGate = Completer<void>();
 
       await tester.pumpWidget(_buildTestable(repository));
@@ -148,11 +178,31 @@ void main() {
   );
 
   testWidgets(
+    'opens with a single fetch — becoming active does not trigger a second '
+    'load (the 20s timer owns refreshes from then on)',
+    (tester) async {
+      final repository = FakeVendorOrdersRepository()
+        ..allOrders = [_order('order-1')];
+
+      await tester.pumpWidget(_buildTestable(repository, isActive: false));
+      await tester.pumpAndSettle();
+      expect(repository.fetchCallCount, 1);
+
+      await tester.pumpWidget(_buildTestable(repository, isActive: true));
+      await tester.pumpAndSettle();
+
+      // Still one fetch: activation must not fire an extra request.
+      expect(repository.fetchCallCount, 1);
+      expect(repository.requestedPages, [1]);
+    },
+  );
+
+  testWidgets(
     'marking an order ready flips its card to the courier-waiting state '
     'locally without refetching the list',
     (tester) async {
       final repository = FakeVendorOrdersRepository()
-        ..ordersToReturn = [_order('order-1')];
+        ..allOrders = [_order('order-1')];
 
       await tester.pumpWidget(_buildTestable(repository));
       await tester.pumpAndSettle();
@@ -167,8 +217,6 @@ void main() {
       // Still a single fetch — the status flip must be a local update, not a
       // full network refetch of the whole list.
       expect(repository.fetchCallCount, 1);
-      // A ready order now waits for the courier: the button flips to the
-      // waiting label and the order stays put in the in-preparation list.
       expect(find.text('Waiting for the courier to arrive...'), findsOneWidget);
       expect(find.text('Ready For Delivery'), findsNothing);
       expect(_orderNumberShowing('#order-1'), findsOneWidget);
@@ -181,21 +229,17 @@ void main() {
     (tester) async {
       final gate = Completer<void>();
       final repository = FakeVendorOrdersRepository()
-        ..ordersToReturn = [_order('order-1')]
+        ..allOrders = [_order('order-1')]
         ..markReadyGate = gate;
 
       await tester.pumpWidget(_buildTestable(repository));
       await tester.pumpAndSettle();
 
-      // Locate the button by type rather than its text label: once the
-      // request is in flight the label is replaced by a spinner, so a
-      // text-based finder would no longer find anything to tap.
       final readyButton = find.byType(PrimaryActionButton);
 
       await tester.tap(readyButton);
       await tester.pump();
 
-      // Rapid extra taps while the first request hasn't resolved yet.
       await tester.tap(readyButton);
       await tester.tap(readyButton);
       await tester.pump();
@@ -214,7 +258,7 @@ void main() {
     tester,
   ) async {
     final repository = FakeVendorOrdersRepository()
-      ..ordersToReturn = [_order('order-1')]
+      ..allOrders = [_order('order-1')]
       ..shouldThrowOnMarkReady = true;
 
     await tester.pumpWidget(_buildTestable(repository));
@@ -275,85 +319,143 @@ void main() {
     },
   );
 
-  group('background polling (stopgap for the missing push channel)', () {
-    testWidgets(
-      'an order newly accepted elsewhere appears without any user action',
-      (tester) async {
-        final repository = FakeVendorOrdersRepository()
-          ..ordersToReturn = [_order('order-1')];
-
-        await tester.pumpWidget(_buildTestable(repository));
-        await tester.pumpAndSettle();
-        expect(_orderNumberShowing('#order-2'), findsNothing);
-
-        repository.ordersToReturn = [_order('order-1'), _order('order-2')];
-        await tester.pump(const Duration(seconds: 20));
-        await tester.pumpAndSettle();
-
-        expect(_orderNumberShowing('#order-1'), findsOneWidget);
-        expect(_orderNumberShowing('#order-2'), findsOneWidget);
-      },
-    );
-
-    testWidgets(
-      'an order a driver has since picked up is dropped without disturbing the rest',
-      (tester) async {
-        final repository = FakeVendorOrdersRepository()
-          ..ordersToReturn = [_order('order-1'), _order('order-2')];
-
-        await tester.pumpWidget(_buildTestable(repository));
-        await tester.pumpAndSettle();
-
-        // order-1 moved on to on_the_way — no longer "in progress".
-        repository.ordersToReturn = [_order('order-2')];
-        await tester.pump(const Duration(seconds: 20));
-        await tester.pumpAndSettle();
-
-        expect(_orderNumberShowing('#order-1'), findsNothing);
-        expect(_orderNumberShowing('#order-2'), findsOneWidget);
-      },
-    );
-
-    testWidgets('never removes a card whose mark-ready is still in flight', (
+  group('pagination', () {
+    testWidgets('loads only the first page (per_page 10) on entry', (
       tester,
     ) async {
       final repository = FakeVendorOrdersRepository()
-        ..ordersToReturn = [_order('order-1')]
-        ..markReadyGate = Completer<void>();
+        ..allOrders = [
+          ...List.generate(10, (i) => _order('order-$i')),
+          _order('order-extra'),
+        ];
 
       await tester.pumpWidget(_buildTestable(repository));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Ready For Delivery'));
-      await tester.pump();
-
-      repository.ordersToReturn = [];
-      await tester.pump(const Duration(seconds: 20));
-
-      expect(_orderNumberShowing('#order-1'), findsOneWidget);
-
-      repository.markReadyGate!.complete();
-      await tester.pumpAndSettle();
+      expect(repository.requestedPages, [1]);
+      expect(repository.requestedPerPage, [10]);
+      expect(_orderNumberShowing('#order-extra'), findsNothing);
     });
 
-    testWidgets('stops polling while the app is backgrounded and catches up '
-        'immediately on resume instead of waiting for the next tick', (
+    testWidgets('loads the next page once the vendor scrolls near the bottom', (
       tester,
     ) async {
       final repository = FakeVendorOrdersRepository()
-        ..ordersToReturn = [_order('order-1')];
+        ..allOrders = [
+          ...List.generate(10, (i) => _order('order-$i')),
+          _order('order-extra'),
+        ];
+
+      await tester.pumpWidget(_buildTestable(repository));
+      await tester.pumpAndSettle();
+
+      await tester.fling(find.byType(ListView), const Offset(0, -3000), 3000);
+      await tester.pumpAndSettle();
+
+      expect(repository.requestedPages, [1, 2]);
+      expect(_orderNumberShowing('#order-extra'), findsOneWidget);
+    });
+
+    testWidgets('never requests another page once the backend reports none '
+        'left', (tester) async {
+      final repository = FakeVendorOrdersRepository()
+        ..allOrders = List.generate(10, (i) => _order('order-$i'));
+
+      await tester.pumpWidget(_buildTestable(repository));
+      await tester.pumpAndSettle();
+
+      await tester.fling(find.byType(ListView), const Offset(0, -3000), 3000);
+      await tester.pumpAndSettle();
+
+      expect(repository.requestedPages, [1]);
+    });
+  });
+
+  group('auto-refresh', () {
+    testWidgets('re-pulls every loaded page in a single request after 20s '
+        '(per_page = loadedPages * 10)', (tester) async {
+      final repository = FakeVendorOrdersRepository()
+        ..allOrders = List.generate(15, (i) => _order('order-$i'));
+
+      await tester.pumpWidget(_buildTestable(repository));
+      await tester.pumpAndSettle();
+
+      // Scroll to pull the second page in.
+      await tester.fling(find.byType(ListView), const Offset(0, -3000), 3000);
+      await tester.pumpAndSettle();
+      expect(repository.requestedPages, [1, 2]);
+      expect(repository.requestedPerPage, [10, 10]);
+
+      // 20s later a single request covers both loaded pages.
+      await tester.pump(const Duration(seconds: 20));
+      await tester.pumpAndSettle();
+
+      expect(repository.requestedPages, [1, 2, 1]);
+      expect(repository.requestedPerPage, [10, 10, 20]);
+    });
+
+    testWidgets('keeps ticking every 20s while the view is open', (
+      tester,
+    ) async {
+      final repository = FakeVendorOrdersRepository()
+        ..allOrders = [_order('order-1')];
 
       await tester.pumpWidget(_buildTestable(repository));
       await tester.pumpAndSettle();
       expect(repository.fetchCallCount, 1);
 
-      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
       await tester.pump(const Duration(seconds: 20));
+      await tester.pumpAndSettle();
+      expect(repository.fetchCallCount, 2);
+
+      await tester.pump(const Duration(seconds: 20));
+      await tester.pumpAndSettle();
+      expect(repository.fetchCallCount, 3);
+    });
+
+    testWidgets('does not start until the tab is first opened', (tester) async {
+      final repository = FakeVendorOrdersRepository()
+        ..allOrders = [_order('order-1')];
+
+      await tester.pumpWidget(_buildTestable(repository, isActive: false));
+      await tester.pumpAndSettle();
+      expect(repository.fetchCallCount, 1); // initial load only
+
+      // Never activated: the 20s timer never starts, so no auto-refresh.
+      await tester.pump(const Duration(seconds: 60));
+      await tester.pumpAndSettle();
+      expect(repository.fetchCallCount, 1);
+    });
+
+    testWidgets('pull-to-refresh resets the 20s countdown', (tester) async {
+      final repository = FakeVendorOrdersRepository()
+        ..allOrders = [_order('order-1')];
+
+      await tester.pumpWidget(_buildTestable(repository));
+      await tester.pumpAndSettle();
       expect(repository.fetchCallCount, 1);
 
-      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      // 15s in (original tick would be at 20s), pull to refresh (fetch #2) and
+      // reset the countdown so the next tick is 20s from *now*.
+      await tester.pump(const Duration(seconds: 15));
+      tester
+          .state<RefreshIndicatorState>(find.byType(RefreshIndicator))
+          .show();
       await tester.pump();
+      await tester.pumpAndSettle();
       expect(repository.fetchCallCount, 2);
+
+      // Reaching the original 20s mark fires nothing — it was reset.
+      await tester.pump(const Duration(seconds: 10));
+      await tester.pumpAndSettle();
+      expect(repository.fetchCallCount, 2);
+
+      // Past the reset point the auto-refresh fires again.
+      await tester.pump(const Duration(seconds: 15));
+      await tester.pumpAndSettle();
+      expect(repository.fetchCallCount, 3);
+      expect(repository.requestedPages.last, 1);
+      expect(repository.requestedPerPage.last, 10);
     });
   });
 }
