@@ -91,61 +91,63 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
     return Scaffold(
       backgroundColor: AppColors.neutral100,
       appBar: const CommonAppBarWithBackButton(),
-      body: CustomScrollView(
-        slivers: [
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(18, 0, 18, 0),
-            sliver: SliverList.builder(
-              itemCount: items.length,
-              itemBuilder: (context, i) => Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (i > 0)
-                    const Divider(
-                      height: 2,
-                      thickness: 2,
-                      color: AppColors.neutral300,
+      body: SafeArea(
+        child: CustomScrollView(
+          slivers: [
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(18, 0, 18, 0),
+              sliver: SliverList.builder(
+                itemCount: items.length,
+                itemBuilder: (context, i) => Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (i > 0)
+                      const Divider(
+                        height: 2,
+                        thickness: 2,
+                        color: AppColors.neutral300,
+                      ),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      child: OrderDetailLineItem(
+                        item: items[i],
+                        showAvailability: widget.showItemAvailability,
+                      ),
                     ),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                    child: OrderDetailLineItem(
-                      item: items[i],
-                      showAvailability: widget.showItemAvailability,
-                    ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
-          ),
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(18, 0, 18, 16),
-            sliver: SliverToBoxAdapter(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (summary != null) ...[
-                    const Gap(8),
-                    CommonText(
-                      context.translate.orderSummaryTitle,
-                      fontSize: 20,
-                      weight: FontWeight.w500,
-                      color: AppColors.neutral1200,
-                    ),
-                    const Gap(16),
-                    OrderSummaryCard(summary: summary),
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(18, 0, 18, 16),
+              sliver: SliverToBoxAdapter(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (summary != null) ...[
+                      const Gap(8),
+                      CommonText(
+                        context.translate.orderSummaryTitle,
+                        fontSize: 20,
+                        weight: FontWeight.w500,
+                        color: AppColors.neutral1200,
+                      ),
+                      const Gap(16),
+                      OrderSummaryCard(summary: summary),
+                    ],
+                    if (_isLoadingTimeline) ...[
+                      const Gap(24),
+                      const Center(child: CircularProgressIndicator()),
+                    ] else if (steps.isNotEmpty) ...[
+                      const Gap(24),
+                      OrderTrackingSection(steps: steps),
+                    ],
                   ],
-                  if (_isLoadingTimeline) ...[
-                    const Gap(24),
-                    const Center(child: CircularProgressIndicator()),
-                  ] else if (steps.isNotEmpty) ...[
-                    const Gap(24),
-                    OrderTrackingSection(steps: steps),
-                  ],
-                ],
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
       bottomNavigationBar: widget.readOnly
           ? null

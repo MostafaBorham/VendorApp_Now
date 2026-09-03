@@ -150,9 +150,6 @@ class _LabelRule extends StatelessWidget {
   const _LabelRule();
 
   @override
-  Widget build(BuildContext context) => const Divider(
-    color: AppColors.white,
-    height: 1,
-    thickness: 1,
-  );
+  Widget build(BuildContext context) =>
+      const Divider(color: AppColors.white, height: 1, thickness: 1);
 }
