@@ -51,17 +51,43 @@ class ChatMessageBubble extends StatelessWidget {
       ),
     );
 
+    // Cap the bubble's width so it never spans the whole conversation, while
+    // still letting short messages shrink to fit their text — but keep a
+    // sensible minimum so tiny messages (e.g. a single dot) don't look cramped.
+    final double parentWidth = MediaQuery.sizeOf(context).width;
+    final double maxBubbleWidth = parentWidth * 0.75;
+    final double minBubbleWidth = parentWidth * 0.20;
+
     if (isMe) {
-      return bubble;
+      return Align(
+        alignment: Alignment.centerRight,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            minWidth: minBubbleWidth,
+            maxWidth: maxBubbleWidth,
+          ),
+          child: bubble,
+        ),
+      );
     }
 
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: [
-        Expanded(child: bubble),
-        const Gap(9),
-        const _SupportAvatar(),
-      ],
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          minWidth: minBubbleWidth,
+          maxWidth: maxBubbleWidth,
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Flexible(child: bubble),
+            const Gap(9),
+            const _SupportAvatar(),
+          ],
+        ),
+      ),
     );
   }
 }
