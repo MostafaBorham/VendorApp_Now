@@ -1766,6 +1766,18 @@ abstract class AppLocalizations {
   /// **'اسم المستخدم'**
   String get profileUsernameLabel;
 
+  /// Metadata for profileUsernameEnglishLabel
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم المستخدم (بالإنجليزية)'**
+  String get profileUsernameEnglishLabel;
+
+  /// Metadata for profileUsernameArabicLabel
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم المستخدم (بالعربية)'**
+  String get profileUsernameArabicLabel;
+
   /// Metadata for requestDeniedConfirm
   ///
   /// In ar, this message translates to:

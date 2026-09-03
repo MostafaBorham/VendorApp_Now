@@ -134,14 +134,12 @@ class VendorAuthRepositoryImpl
 
   @override
   Future<VendorSession> updateProfile({
-    required String name,
-    required String nameLocale,
+    required Map<String, String> nameTranslations,
     String? phone,
     String? lang,
   }) async {
     return _profileService.updateProfile(
-      name: name,
-      nameLocale: nameLocale,
+      nameTranslations: nameTranslations,
       phone: phone,
       lang: lang,
     );

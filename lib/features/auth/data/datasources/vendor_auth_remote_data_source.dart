@@ -32,8 +32,7 @@ class VendorAuthRemoteDataSource extends VendorApiTransport {
 
   Future<VendorApiResponse> updateProfile({
     required String token,
-    String? name,
-    String? nameLocale,
+    Map<String, String>? nameTranslations,
     String? phone,
     String? lang,
   }) {
@@ -42,7 +41,8 @@ class VendorAuthRemoteDataSource extends VendorApiTransport {
       token: token,
       lang: lang,
       body: {
-        if (name != null && nameLocale != null) 'name': {nameLocale: name},
+        if (nameTranslations != null && nameTranslations.isNotEmpty)
+          'name': nameTranslations,
         ...?phone == null ? null : {'phone': phone},
       },
     );

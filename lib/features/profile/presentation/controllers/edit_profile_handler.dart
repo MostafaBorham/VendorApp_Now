@@ -112,10 +112,15 @@ class EditProfileHandler {
 
   Future<bool> save(
     BuildContext context, {
-    required String name,
+    required String nameEn,
+    required String nameAr,
     required String phone,
   }) async {
-    await saveNotifier.save(name: name, phone: phone.isEmpty ? null : phone);
+    await saveNotifier.save(
+      nameEn: nameEn,
+      nameAr: nameAr,
+      phone: phone.isEmpty ? null : phone,
+    );
     if (!context.mounted) {
       return false;
     }

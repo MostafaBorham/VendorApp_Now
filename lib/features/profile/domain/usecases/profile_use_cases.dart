@@ -19,15 +19,13 @@ class UpdateVendorProfileUseCase {
   final VendorProfileRepository _repository;
 
   Future<AppResult<VendorSession>> call({
-    required String name,
-    required String nameLocale,
+    required Map<String, String> nameTranslations,
     SaudiPhoneNumber? phone,
     String? lang,
   }) {
     return guardAppResult(
       () => _repository.updateProfile(
-        name: name,
-        nameLocale: nameLocale,
+        nameTranslations: nameTranslations,
         phone: phone?.value,
         lang: lang,
       ),

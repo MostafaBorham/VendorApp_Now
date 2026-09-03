@@ -32,16 +32,14 @@ class AuthProfileRepositoryService {
   }
 
   Future<VendorSession> updateProfile({
-    required String name,
-    required String nameLocale,
+    required Map<String, String> nameTranslations,
     String? phone,
     String? lang,
   }) async {
     final token = await _sessionGuard.requireToken();
     final response = await _remote.updateProfile(
       token: token,
-      name: name,
-      nameLocale: nameLocale,
+      nameTranslations: nameTranslations,
       phone: phone,
       lang: lang,
     );

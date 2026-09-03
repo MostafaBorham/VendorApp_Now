@@ -22,16 +22,19 @@ class EditProfileScreen extends ConsumerStatefulWidget {
 }
 
 class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
-  final _usernameController = TextEditingController();
+  final _usernameEnController = TextEditingController();
+  final _usernameArController = TextEditingController();
   final _phoneController = TextEditingController();
 
   bool _controllersSeeded = false;
-  String _initialUsername = '';
+  String _initialUsernameEn = '';
+  String _initialUsernameAr = '';
   String _initialPhone = '';
 
   @override
   void dispose() {
-    _usernameController.dispose();
+    _usernameEnController.dispose();
+    _usernameArController.dispose();
     _phoneController.dispose();
     super.dispose();
   }
@@ -39,14 +42,18 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
   void _seedControllersOnce(VendorSession session) {
     if (_controllersSeeded) return;
     _controllersSeeded = true;
-    _initialUsername = context.localizedName(session.storeNameTranslations);
+    final translations = session.storeNameTranslations;
+    _initialUsernameEn = translations?['en'] ?? '';
+    _initialUsernameAr = translations?['ar'] ?? '';
     _initialPhone = session.phone ?? '';
-    _usernameController.text = _initialUsername;
+    _usernameEnController.text = _initialUsernameEn;
+    _usernameArController.text = _initialUsernameAr;
     _phoneController.text = _initialPhone;
   }
 
   bool get _hasUnsavedChanges =>
-      _usernameController.text.trim() != _initialUsername.trim() ||
+      _usernameEnController.text.trim() != _initialUsernameEn.trim() ||
+      _usernameArController.text.trim() != _initialUsernameAr.trim() ||
       _phoneController.text.trim() != _initialPhone.trim();
 
   // Built once: the previous `get` rebuilt the handler — and a fresh
@@ -79,12 +86,19 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
 
   Future<void> _save() async {
     FocusScope.of(context).unfocus();
-    final name = _usernameController.text.trim();
+    final nameEn = _usernameEnController.text.trim();
+    final nameAr = _usernameArController.text.trim();
     final phone = _phoneController.text.trim();
 
-    final didSave = await _handler.save(context, name: name, phone: phone);
+    final didSave = await _handler.save(
+      context,
+      nameEn: nameEn,
+      nameAr: nameAr,
+      phone: phone,
+    );
     if (didSave && mounted) {
-      _initialUsername = name;
+      _initialUsernameEn = nameEn;
+      _initialUsernameAr = nameAr;
       _initialPhone = phone;
       AppToast.showSuccess(context, context.translate.profileSaveSuccess);
       Navigator.of(context).pop();
@@ -135,7 +149,8 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                         photoUrl: session.logoUrl,
                         isUploadingPhoto: isUploadingPhoto,
                         child: ProfileEditForm(
-                          usernameController: _usernameController,
+                          usernameEnController: _usernameEnController,
+                          usernameArController: _usernameArController,
                           phoneController: _phoneController,
                           email: session.email,
                         ),

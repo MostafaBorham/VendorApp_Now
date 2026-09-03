@@ -972,6 +972,12 @@
   "@profileUsernameLabel": {
     "description": "Metadata for profileUsernameLabel"
   },
+  "@profileUsernameEnglishLabel": {
+    "description": "Metadata for profileUsernameEnglishLabel"
+  },
+  "@profileUsernameArabicLabel": {
+    "description": "Metadata for profileUsernameArabicLabel"
+  },
   "@requestDeniedConfirm": {
     "description": "Metadata for requestDeniedConfirm"
   },
@@ -1416,6 +1422,8 @@
   "profileSaveSuccess": "Your changes have been saved successfully.",
   "profileServerErrorMessage": "Something went wrong on our end. Please try again shortly.",
   "profileUsernameLabel": "Username",
+  "profileUsernameEnglishLabel": "Username (English)",
+  "profileUsernameArabicLabel": "Username (Arabic)",
   "requestDeniedConfirm": "Denial",
   "requestDeniedReasonHint": "Please Enter Your Reason For Denial Here In Detail..",
   "requestDeniedReasonTitle": "Reason for denial",

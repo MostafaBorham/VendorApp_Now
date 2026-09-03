@@ -79,8 +79,7 @@ class _FakeVendorAuthRepository
 
   @override
   Future<VendorSession> updateProfile({
-    required String name,
-    required String nameLocale,
+    required Map<String, String> nameTranslations,
     String? phone,
     String? lang,
   }) async {
@@ -141,7 +140,7 @@ void main() {
 
     await container
         .read(vendorProfileSaveProvider.notifier)
-        .save(name: 'Updated vendor');
+        .save(nameEn: 'Updated vendor', nameAr: 'مورد محدث');
 
     await container.read(vendorProfileProvider.future);
     await container.read(vendorProfileDetailsProvider.future);

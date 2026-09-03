@@ -972,6 +972,12 @@
   "@profileUsernameLabel": {
     "description": "Metadata for profileUsernameLabel"
   },
+  "@profileUsernameEnglishLabel": {
+    "description": "Metadata for profileUsernameEnglishLabel"
+  },
+  "@profileUsernameArabicLabel": {
+    "description": "Metadata for profileUsernameArabicLabel"
+  },
   "@requestDeniedConfirm": {
     "description": "Metadata for requestDeniedConfirm"
   },
@@ -1416,6 +1422,8 @@
   "profileSaveSuccess": "تم حفظ التعديلات بنجاح.",
   "profileServerErrorMessage": "حدث خطأ من جانبنا. يرجى المحاولة مرة أخرى بعد قليل.",
   "profileUsernameLabel": "اسم المستخدم",
+  "profileUsernameEnglishLabel": "اسم المستخدم (بالإنجليزية)",
+  "profileUsernameArabicLabel": "اسم المستخدم (بالعربية)",
   "requestDeniedConfirm": "رفض",
   "requestDeniedReasonHint": "أدخل سبب الفرفض الخاص بك هنا بالتفصيل..",
   "requestDeniedReasonTitle": "سبب الرفض",

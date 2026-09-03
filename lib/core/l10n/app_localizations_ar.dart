@@ -931,6 +931,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get profileUsernameLabel => 'اسم المستخدم';
 
   @override
+  String get profileUsernameEnglishLabel => 'اسم المستخدم (بالإنجليزية)';
+
+  @override
+  String get profileUsernameArabicLabel => 'اسم المستخدم (بالعربية)';
+
+  @override
   String get requestDeniedConfirm => 'رفض';
 
   @override

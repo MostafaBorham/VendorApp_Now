@@ -29,14 +29,21 @@ void _invalidateVendorProfileSnapshots(Ref ref) {
 }
 
 class VendorProfileSaveNotifier extends AsyncCommandNotifier {
-  Future<void> save({required String name, String? phone}) async {
+  Future<void> save({
+    required String nameEn,
+    required String nameAr,
+    String? phone,
+  }) async {
     final lang = ref.read(appLocalizationProvider).value?.languageCode;
+    final nameTranslations = <String, String>{
+      if (nameEn.trim().isNotEmpty) 'en': nameEn.trim(),
+      if (nameAr.trim().isNotEmpty) 'ar': nameAr.trim(),
+    };
     await executeCommand(
       () => ref
           .read(updateVendorProfileUseCaseProvider)
           .call(
-            name: name,
-            nameLocale: lang ?? 'en',
+            nameTranslations: nameTranslations,
             phone: phone == null ? null : SaudiPhoneNumber.parse(phone),
             lang: lang,
           ),

@@ -915,7 +915,7 @@ void main() {
       );
     });
 
-    test('updateProfile sends name under a single locale key', () async {
+    test('updateProfile sends name translations under ar/en keys', () async {
       late String requestMethod;
       late String requestPath;
       late String requestBody;
@@ -948,15 +948,17 @@ void main() {
       );
 
       final session = await repository.updateProfile(
-        name: 'اسم جديد',
-        nameLocale: 'ar',
+        nameTranslations: {'en': 'New name', 'ar': 'اسم جديد'},
         phone: '0512345678',
         lang: 'ar',
       );
 
       expect(requestMethod, 'PUT');
       expect(requestPath, '/api/v1/vendor/profile');
-      expect(requestBody, '{"name":{"ar":"اسم جديد"},"phone":"0512345678"}');
+      expect(
+        requestBody,
+        '{"name":{"en":"New name","ar":"اسم جديد"},"phone":"0512345678"}',
+      );
       expect(session.storeNameTranslations, {'en': 'اسم جديد'});
       expect(session.phone, '0512345678');
     });
@@ -983,8 +985,7 @@ void main() {
 
       await expectLater(
         repository.updateProfile(
-          name: 'اسم',
-          nameLocale: 'ar',
+          nameTranslations: {'ar': 'اسم'},
           phone: '0512345678',
         ),
         throwsA(
@@ -1014,7 +1015,7 @@ void main() {
         );
 
         await expectLater(
-          repository.updateProfile(name: 'اسم', nameLocale: 'ar'),
+          repository.updateProfile(nameTranslations: {'ar': 'اسم'}),
           throwsA(isA<VendorAuthException>()),
         );
       },

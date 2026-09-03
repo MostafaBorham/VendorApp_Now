@@ -950,6 +950,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileUsernameLabel => 'Username';
 
   @override
+  String get profileUsernameEnglishLabel => 'Username (English)';
+
+  @override
+  String get profileUsernameArabicLabel => 'Username (Arabic)';
+
+  @override
   String get requestDeniedConfirm => 'Denial';
 
   @override

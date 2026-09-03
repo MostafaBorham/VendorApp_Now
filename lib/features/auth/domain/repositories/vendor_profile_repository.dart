@@ -11,8 +11,7 @@ abstract interface class VendorProfileRepository {
   Future<VendorSession> fetchProfileDetails({String? lang});
 
   Future<VendorSession> updateProfile({
-    required String name,
-    required String nameLocale,
+    required Map<String, String> nameTranslations,
     String? phone,
     String? lang,
   });
