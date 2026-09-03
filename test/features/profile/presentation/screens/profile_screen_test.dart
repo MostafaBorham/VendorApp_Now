@@ -13,7 +13,7 @@ const _session = VendorSession(
   vendorId: 12,
   email: 'owner@vendor.test',
   mustChangePassword: false,
-  storeName: 'أحمد حسام',
+  storeNameTranslations: {'en': 'أحمد حسام'},
   phone: '0570747516',
   cityName: 'الرياض',
 );

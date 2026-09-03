@@ -37,13 +37,15 @@ class ProfileScreen extends ConsumerWidget {
                 child: SingleChildScrollView(
                   padding: const EdgeInsets.only(bottom: 12),
                   child: ProfileIdentity(
-                    name: session.storeName ?? '',
+                    name: context.localizedName(session.storeNameTranslations),
                     photoUrl: session.logoUrl,
                     child: ProfileInfoCard(
                       rows: [
                         ProfileInfoRow(
                           label: t.profileUsernameLabel,
-                          value: session.storeName ?? '',
+                          value: context.localizedName(
+                            session.storeNameTranslations,
+                          ),
                         ),
                         ProfileInfoRow(
                           label: t.profilePhoneLabel,

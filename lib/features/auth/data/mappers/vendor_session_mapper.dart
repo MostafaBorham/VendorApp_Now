@@ -16,7 +16,7 @@ abstract final class VendorSessionMapper {
       email: _vendorEmail(vendor),
       mustChangePassword: vendor['must_change_password'] == true,
       isOpen: vendor['is_open'] == true,
-      storeName: _storeName(vendor),
+      storeNameTranslations: _storeNameTranslations(vendor),
       logoUrl: _logoUrl(vendor),
       ownerName: _ownerName(vendor),
       phone: _phone(vendor),
@@ -67,9 +67,28 @@ abstract final class VendorSessionMapper {
     throw VendorAuthException.server();
   }
 
-  static String? _storeName(Map<String, dynamic> vendor) {
+  static Map<String, String>? _storeNameTranslations(
+    Map<String, dynamic> vendor,
+  ) {
+    final translations = vendor['name_translations'];
+    if (translations is Map) {
+      final resolved = <String, String>{};
+      translations.forEach((key, value) {
+        if (value is String && value.isNotEmpty) {
+          resolved['$key'] = value;
+        }
+      });
+      if (resolved.isNotEmpty) {
+        return resolved;
+      }
+    }
+
     final name = vendor['name'];
-    return name is String && name.isNotEmpty ? name : null;
+    if (name is String && name.isNotEmpty) {
+      return {'en': name};
+    }
+
+    return null;
   }
 
   static String? _logoUrl(Map<String, dynamic> vendor) {

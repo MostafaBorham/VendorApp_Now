@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nowdelivery_vendor_app/core/extentions.dart';
 import 'package:nowdelivery_vendor_app/core/services/crash_reporter.dart';
 import 'package:nowdelivery_vendor_app/core/theme/app_colors.dart';
 import 'package:nowdelivery_vendor_app/core/widgets/nav_bar.dart';
@@ -39,7 +40,7 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
     return Scaffold(
       appBar: CommonAppBar2(
         name: vendor?.ownerName ?? '....',
-        storeName: vendor?.storeName ?? '',
+        storeName: context.localizedName(vendor?.storeNameTranslations),
         logoUrl: vendor?.logoUrl,
       ),
       backgroundColor: AppColors.neutral100,

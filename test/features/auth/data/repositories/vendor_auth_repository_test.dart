@@ -957,7 +957,7 @@ void main() {
       expect(requestMethod, 'PUT');
       expect(requestPath, '/api/v1/vendor/profile');
       expect(requestBody, '{"name":{"ar":"اسم جديد"},"phone":"0512345678"}');
-      expect(session.storeName, 'اسم جديد');
+      expect(session.storeNameTranslations, {'en': 'اسم جديد'});
       expect(session.phone, '0512345678');
     });
 

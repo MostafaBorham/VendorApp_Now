@@ -39,7 +39,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
   void _seedControllersOnce(VendorSession session) {
     if (_controllersSeeded) return;
     _controllersSeeded = true;
-    _initialUsername = session.storeName ?? '';
+    _initialUsername = context.localizedName(session.storeNameTranslations);
     _initialPhone = session.phone ?? '';
     _usernameController.text = _initialUsername;
     _phoneController.text = _initialPhone;
@@ -127,7 +127,9 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                     child: SingleChildScrollView(
                       padding: const EdgeInsets.only(bottom: 12),
                       child: ProfileIdentity(
-                        name: session.storeName ?? '',
+                        name: context.localizedName(
+                          session.storeNameTranslations,
+                        ),
                         showCameraButton: true,
                         onPickPhoto: _pickPhoto,
                         photoUrl: session.logoUrl,

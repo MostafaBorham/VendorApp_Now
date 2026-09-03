@@ -18,7 +18,7 @@ const _baseSession = VendorSession(
   vendorId: 7,
   email: 'vendor@test.com',
   mustChangePassword: false,
-  storeName: 'Vendor',
+  storeNameTranslations: {'en': 'Vendor'},
   ownerName: 'Owner',
 );
 

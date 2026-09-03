@@ -8,7 +8,7 @@ class VendorSession {
     required this.email,
     required this.mustChangePassword,
     this.isOpen = false,
-    this.storeName,
+    this.storeNameTranslations,
     this.logoUrl,
     this.ownerName,
     this.phone,
@@ -22,7 +22,10 @@ class VendorSession {
   final bool mustChangePassword;
 
   final bool isOpen;
-  final String? storeName;
+
+  /// Raw `{languageCode: name}` pairs from the backend's `name_translations`.
+  /// Resolve to a display string with `context.localizedName(...)`.
+  final Map<String, String>? storeNameTranslations;
   final String? logoUrl;
   final String? ownerName;
   final String? phone;
